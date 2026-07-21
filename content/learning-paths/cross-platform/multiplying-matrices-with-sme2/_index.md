@@ -70,7 +70,9 @@ generated_summary_faq:
       and compare it with the intrinsics and assembly versions during benchmarking and validation.
 # END generated_summary_faq
 
-author: Arnaud de Grandmaison
+author:
+    - Arnaud de Grandmaison
+    - Nina Drozd
 
 generate_summary_faq: false
 rerun_summary: false
