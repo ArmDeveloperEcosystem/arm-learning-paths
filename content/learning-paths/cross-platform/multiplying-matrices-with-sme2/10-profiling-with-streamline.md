@@ -31,7 +31,7 @@ Note - project updated with extra flags for cmake build, build it with extra fla
 
 ```bash
 cmake -G Ninja  -S . -B build-android -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_TOOLCHAIN_FILE:STRING="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI:STRING=arm64-v8a -DANDROID_PLATFORM:STRING=android-24 -DANDROID_STL:STRING=c++_static -DSME2_MARCH="-march=armv9-a+sme2" -DSME2_ASM_MARCH="-march=armv9-a+sme2"
-cmake --build build-ninja
+cmake --build build-android
 ```
 
 updated flags in cmake project:
