@@ -207,6 +207,10 @@ arm-top-navigation:not(:defined) {
     background-color: #F0F0F0;
     overflow: hidden;
 }
+#ai-sign-in-banner a {
+    color: inherit;
+    text-decoration: underline;
+}
 
 /* Fix Masthead Height */
 #expanded-masthead  {

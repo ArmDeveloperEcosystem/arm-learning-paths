@@ -282,6 +282,10 @@ document.addEventListener('arm-account-signout', (event) => {
 
 });
 
+function signInWithArmId() {
+  return msalInstance.loginRedirect({ ...loginRequest });
+}
+
 document.addEventListener('arm-account-signin', (event) => {
   
   var shadowRoot = document.querySelector('arm-top-navigation').shadowRoot;
@@ -297,9 +301,7 @@ document.addEventListener('arm-account-signin', (event) => {
   }
 
 
-  msalInstance.loginRedirect({   // single-window login
-    ...loginRequest
-  });
+  signInWithArmId();
 });
 
 document.addEventListener("arm-top-navigation-ready", function (e) {
