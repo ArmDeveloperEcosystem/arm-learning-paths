@@ -1,7 +1,12 @@
 (async () => {
   const banner = document.getElementById("ai-sign-in-banner");
   const alertElement = document.getElementById("ai-sign-in-alert");
-  if (!banner || !alertElement) return;
+  const signInAction = document.getElementById("ai-sign-in-action");
+  if (!banner || !alertElement || !signInAction) return;
+
+  signInAction.addEventListener("click", () => {
+    document.dispatchEvent(new Event("arm-account-signin"));
+  });
 
   alertElement.addEventListener("visibleChange", (event) => {
     if (event.detail?.visible === false) {
@@ -12,11 +17,6 @@
   try {
     await initAuth();
     banner.hidden = isUserSignedIn();
-    banner.querySelector("a").addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      signInWithArmId();
-    });
   } catch (error) {
     console.warn("Unable to check Arm ID sign-in status:", error);
     banner.hidden = false;
