@@ -7,17 +7,19 @@ weight: 3
 layout: learningpathall
 ---
 
-## Build llama.cpp in the Zena CSS guest
+## Build a pinned llama.cpp version
 
-Build the tested llama.cpp revision in the Zena CSS guest. Keep the source and build output in the work directory from the previous page.
+After confirming and setting up the environment for local large language model (LLM) inference, build llama.cpp. Build the tested revision in the Zena CSS guest. Keep the source and build output in the work directory from earlier.
 
-## Make CMake available
+### Make CMake available
 
-Check whether CMake is already installed. In the tested Zena guest, the command returned:
+Check whether CMake is already installed:
 
 ```bash
 cmake --version
 ```
+
+In the tested Zena guest, the command returned:
 
 ```output
 sh: cmake: command not found
@@ -34,24 +36,24 @@ ln -s /opt/cmake-3.28.6-linux-aarch64/bin/cmake /usr/local/bin/cmake &&
 popd
 ```
 
-Confirm `cmake` is available.
+Confirm that `cmake` is available.
 
 ```bash
 cmake --version
 ```
 
-The Zena download completed with a 53,907,530-byte archive. The hash and version commands returned:
+The Zena download completes with a 53,907,530-byte archive. The hash and version commands returned:
 
 ```output
 7909cc2128ce9442c63ce674a0bfb0e4f4ce04cef667d887e15ad5670d594ba7  cmake-3.28.6-linux-aarch64.tar.gz
 cmake version 3.28.6
 ```
 
-The SHA-256 value identifies the downloaded file used in this run; it has not been checked against a publisher-supplied checksum. If the download or extraction fails on your guest, keep the error output and stop before the llama.cpp build. Keep this shell open so the CMake path remains available.
+The SHA-256 value identifies the downloaded file that's used in this run. It hasn't been checked against a publisher-supplied checksum. If the download or extraction fails on your guest, keep the error output and stop before the llama.cpp build. Keep this shell open so that the CMake path remains available.
 
-## Get the source
+## Clone the source
 
-Clone llama.cpp. 
+Clone llama.cpp:
 
 ```bash
 git clone https://github.com/ggml-org/llama.cpp.git "$LP2_WORK_DIR/llama.cpp"
@@ -64,7 +66,7 @@ If your checkout reports another commit, stop before configuring the build.
 
 ## Configure a CPU build
 
-In the same **Zena guest shell**, configure the source for a CPU build:
+In the same Zena guest shell, configure the source for a CPU build:
 
 ```bash
 cmake -B build \
@@ -75,7 +77,9 @@ cmake -B build \
     -DGGML_CPU_KLEIDIAI=ON
 ```
 
-This CMake invocation was used in the tested Zena run. Its output reported GNU 14.2.0 for C and C++, included the CPU backend, and ended with:
+This CMake invocation was used for testing. The test output reported GNU 14.2.0 for C and C++ and included the CPU backend
+
+The output ended with the following lines:
 
 ```output
 -- Configuring done (3.3s)
@@ -83,7 +87,7 @@ This CMake invocation was used in the tested Zena run. Its output reported GNU 1
 -- Build files have been written to: /root/zena-llamacpp/llama.cpp/build
 ```
 
-CMake also reported that OpenMP was not found. That warning did not prevent configuration; it does not establish how many threads a later inference run will use. The supplied excerpt does not include a numeric exit status. Stop if configuration reports an error.
+Warnings about OpenMP not being found don't prevent configuration and don't establish how many threads a later inference run will use. Stop if the configuration reports an error. 
 
 ## Build and identify llama.cpp
 
@@ -101,8 +105,10 @@ version: 1.1.0-dev (build 12790, commit 436d7e81c)
 built with GNU 14.2.0 for Linux aarch6
 ```
 
-The full build also downloaded UI assets from Hugging Face during compilation, so that build required network access. `-j4` limits build jobs; it does not set the virtual platform's CPU count. The supplied excerpts do not include a complete build log or numeric exit status. If the build fails, save its error output and check the work filesystem before retrying.
+The full build downloads UI assets from Hugging Face during compilation, so the build requires network access. `-j4` limits build jobs but doesn't set the virtual platform CPU count. If the build fails, save its error output and check the work filesystem before retrying.
 
-## What you have learned
+## What you've accomplished and what's next
 
-You have a source revision and a binary identity to associate with the inference result. Keep `LP2_WORK_DIR` available in this shell for the next page.
+You have a source revision and a binary identity to associate with the inference result. Keep `LP2_WORK_DIR` available in this shell.
+
+Next, you'll prepare and verify a text model. 

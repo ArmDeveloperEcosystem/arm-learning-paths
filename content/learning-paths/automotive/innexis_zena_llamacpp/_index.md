@@ -1,32 +1,36 @@
 ---
-title: Run Local LLM Inference with llama.cpp on Arm Zena CSS
+title: Run local LLM inference with llama.cpp on Arm Zena CSS
 
 draft: true
 cascade:
     draft: true
     
+    
 description: Build llama.cpp in a Zena CSS Linux guest, verify a text model, and run two recorded CPU inference requests.
 
 minutes_to_complete: 15
 
-who_is_this_for: AI and application developers who can access a Zena CSS virtual platform in Siemens Innexis ANA.
+who_is_this_for: AI and application developers who can access a Zena CSS virtual platform in Siemens Innexis Architecture Native Acceleration (ANA).
 
 learning_objectives:
-    - Check that the Zena CSS Linux guest has the tools and storage needed for a CPU AI workload.
+    - Check that the Zena CSS Linux guest has the tools and storage that are needed for a CPU AI workload.
     - Build and identify a fixed llama.cpp revision in the guest.
     - Verify the identity of one GGUF text model before using it.
     - Run two controlled inference requests and preserve their results.
 
 prerequisites:
-    - Access to a running Arm Zena CSS virtual platform and its EWAOL Linux guest in Siemens Innexis ANA.
-    - A working guest console or authorized SSH connection, plus a way to transfer files to and from the guest.
-    - Outbound HTTPS access from the guest to GitHub and Hugging Face for the tested download and build workflow.
-    - Permission to obtain the selected llama.cpp source and text model.
-    - Basic Linux command-line knowledge.
+    - Access to a running Arm Zena CSS virtual platform
+    - Access to the Edge Workload Abstraction and Orchestration Layer (EWAOL) Linux guest of the virtual platform in Siemens Innexis ANA
+    - A C or C++ compiler, Make, CMake, Git, and a SHA-256 utility
+    - A working guest console or authorized SSH connection, plus a way to transfer files to and from the guest
+    - Outbound HTTPS access from the guest to GitHub and Hugging Face for the download and build workflow
+    - Permission to obtain the selected llama.cpp source and text model
+    - Basic Linux command-line knowledge
+    - Completion of [Create an Arm Zena CSS virtual platform on Siemens Innexis ANA](/learning-paths/automotive/innexis_ana_zena/)
 
 author: Odin Shen
 
-generate_summary_faq: false
+generate_summary_faq: true
 rerun_summary: false
 rerun_faqs: false
 
