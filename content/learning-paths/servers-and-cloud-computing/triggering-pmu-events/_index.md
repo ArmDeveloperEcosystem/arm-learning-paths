@@ -47,11 +47,11 @@ generated_summary_faq:
       In the standalone N2 example, you see `LL_CACHE_RD` at `0` and `LL_CACHE_MISS_RD` at
       `326`. This is because the example system has no cache level after L2. The nonzero
       miss count likely reflects external bus reads.
-  - question: Where can I find definitions for the PMU events used in the Learning Path?
+  - question: Where can I find definitions for the PMU events that are used in the Learning Path?
     answer: >-
       You can find the event definitions in the
       [Arm Neoverse N2 PMU guide](https://developer.arm.com/documentation/PJDOC-466751330-590448/2-0/?lang=en).
-  - question: Do I need to use the exact memory addresses shown in the code examples?
+  - question: Do I need to use the exact memory addresses that are shown in the code examples?
     answer: >-
       You need access to Normal Cacheable memory to reproduce the event categories in the
       examples. If you use different addresses, check their memory attributes before comparing

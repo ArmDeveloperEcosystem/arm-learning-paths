@@ -3,12 +3,12 @@ title: Run Spark applications on Microsoft Azure Cobalt 100 processors
 
 minutes_to_complete: 60
 
-who_is_this_for: This is an advanced topic that introduces Spark deployment on Microsoft Azure Cobalt 100 (Arm-based) virtual machines. It is designed for developers migrating Spark applications from x86_64 to Arm.
+who_is_this_for: This is an advanced topic that introduces Spark deployment on Arm-based Microsoft Azure virtual machines (VMs). It's designed for developers migrating Spark applications from x86_64 to Arm.
 
 learning_objectives: 
-    - Provision an Azure Arm64 virtual machine (VM) using Azure console.
+    - Provision an Azure Arm64 VM using Azure console.
     - Create an Azure Linux 3.0 Docker container.
-    - Deploy a Spark application inside an Azure Linux 3.0 Arm64-based Docker container or an Azure Linux 3.0 custom-image based Azure virtual machine.
+    - Deploy a Spark application inside an Azure Linux 3.0 Arm64-based Docker container, or an Azure Linux 3.0 custom-image-based  VM.
     - Run a suite of Spark benchmarks to understand and evaluate performance on the Azure VM.
 
 prerequisites:
