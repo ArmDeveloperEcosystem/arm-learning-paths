@@ -9,9 +9,9 @@ layout: learningpathall
 
 ## Run a text-generation smoke test
 
-After preparing the binary and the model, run a short text prompt.
+After preparing the binary and the model, run CPU inference using short text prompts. 
 
-Run the following command on the Zena Linux guest:
+Start by running a smoke test on the Zena Linux guest:
 ```bash
 LP2_LLAMA_CLI="$LP2_WORK_DIR/llama.cpp/build/bin/llama-cli"
 
@@ -42,13 +42,11 @@ If either option is missing, you might need to rebuild llama.cpp from an earlier
 
 During testing, the CPU-only build reported that no usable GPU was found. However, this type of warning doesn't prevent inference.
 
-The recorded answer used the general meaning of virtual platform. The response isn't a definition of an automotive virtual System-on-Chip (SoC). The request is a functional smoke test and doesn't validate answer quality.
+The answer in the example output used the general meaning of virtual platform. The response isn't a definition of an automotive virtual System-on-Chip (SoC). The important thing to note is that the application generated a response. The smoke test doesn't validate answer quality. 
 
-## Change the prompt
+## Change the prompt and run a second request
 
 Keep the same Zena virtual platform, llama.cpp binary, GGUF file, and runtime flags. Change only the prompt, then compare the two recorded requests. 
-
-## Run the second request
 
 Save the changed prompt and run the same CPU command in the guest shell:
 
@@ -82,5 +80,5 @@ The two requests demonstrate that the guest application accepted different promp
 
 You built and ran a CPU text workload and preserved evidence for two controlled requests. The result supports functional bring-up on the tested ANA Zena CSS configuration. 
 
-Next, you can extend the application to [build a camera to visual language model (VLM) pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/). 
+Next, you can extend the application to [build a camera to vision-language model pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/). 
 

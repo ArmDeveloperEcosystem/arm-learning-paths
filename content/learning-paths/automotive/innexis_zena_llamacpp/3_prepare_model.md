@@ -9,6 +9,8 @@ layout: learningpathall
 
 ## Download a GGUF text model
 
+After building llama.cpp, download a text model to run inference on.
+
 Use a small GGUF text model such as the [Qwen2.5 0.5B Instruct Q4_0 GGUF file](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/main/qwen2.5-0.5b-instruct-q4_0.gguf). Using a small model allows you to focus on application bring-up. The Qwen2.5 0.5B Instruct GGUF file is available under an Apache-2.0 license.
 
 ### Choose the model location
