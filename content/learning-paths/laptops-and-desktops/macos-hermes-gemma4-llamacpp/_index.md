@@ -12,7 +12,7 @@ minutes_to_complete: 45
 who_is_this_for: This is an advanced topic for developers who want to run an autonomous AI agent locally on Apple silicon Macs, using llama.cpp with Metal acceleration and Gemma 4 E4B to diagnose and fix code without remote cloud dependencies.
 
 learning_objectives:
-    - Compile llama.cpp from source on macOS with Metal GPU, Apple Accelerate, and Arm KleidiAI optimizations.
+    - Compile llama.cpp from source on macOS with Metal GPU and Arm KleidiAI optimizations.
     - Download Gemma 4 E4B from Hugging Face and benchmark Metal GPU versus CPU performance on Apple silicon.
     - Serve Gemma 4 E4B with a 64K context window and quantized Key-Value (KV) cache using llama-server.
     - Configure Nous Research Hermes Agent to use a local OpenAI-compatible endpoint and validate autonomous code-fixing workflows.
@@ -56,14 +56,6 @@ further_reading:
         title: Gemma 4 E4B GGUF models on Hugging Face
         link: https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF
         type: website
-    - resource:
-        title: Orchestrate a local Hermes AI agent on NVIDIA DGX Spark
-        link: /learning-paths/laptops-and-desktops/dgx_persistent_agent/
-        type: Learning Path
-    - resource:
-        title: Unlock quantized LLM performance on Arm-based NVIDIA DGX Spark
-        link: /learning-paths/laptops-and-desktops/dgx_spark_llamacpp/
-        type: Learning Path
 
 ### FIXED, DO NOT MODIFY
 # ================================================================================

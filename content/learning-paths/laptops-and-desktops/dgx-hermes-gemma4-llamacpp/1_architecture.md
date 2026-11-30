@@ -9,13 +9,11 @@ layout: learningpathall
 
 ## Local autonomous agent capabilities
 
-Build a fully local autonomous coding and workspace agent on an NVIDIA DGX Spark system without cloud Application Programming Interfaces (APIs). Compile llama.cpp from source with Blackwell CUDA acceleration and Armv9.2 KleidiAI CPU support, benchmark three Gemma 4 variants (E4B, 26B-A4B Mixture of Experts, and 31B dense) across the Blackwell GPU and Grace CPU, then connect Nous Research Hermes Agent to inspect workspaces, diagnose and fix code errors, and run verification commands.
-
 Autonomous agents place different demands on local inference than simple chat sessions. Each user request can trigger multiple back-and-forth tool calls, such as listing directories, reading files, editing code, and running verification commands, that need:
 
-- **Large context windows**: Hermes Agent needs at least a 64K context window to hold system prompts, tool schemas, file contents, and multi-step conversation history.
-- **Fast prompt prefill**: Hermes Agent sends an ~11K-token system prompt and tool schema on the first turn of a session, making Blackwell GPU acceleration essential for multi-thousand-token-per-second prefill and sub-minute end-to-end tool loops.
-- **Unified memory headroom**: DGX Spark pairs a 20-core Armv9.2 Grace CPU (10 Cortex-X925 performance cores and 10 Cortex-A725 efficiency cores) with an NVIDIA GB10 Blackwell GPU over 128 GB of coherent unified LPDDR5X memory. That pool fits Gemma 4 E4B with a 64K quantized Key-Value (KV) cache in ~4 GB while leaving room to benchmark larger 26B and 31B models.
+- Large context windows: Hermes Agent needs at least a 64K context window to hold system prompts, tool schemas, file contents, and multi-step conversation history.
+- Fast prompt prefill: Hermes Agent sends an ~11K-token system prompt and tool schema on the first turn of a session, making GPU acceleration essential for multi-thousand-token-per-second prefill and sub-minute end-to-end tool loops.
+- Unified memory headroom: DGX Spark pairs a 20-core Armv9.2 CPU (10 Cortex-X925 performance cores and 10 Cortex-A725 efficiency cores) with an NVIDIA GB10 Blackwell GPU over 128 GB of coherent unified LPDDR5X memory. That pool fits Gemma 4 E4B with a 64K quantized Key-Value (KV) cache in ~4 GB while leaving room to benchmark larger 26B and 31B models.
 
 ## System architecture
 
@@ -50,7 +48,9 @@ The runtime consists of two local processes communicating over loopback HTTP:
 +-----------------------------------------------------------------------+
 ```
 
-The Grace CPU and Blackwell GB10 GPU share a unified physical memory space without PCIe copies, so offloading all layers with `-ngl 99` lets CUDA kernels access model weights and the KV cache directly. Compiling the CPU backend with explicit Armv9.2 flags and Arm KleidiAI gives you an optimized Grace CPU path for side-by-side benchmarking and CPU fallback. The OpenAI-compatible `/v1` API exposed by `llama-server` means you can switch models or adjust GPU offloading without changing your Hermes Agent workflow.
+The CPU and GPU share a unified physical memory space without PCIe copies, so offloading all layers with `-ngl 99` lets CUDA kernels access model weights and the KV cache directly. Compiling the CPU backend with explicit Armv9.2 flags and Arm KleidiAI gives you an optimized Grace CPU path for side-by-side benchmarking and CPU fallback.
+
+The OpenAI-compatible `/v1` API exposed by `llama-server` means you can switch models or adjust GPU offloading without changing your Hermes Agent workflow.
 
 ## Memory budget with a 64K context window
 
@@ -65,6 +65,6 @@ Sizing a local agent for a 64K context window means accounting for both the mode
 
 ## What you've learned and what's next
 
-You've reviewed the local agent architecture, the Grace Blackwell GB10 unified memory data path, and the 64K context memory budget for running Gemma 4 E4B with llama.cpp on NVIDIA DGX Spark.
+You've reviewed the local agent architecture, the GB10 unified memory data path, and the 64K context memory budget for running Gemma 4 E4B with llama.cpp on NVIDIA DGX Spark.
 
 Next, you'll verify your DGX Spark environment and compile llama.cpp from source with Blackwell CUDA and Armv9.2 KleidiAI optimizations.
