@@ -1,6 +1,5 @@
 ---
 title: Build a camera-to-VLM pipeline on Arm Zena CSS
-
     
 description: Capture a virtual camera frame in a Zena CSS Linux guest and submit it to a local vision-language model for a recorded functional check.
 

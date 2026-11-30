@@ -8,23 +8,26 @@ layout: learningpathall
 
 ## Check the mapping and guest listener
 
-After observing the Zena CSS boot, you can connect to the Linux guest using Architecture Native Acceleration (ANA) port mapping. 
+After observing the Zena CSS boot, connect to the Linux guest using Architecture Native Acceleration (ANA) port mapping. 
 
-Find the port mapping of the virtual platform and authorize an SSH tunnel. Connect through the external port mapped to guest port `22`. The port and target address belong to the selected virtual platform. Get the port and target address from ANA each time rather than copying values from another project.
+Find the port mapping of the virtual platform and authorize an SSH tunnel. Connect through the external port mapped to guest port `22`. The port and target address belong to the selected virtual platform. Get the port and target address from ANA each time, rather than copying values from another project.
 
-In **Lab Manager > Networking > Port Mapping** (or **Device Access Ports**), select the Zena virtual platform that you started.
+To check the mapping:
+
+1. In **Lab Manager > Networking > Port Mapping** (or **Device Access Ports**), select the Zena virtual platform that you started.
 
 ![ANA Port Mapping panel with the Authorize button and generated SSH tunnel command#center](ana_port_mapping.png "Authorize an ANA SSH tunnel")
 
-        1. Find the TCP entry whose **target port** is `22`. 
-        2. Record its target IP and external port in your private run notes. 
-        3. Read the network prefix from the guest interface. 
-
-        NOTE: Do not treat every listed external port as an SSH port.
+2. Find the TCP entry whose **target port** is `22`. 
+3. Record its target IP and external port in your private run notes. 
+4. Read the network prefix from the guest interface. 
+        {{% notice Note %}}
+Don't treat every listed external port as an SSH port.
+        {{% /notice %}}
 
 ![ANA Port Mapping table showing the external TCP port mapped to guest port 22#center](ana_port_mapping2.png "Find the SSH port mapping")
 
-On the **primary-compute Linux console**, inspect the guest network and SSH service:
+On the primary-compute Linux console, inspect the guest network and SSH service:
 
 ```bash
 ip -4 -br addr
@@ -71,13 +74,12 @@ systemctl is-active sshd.socket
 
 In ANA dashboard:
 
-        1. Select or register your local SSH public key and choose **Authorize** for this VP. 
-        2. Copy the complete tunnel command that ANA generates and run it on your **local computer**. 
-        3. In the command copied, add "-i $HOME/.ssh/PRIV_SSH_KEY_FILENAME" where 
-           PRIV_SSH_KEY_FILENAME is the name of the private key file whose public key you authorized above.
-        4. Issue the command in a local terminal. The command should continue running.
+1. Select or register your local SSH public key and choose **Authorize** for this VP. 
+2. Copy the complete tunnel command that ANA generates and run it on your **local computer**. 
+3. In the command copied, add `-i $HOME/.ssh/PRIV_SSH_KEY_FILENAME`. `PRIV_SSH_KEY_FILENAME` is the name of the private key file whose public key you authorized earlier.
+4. Issue the command in a local terminal. The command should continue running.
     
-Keep that terminal open. Do not include the generated endpoint or key material in a published example.
+Keep that terminal open.
 
 In a second local terminal, enter the external port from the mapping whose target port is `22`:
 

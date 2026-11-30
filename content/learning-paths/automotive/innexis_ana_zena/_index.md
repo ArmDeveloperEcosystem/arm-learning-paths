@@ -8,7 +8,7 @@ who_is_this_for: Automotive and embedded Linux developers with access to an Inne
 
 learning_objectives:
     - Create and start an Arm Zena CSS virtual platform in Innexis ANA.
-    - Identify the boot consoles, verify EWAOL Linux boot, and inspect the guest environment.
+    - Identify the boot consoles, verify Edge Workload Abstraction and Orchestration Layer (EWAOL) Linux boot, and inspect the guest environment.
     - Connect to the Linux guest through the ANA authorized SSH tunnel.
     - Exchange a test file with the Linux guest and check its contents. 
 prerequisites:

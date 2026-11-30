@@ -32,11 +32,15 @@ In the Architecture Native Acceleration (ANA) **Serial Console** view, select ea
 
 The primary-compute console reaches a Linux login prompt. The other consoles show messages from different parts of the system. Don't expect the Linux shell on those views.
 
-Record one identifying line from each console and the exact text of the Linux login prompt. If early firmware messages are no longer visible, record what's available. Don't infer that the stage didn't run. A firmware message doesn't replace a Linux boot check or prove that image authentication succeeded.
+Record one identifying line from each console, and the exact text of the Linux login prompt. If early firmware messages are no longer visible, record what's available. Don't infer that the stage didn't run. 
+
+{{% notice Note %}}
+A firmware message doesn't replace a Linux boot check or prove that image authentication succeeded.
+{{% /notice %}}
 
 ## Log in and inspect the guest
 
-Use the login details supplied for your chamber and software image. The root account is used in the EWAOL example in the Siemens reference guide.
+Use the login details for your chamber and software image. The root account is used in the EWAOL example in the Siemens reference guide.
 
 Run the following commands in the primary-compute Linux console:
 
@@ -67,7 +71,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 
 ## Check which CPUs Linux can use
 
-In the same **Primary Compute** Linux console, inspect the CPUs present and online in this guest:
+In the same primary-compute Linux console, inspect the CPUs present and online in this guest:
 
 ```bash
 cat /sys/devices/system/cpu/present
@@ -93,11 +97,11 @@ CPU(s):                   16
 ```
 Your values can differ if your virtual platform uses another CPU configuration. 
 
-Linux sees 16 online Cortex-A720AE CPUs in this example run. The Cortex-R82AE Safety Island and Cortex-M55 RSE run separate firmware and don't appear as extra Linux CPUs. The secure-world console also doesn't represent another set of CPUs. Compare the reported count with the CPU configuration selected for your virtual platform.
+Linux sees 16 online Cortex-A720AE CPUs in this example run. The Cortex-R82AE Safety Island and Cortex-M55 RSE run separate firmware and don't appear as extra Linux CPUs. The secure-world console also doesn't represent another set of CPUs. Compare the reported count with the selected CPU configuration for your virtual platform.
 
 The cluster fields describe the topology presented to this Linux guest. They don't, by themselves, establish the internal cluster layout of the vSoC or the topology of a future physical device.
 
-The configured DRAM of the vSoc and the RAM usable by its Linux image can differ. Compare the Linux-visible **MemTotal** with the project configuration when you document the environment.
+The configured DRAM of the vSoC and the RAM usable by its Linux image can differ. Compare the Linux-visible **MemTotal** with the project configuration when you document the environment.
 
 If the login prompt doesn't appear, return to the primary-compute console and inspect its last boot messages. If a command is unavailable in your image, record the command and error. Use the available files under `/proc` to inspect the same property.
 
