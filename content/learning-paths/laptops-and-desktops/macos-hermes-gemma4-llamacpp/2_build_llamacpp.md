@@ -1,6 +1,6 @@
 ---
 title: Build llama.cpp from source for macOS
-description: Verify your Apple silicon macOS environment and compile llama.cpp from source with Metal, Apple Accelerate, and Arm KleidiAI to unlock SME-accelerated CPU inference on M4 and M5 Macs.
+description: Verify your Apple silicon macOS environment and compile llama.cpp from source with Metal and Arm KleidiAI to unlock SME-accelerated CPU inference on M4 and M5 Macs.
 weight: 3
 
 ### FIXED, DO NOT MODIFY
@@ -112,6 +112,6 @@ Confirm that `MTL0` lists your Apple silicon GPU and `BLAS: Accelerate` appears 
 
 ## What you've accomplished and what's next
 
-You've verified your Apple silicon macOS environment, enabled Metal, Apple Accelerate, and Arm KleidiAI in CMake, and compiled llama.cpp from source.
+You've verified your Apple silicon macOS environment, enabled Metal, and Arm KleidiAI in CMake, and compiled llama.cpp from source.
 
 Next, you'll download the Gemma 4 E4B GGUF model from Hugging Face and benchmark Metal GPU performance against CPU-only runs.

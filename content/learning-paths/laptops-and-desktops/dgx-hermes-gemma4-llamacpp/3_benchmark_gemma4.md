@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## Download the Gemma 4 GGUF models
 
-DGX Spark's 128 GB unified memory lets you benchmark the full range of Gemma 4 architectures on one desktop system: a compact edge model (Gemma 4 E4B), a sparse Mixture-of-Experts (MoE) model (Gemma 4 26B-A4B), and a large dense model (Gemma 4 31B). You'll benchmark all three models here, then serve Gemma 4 E4B with Hermes Agent in the following sections for fast iteration and direct comparison with the macOS workflow.
+DGX Spark's 128 GB unified memory lets you benchmark the full range of Gemma 4 architectures on one desktop system: a compact edge model (Gemma 4 E4B), a sparse Mixture-of-Experts (MoE) model (Gemma 4 26B-A4B), and a large dense model (Gemma 4 31B). You'll benchmark all three models here, then serve Gemma 4 E4B with Hermes Agent in the following sections.
 
 From inside your `~/hermes-gemma4/llama.cpp` directory, create a `./models` directory and set up a Python virtual environment for the Hugging Face Command-Line Interface (CLI):
 
@@ -50,9 +50,9 @@ The output is similar to:
 -rw-rw-r-- 1 user user 4.3G Nov 25 20:52 ./models/gemma-4-E4B-it-Q4_0.gguf
 ```
 
-## Benchmark Blackwell GPU versus Grace CPU performance
+## Benchmark GPU versus CPU performance
 
-Offloading all layers to the NVIDIA GB10 Blackwell GPU with Flash Attention enabled (`-ngl 99 -fa on`) delivers massive speedups over CPU-only execution (`-dev none -ngl 0`) on the 20-core Grace CPU:
+Offloading all layers to the NVIDIA GB10 GPU with Flash Attention enabled (`-ngl 99 -fa on`) delivers massive speedups over CPU-only execution (`-dev none -ngl 0`) on the 20-core Grace CPU:
 
 - Gemma 4 E4B (`Q4_0`): GPU prompt processing reaches 7,610.39 tok/s (34.9x faster than 20-thread CPU and 42.2x faster than 8-thread CPU) and GPU token generation reaches 71.24 tok/s (2.75x faster than peak 8-thread CPU).
 - Gemma 4 26B-A4B MoE (`Q4_0`): GPU prompt processing reaches 3,238.35 tok/s (35.1x faster than CPU) and GPU token generation reaches 61.72 tok/s (2.43x faster than CPU).
@@ -128,28 +128,28 @@ Run GPU (`-ngl 99 -fa on`) and true CPU-only (`-dev none -ngl 0 -t 8`) benchmark
 
 ### Reference benchmark results on NVIDIA DGX Spark
 
-For reference, here are illustrative results measured on an NVIDIA DGX Spark (Grace Blackwell GB10, 10 Cortex-X925 + 10 Cortex-A725 cores, 128 GB unified LPDDR5X memory, Ubuntu 24.04.5 LTS, CUDA 13.0, GCC 13.3.0) using llama.cpp `5917b39ff` (build 12763) compiled with `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121a-real -DGGML_CPU_ARM_ARCH=armv9-a+dotprod+i8mm+bf16+sve+sve2+fp16 -DGGML_CPU_KLEIDIAI=ON` (`-p 512 -n 128`):
+For reference, here are illustrative results measured on an NVIDIA DGX Spark running Ubuntu 24.04.5 LTS, CUDA 13.0, GCC 13.3.0 using llama.cpp. 
 
 | Model (`Q4_0`) | Size | Execution Mode | Flags | Prompt Processing `pp512` (tok/s) | Token Generation `tg128` (tok/s) |
 |---|---|---|---|---|---|
 | Gemma 4 E4B (7.46 B) | 4.26 GiB | GB10 GPU (CUDA) | `-ngl 99 -fa on -t 10` | 7,610.39 ± 145.17 | 71.24 ± 0.18 |
 | Gemma 4 E4B (7.46 B) | 4.26 GiB | GB10 GPU (CUDA, `q8_0` KV) | `-ngl 99 -fa on -ctk q8_0 -ctv q8_0` | 7,460.25 ± 137.79 | 69.32 ± 0.11 |
 | Gemma 4 E4B (7.46 B) | 4.26 GiB | GB10 GPU (CUDA) | `-ngl 99 -fa off -t 10` | 7,130.64 ± 277.80 | 70.10 ± 0.05 |
-| Gemma 4 E4B (7.46 B) | 4.26 GiB | Grace CPU (KleidiAI) | `-dev none -ngl 0 -t 8` | 180.39 ± 0.00 | 25.90 ± 0.00 |
-| Gemma 4 E4B (7.46 B) | 4.26 GiB | Grace CPU (KleidiAI) | `-dev none -ngl 0 -t 10` | 172.16 ± 0.00 | 25.35 ± 0.00 |
-| Gemma 4 E4B (7.46 B) | 4.26 GiB | Grace CPU (KleidiAI) | `-dev none -ngl 0 -t 20` | 217.83 ± 0.00 | 5.52 ± 0.00 |
+| Gemma 4 E4B (7.46 B) | 4.26 GiB | Arm CPU (KleidiAI) | `-dev none -ngl 0 -t 8` | 180.39 ± 0.00 | 25.90 ± 0.00 |
+| Gemma 4 E4B (7.46 B) | 4.26 GiB | Arm CPU (KleidiAI) | `-dev none -ngl 0 -t 10` | 172.16 ± 0.00 | 25.35 ± 0.00 |
+| Gemma 4 E4B (7.46 B) | 4.26 GiB | Arm CPU (KleidiAI) | `-dev none -ngl 0 -t 20` | 217.83 ± 0.00 | 5.52 ± 0.00 |
 | Gemma 4 26B-A4B MoE (25.23 B) | 13.60 GiB | GB10 GPU (CUDA) | `-ngl 99 -fa on -t 10` | 3,238.35 ± 277.02 | 61.72 ± 0.06 |
-| Gemma 4 26B-A4B MoE (25.23 B) | 13.60 GiB | Grace CPU (KleidiAI) | `-dev none -ngl 0 -t 8` | 92.35 ± 0.00 | 25.38 ± 0.00 |
+| Gemma 4 26B-A4B MoE (25.23 B) | 13.60 GiB | Arm CPU (KleidiAI) | `-dev none -ngl 0 -t 8` | 92.35 ± 0.00 | 25.38 ± 0.00 |
 | Gemma 4 31B Dense (30.70 B) | 16.74 GiB | GB10 GPU (CUDA) | `-ngl 99 -fa on -t 10` | 878.18 ± 5.21 | 11.59 ± 0.00 |
-| Gemma 4 31B Dense (30.70 B) | 16.74 GiB | Grace CPU (KleidiAI) | `-dev none -ngl 0 -t 8` | 20.04 ± 0.00 | 5.21 ± 0.00 |
+| Gemma 4 31B Dense (30.70 B) | 16.74 GiB | Arm CPU (KleidiAI) | `-dev none -ngl 0 -t 8` | 20.04 ± 0.00 | 5.21 ± 0.00 |
 
 ### Interpreting GPU, CPU, and model scaling results
 
 Three hardware characteristics on NVIDIA DGX Spark explain the numbers in the table:
 
-- **Massive GPU prefill advantage (`pp512`)**: Prompt processing is compute-bound, so offloading to Blackwell Tensor Cores (`sm_121a`) lifts `pp512` by **34.9x to 43.8x** across all three models. For Hermes Agent, that reduces the cold ~11K-token system prompt prefill from roughly a minute on CPU down to a couple of seconds on GPU.
-- **Memory-bandwidth-bound decode (`tg128`) and MoE efficiency**: Token generation streams active model weights from unified LPDDR5X memory on every token. Because Gemma 4 26B-A4B activates only ~4B parameters per token, it achieves **61.72 tok/s** decode on the GB10 GPU—**5.3x faster** than the 31B dense model (11.59 tok/s) despite having 25.2B total parameters.
-- **Heterogeneous Grace CPU thread scaling**: When running CPU-only (`-dev none -ngl 0`), staying at 8 to 10 threads keeps worker threads primarily on the 10 Cortex-X925 performance cores (peaking at **25.90 tok/s** on E4B). Raising threads to 20 engages the slower Cortex-A725 cores, which slightly improves compute-bound `pp512` (180.39 to 217.83 tok/s) but drops memory-bound `tg128` from **25.90 to 5.52 tok/s** because fast cores wait on slower cores at synchronization barriers.
+- Massive GPU prefill advantage (`pp512`): Prompt processing is compute-bound, so offloading to Blackwell Tensor Cores (`sm_121a`) lifts `pp512` by 34.9x to 43.8x across all three models. For Hermes Agent, that reduces the cold ~11K-token system prompt prefill from roughly a minute on CPU down to a couple of seconds on GPU.
+- Memory-bandwidth-bound decode (`tg128`) and MoE efficiency: Token generation streams active model weights from unified LPDDR5X memory on every token. Because Gemma 4 26B-A4B activates only ~4B parameters per token, it achieves 61.72 tok/s decode on the GB10 GPU which is 5.3x faster than the 31B dense model (11.59 tok/s) despite having 25.2B total parameters.
+- Heterogeneous Arm CPU thread scaling: When running CPU-only (`-dev none -ngl 0`), staying at 8 to 10 threads keeps worker threads primarily on the 10 Cortex-X925 performance cores (peaking at 25.90 tok/s on E4B). Raising threads to 20 engages the slower Cortex-A725 cores, which slightly improves compute-bound `pp512` (180.39 to 217.83 tok/s) but drops memory-bound `tg128` from 25.90 to 5.52 tok/s because fast cores wait on slower cores at synchronization barriers.
 
 ## What you've accomplished and what's next
 
