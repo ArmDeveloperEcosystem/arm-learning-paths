@@ -1,6 +1,6 @@
 ---
 title: Build llama.cpp from source for NVIDIA DGX Spark
-description: Verify your NVIDIA DGX Spark environment and compile llama.cpp from source with CUDA 13 Blackwell (sm_121a) and Armv9.2 KleidiAI optimizations.
+description: Verify your NVIDIA DGX Spark environment and compile llama.cpp from source with CUDA 13 Arm KleidiAI optimizations.
 weight: 3
 
 ### FIXED, DO NOT MODIFY
@@ -37,7 +37,7 @@ CPU CORE    MAXMHZ MODELNAME
  19    9 3900.0000 Cortex-X925
 ```
 
-Confirm that the NVIDIA GB10 GPU driver and CUDA 13 compiler are available. Add `/usr/local/cuda/bin` to your `PATH` if `nvcc` isn't already on your default path:
+Confirm that the NVIDIA GB10 GPU driver and CUDA compiler are available. Add `/usr/local/cuda/bin` to your `PATH` if `nvcc` isn't already on your default path:
 
 ```bash
 export PATH=/usr/local/cuda/bin:$PATH
@@ -74,7 +74,7 @@ git clone https://github.com/ggml-org/llama.cpp.git
 cd llama.cpp
 ```
 
-Configure CMake to build both the Blackwell CUDA GPU backend and an optimized Armv9.2 KleidiAI CPU backend in one binary set:
+Configure CMake to build both the CUDA GPU backend and an optimized Arm KleidiAI CPU backend in one binary set:
 
 ```bash
 export PATH=/usr/local/cuda/bin:$PATH
@@ -89,7 +89,7 @@ cmake -B build \
   -DGGML_CPU_KLEIDIAI=ON
 ```
 
-Inspect the CMake configuration output to confirm that all Armv9.2 CPU feature checks pass alongside CUDA 13 Blackwell (`121a-real`) and Flash Attention:
+Inspect the CMake configuration output to confirm that all Armv9.2 CPU feature checks pass alongside CUDA and Flash Attention:
 
 ```output
 -- Checking for ARM features using flags:
@@ -114,9 +114,9 @@ Here is what each key CMake option controls on DGX Spark:
 
 | Flag | Purpose |
 |---|---|
-| `-DGGML_CUDA=ON` | Enables the CUDA backend for NVIDIA GB10 GPU offloading with CUDA Graphs and Flash Attention enabled by default |
-| `-DCMAKE_CUDA_ARCHITECTURES=121a-real` | Compiles Blackwell GB10 (`sm_121a`) device code directly, unlocking architecture-specific Blackwell tensor instructions |
-| `-DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv9-a+dotprod+i8mm+bf16+sve+sve2+fp16` | Explicitly enables Armv9.2 SIMD, dot-product, INT8 matrix multiply (`i8mm`), BFloat16, FP16, and SVE/SVE2 on Grace |
+| `-DGGML_CUDA=ON` | Enables the CUDA backend for NVIDIA GPU offloading with CUDA Graphs and Flash Attention enabled by default |
+| `-DCMAKE_CUDA_ARCHITECTURES=121a-real` | Compiles GB10 device code directly, unlocking architecture-specific Blackwell tensor instructions |
+| `-DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv9-a+dotprod+i8mm+bf16+sve+sve2+fp16` | Explicitly enables Armv9.2 SIMD, dot-product, INT8 matrix multiply (`i8mm`), BFloat16, FP16, and SVE/SVE2 on the CPUs |
 | `-DGGML_OPENMP=ON` | Enables OpenMP multi-threading for CPU-side execution |
 | `-DGGML_CPU_KLEIDIAI=ON` | Compiles Arm KleidiAI quantized matrix microkernels into `libggml-cpu.so` |
 
@@ -128,7 +128,7 @@ cmake --build build --config Release -j $(nproc)
 
 ## Validate the compiled binaries
 
-Verify that `llama-server` and `llama-bench` built cleanly, detect the NVIDIA GB10 GPU, link against CUDA 13 libraries, and include Arm KleidiAI CPU symbols:
+Verify that `llama-server` and `llama-bench` built cleanly, detect the NVIDIA GPU, link against CUDA libraries, and include Arm KleidiAI CPU symbols:
 
 ```bash
 ./build/bin/llama-server --version
@@ -163,6 +163,6 @@ Confirm that `CUDA0: NVIDIA GB10` appears with `compute capability 12.1` and tha
 
 ## What you've accomplished and what's next
 
-You've verified your NVIDIA DGX Spark environment, enabled CUDA 13 Blackwell (`sm_121a`) and explicit Armv9.2 KleidiAI flags in CMake, and compiled llama.cpp from source.
+You've verified your NVIDIA DGX Spark environment, enabled CUDA and explicit Armv9.2 KleidiAI flags in CMake, and compiled llama.cpp from source.
 
-Next, you'll download Gemma 4 E4B, 26B-A4B (MoE), and 31B from Hugging Face and benchmark Blackwell GPU versus Grace CPU performance.
+Next, you'll download Gemma 4 E4B, 26B-A4B (MoE), and 31B from Hugging Face and benchmark Blackwell GPU versus CPU performance.

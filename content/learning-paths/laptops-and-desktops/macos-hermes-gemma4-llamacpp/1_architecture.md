@@ -9,13 +9,11 @@ layout: learningpathall
 
 ## Local autonomous agent capabilities
 
-Build a fully local autonomous coding and workspace agent on an Apple silicon Mac without cloud Application Programming Interfaces (APIs). Compile llama.cpp from source with Metal GPU acceleration and Arm KleidiAI support, serve Gemma 4 E4B locally, then connect Nous Research Hermes Agent to inspect workspaces, diagnose and fix code errors, and run verification commands.
-
 Autonomous agents place different demands on local inference than simple chat sessions. Each user request can trigger multiple back-and-forth tool calls, such as listing directories, reading files, editing code, and running verification commands, that need:
 
-- **Large context windows**: Hermes Agent needs at least a 64K context window to hold system prompts, tool schemas, file contents, and multi-step conversation history.
-- **Fast prompt prefill**: Hermes Agent sends an ~11K-token system prompt and tool schema on the first turn of a session, making Metal GPU acceleration on unified memory essential for sub-10-second response times.
-- **Predictable memory usage**: Running Gemma 4 E4B with an 8-bit quantized Key-Value (KV) cache in macOS Unified Memory Architecture (UMA) keeps the `llama-server` memory footprint compact, leaving plenty of headroom even on 16 GB–24 GB Macs.
+- Large context windows: Hermes Agent needs at least a 64K context window to hold system prompts, tool schemas, file contents, and multi-step conversation history.
+- Fast prompt prefill: Hermes Agent sends an ~11K-token system prompt and tool schema on the first turn of a session, making Metal GPU acceleration on unified memory essential for sub-10-second response times.
+- Predictable memory usage: Running Gemma 4 E4B with an 8-bit quantized Key-Value (KV) cache in macOS Unified Memory Architecture (UMA) keeps the `llama-server` memory footprint compact, leaving plenty of headroom even on 16 GB and 24 GB Macs.
 
 ## System architecture
 
@@ -50,7 +48,9 @@ The runtime consists of two local processes communicating over loopback HTTP:
 +-----------------------------------------------------------------------+
 ```
 
-Apple silicon shares physical memory between CPU cores and the integrated Metal GPU without PCIe copies, so offloading all model layers with `-ngl 99` lets Metal kernels read weights directly from unified memory. Apple Accelerate and Arm KleidiAI kernels handle CPU-side Basic Linear Algebra Subprograms (BLAS) and fallback paths, transparently using hardware extensions such as Scalable Matrix Extension (SME) on M4 and M5 Macs. The OpenAI-compatible `/v1` API exposed by `llama-server` means you can adjust GPU offload or thread counts without changing your agent workflow.
+Apple silicon shares physical memory between CPU cores and the integrated Metal GPU without PCIe copies, so offloading all model layers with `-ngl 99` lets Metal kernels read weights directly from unified memory. Apple Accelerate and Arm KleidiAI kernels handle CPU-side Basic Linear Algebra Subprograms (BLAS) and fallback paths, transparently using hardware extensions such as Scalable Matrix Extension (SME) on M4 and M5 Macs. 
+
+The OpenAI-compatible `/v1` API exposed by `llama-server` means you can adjust GPU offload or thread counts without changing your agent workflow.
 
 ## Memory budget with a 64K context window
 

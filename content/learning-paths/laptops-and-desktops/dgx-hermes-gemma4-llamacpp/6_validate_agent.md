@@ -147,7 +147,7 @@ The following table summarizes the observed run for Gemma 4 E4B on NVIDIA DGX Sp
 
 ## What you've accomplished and what's next
 
-You compiled llama.cpp from source with CUDA 13 Blackwell (`sm_121a`), Armv9.2 Grace CPU flags, and Arm KleidiAI, downloaded Gemma 4 E4B, 26B-A4B MoE, and 31B from Hugging Face, served Gemma 4 E4B with full GB10 GPU offload and a 64K `q8_0` KV cache context window, and connected Nous Research Hermes Agent to verify end-to-end autonomous bug diagnosis, patching, and verification.
+You compiled llama.cpp from source with CUDA, Arm CPU flags, and Arm KleidiAI, downloaded Gemma 4 E4B, 26B-A4B MoE, and 31B from Hugging Face, served Gemma 4 E4B with full GB10 GPU offload and a 64K `q8_0` KV cache context window, and connected Nous Research Hermes Agent to verify end-to-end autonomous bug diagnosis, patching, and verification.
 
 From here, you can extend this setup by:
 

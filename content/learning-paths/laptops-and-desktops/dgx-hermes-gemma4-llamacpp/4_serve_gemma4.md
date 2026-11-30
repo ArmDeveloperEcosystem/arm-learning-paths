@@ -1,6 +1,6 @@
 ---
 title: Serve Gemma 4 E4B with a 64K context window
-description: Launch llama-server on NVIDIA DGX Spark with Blackwell GPU offloading, Gemma 4 E4B, a 64K context window, Flash Attention, and a quantized KV cache, then validate the OpenAI-compatible API.
+description: Launch llama-server on NVIDIA DGX Spark with GPU offloading, Gemma 4 E4B, a 64K context window, Flash Attention, and a quantized KV cache, then validate the OpenAI-compatible API.
 weight: 5
 
 ### FIXED, DO NOT MODIFY
@@ -39,7 +39,7 @@ Each flag tunes `llama-server` for single-user autonomous agent reliability on N
 | Flag | Purpose |
 |---|---|
 | `--host 127.0.0.1 --port 8080` | Binds the OpenAI-compatible server locally on port 8080 |
-| `-ngl 99` | Offloads all transformer layers to the NVIDIA GB10 Blackwell GPU over unified memory |
+| `-ngl 99` | Offloads all transformer layers to the NVIDIA GB10 GPU over unified memory |
 | `-c 65536` | Allocates a 64K token context window, meeting Hermes Agent's minimum context requirement |
 | `-t 10` | Matches the 10 Cortex-X925 performance cores for CPU helper tasks without scheduling onto Cortex-A725 cores |
 | `-np 1` | Reserves the full 64K context for one parallel slot rather than splitting memory across slots |

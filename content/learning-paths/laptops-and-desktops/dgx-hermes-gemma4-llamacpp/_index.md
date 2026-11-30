@@ -9,17 +9,17 @@ description: Build llama.cpp with CUDA and Arm KleidiAI on NVIDIA DGX Spark, ben
 
 minutes_to_complete: 60
 
-who_is_this_for: This is an advanced topic for developers who want to run an autonomous AI agent with a local LLM on NVIDIA DGX Spark, using llama.cpp with Blackwell CUDA acceleration and Armv9.2 Grace CPU support to benchmark Gemma 4 models and diagnose and fix code without cloud API dependencies.
+who_is_this_for: This is an advanced topic for developers who want to run an autonomous AI agent with a local LLM on NVIDIA DGX Spark, using llama.cpp with GPU acceleration to benchmark Gemma 4 models and diagnose and fix code without cloud API dependencies.
 
 learning_objectives:
-    - Compile llama.cpp from source on NVIDIA DGX Spark with CUDA 13 Blackwell (sm_121a) and Armv9.2 KleidiAI optimizations.
-    - Download Gemma 4 E4B, 26B-A4B (MoE), and 31B from Hugging Face and benchmark Blackwell GPU versus Grace CPU performance.
+    - Compile llama.cpp from source on NVIDIA DGX Spark with CUDA and Arm KleidiAI optimizations.
+    - Download Gemma 4 E4B, 26B-A4B (MoE), and 31B from Hugging Face and benchmark GPU and CPU performance.
     - Serve Gemma 4 E4B on the GB10 GPU with a 64K context window and quantized Key-Value (KV) cache using llama-server.
     - Configure Nous Research Hermes Agent to use a local OpenAI-compatible endpoint and validate autonomous code-fixing workflows.
 
 prerequisites:
-    - An NVIDIA DGX Spark system (Grace Blackwell GB10 with 128 GB unified memory) running Ubuntu 24.04 LTS with CUDA 13 installed
-    - At least 45 GB of free disk space for building llama.cpp and storing Gemma 4 E4B, 26B-A4B, and 31B GGUF weights
+    - An NVIDIA DGX Spark system (GB10 with 128 GB unified memory) running Ubuntu 24.04 LTS
+    - At least 45 GB of free disk space for building llama.cpp and storing Gemma 4 models
     - Familiarity with the Linux command line, CMake builds, and basic Large Language Model (LLM) inference concepts
 
 author: Jason Andrews
