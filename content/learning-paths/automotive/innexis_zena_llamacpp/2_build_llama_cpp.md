@@ -25,7 +25,7 @@ In the tested Zena guest, the command returned:
 sh: cmake: command not found
 ```
 
-Install the [Kitware CMake 3.28.6 release](https://github.com/Kitware/CMake/releases/tag/v3.28.6) for Linux AArch64 in the Zena work directory.
+If CMake isn't available on your Zena guest, install the [Kitware CMake 3.28.6 release](https://github.com/Kitware/CMake/releases/tag/v3.28.6) for Linux AArch64 in the work directory:
 
 ```bash
 pushd /tmp &&
@@ -36,13 +36,15 @@ ln -s /opt/cmake-3.28.6-linux-aarch64/bin/cmake /usr/local/bin/cmake &&
 popd
 ```
 
-Confirm that `cmake` is available.
+Confirm that `cmake` is available:
 
 ```bash
 cmake --version
 ```
 
-The Zena download completes with a 53,907,530-byte archive. The hash and version commands returned:
+The Zena download completes with a 53,907,530-byte archive. 
+
+If you check the hash and version of CMake, the output is similar to:
 
 ```output
 7909cc2128ce9442c63ce674a0bfb0e4f4ce04cef667d887e15ad5670d594ba7  cmake-3.28.6-linux-aarch64.tar.gz
@@ -77,7 +79,7 @@ cmake -B build \
     -DGGML_CPU_KLEIDIAI=ON
 ```
 
-This CMake invocation was used for testing. The test output reported GNU 14.2.0 for C and C++ and showed that the CPU backend was included.
+This CMake invocation was used for testing. The test output reported GNU 14.2.0 for C and C++. It showed that the CPU backend was included.
 
 The output ended with the following lines:
 

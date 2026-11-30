@@ -28,9 +28,54 @@ prerequisites:
     - Basic Linux command-line knowledge
     - Completion of [Create an Arm Zena CSS virtual platform on Siemens Innexis ANA](/learning-paths/automotive/innexis_ana_zena/)
 
+# START generated_summary_faq
+generated_summary_faq:
+  template_version: summary-faq-v3
+  generated_at: '2026-11-30T20:42:10Z'
+  generator: ai
+  ai_assisted: true
+  ai_review_required: true
+  model: gpt-5
+  prompt_template: summary-faq-v3
+  source_hash: 0abe4ae31c071180287f6626c4f1495482e7c84e91c201b40623b5b1f8759fed
+  summary_generated_at: '2026-11-30T20:42:10Z'
+  summary_source_hash: 0abe4ae31c071180287f6626c4f1495482e7c84e91c201b40623b5b1f8759fed
+  faq_generated_at: '2026-11-30T20:42:10Z'
+  faq_source_hash: 0abe4ae31c071180287f6626c4f1495482e7c84e91c201b40623b5b1f8759fed
+  summary: >-
+    You'll build llama.cpp in a Zena CSS Linux guest, verify a GGUF model, and run CPU text
+    inference. First, you'll check guest tools and storage, and prepare a work directory.
+    You'll then make CMake available, build llama.cpp, and verify the checksum of the model file.
+    Finally, you'll run two prompts with the same model and settings, then compare the
+    generated responses.
+  faqs:
+  - question: How do I check the guest before building?
+    answer: >-
+      Run the environment checks to confirm the guest architecture. Use checks to inspect available memory
+      and filesystem space, and identify missing build or transfer tools. Use a work directory
+      on a filesystem with enough capacity.
+  - question: What should I do if CMake isn't found in the guest?
+    answer: >-
+      Use Kitware CMake 3.28.6 commands to extract CMake under `/opt` and link
+      `cmake` under `/usr/local/bin`. Run `cmake --version` to confirm it is available.
+  - question: Why does the llama.cpp build need network access?
+    answer: >-
+      You need network access to clone the source from GitHub. Also, the full build downloads UI assets from
+      Hugging Face during compilation. 
+  - question: Where should I place the GGUF model, and how do I verify it before use?
+    answer: >-
+      Set `LP2_MODEL_DIR` under `LP2_WORK_DIR` and check free space. Then, compare `LP2_MODEL_FILE`
+      with the expected SHA-256 using `sha256sum -c -`. Continue only when the check reports `OK`.
+  - question: What do the two inference requests demonstrate?
+    answer: >-
+      You run the same CPU command with two prompts. If each request generates text, you've
+      confirmed functional text generation in the tested guest. The wording of responses can vary from the examples. These
+      requests and responses don't establish answer quality or provide a controlled performance comparison.
+# END generated_summary_faq
+
 author: Odin Shen
 
-generate_summary_faq: true
+generate_summary_faq: false
 rerun_summary: false
 rerun_faqs: false
 
