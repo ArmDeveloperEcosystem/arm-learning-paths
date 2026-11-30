@@ -125,6 +125,7 @@ tools_software_languages_filter:
 - Navigation2: 1
 - Neon: 1
 - NumPy: 1
+- Object Detection: 1
 - Ollama: 2
 - ONNX: 2
 - ONNX Runtime: 1
@@ -132,6 +133,7 @@ tools_software_languages_filter:
 - OpenSSH: 1
 - OpenSSL: 1
 - Paddle: 1
+- Perception: 1
 - Performance analysis: 1
 - picocom: 1
 - Porcupine: 1
@@ -163,9 +165,11 @@ tools_software_languages_filter:
 - TrustZone: 2
 - TVMC: 1
 - U-Boot: 1
+- Ultralytics: 1
 - vcpkg: 2
 - Vela: 2
 - VGF: 1
+- Vision: 1
 - Visual Studio Code: 3
 - Workbench for Zephyr: 1
 - XNNPACK: 1

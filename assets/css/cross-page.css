@@ -207,6 +207,15 @@ arm-top-navigation:not(:defined) {
     background-color: #F0F0F0;
     overflow: hidden;
 }
+#ai-sign-in-action {
+    all: unset;
+    cursor: pointer;
+    text-decoration: underline;
+}
+#ai-sign-in-action:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
 
 /* Fix Masthead Height */
 #expanded-masthead  {
