@@ -87,6 +87,14 @@ operatingsystems:
 
 further_reading:
     - resource:
+        title: Neural Graphics SDK for Game Engines
+        link: https://github.com/arm/neural-graphics-sdk-for-game-engines
+        type: code
+    - resource:
+        title: Neural Graphics for Unreal
+        link: https://github.com/arm/neural-graphics-for-unreal
+        type: code
+    - resource:
         title: Enable Neural Frame Rate Upscaling in Unreal Engine
         link: /learning-paths/mobile-graphics-and-gaming/nfru-unreal/
         type: learningpath
