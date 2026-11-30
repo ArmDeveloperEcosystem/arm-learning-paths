@@ -41,7 +41,7 @@ Exiting...
 
 During testing, the CPU-only build reported that no usable GPU was found. However, this type of warning doesn't prevent inference.
 
-The answer in the example output used the general meaning of virtual platform. The response isn't a definition of an automotive virtual System-on-Chip (SoC). The smoke test doesn't validate answer quality.
+The answer in the example output used the general meaning of virtual platform. The response isn't a definition of an automotive virtual system-on-chip (vSoC). The smoke test doesn't validate answer quality.
 
 ## Change the prompt and run a second request
 
