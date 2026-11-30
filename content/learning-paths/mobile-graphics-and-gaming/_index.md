@@ -13,13 +13,13 @@ pinned_learning_paths:
 - gemma4-kleidiai-sme2
 - nfru-unreal
 operatingsystems_filter:
-- Android: 62
+- Android: 63
 - Linux: 58
 - macOS: 30
 - Windows: 27
 subjects_filter:
 - Agentic AI: 0
-- AI/ML: 51
+- AI/ML: 52
 - Gaming: 6
 - Graphics: 11
 - Performance and Architecture: 39
@@ -33,9 +33,9 @@ tools_software_languages_filter:
 - Android: 6
 - Android NDK: 4
 - Android SDK: 1
-- Android Studio: 20
+- Android Studio: 21
 - Antigravity: 1
-- Arm AI Portal: 9
+- Arm AI Portal: 10
 - Arm Development Studio: 1
 - Arm Mobile Studio: 1
 - Arm Performance Studio: 7
@@ -54,7 +54,7 @@ tools_software_languages_filter:
 - Docker: 2
 - ETDump: 1
 - ETRecord: 1
-- ExecuTorch: 21
+- ExecuTorch: 22
 - Frame Advisor: 1
 - GCC: 12
 - Generative AI: 3
@@ -65,8 +65,8 @@ tools_software_languages_filter:
 - Google Test: 1
 - Gradio: 1
 - Halide: 1
-- Hugging Face: 16
-- Java: 13
+- Hugging Face: 17
+- Java: 14
 - Jupyter Notebook: 3
 - KleidiAI: 12
 - Kotlin: 14
@@ -114,7 +114,7 @@ tools_software_languages_filter:
 - Visual Studio Code: 2
 - Vulkan: 16
 - Vulkan SDK: 3
-- XNNPACK: 10
+- XNNPACK: 11
 weight: 3
 # auto-generated padding to avoid Hugo YAML alias limit
 # auto-generated padding to avoid Hugo YAML alias limit

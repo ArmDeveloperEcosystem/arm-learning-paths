@@ -13,11 +13,11 @@ pinned_learning_paths:
 operatingsystems_filter:
 - Android: 4
 - ChromeOS: 2
-- Linux: 58
-- macOS: 21
+- Linux: 59
+- macOS: 22
 - Windows: 52
 subjects_filter:
-- Agentic AI: 4
+- Agentic AI: 6
 - AI/ML: 16
 - CI-CD: 7
 - Containers and Virtualization: 8
@@ -35,9 +35,10 @@ tools_software_languages_filter:
 - Assembly: 2
 - Bash: 7
 - C: 13
+- C++: 2
 - CCA: 1
 - Clang: 14
-- CMake: 6
+- CMake: 8
 - Compute Flow: 1
 - CPP: 13
 - csharp: 6
@@ -58,7 +59,7 @@ tools_software_languages_filter:
 - Google Benchmark: 1
 - Google Test: 1
 - Gradio: 1
-- Hermes Agent: 1
+- Hermes Agent: 3
 - HTML: 2
 - Hugging Face: 4
 - Hyper-V: 1
@@ -75,12 +76,13 @@ tools_software_languages_filter:
 - Linux: 1
 - LiteRT-LM: 1
 - llama-roofline: 1
-- llama.cpp: 6
+- llama.cpp: 8
 - LLM: 2
 - LLVM: 3
 - llvm-mca: 1
 - MCP: 1
 - MediaPipe: 1
+- Metal: 1
 - MSBuild: 1
 - MSVC: 1
 - MTE: 1
@@ -96,7 +98,7 @@ tools_software_languages_filter:
 - PGO: 1
 - PowerShell: 1
 - Pytest: 1
-- Python: 28
+- Python: 30
 - PyTorch: 3
 - QEMU: 1
 - Qt: 2
