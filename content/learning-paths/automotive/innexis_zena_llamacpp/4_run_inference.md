@@ -12,6 +12,7 @@ layout: learningpathall
 After preparing the binary and the model, run CPU inference using short text prompts. 
 
 Start by running a smoke test on the Zena Linux guest:
+
 ```bash
 LP2_LLAMA_CLI="$LP2_WORK_DIR/llama.cpp/build/bin/llama-cli"
 
@@ -22,7 +23,7 @@ LP2_LLAMA_CLI="$LP2_WORK_DIR/llama.cpp/build/bin/llama-cli"
     -p 'Write one short sentence about a virtual platform.'
 ```
 
-The command requests zero GPU layers with `-ngl 0`.
+The command requests zero GPU layers with `-ngl 0`. If the option is missing, you might need to rebuild llama.cpp from an earlier commit. 
 
 The output is similar to:
 
@@ -38,11 +39,9 @@ A virtual platform is a platform that allows users to create and share digital c
 Exiting...
 ```
 
-If either option is missing, you might need to rebuild llama.cpp from an earlier commit. 
-
 During testing, the CPU-only build reported that no usable GPU was found. However, this type of warning doesn't prevent inference.
 
-The answer in the example output used the general meaning of virtual platform. The response isn't a definition of an automotive virtual System-on-Chip (SoC). The important thing to note is that the application generated a response. The smoke test doesn't validate answer quality. 
+The answer in the example output used the general meaning of virtual platform. The response isn't a definition of an automotive virtual System-on-Chip (SoC). The smoke test doesn't validate answer quality.
 
 ## Change the prompt and run a second request
 

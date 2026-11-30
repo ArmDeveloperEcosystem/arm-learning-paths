@@ -19,11 +19,11 @@ Run the following commands in the primary compute Linux guest:
 cat /etc/os-release; uname -m; uname -r; cat /sys/devices/system/cpu/online; grep -E '^(MemTotal|MemAvailable):' /proc/meminfo; df -h /
 ```
 
-The guest reports an Arm64 architecture, commonly `aarch64`, and its own CPU, memory, and root-filesystem values. 
+The guest reports an arm64 architecture, commonly `aarch64`, and its own CPU, memory, and root-filesystem values.
 
 The output is similar to:
 
-```
+```output
 ID=ewaol
 NAME="Edge Workload Abstraction and Orchestration Layer"
 VERSION="v2.1.0 (styhead)"
@@ -56,7 +56,7 @@ done
 
 The output is similar to:
 
-```
+```output
 /usr/bin/git
 Missing: cmake
 /usr/bin/make

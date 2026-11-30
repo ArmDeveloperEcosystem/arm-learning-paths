@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## Build a pinned llama.cpp version
 
-After confirming and setting up the environment for local large language model (LLM) inference, build llama.cpp. Build the tested revision in the Zena CSS guest. Keep the source and build output in the work directory from earlier.
+Build the tested llama.cpp revision in the Zena CSS guest. Keep the source and build output in `LP2_WORK_DIR`, which you created on the previous page.
 
 ### Make CMake available
 
@@ -77,7 +77,7 @@ cmake -B build \
     -DGGML_CPU_KLEIDIAI=ON
 ```
 
-This CMake invocation was used for testing. The test output reported GNU 14.2.0 for C and C++ and included the CPU backend
+This CMake invocation was used for testing. The test output reported GNU 14.2.0 for C and C++ and showed that the CPU backend was included.
 
 The output ended with the following lines:
 
