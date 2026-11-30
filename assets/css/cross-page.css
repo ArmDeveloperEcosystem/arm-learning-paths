@@ -202,6 +202,16 @@ arm-top-navigation:not(:defined) {
     background-color: var(--ads-ui-ink-100);
 }
 
+/* AI features sign-in banner */
+#ai-sign-in-banner {
+    background-color: #F0F0F0;
+    overflow: hidden;
+}
+#ai-sign-in-banner a {
+    color: inherit;
+    text-decoration: underline;
+}
+
 /* Fix Masthead Height */
 #expanded-masthead  {
         min-height: 100px;                  /* Keep baseline height for short titles */
@@ -403,4 +413,52 @@ arm-footer-navigation:not(:defined) {
 }
 #arm-footer {
     contain: layout;
+}
+
+/* Native links inside Learning Path and Install Guide listing cards. */
+ads-card.path-card ads-card-content,
+ads-card.tool-card ads-card-content {
+    display: flex;
+    flex-direction: column;
+}
+
+a.listing-card-link,
+a.listing-card-link:hover,
+a.listing-card-link:focus {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Stretch each native link across the card, including its padding. */
+ads-card.path-card,
+ads-card.tool-card {
+    position: relative;
+}
+
+ads-card.path-card ads-card-content,
+ads-card.tool-card ads-card-content,
+a.listing-card-link {
+    position: static;
+}
+
+a.listing-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: var(--ads-card-border-radius);
+    cursor: pointer;
+}
+
+a.listing-card-link:focus-visible {
+    outline: none;
+}
+
+a.listing-card-link:focus-visible::after {
+    outline: 2px solid var(--ads-ui-violet-40);
+    outline-offset: 2px;
 }

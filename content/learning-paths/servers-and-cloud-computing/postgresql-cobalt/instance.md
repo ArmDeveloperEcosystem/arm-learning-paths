@@ -22,7 +22,7 @@ In this section, you will launch the Azure Portal to create a virtual machine wi
 
 Use a general-purpose **Standard_D4ps_v7** VM in the **Dpsv7** series, with 4 vCPUs and 16 GiB of memory. See Microsoft’s [Cobalt 200 VM families overview](https://azure.microsoft.com/en-us/blog/new-azure-cobalt-200-vms-deliver-50-performance-improvement-fully-optimized-for-modern-agentic-ai-workloads/) for details.
 
-Your subscription and selected region must have access to Dpsv7 sizes and sufficient vCPU quota. This Learning Path was validated in **West US 2** on **Ubuntu 24.04 LTS (Arm64)**. Ubuntu Pro is optional.
+Your subscription and selected region must have access to Dpsv7 sizes and sufficient vCPU quota. This Learning Path was validated in **West US 2** on **Ubuntu 24.04 LTS (Arm64)**. 
 
 ## Create an Arm-based Azure virtual machine
 
@@ -36,7 +36,7 @@ Creating a virtual machine based on Azure Cobalt 200 is no different from creati
 - Select **D4ps_v7** from the list.
 
 
-![Azure portal VM size selection#center](images/instance.png "VM size selection in the Azure portal")
+![Azure portal VM size selection#center](images/instance.webp "VM size selection in the Azure portal")
 
 - For **Authentication type**, select **SSH public key**.
 

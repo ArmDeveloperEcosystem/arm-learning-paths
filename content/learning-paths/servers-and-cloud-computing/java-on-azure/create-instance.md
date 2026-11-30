@@ -14,8 +14,7 @@ In this Learning Path, you’ll use the Azure portal to create a VM with the Cob
 
 Use a general-purpose **Standard_D4ps_v7** VM in the **Dpsv7** series, with 4 vCPUs and 16 GiB of memory. See Microsoft’s [Cobalt 200 VM families overview](https://azure.microsoft.com/en-us/blog/new-azure-cobalt-200-vms-deliver-50-performance-improvement-fully-optimized-for-modern-agentic-ai-workloads/) for details.
 
-Your subscription and selected region must have access to Dpsv7 sizes and sufficient vCPU quota. This Learning Path was validated in **West US 2** on **Ubuntu 24.04 LTS (Arm64)**. Ubuntu Pro is optional.
-
+Your subscription and selected region must have access to Dpsv7 sizes and sufficient vCPU quota. This Learning Path was validated in **West US 2** on **Ubuntu 24.04 LTS (Arm64)**. 
 
 ## Create the virtual machine
 
@@ -28,7 +27,7 @@ Now follow these steps:
 - In **Image**, choose **Ubuntu 24.04 LTS**, then set **Architecture** to **Arm64**.
 - In **Size**, select **See all sizes**, choose the **Dpsv7 (D-series v7)** family, then select **D4ps_v7**.
 
-   ![Azure portal VM size selection#center](images/instance.png "VM size selection in the Azure portal")
+   ![Azure portal VM size selection#center](images/instance.webp "VM size selection in the Azure portal")
 - Under **Administrator account**, set **Authentication type** to **SSH public key**.
 - Enter the `Username` for the VM.
 - Select **Generate new key pair**, select **SSH key type** (**ED25519** or **RSA**), and provide a **Key pair name**.

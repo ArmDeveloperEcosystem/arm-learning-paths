@@ -1,0 +1,14 @@
+{{ if eq (getenv "HUGO_CHATBOT_ENABLED") "true" }}
+<div id="ai-sign-in-banner" hidden>
+    <div class="is-responsive-width">
+        <ads-alert
+            id="ai-sign-in-alert"
+            theme="dark"
+            level="default"
+            has-close-button="true"
+        >
+            <a href="https://developer.arm.com/login">Sign in with your Arm ID</a> to use Arm Virtual Assistant, your AI-powered chatbot.
+        </ads-alert>
+    </div>
+</div>
+{{ end }}
