@@ -41,7 +41,7 @@ generated_summary_faq:
   - question: How do I know that the ITLB walk test initiated a walk?
     answer: >-
       Check the output after `TLBI ALLE3` clears the TLB. You should see `ITLB_WALK` and
-      `L1I_TLB_REFILL` at `3` in the example. Before the clear, the self-modifying code
+      `L1I_TLB_REFILL` at `3`. Before the clear, the self-modifying code
       reports `ITLB_WALK` at `0`.
   - question: What result should I expect from the SIMD (Neon) example?
     answer: >-

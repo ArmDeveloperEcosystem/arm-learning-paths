@@ -3,7 +3,7 @@ title: Access running containers using Supervisor, SSH, and Remote.It
 
 minutes_to_complete: 60
 
-who_is_this_for: This is an introductory topic for software developers who want to learn how to run multiple services in a container and access running containers using Supervisor, SSH, and Remote.It during the debug and test phases of a project.
+who_is_this_for: This is an introductory topic for software developers who want to run multiple services in a container and access running containers using Supervisor, SSH, and Remote.It for debugging and testing.
 
 learning_objectives:
     - Use Supervisor to run multiple services in a container.
@@ -30,30 +30,29 @@ generated_summary_faq:
   faq_source_hash: 8445e26946d3aa2b12752d60ffed0543f45f7064b1b953de44e3d034b5666571
   summary: >-
     You access a running container over SSH through Remote.It while Supervisor manages its
-    services. First, you build and run an Apache example container. You then update its
+    services. First, you'll build and run an Apache example container. You'll then update its
     `Dockerfile`, add `supervisord.conf`, register the container with Remote.It, and connect
-    through the dashboard endpoint. Finally, you deploy the container to AWS Fargate with
+    through the dashboard endpoint. Finally, you'll deploy the container to AWS Fargate with
     Copilot, configure Arm64 and the registration code, and connect again.
   faqs:
   - question: How do I know the container includes Supervisor, SSH, and Remote.It after the rebuild?
     answer: >-
       Start the rebuilt container with your Remote.It registration code. You should see the
-      Apache welcome page locally and the device in your Remote.It dashboard. Then use the
-      dashboard's **CONNECT** option and endpoint to open an SSH session.
+      Apache welcome page locally and the device in your Remote.It dashboard. Then, use the
+      **CONNECT** option and endpoint to open an SSH session.
   - question: Which files do I change to enable multiple services with Supervisor?
     answer: >-
-      Replace `Dockerfile` with the supplied example and create `supervisord.conf`. You use
+      Replace `Dockerfile` with the supplied example and create `supervisord.conf`. Use
       these files to install SSH and Remote.It and tell Supervisor which services to start.
   - question: Do I need to open port 22 or modify the AWS security group when using Fargate?
     answer: >-
-      You don't need to open port 22 or change the security group for SSH. The guide connects
-      through Remote.It without sharing the container's SSH port.
+      You don't need to open port 22 or change the security group for SSH. 
   - question: What should I check if I cannot connect over SSH through Remote.It?
     answer: >-
       Check that you supplied your Remote.It registration code and that the device appears in
       your dashboard. Select **CONNECT**, copy the **PUBLIC ENDPOINT** values, and use those
-      values in the SSH command shown in the guide.
-  - question: How do I know the Fargate task is ready to access?
+      values in the SSH command.
+  - question: How do I know that the Fargate task is ready to access?
     answer: >-
       Wait for `copilot svc deploy` to finish, then look for the new device in your Remote.It
       dashboard. You can use its endpoint to connect over SSH.

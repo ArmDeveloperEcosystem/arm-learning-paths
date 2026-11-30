@@ -47,9 +47,9 @@ generated_summary_faq:
       Hive tables for SQL analytics.
   - question: Why do I need to configure a hostname?
     answer: >-
-      Set the hostname to `spark-master` and add it to `/etc/hosts` so that Hadoop and Spark
-      can resolve the local node during service startup.
-  - question: Why does the benchmark run Spark in local mode and use Parquet?
+      You need to configure a hostname so that Hadoop and Spark
+      can resolve the local node during service startup. Set the hostname to `spark-master` and add it to `/etc/hosts`.
+  - question: Why does benchmarking involve running Spark in local mode and using Parquet?
     answer: >-
       You run the five SQL queries in local mode on Parquet data to reduce schema mismatches
       and resource contention.
