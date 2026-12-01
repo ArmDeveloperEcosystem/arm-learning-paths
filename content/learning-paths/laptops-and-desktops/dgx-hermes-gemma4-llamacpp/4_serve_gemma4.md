@@ -47,7 +47,7 @@ Each flag tunes `llama-server` for single-user autonomous agent reliability on N
 | `-fa on` | Enables CUDA Flash Attention to cut key-value (KV) memory overhead and maximize prefill and decode throughput. |
 | `--cache-type-k q8_0 --cache-type-v q8_0` | Quantizes the 64K key and value caches to 8-bit, keeping the total GPU allocation around 4 GiB. |
 
-The output is similar to:
+The server startup output is similar to:
 
 ```output
 0.00.263.907 I srv  llama_server: initializing ...

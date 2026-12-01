@@ -15,7 +15,7 @@ With `llama-server` running in your first terminal, install Nous Research Hermes
 curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
 ```
 
-When the interactive `Hermes Agent Setup Wizard` prompts you to sign in or select a cloud provider, press **Ctrl+C** to exit the wizard. You'll configure the local `llama-server` provider directly with `hermes config set`.
+When the interactive **Hermes Agent Setup Wizard** prompts you to sign in or select a cloud provider, press **Ctrl+C** to exit the wizard. You'll configure the local `llama-server` provider directly with `hermes config set`.
 
 The output is similar to:
 
@@ -82,7 +82,9 @@ The output is similar to:
 
 ## Increase the API timeout for local inference
 
-Autonomous tool-calling loops can send large prompts containing thousands of tokens of file contents and tool outputs to `llama-server`. Setting `HERMES_API_TIMEOUT=1800` (30 minutes) in `~/.hermes/.env` ensures that long multi-turn requests don't time out prematurely. This applies even if you later switch to larger models such as Gemma 4 31B, or run CPU-only fallback.
+Autonomous tool-calling loops can send large prompts containing thousands of tokens of file contents and tool outputs to `llama-server`. Setting `HERMES_API_TIMEOUT=1800` (30 minutes) in `~/.hermes/.env` ensures that long multi-turn requests don't time out prematurely.
+
+This applies even if you later switch to larger models such as Gemma 4 31B, or run CPU-only fallback.
 
 Update `~/.hermes/.env`:
 

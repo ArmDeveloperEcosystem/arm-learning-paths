@@ -1,5 +1,5 @@
 ---
-title: Validate autonomous tool-calling workflows
+title: Validate Hermes Agent code fixing on NVIDIA DGX Spark
 description: Test Nous Research Hermes Agent on NVIDIA DGX Spark with a local Python bug-fixing task powered by Gemma 4 E4B and measure completion time and GB10 memory usage.
 weight: 7
 
@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## Create a local test workspace
 
-You'll a small test directory containing a Python script with two deliberate bugs. You'll use the script to evaluate the end-to-end tool-calling loop of the Hermes Agent in a repeatable way.
+You'll create a small test directory containing a Python script with two deliberate bugs. You'll use the script to evaluate the end-to-end tool-calling loop of the Hermes Agent in a repeatable way.
 
 Create the test directory:
 
@@ -68,7 +68,7 @@ hermes chat --cli -q "Inspect the current directory, read metrics_parser.py, dia
 ```
 
 {{% notice Note %}}
-On the first turn of a new session, Hermes Agent sends an ~11K-token system prompt and tool schemas. With Blackwell GB10 GPU offloading active (`~7,460 tok/s` prefill with `q8_0` key-value (KV) cache) and cold prefill finishes in ~2–3 seconds. Subsequent tool calls reuse the `llama-server` KV cache.
+On the first turn of a new session, Hermes Agent sends an ~11K-token system prompt and tool schemas. With Blackwell GB10 GPU offloading active (`~7,460 tok/s` prefill with `q8_0` key-value (KV) cache), cold prefill finishes in ~2–3 seconds. Subsequent tool calls reuse the `llama-server` KV cache.
 {{% /notice %}}
 
 Observe how the agent runs the full tool loop:
@@ -149,7 +149,7 @@ The following table summarizes the observed run for Gemma 4 E4B on NVIDIA DGX Sp
 
 ## What you've accomplished
 
-You connected Nous Research Hermes Agent to verify end-to-end autonomous bug diagnosis, patching, and verification.
+You've connected Nous Research Hermes Agent to your local `llama-server` endpoint, used it to fix both bugs in `metrics_parser.py`, and verified the script's output.
 
 You can extend the Learning Path setup by making the following updates:
 

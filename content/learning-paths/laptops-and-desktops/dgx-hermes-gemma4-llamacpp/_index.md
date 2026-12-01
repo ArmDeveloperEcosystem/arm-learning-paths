@@ -6,7 +6,7 @@ description: Build llama.cpp with CUDA and Arm KleidiAI on NVIDIA DGX Spark, ben
 
 minutes_to_complete: 60
 
-who_is_this_for: This is an advanced topic for developers who want to run an autonomous AI agent with a local LLM on NVIDIA DGX Spark, using llama.cpp with GPU acceleration to benchmark Gemma 4 models and diagnose and fix code without cloud API dependencies.
+who_is_this_for: Developers familiar with Linux, CMake, and LLM inference who want to run a local AI agent on NVIDIA DGX Spark.
 
 learning_objectives:
     - Compile llama.cpp from source on NVIDIA DGX Spark with CUDA and Arm KleidiAI optimizations.
@@ -51,11 +51,11 @@ further_reading:
     - resource:
         title: Orchestrate a local Hermes AI agent on NVIDIA DGX Spark
         link: /learning-paths/laptops-and-desktops/dgx_persistent_agent/
-        type: Learning Path
+        type: learning-path
     - resource:
         title: Unlock quantized LLM performance on Arm-based NVIDIA DGX Spark
         link: /learning-paths/laptops-and-desktops/dgx_spark_llamacpp/
-        type: Learning Path
+        type: learning-path
 
 ### FIXED, DO NOT MODIFY
 # ================================================================================

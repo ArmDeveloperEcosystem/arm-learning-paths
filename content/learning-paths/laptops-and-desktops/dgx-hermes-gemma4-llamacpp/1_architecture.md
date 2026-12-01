@@ -9,7 +9,9 @@ layout: learningpathall
 
 ## Local autonomous agent capabilities
 
-Autonomous agents place different demands on local inference than simple chat sessions. Each user request can initiate multiple back-and-forth tool calls, such as listing directories, reading files, editing code, and running verification commands
+You'll build local Gemma 4 inference on NVIDIA DGX Spark, connect Hermes Agent to the llama.cpp server, and verify that the agent can fix and test a Python script.
+
+Autonomous agents place different demands on local inference than simple chat sessions. Each user request can initiate multiple back-and-forth tool calls, such as listing directories, reading files, editing code, and running verification commands.
 
 These tool calls might need the following resources:
 

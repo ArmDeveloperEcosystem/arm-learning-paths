@@ -1,6 +1,6 @@
 ---
 title: Build llama.cpp from source for NVIDIA DGX Spark
-description: Verify your NVIDIA DGX Spark environment and compile llama.cpp from source with CUDA 13 Arm KleidiAI optimizations.
+description: Verify your NVIDIA DGX Spark environment and compile llama.cpp from source with CUDA 13 and Arm KleidiAI optimizations.
 weight: 3
 
 ### FIXED, DO NOT MODIFY
@@ -19,7 +19,7 @@ lscpu | grep -E "Model name|CPU\(s\)|Core|Socket"
 free -h
 ```
 
-Confirm that `uname -m` prints `aarch64` and that `lscpu` lists 20 CPU cores. The 20 cores are comprised of 10 Arm Cortex-X925 performance cores and 10 Arm Cortex-A725 efficiency cores. 
+Confirm that `uname -m` prints `aarch64` and that `lscpu` lists 20 CPU cores. They comprise 10 Arm Cortex-X925 performance cores and 10 Arm Cortex-A725 efficiency cores.
 
 Inspect which logical CPU IDs map to Cortex-X925 versus Cortex-A725:
 
@@ -112,7 +112,7 @@ Inspect the CMake configuration output to confirm that all Armv9.2 CPU feature c
 Don't rely on `-DGGML_NATIVE=ON` with the Ubuntu 24.04 default GNU Compiler Collection (GCC) 13.3.0 on DGX Spark. GCC 13 predates Cortex-X925 and Cortex-A725 CPU identification. `-mcpu=native` therefore leaves `-march` empty and causes `HAVE_DOTPROD`, `HAVE_MATMUL_INT8`, `HAVE_SVE`, and `HAVE_FP16_VECTOR_ARITHMETIC` feature probes to fail. Passing `-DGGML_NATIVE=OFF` with `-DGGML_CPU_ARM_ARCH=armv9-a+dotprod+i8mm+bf16+sve+sve2+fp16` enables every Grace Armv9.2 instruction extension and Arm KleidiAI microkernel.
 {{% /notice %}}
 
-What each key CMake option controls on DGX Spark is described as follows:
+The key CMake options control the following features on DGX Spark:
 
 | Flag | Purpose |
 |---|---|

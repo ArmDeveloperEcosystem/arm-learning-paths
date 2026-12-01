@@ -68,7 +68,7 @@ Offloading all layers to the NVIDIA GB10 GPU with Flash Attention enabled (`-ngl
 
 Run `llama-bench` on Gemma 4 E4B with the following configurations:
 
-- Full GB10 GPU offload (`-ngl 99`), comparing Flash Attention disabled (`off`) and enabled (`on`
+- Full GB10 GPU offload (`-ngl 99`), comparing Flash Attention disabled (`off`) and enabled (`on`)
 - `q8_0` KV cache quantization matching the `llama-server` configuration
 
 ```bash
