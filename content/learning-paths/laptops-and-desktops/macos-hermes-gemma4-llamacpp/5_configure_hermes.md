@@ -1,6 +1,6 @@
 ---
 title: Install and configure Nous Research Hermes Agent
-description: Install Nous Research Hermes Agent on macOS, point it at your local llama-server endpoint, and configure API timeouts for long multi-step tool loops.
+description: Install Nous Research Hermes Agent on macOS, point it at your local llama-server endpoint, and configure API timeouts for multi-step local tool loops.
 weight: 6
 
 ### FIXED, DO NOT MODIFY
@@ -15,7 +15,7 @@ With `llama-server` running in your first terminal, install Nous Research Hermes
 curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
 ```
 
-When the interactive **Hermes Agent Setup Wizard** prompts you to sign in or select a cloud provider, press **Ctrl+C** to exit the wizard (or pass `-s -- --non-interactive` after `bash` to skip prompts). You'll configure the local `llama-server` provider directly with `hermes config set` in the next step.
+When the interactive **Hermes Agent Setup Wizard** prompts you to sign in or select a cloud provider, press **Ctrl+C** to exit the wizard. You'll configure the local `llama-server` provider directly with `hermes config set`.
 
 The output is similar to:
 
@@ -39,7 +39,7 @@ The output is similar to:
 ✓ Hermes Agent install complete. Run: hermes
 ```
 
-If the installer updates your shell `PATH`, reload `~/.zshrc` (`source ~/.zshrc`) or open a new terminal, then verify the `hermes` CLI is available:
+If the installer updates your shell `PATH`, reload `~/.zshrc` (`source ~/.zshrc`) or open a new terminal. Then, verify that the `hermes` CLI is available:
 
 ```bash
 hermes --version
@@ -56,7 +56,7 @@ OpenAI SDK: 2.54.0
 Up to date
 ```
 
-## Point Hermes Agent to local llama-server
+## Point Hermes Agent to the local llama-server
 
 Configure Hermes Agent to use a custom OpenAI-compatible provider pointing to your local `llama-server` instance at `http://127.0.0.1:8080/v1`:
 
@@ -86,7 +86,9 @@ The output is similar to:
 
 ## Increase the API timeout for local inference
 
-Autonomous tool-calling loops can send large prompts containing thousands of tokens of file contents and tool outputs to `llama-server`. Setting `HERMES_API_TIMEOUT=1800` (30 minutes) in `~/.hermes/.env` ensures long multi-turn requests don't time out prematurely, even when running larger contexts or falling back to CPU inference.
+Autonomous tool-calling loops can send large prompts containing thousands of tokens of file contents and tool outputs to `llama-server`. Setting `HERMES_API_TIMEOUT=1800` (30 minutes) in `~/.hermes/.env` ensures that long multi-turn requests don't time out prematurely.
+
+This applies even if you later switch to a larger model or run CPU-only fallback.
 
 Update `~/.hermes/.env` using macOS BSD `sed`:
 
@@ -111,16 +113,16 @@ HERMES_API_TIMEOUT=1800
 
 ## Start an interactive session
 
-After configuring `model.provider`, `model.base_url`, and `model.default`, you can launch Hermes Agent interactively with no arguments in any workspace directory:
+After configuring `model.provider`, `model.base_url`, and `model.default`, launch Hermes Agent interactively with no arguments in any workspace directory:
 
 ```bash
 hermes
 ```
 
-Hermes opens its interactive terminal user interface (UI) connected directly to your local `llama-server` at `http://127.0.0.1:8080/v1`. For a classic line-based interface, use `hermes chat --cli` instead.
+Hermes opens its interactive terminal UI that's connected directly to your local `llama-server` at `http://127.0.0.1:8080/v1`. For a classic line-based interface, use `hermes chat --cli` instead. Type `/exit` or press **Ctrl+C** when you're finished.
 
 ## What you've accomplished and what's next
 
-You've installed Nous Research Hermes Agent on macOS, connected it to your local `llama-server` endpoint, and configured `HERMES_API_TIMEOUT` for multi-step local inference.
+You've installed Nous Research Hermes Agent on macOS and connected it to your local `llama-server` endpoint. You've configured `HERMES_API_TIMEOUT` for multi-step local inference.
 
 Next, you'll test autonomous multi-step tool calling on a local code-fixing task with Gemma 4 E4B.

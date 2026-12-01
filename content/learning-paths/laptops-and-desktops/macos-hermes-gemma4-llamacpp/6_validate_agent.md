@@ -1,5 +1,5 @@
 ---
-title: Validate autonomous tool-calling workflows
+title: Validate Hermes Agent code fixing on macOS
 description: Test Nous Research Hermes Agent on macOS with a local Python bug-fixing task powered by Gemma 4 E4B and measure completion time and unified memory usage.
 weight: 7
 
@@ -9,7 +9,9 @@ layout: learningpathall
 
 ## Create a local test workspace
 
-Create a small test directory containing a Python script with two deliberate bugs so you can evaluate Hermes Agent's end-to-end tool-calling loop in a repeatable way:
+You'll create a small test directory containing a Python script with two deliberate bugs. You'll use the script to evaluate the end-to-end tool-calling loop of the Hermes Agent in a repeatable way.
+
+Create the test directory:
 
 ```bash
 mkdir -p ~/hermes-test-workspace
@@ -35,7 +37,7 @@ if __name__ == "__main__":
 EOF
 ```
 
-Running it directly reveals the `KeyError: 'latency'` failure, alongside the division by `len(records) - 1` that skews averages and fails on single-item lists:
+Running the script reveals the `KeyError: 'latency'` failure, alongside the division by `len(records) - 1` that skews averages and fails on single-item lists:
 
 ```bash
 python3 metrics_parser.py
@@ -58,22 +60,22 @@ KeyError: 'latency'
 
 ## Run the multi-step agent prompt
 
-Run Hermes Agent inside `~/hermes-test-workspace` with Gemma 4 E4B active on `llama-server` (you can run interactively with `hermes` or pass the prompt directly with `hermes chat --cli`):
+Run Hermes Agent inside `~/hermes-test-workspace` with Gemma 4 E4B active on `llama-server`. You can run interactively with `hermes` or pass the prompt directly with `hermes chat --cli`:
 
 ```bash
 hermes chat --cli -q "Inspect the current directory, read metrics_parser.py, diagnose any bugs, fix metrics_parser.py, and run python3 metrics_parser.py to verify the output." --oneshot
 ```
 
 {{% notice Note %}}
-On the first turn of a new session, Hermes Agent sends an ~11K-token system prompt and tool schemas. With Metal GPU offloading active on Apple M4 Pro, cold prefill finishes in only a few seconds, and subsequent tool calls reuse the `llama-server` KV cache.
+On the first turn of a new session, Hermes Agent sends an ~11K-token system prompt and tool schemas. With Metal GPU offloading active on Apple M4 Pro, cold prefill finishes in a few seconds. Subsequent tool calls reuse the `llama-server` KV cache.
 {{% /notice %}}
 
 Observe how the agent runs the full tool loop:
 
-1. Lists the workspace files and reads `metrics_parser.py`
-2. Diagnoses both the `r["latency"]` key mismatch and the `len(records) - 1` divisor bug
-3. Patches both lines in `metrics_parser.py`
-4. Runs `python3 metrics_parser.py` and confirms `Average latency: 30.00 ms`
+1. Lists the workspace files and reads `metrics_parser.py`.
+2. Diagnoses both the `r["latency"]` key mismatch and the `len(records) - 1` divisor bug.
+3. Patches both lines in `metrics_parser.py`.
+4. Runs `python3 metrics_parser.py` and confirms `Average latency: 30.00 ms`.
 
 The output is similar to:
 
@@ -142,23 +144,23 @@ llama-server [65968]: 64-bit    Footprint: 955 MB (16384 bytes per page)
 
 With Gemma 4 E4B, the 64K context window, and `q8_0` KV cache active, `llama-server` uses about 955 MB of dirty physical footprint plus ~2.8–4.3 GB of clean memory-mapped weights. This fits comfortably on Apple silicon Macs with 16 GB or more of unified memory.
 
-## Summary of observed agentic performance
+## Observed agentic performance
 
-The following table summarizes the observed run for Gemma 4 E4B on an Apple M4 Pro (24 GB unified memory, Metal GPU offload):
+The following table summarizes the observed run for Gemma 4 E4B on an Apple M4 Pro with 24 GB unified memory and Metal GPU offload:
 
 | Metric | Gemma 4 E4B (`Q4_0`, Metal) |
 |---|---|
 | Tool-call format reliability | Clean tool calls (`terminal`, `read_file`, `patch`) |
-| Diagnosis and fix accuracy | Identified and patched both bugs before verification |
+| Diagnosis and fix accuracy | Identified and patched both bugs cleanly before verification |
 | Total wall-clock completion time | 47s (cold ~11K-token prefill + 10 tool calls across 12 messages) |
 | `llama-server` memory (RSS and dirty footprint) | ~3.62 GiB RSS (`955 MB` dirty footprint + `2.8 GB` mapped file) |
 
-## What you've accomplished and what's next
+## What you've accomplished
 
-You compiled llama.cpp from source with Metal GPU offloading, Apple Accelerate, and Arm KleidiAI, downloaded Gemma 4 E4B from Hugging Face, served it with a 64K context window and `q8_0` KV cache, and connected Nous Research Hermes Agent to verify end-to-end autonomous bug diagnosis, patching, and verification.
+You've connected Nous Research Hermes Agent to your local `llama-server` endpoint and used it to fix both bugs in `metrics_parser.py`. You've verified the output of the script.
 
-From here, you can extend this setup by:
+You can extend the Learning Path setup by making the following updates:
 
-- Running `llama-server` as a `launchd` service: Create a user LaunchAgent plist in `~/Library/LaunchAgents/` so your local Metal inference server starts automatically at login.
-- Connecting local MCP servers to Hermes Agent: Extend Hermes Agent's capabilities by attaching Model Context Protocol (MCP) servers for local Git repositories, databases, or documentation search.
-- Experimenting with larger models or speculative decoding: Test larger quantized models on 24 GB–64 GB Macs, or evaluate llama.cpp speculative decoding with draft models to push decode speed even higher.
+- Run `llama-server` as a `launchd` service: Create a user LaunchAgent plist in `~/Library/LaunchAgents/` so your local Metal inference server starts automatically at login.
+- Connect local MCP servers to Hermes Agent: Extend Hermes Agent capabilities by attaching Model Context Protocol (MCP) servers for local Git repositories, databases, or documentation search.
+- Experiment with larger models or speculative decoding: Test larger quantized models on 24 GB–64 GB Macs, or evaluate llama.cpp speculative decoding with draft models to push decode speed even higher.

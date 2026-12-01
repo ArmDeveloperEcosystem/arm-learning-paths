@@ -11,7 +11,7 @@ layout: learningpathall
 
 Before compiling llama.cpp, confirm your macOS version, CPU architecture, performance-core count, and unified memory capacity.
 
-Check the architecture, macOS release, chip model, core topology, and memory size:
+Check the architecture, macOS release, chip model, core topology, and available memory:
 
 ```bash
 uname -m
@@ -20,7 +20,9 @@ sysctl -n machdep.cpu.brand_string
 sysctl hw.perflevel0.physicalcpu hw.perflevel1.physicalcpu hw.physicalcpu hw.memsize
 ```
 
-Confirm that `uname -m` prints `arm64`, note `hw.perflevel0.physicalcpu` (your performance-core count, such as `8` on an Apple M4 Pro), and check that `hw.memsize` is at least 16 GB (`17179869184` bytes or higher). You can also check whether your Apple silicon Mac (such as an M4 or M5 Mac) exposes Arm Scalable Matrix Extension (SME) and SME2 features:
+Confirm that `uname -m` prints `arm64`. Note the value of `hw.perflevel0.physicalcpu`, which gives your performance-core count (for example, `8` on an Apple M4 Pro). Check that `hw.memsize` is at least 16 GB (`17179869184` bytes or higher).
+
+You can also check whether your Mac exposes Arm Scalable Matrix Extension (SME) and SME2 features:
 
 ```bash
 sysctl -a 2>/dev/null | grep -E "hw.optional.arm.FEAT_SME|hw.optional.arm.FEAT_I8MM|hw.optional.arm.FEAT_DotProd"
@@ -46,10 +48,10 @@ cmake --version
 git --version
 ```
 
-If any tool is missing, install Xcode Command Line Tools with `xcode-select --install`. Install CMake and Git with Homebrew using `brew install cmake git`, or download CMake directly from the [CMake download page](https://cmake.org/download/).
+If any tool is missing, install Xcode Command Line Tools with `xcode-select --install`. Install CMake and Git with Homebrew using `brew install cmake git`. You can also download CMake from the [CMake download page](https://cmake.org/download/).
 
 {{% notice Note %}}
-You can install a prebuilt package with `brew install llama.cpp`, which includes Metal support. However, compiling from the latest upstream repository includes newer Metal GPU optimizations, while enabling Arm KleidiAI (`-DGGML_CPU_KLEIDIAI=ON`) delivers much faster CPU-side prefill with SME on M4 and M5 Macs.
+You can install a prebuilt package with `brew install llama.cpp`, which includes Metal support. Building from source lets you enable Arm KleidiAI (`-DGGML_CPU_KLEIDIAI=ON`) for CPU-side prefill with SME on M4 and M5 Macs.
 {{% /notice %}}
 
 ## Clone and build llama.cpp
@@ -62,7 +64,7 @@ git clone https://github.com/ggml-org/llama.cpp.git
 cd llama.cpp
 ```
 
-Configure the CMake build for optimal Apple silicon performance. Enable Metal GPU offloading (`-DGGML_METAL=ON`), embed compiled Metal shaders directly into the binaries (`-DGGML_METAL_EMBED_LIBRARY=ON`), link Apple's Accelerate framework (`-DGGML_ACCELERATE=ON`), and enable Arm KleidiAI microkernels (`-DGGML_CPU_KLEIDIAI=ON`). On macOS `arm64`, CMake automatically detects supported Arm extensions including dot-product, `i8mm`, and SME when available:
+Configure CMake to build the Metal GPU backend and an optimized Arm KleidiAI CPU backend in one binary set:
 
 ```bash
 cmake -B build \
@@ -73,7 +75,16 @@ cmake -B build \
   -DGGML_CPU_KLEIDIAI=ON
 ```
 
-Inspect the CMake configuration lines to confirm that `HAVE_SME - Success`, `Using KleidiAI optimized kernels if applicable`, `Accelerate framework found`, and `Metal framework found` appear.
+Inspect the CMake configuration output to confirm that `HAVE_SME - Success` and `Using KleidiAI optimized kernels if applicable` appear. Check for `Accelerate framework found` and `Metal framework found` as well. On macOS `arm64`, CMake detects supported Arm extensions, including dot-product, `i8mm`, and SME when available.
+
+The key CMake options control the following features on Apple silicon:
+
+| Flag | Purpose |
+|---|---|
+| `-DGGML_METAL=ON` | Enables the Metal backend for GPU offloading. |
+| `-DGGML_METAL_EMBED_LIBRARY=ON` | Embeds the compiled Metal shaders in the binaries. |
+| `-DGGML_ACCELERATE=ON` | Links Apple's Accelerate framework for CPU operations. |
+| `-DGGML_CPU_KLEIDIAI=ON` | Enables Arm KleidiAI microkernels for CPU inference. |
 
 Compile llama.cpp across all available cores:
 
@@ -112,6 +123,6 @@ Confirm that `MTL0` lists your Apple silicon GPU and `BLAS: Accelerate` appears 
 
 ## What you've accomplished and what's next
 
-You've verified your Apple silicon macOS environment, enabled Metal, and Arm KleidiAI in CMake, and compiled llama.cpp from source.
+You've verified your Apple silicon macOS environment, enabled Metal and Arm KleidiAI in CMake, and compiled llama.cpp from source.
 
-Next, you'll download the Gemma 4 E4B GGUF model from Hugging Face and benchmark Metal GPU performance against CPU-only runs.
+Next, you'll download Gemma 4 E4B from Hugging Face. You'll benchmark Metal GPU versus CPU performance.

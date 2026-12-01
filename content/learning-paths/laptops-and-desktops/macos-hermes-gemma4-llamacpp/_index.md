@@ -1,20 +1,16 @@
 ---
-title: Run Hermes Agent with local Gemma 4 and llama.cpp on macOS
-
-draft: true
-cascade:
-    draft: true
+title: Run Hermes Agent with Gemma 4 and llama.cpp on macOS
 
 description: Build llama.cpp with Metal and Arm KleidiAI support on macOS, serve Gemma 4 E4B locally, and connect Hermes Agent to diagnose and fix code without cloud services.
 
 minutes_to_complete: 45
 
-who_is_this_for: This is an advanced topic for developers who want to run an autonomous AI agent locally on Apple silicon Macs, using llama.cpp with Metal acceleration and Gemma 4 E4B to diagnose and fix code without remote cloud dependencies.
+who_is_this_for: Developers familiar with macOS, CMake, and LLM inference who want to run a local AI agent on Apple silicon.
 
 learning_objectives:
     - Compile llama.cpp from source on macOS with Metal GPU and Arm KleidiAI optimizations.
     - Download Gemma 4 E4B from Hugging Face and benchmark Metal GPU versus CPU performance on Apple silicon.
-    - Serve Gemma 4 E4B with a 64K context window and quantized Key-Value (KV) cache using llama-server.
+    - Serve Gemma 4 E4B with a 64K context window and quantized key-value (KV) cache using llama-server.
     - Configure Nous Research Hermes Agent to use a local OpenAI-compatible endpoint and validate autonomous code-fixing workflows.
 
 prerequisites:
@@ -25,7 +21,7 @@ prerequisites:
 
 author: Jason Andrews
 
-generate_summary_faq: false
+generate_summary_faq: true
 rerun_summary: false
 rerun_faqs: false
 

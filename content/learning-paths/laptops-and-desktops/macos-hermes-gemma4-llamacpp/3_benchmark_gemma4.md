@@ -9,7 +9,9 @@ layout: learningpathall
 
 ## Download the Gemma 4 E4B GGUF model
 
-From inside your `~/hermes-gemma4/llama.cpp` directory, create a `./models` directory if needed and set up a Python virtual environment for the Hugging Face Command-Line Interface (CLI):
+You'll benchmark Gemma 4 E4B on your Apple silicon Mac. After benchmarking, you'll serve the model with Hermes Agent.
+
+From inside your `~/hermes-gemma4/llama.cpp` directory, create a `./models` directory. Set up a Python virtual environment for the Hugging Face CLI:
 
 ```bash
 mkdir -p models
@@ -18,7 +20,7 @@ source .venv/bin/activate
 pip install -U huggingface_hub
 ```
 
-Download Gemma 4 E4B (`Q4_0` quantization, ~4.3 GB), which provides fast prompt prefill, low memory usage, and reliable tool calling for local code-fixing tasks:
+Download the `Q4_0` quantized GGUF weights for Gemma 4 E4B from `ggml-org` (~4.3 GB):
 
 ```bash
 hf download ggml-org/gemma-4-E4B-it-GGUF \
@@ -26,7 +28,7 @@ hf download ggml-org/gemma-4-E4B-it-GGUF \
   --local-dir ./models
 ```
 
-Verify the downloaded `.gguf` file is present in `./models/`:
+Verify that the `.gguf` file is present in `./models/`:
 
 ```bash
 ls -lh ./models/gemma-4-E4B-it-Q4_0.gguf
@@ -42,7 +44,7 @@ The output is similar to:
 
 Offloading all model layers to the Apple silicon Metal GPU with Flash Attention enabled (`-ngl 99 -fa 1`) delivers 2.20x (+120%) faster prompt processing and 1.50x (+50%) faster token generation than the fastest CPU-only run (`-ngl 0`) on an Apple M4 Pro. 
 
-Compared to a prebuilt Homebrew version of llama.cpp installation run with identical flags, the source build improves Metal prompt processing by +18.7% and token generation by +17.7%. 
+Compared to a prebuilt Homebrew version of llama.cpp run with identical flags, the source build improves Metal prompt processing by 18.7% and token generation by 17.7%.
 
 On CPU-only runs (`-ngl 0` at 8 threads), Arm KleidiAI with SME lifts prompt processing by 2.51x (+151%) over the Homebrew package.
 
@@ -121,7 +123,7 @@ The output is similar to:
 
 At runtime, `ggml_kleidiai_select_kernels` checks `ggml_cpu_has_sme()` to select SME kernels on M4 and M5 Macs and falls back automatically to Arm Neon, dot-product, and `i8mm` paths on M1–M3 Macs.
 
-### Interpreting Metal, SME, and thread scaling results
+### Interpret Metal, SME, and thread scaling results
 
 Prompt processing (`pp512`, also called prefill) measures how fast the model processes a 512-token input prompt in parallel. Because prefill is compute-bound, Metal GPU processing reaches over 1,078 tok/s—more than double the 489.62 tok/s peak on the 8 performance CPU cores. Fast prefill directly accelerates Hermes Agent because its first turn sends an ~11K-token system prompt and tool schema.
 
@@ -134,6 +136,6 @@ Two Apple silicon behaviors stand out in the CPU-only (`-ngl 0`) sweep:
 
 ## What you've accomplished and what's next
 
-You've downloaded Gemma 4 E4B from Hugging Face and benchmarked Metal GPU and CPU performance with `llama-bench`, confirming that full Metal offload with Flash Attention and performance-core threading yields peak speed.
+You've downloaded Gemma 4 E4B from Hugging Face. You've benchmarked Metal GPU versus CPU performance with `llama-bench` and compared prompt processing and token generation across thread counts.
 
-Next, you'll launch `llama-server` with a 64K context window and verify its OpenAI-compatible API endpoint.
+Next, you'll serve Gemma 4 E4B on the Metal GPU with a 64K context window. You'll verify its OpenAI-compatible API endpoint for Hermes Agent.
