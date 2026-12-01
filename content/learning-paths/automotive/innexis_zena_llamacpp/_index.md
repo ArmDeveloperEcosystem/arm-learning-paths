@@ -1,10 +1,5 @@
 ---
 title: Run local LLM inference with llama.cpp on Arm Zena CSS
-
-draft: true
-cascade:
-    draft: true
-    
     
 description: Build llama.cpp in a Zena CSS Linux guest, verify a text model, and run two recorded CPU inference requests.
 
