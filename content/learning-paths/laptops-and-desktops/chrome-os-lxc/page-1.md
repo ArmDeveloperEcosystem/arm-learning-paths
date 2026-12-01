@@ -7,7 +7,7 @@ layout: "learningpathall"
 
 ## Understand Baguette and Distrobox on ChromeOS
 
-The Lenovo Chromebook Plus 14 uses the Arm-based MediaTek Kompanio Ultra processor. It gives you an energy-efficient platform for Arm Linux development, containerized workflows, and everyday coding on the go.
+The Lenovo Chromebook Plus 14 uses the Arm-based [MediaTek Kompanio Ultra processor](https://www.mediatek.com/kompanio-ultra). It gives you an energy-efficient platform for Arm Linux development, containerized workflows, and everyday coding on the go.
 
 Starting with ChromeOS version 147, containerless Linux (known as Baguette) became the default for all newly created Linux environments. Baguette replaces the legacy virtual machine (VM) and LXD daemon architecture with a direct Debian 13 VM.
 

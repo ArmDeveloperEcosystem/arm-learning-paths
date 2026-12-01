@@ -34,12 +34,12 @@ distrobox rm u26
 ```
 
 {{% notice Note %}}
-Removing a Distrobox container deletes the container root filesystem and installed packages, while leaving your personal files in `~/` intact on the Baguette host.
+Removing a Distrobox container deletes the container root filesystem and installed packages, while leaving your personal files in your home directory intact on the Baguette host.
 {{% /notice %}}
 
 ## Configure Podman registries and search tags
 
-Optionally, configure default search registries so `podman search` works without specifying full registry hostnames. Create `~/.config/containers/registries.conf` on the Debian host:
+Optionally, configure default search registries so `podman search` works without specifying full registry hostnames. Create `$HOME/.config/containers/registries.conf` on the Debian host:
 
 ```bash
 mkdir -p ~/.config/containers

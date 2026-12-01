@@ -55,4 +55,4 @@ distrobox-export --app terminator --delete
 
 ## What you've accomplished
 
-You launched a Linux GUI application from Ubuntu using automatic Wayland and X11 forwarding and exported it to the ChromeOS app launcher with `distrobox-export`. Next, you'll learn how to manage Distrobox containers, configure Podman registries, and clean up container images.
+You launched a Linux GUI application from Ubuntu using automatic display forwarding and exported it to the ChromeOS app launcher with `distrobox-export`. Next, you'll learn how to manage Distrobox containers, configure Podman registries, and clean up container images.
