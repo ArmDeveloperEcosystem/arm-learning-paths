@@ -1,141 +1,191 @@
 ---
-title: "Create an Ubuntu 24.04 container on ChromeOS"
+title: "Create an Ubuntu 26.04 container on ChromeOS"
+description: "Verify or migrate to ChromeOS Baguette, install Podman and Distrobox, and launch an Ubuntu 26.04 container on an Arm Chromebook."
 weight: 2
 layout: "learningpathall"
 ---
 
-## Overview
+## Understand Baguette and Distrobox on ChromeOS
 
-The [Lenovo Chromebook Plus 14](https://www.bestbuy.com/site/lenovo-chromebook-plus-14-oled-2k-touchscreen-laptop-mediatek-kompanio-ultra-16gb-memory-256gb-ufs-seashell/6630493.p?skuId=6630493&intl=nosplash) is powered by the Arm-based MediaTek Kompanio Ultra processor. It provides a powerful and energy-efficient platform for Linux development, with strong compatibility for containerized environments and ChromeOS Linux (Crostini). This makes it an excellent choice for coding, testing, and running modern development workflows on the go.
+The Lenovo Chromebook Plus 14 uses the Arm-based MediaTek Kompanio Ultra processor. It gives you an energy-efficient platform for Arm Linux development, containerized workflows, and everyday coding on the go.
 
-This Learning Path walks you through setting up an Ubuntu 24.04 container on your Arm-based Chromebook using ChromeOS's built-in Linux development environment. You'll learn how to create and manage containers, install essential development tools, and integrate your Ubuntu environment with ChromeOS features like file sharing and GUI application support. By the end, you'll have a flexible and powerful Arm Linux development environment.
+Starting with ChromeOS version 147, containerless Linux (known as Baguette) became the default for all newly created Linux environments. Baguette replaces the legacy virtual machine (VM) and LXD daemon architecture with a direct Debian 13 VM.
 
-## Access the ChromeOS terminal
+Because Baguette removes the LXD daemon, multi-container management using Crostini through `vsh termina` and `lxc launch` is deprecated.
 
-The first step to creating an Ubuntu container on ChromeOS is to open the ChromeOS shell.
+In return, you gain:
 
-Open the Chrome browser and press **Ctrl + Alt + T** to open crosh, the ChromeOS shell.
+- Direct cgroups support
+- Kernel-based Virtual Machine (KVM) virtualization access
+- Faster disk I/O
+- Roughly 700 MB lower idle RAM usage
 
-![ChromeOS shell #center](_images/chromeos-shell.png "ChromeOS shell")
+Rootless Podman paired with Distrobox is now the standard way to run Ubuntu and other Linux distributions on ChromeOS.
 
-Run the command below to start the Termina shell:
+You'll verify that your Chromebook uses Baguette, install Podman and Distrobox on the Debian 13 host, and launch an Ubuntu 26.04 Long-Term Support (LTS) container ready for Arm development.
 
-```console
-vsh termina
-```
+## Check your ChromeOS Linux environment
 
-You are now in the Termina environment where you can manage containers.
+Open the ChromeOS Terminal app from the app launcher to start a shell in your Linux environment.
 
-The `lxc` command is used to manage containers on ChromeOS. 
-
-List the running containers:
-
-```console
-lxc list
-```
-
-If you have the default Debian container running, the output looks like:
-
-```output
-+---------+---------+-----------------------+------+-----------+-----------+
-|  NAME   |  STATE  |         IPV4          | IPV6 |   TYPE    | SNAPSHOTS |
-+---------+---------+-----------------------+------+-----------+-----------+
-| penguin | RUNNING | 100.115.92.204 (eth0) |      | CONTAINER | 0         |
-+---------+---------+-----------------------+------+-----------+-----------+
-```
-
-The name of the Debian container is `penguin`. When you enable the Linux subsystem on ChromeOS, the Debian container is created automatically, but you can create additional containers with different Linux distributions and different names.
-
-## Create an Ubuntu 24.04 container
-
-This command creates and starts a new Ubuntu 24.04 container named `u1`:
+Run this command to check your Linux distribution codename and virtualization type:
 
 ```bash
-lxc launch ubuntu:24.04 u1
+cat /etc/os-release | grep VERSION_CODENAME
 ```
 
-Expected output:
+Interpret the output to see which type your Linux environment uses:
+
+- `VERSION_CODENAME=trixie` means you're running Baguette (containerless Debian 13 VM). Skip ahead to installing Podman and Distrobox.
+- `VERSION_CODENAME=bookworm` means you're running a legacy Crostini LXD container. Follow the migration steps next before continuing.
+
+## Migrate from legacy Crostini to Baguette
+
+ChromeOS system updates don't automatically convert Linux environments created before version 147 to Baguette. If the check showed `bookworm`, migrate to Baguette with three steps:
+
+1. Back up your Linux files by copying them to **My files** or **Downloads** in the ChromeOS Files app, or open **Settings > About ChromeOS > Developers > Linux development environment > Backup & restore** to export a backup archive.
+2. Delete the legacy Linux environment under **Settings > About ChromeOS > Developers > Linux development environment > Remove**.
+3. Re-enable the Linux development environment under **Settings > About ChromeOS > Developers > Linux development environment**. On ChromeOS version 147 and later, the **Set up** button provisions a fresh Debian 13 Baguette VM automatically.
+
+After the new environment finishes setting up, open the Terminal app. You'll see a message about the new Linux environment. It mentions ChromeOS version 143 because Baguette first shipped for new environments then. Version 147 made it the default:
 
 ```output
-Creating u1
-Starting u1 
+NOTICE:
+    To simplify system architecture and maintenance, Crostini has switched
+    by default to a containerless design for new environments starting in
+    ChromeOS version 143 and newer.
+
+    If you experience unexpected issues with the new design, please report
+    them using the instructions available at
+    https://www.chromium.org/chromium-os/developer-library/guides/bugs/platform-public-tracker/.
+
+    If you would like to revert to the previous system architecture, you may
+    visit chrome://flags#containerless-crostini in your Chrome browser and set
+    the flag to "Disabled", then restart your device, and un- and reinstall
+    Crostini.
 ```
 
-Check the status of the new container and confirm the status is `RUNNING`:
+Re-run the `cat /etc/os-release` command and confirm `VERSION_CODENAME=trixie`.
+
+## Install Podman and Distrobox
+
+On the Debian 13 Baguette host, update package lists and install Podman and `curl`:
 
 ```bash
-lxc list
+sudo apt update && sudo apt install -y podman curl
 ```
 
-Now there are two containers running:
+Install Distrobox using the official install script:
+
+```bash
+curl -s https://raw.githubusercontent.com/89luca89/distrobox/main/install | sudo sh
+```
+
+Confirm that both Podman and Distrobox are available on your host.
+
+Print the Podman version:
+
+```bash
+podman --version
+```
+
+The output is similar to:
 
 ```output
-+---------+---------+-----------------------+------+-----------+-----------+
-|  NAME   |  STATE  |         IPV4          | IPV6 |   TYPE    | SNAPSHOTS |
-+---------+---------+-----------------------+------+-----------+-----------+
-| penguin | RUNNING | 100.115.92.204 (eth0) |      | CONTAINER | 0         |
-+---------+---------+-----------------------+------+-----------+-----------+
-| u1      | RUNNING | 100.115.92.206 (eth0) |      | CONTAINER | 0         |
-+---------+---------+-----------------------+------+-----------+-----------+
+podman version 5.4.2
 ```
 
-Open a shell in the Ubuntu container:
+Print the Distrobox version:
 
 ```bash
-lxc exec u1 -- bash
+distrobox version
+```
+
+The output is similar to:
+
+```output
+distrobox: 1.8.2.5
+```
+
+## Create and enter an Ubuntu 26.04 container
+
+Create a new rootless Ubuntu 26.04 LTS container named `u26`:
+
+```bash
+distrobox create --yes --name u26 --image docker.io/library/ubuntu:26.04
+```
+
+{{% notice Note %}}
+You can substitute another Ubuntu release tag, such as `docker.io/library/ubuntu:24.04`, if you want a different version.
+{{% /notice %}}
+
+Enter the Ubuntu container. On first entry, Distrobox installs its integration packages inside the container and mirrors your host user account:
+
+```bash
+distrobox enter u26
+```
+
+Verify that you're running Ubuntu 26.04 on Arm (`aarch64`):
+
+```bash
+cat /etc/os-release | grep PRETTY_NAME && uname -m
+```
+
+The expected output is:
+
+```output
+PRETTY_NAME="Ubuntu 26.04 LTS"
+aarch64
 ```
 
 ## Set up Ubuntu for development
 
-Once inside the Ubuntu container, perform initial setup tasks. 
+Distrobox automatically mirrors your Debian host username, home directory (`~/`), and `sudo` access inside the Ubuntu container, so you don't need to create a separate non-root user.
 
-Update package lists and upgrade installed packages:
+Update the Ubuntu package index and upgrade installed packages:
 
 ```bash
-apt update && apt upgrade -y
+sudo apt update && sudo apt upgrade -y
 ```
 
-Install essential packages for development and system management. 
+Install starter development and networking tools:
+
+```bash
+sudo apt install -y gcc net-tools
+```
 
 {{% notice Note %}}
-You can select your favorite software packages, these are examples.
+These packages are examples. Install any compilers, runtimes, or utilities your development workflow needs.
 {{% /notice %}}
 
+### Customize the container shell prompt
+
+Distrobox shares both your host hostname (default is penguin) and your `~/.bashrc` file with Ubuntu. As a result, the default shell prompt (`user@penguin:~$`) looks identical on the Debian host and inside the Ubuntu container.
+
+Inside any Distrobox container, Distrobox sets the `CONTAINER_ID` environment variable to the container name (`u26`). You can use `CONTAINER_ID` to show a `user@u26` prompt in Ubuntu while keeping `user@penguin` on Debian.
+
+From inside your Ubuntu shell, append a prompt check to `~/.bashrc`:
 
 ```bash
-apt install -y net-tools gcc
+cat << 'EOF' >> ~/.bashrc
+
+# Show the Distrobox container name in the prompt
+if [ -n "$CONTAINER_ID" ]; then
+    PS1="${PS1//\\h/$CONTAINER_ID}"
+fi
+EOF
 ```
 
-Creating a non-root user is a crucial security best practice and ensures that applications don't have unnecessary administrative privileges. The username `ubuntu` is already available, but you can create another user.
+When `CONTAINER_ID` is set, this check replaces the `\h` hostname placeholder in `PS1` with the container name while keeping your existing prompt colors and terminal title. On the Debian host, `CONTAINER_ID` isn't set, so your prompt remains unchanged.
 
-{{% notice Note %}}
-The following commands use `user1` as the username. Replace it with your own choice in subsequent steps.
-{{% /notice %}}
-
-Create a new user account (skip if you want to use the `ubuntu` user):
+Reload `~/.bashrc` to apply the change in your current session:
 
 ```bash
-adduser user1
+source ~/.bashrc
 ```
 
-Add the new user to the sudo group to grant administrative privileges. Skip if you want to use the `ubuntu` user.
+Your prompt updates to `user@u26:~$`, where `user` is your ChromeOS Linux username. When you run `exit` to return to the Debian 13 Baguette host, your prompt shows `user@penguin:~$` again. Because this snippet uses `CONTAINER_ID`, it works automatically for any other Distrobox containers you create later.
 
-```bash
-usermod -aG sudo user1
-```
+## What you've accomplished
 
-Switch to your new user account to continue the setup.
-
-```bash
-su - user1
-```
-
-If you didn’t create a new user, switch to the default `ubuntu` user:
-
-```bash
-su - ubuntu
-```
-
-## Next steps
-
-Continue to learn how to integrate the new Ubuntu container with ChromeOS features like file sharing.
+You verified that your Chromebook runs the Debian 13 Baguette VM, installed rootless Podman and Distrobox, and launched an `aarch64` Ubuntu 26.04 development container. Next, you'll configure ChromeOS and Google Drive folder sharing and verify two-way file access from Ubuntu.

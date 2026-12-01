@@ -1,181 +1,117 @@
 ---
-title: Manage Linux containers with additional commands
+title: "Manage containers, registries, and images"
+description: "Manage Ubuntu and multi-distro container lifecycles, configure Podman registries, search image tags, and clean up images on ChromeOS."
 weight: 5
 layout: "learningpathall"
 ---
 
-## Manage containers from the Termina shell
+## Manage Distrobox containers
 
-Now that you know the basics, here are some useful commands for managing your container from the Termina shell.
+Run container lifecycle commands from your Debian 13 Baguette host terminal. If you're still inside the Ubuntu container, leave it first with `exit`.
 
-Start a stopped container:
+List all Distrobox containers along with their status and base image:
 
 ```bash
-lxc start u1
+distrobox list
+```
+
+Enter an existing container:
+
+```bash
+distrobox enter u26
 ```
 
 Stop a running container:
 
 ```bash
-lxc stop u1
+distrobox stop u26
 ```
 
-Enter the container shell:
+Remove a container when you no longer need it:
 
 ```bash
-lxc exec u1 -- bash
+distrobox rm u26
 ```
 
-List all available containers and their status:
+{{% notice Note %}}
+Removing a Distrobox container deletes the container root filesystem and installed packages, while leaving your personal files in `~/` intact on the Baguette host.
+{{% /notice %}}
+
+## Configure Podman registries and search tags
+
+Optionally, configure default search registries so `podman search` works without specifying full registry hostnames. Create `~/.config/containers/registries.conf` on the Debian host:
 
 ```bash
-lxc list
+mkdir -p ~/.config/containers
+cat << 'EOF' > ~/.config/containers/registries.conf
+unqualified-search-registries = ["docker.io", "quay.io"]
+EOF
 ```
 
-Delete a container (permanent action):
+List available Ubuntu image tags from Docker Hub. Pass `--limit 500` so newer release tags aren't truncated by default search limits:
 
 ```bash
-lxc delete u1
+podman search --list-tags --limit 500 docker.io/library/ubuntu
 ```
 
-Print additional container information:
+You can also create containers for other Arm-compatible Linux distributions alongside Ubuntu. For example, create and enter an Alpine Linux container:
 
 ```bash
-lxc info u1
+distrobox create --yes --name alpine --image docker.io/library/alpine:latest
+distrobox enter alpine
 ```
 
-Example output:
-
-```output
-Name: u1
-Status: RUNNING
-Type: container
-Architecture: aarch64
-PID: 24141
-Created: 2025/08/07 04:46 EDT
-Last Used: 2025/08/07 04:46 EDT
-
-Resources:
-  Processes: 120
-  CPU usage:
-    CPU usage (in seconds): 384
-  Memory usage:
-    Memory (current): 1.58GiB
-    Memory (peak): 4.86GiB
-  Network usage:
-    eth0:
-      Type: broadcast
-      State: UP
-      Host interface: veth7df9a2e6
-      MAC address: 00:16:3e:18:59:08
-      MTU: 1500
-      Bytes received: 1.28GB
-      Bytes sent: 6.11MB
-      Packets received: 308930
-      Packets sent: 83115
-      IP addresses:
-        inet:  100.115.92.202/28 (global)
-        inet6: fe80::216:3eff:fe18:5908/64 (link)
-```
-
-Add the Google Debian container to your list of containers you can install:
+Return to the Debian host by leaving the Alpine container:
 
 ```bash
-lxc remote add google https://storage.googleapis.com/cros-containers --protocol=simplestreams
+exit
 ```
 
-List the remote containers:
+Create and enter a Fedora container using the official Fedora Toolbx image:
 
 ```bash
-lxc remote list
+distrobox create --yes --name fedora --image registry.fedoraproject.org/fedora-toolbox:latest
+distrobox enter fedora
 ```
 
-Example output:
-
-```output
-+-----------------+------------------------------------------------+---------------+-------------+--------+--------+--------+
-|      NAME       |                      URL                       |   PROTOCOL    |  AUTH TYPE  | PUBLIC | STATIC | GLOBAL |
-+-----------------+------------------------------------------------+---------------+-------------+--------+--------+--------+
-| google          | https://storage.googleapis.com/cros-containers | simplestreams | none        | YES    | NO     | NO     |
-+-----------------+------------------------------------------------+---------------+-------------+--------+--------+--------+
-| images          | https://images.linuxcontainers.org             | simplestreams | none        | YES    | NO     | NO     |
-+-----------------+------------------------------------------------+---------------+-------------+--------+--------+--------+
-| local (current) | unix://                                        | lxd           | file access | NO     | YES    | NO     |
-+-----------------+------------------------------------------------+---------------+-------------+--------+--------+--------+
-| ubuntu          | https://cloud-images.ubuntu.com/releases       | simplestreams | none        | YES    | YES    | NO     |
-+-----------------+------------------------------------------------+---------------+-------------+--------+--------+--------+
-| ubuntu-daily    | https://cloud-images.ubuntu.com/daily          | simplestreams | none        | YES    | YES    | NO     |
-+-----------------+------------------------------------------------+---------------+-------------+--------+--------+--------+
-```
-
-Using the `images` remote you can create a container with images from [Linux Containers](https://images.linuxcontainers.org/).
-
-For example, to start Alpine Linux 3.22:
+Leave the Fedora container to return to the Debian host:
 
 ```bash
-lxc launch images:alpine/3.22 a1
+exit
 ```
 
-## Configure container auto-start
+## Manage local container images
 
-From the Termina shell, configure the container to start automatically when you start the Linux development environment:
+Over time, downloaded container images consume disk space in your Linux environment.
+
+List all container images stored locally by Podman:
 
 ```bash
-# Set the container to start automatically 
-lxc config set u1 boot.autostart true
-
-# Set the startup priority (lower number means higher priority)
-lxc config set u1 boot.autostart.priority 1
+podman images
 ```
 
-## Save and restore containers
-
-Once you have a container configured with your preferences, you can save it and use the backup to create new containers.
-
-### Create a backup
-
-First, stop the running container to ensure a consistent state:
+Remove the Alpine and Fedora containers, because Podman can't remove an image while a container uses it:
 
 ```bash
-lxc stop u1
+distrobox rm --force alpine fedora
 ```
 
-Save the container to a compressed tar file using the `export` command:
+Remove the unused Alpine image:
 
 ```bash
-lxc export u1 my-ubuntu.tar.gz
+podman rmi docker.io/library/alpine:latest
 ```
 
-Save the backup file to your Google Drive or another easy-to-access location.
+## Clone and back up environments
 
-### Create a new container from the backup
-
-Import the backup file to create a new container:
+Before making major configuration changes to a development container, you can clone it to a new container name:
 
 ```bash
-lxc import my-ubuntu.tar.gz u2 
+distrobox create --clone u26 --name u26-backup
 ```
 
-Now you have a fresh container named `u2` at the same state you saved the backup.
+To back up your entire Linux environment, including host files and Podman container storage, open ChromeOS **Settings > About ChromeOS > Developers > Linux development environment > Backup & restore** and save a backup archive to local storage or Google Drive.
 
-## Optimize container performance
+## What you've accomplished
 
-For a smoother experience, especially on devices with limited resources, you can monitor and manage your container performance.
-
-### Set container resource limits
-
-Configure resource limits for your container from the Termina shell. This can prevent the container from consuming too many system resources.
-
-Limit the container to 4 CPU cores:
-
-```bash
-lxc config set u1 limits.cpu 4
-```
-
-You can confirm using the Linux `lscpu` command. On an 8-core system you will see four cores moved to offline.
-
-Limit the container to 2 GB of RAM:
-
-```bash
-lxc config set u1 limits.memory 2GB
-```
+You set up an Ubuntu 26.04 container workflow on an Arm-based Chromebook using ChromeOS Baguette, Podman, and Distrobox. You verified file sharing, exported desktop apps to the ChromeOS launcher, and learned how to manage container lifecycles, registries, and images. For official documentation, see the further reading links.
