@@ -1,5 +1,6 @@
 ---
 title: Understand the Zena CSS virtual platform in Siemens Innexis ANA
+description: Identify the Zena CSS virtual hardware and boot consoles in Siemens Innexis ANA before creating a virtual platform.
 weight: 2
 
 ### FIXED, DO NOT MODIFY
@@ -8,9 +9,11 @@ layout: learningpathall
 
 ## Siemens Innexis Architecture Native Acceleration
 
+You'll create an Arm Zena CSS virtual platform in Siemens Innexis ANA and boot its Linux guest. You'll then verify console and SSH access and exchange a file with the guest.
+
 [Siemens Innexis Architecture Native Acceleration (ANA)](https://resources.sw.siemens.com/en-US/fact-sheet-innexis-ana/) is a virtual system-on-chip (vSoC) platform. It allows engineering teams to develop, debug, and test embedded software before physical chips or boards are available. Innexis ANA provides configurable virtual hardware — including processors, memory, and peripherals — and runs software natively on Arm-based servers. It delivers substantially faster execution than traditional instruction-set simulation. 
 
-Its [cloud service](https://aws.amazon.com/marketplace/pp/prodview-o5nb3mu4upsc4) offers browser-based access, scalable computing resources, and APIs for automated testing. This allows distributed teams to collaborate on operating systems, drivers, middleware, and applications. 
+The [Innexis ANA cloud service on AWS Marketplace](https://aws.amazon.com/marketplace/pp/prodview-o5nb3mu4upsc4) offers browser-based access, scalable computing resources, and APIs for automated testing. This allows distributed teams to collaborate on operating systems, drivers, middleware, and applications.
 
 The core benefit of Innexis ANA is earlier software readiness. Teams can use the platform to perform the following tasks:
 
@@ -47,6 +50,6 @@ Before continuing, locate **Arm-Zena-CSS** and its **EWAOL Software Stack** in y
 
 ## What you've learned and what's next
 
-You've learned about the he Zena CSS boot flow and the Innexis ANA consoles that you'll inspect.
+You've learned about the Zena CSS boot flow and the Innexis ANA consoles that you'll inspect.
 
 Next, you'll create and start a Zena CSS virtual platform.

@@ -1,5 +1,6 @@
 ---
 title: Connect to the Zena CSS Linux guest
+description: Use Siemens Innexis ANA port mapping and an authorized SSH tunnel to connect to the Zena CSS Linux guest.
 weight: 5
 
 ### FIXED, DO NOT MODIFY
@@ -42,7 +43,7 @@ eth0             UP             192.168.122.153/24 metric 10
 active
 ```
 
-Compare the target IP in the ANA port mapping with the addresses shown by `ip -br addr`. If they differ, confirm that the mapping belongs to the virtual platform. For the example Zena run, the mapping targeted `192.168.122.39`, while `eth0` had `192.168.122.153/24` from DHCP. Both addresses are in the same `/24` subnet. 
+Compare the target IP in the ANA port mapping with the addresses shown by `ip -4 -br addr`. If they differ, confirm that the mapping belongs to the virtual platform. For the example Zena run, the mapping targeted `192.168.122.39`, while `eth0` had `192.168.122.153/24` from DHCP. Both addresses are in the same `/24` subnet. 
 
 Add the mapped target IP temporarily as a second address on `eth0`, replacing `192.168.122.39` with your target IP:
 
@@ -53,7 +54,7 @@ ip -4 addr show dev eth0 | grep 'inet '
 
 The example output showed both `192.168.122.153/24` and `192.168.122.39/24`, with the latter marked `secondary`.
 
-```
+```output
 inet 192.168.122.153/24 metric 10 brd 192.168.122.255 scope global dynamic eth0
 inet 192.168.122.39/24 scope global secondary eth0
 ```
@@ -72,11 +73,11 @@ systemctl is-active sshd.socket
 
 ## Authorize the tunnel and connect
 
-In ANA dashboard:
+In the ANA dashboard:
 
 1. Select or register your local SSH public key and choose **Authorize** for this VP. 
 2. Copy the complete tunnel command that ANA generates and run it on your **local computer**. 
-3. In the command copied, add `-i $HOME/.ssh/PRIV_SSH_KEY_FILENAME`. `PRIV_SSH_KEY_FILENAME` is the name of the private key file whose public key you authorized earlier.
+3. In the copied command, add `-i $HOME/.ssh/PRIV_SSH_KEY_FILENAME`. `PRIV_SSH_KEY_FILENAME` is the name of the private key file whose public key you authorized earlier.
 4. Issue the command in a local terminal. The command should continue running.
     
 Keep that terminal open.
@@ -105,7 +106,7 @@ If the error persists after confirming the guest address and SSH listener, give 
 - Current mapping
 - Redacted tunnel error 
 
-The chamber administrator can use this infomration to check the relay route.
+The chamber administrator can use this information to check the relay route.
 
 ## What you've accomplished and what's next
 

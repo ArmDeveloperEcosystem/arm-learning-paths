@@ -1,5 +1,6 @@
 ---
 title: Observe Zena CSS boot and inspect Linux
+description: Inspect the Zena CSS boot consoles in Siemens Innexis ANA and verify the Linux guest environment and visible CPUs.
 weight: 4
 
 ### FIXED, DO NOT MODIFY
@@ -107,6 +108,6 @@ If the login prompt doesn't appear, return to the primary-compute console and in
 
 ## What you've accomplished and what's next
 
-You've inspected the Zena CSS boot on the ANA. 
+You've inspected the Zena CSS boot consoles and verified the Linux guest environment and CPU visibility in ANA.
 
 Next, you'll use ANA port mapping to connect to this guest from your local computer.

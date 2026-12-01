@@ -1,5 +1,6 @@
 ---
 title: Create and start a Zena CSS virtual platform
+description: Create a Zena CSS project in Siemens Innexis ANA, configure Host Access, and boot the guest to a Linux login prompt.
 weight: 3
 
 ### FIXED, DO NOT MODIFY
@@ -14,9 +15,9 @@ To create the project:
 1. Sign in to the ANA chamber that's provided by your administrator and open the **Web IDE**.
 2. Start the **Create a New Virtual Platform Project** workflow as described in your Innexis ANA User Guide.
 3. For **Name**, enter a recognizable name for the project.
-3. Specify the virtual system-on-chip (vSoC). For **vSoC**, select **Arm-Zena-CSS**.
-4. For **Software**, select **Reference** and **Arm-Zena-CSS EWAOL Software Stack**.
-5. Finish the creation workflow. Record any configuration option that you change from its default.
+4. Specify the virtual system-on-chip (vSoC). For **vSoC**, select **Arm-Zena-CSS**.
+5. For **Software**, select **Reference** and **Arm-Zena-CSS EWAOL Software Stack**.
+6. Finish the creation workflow. Record any configuration option that you change from its default.
 
 ![ANA project form with Arm-Zena-CSS and its EWAOL software stack selected#center](create_zena_project.png "Create a Zena CSS virtual platform project")
 

@@ -39,17 +39,13 @@ operatingsystems:
 
 further_reading:
     - resource:
-        title: Zena CSS
-        link: https://www.arm.com/products/autonomous-machines/zena-compute-subsystems
-        type: documentation
+        title: Run local LLM inference with llama.cpp on Arm Zena CSS
+        link: /learning-paths/automotive/innexis_zena_llamacpp/
+        type: learning-path
     - resource:
-        title: Siemens Innexis Architecture Native Acceleration
-        link: https://www.siemens.com/en-gb/products/ic/hav/innexis/architecture-native-acceleration/
-        type: documentation
-    - resource:
-        title: EWAOL development
-        link: https://gitlab.com/soafee/ewaol/meta-ewaol
-        type: documentation
+        title: Build a camera-to-VLM pipeline on Arm Zena CSS
+        link: /learning-paths/automotive/innexis_zena_camera_vlm/
+        type: learning-path
 
 ### FIXED, DO NOT MODIFY
 # ================================================================================
