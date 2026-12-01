@@ -42,13 +42,13 @@ The output is similar to:
 
 ## Benchmark Metal GPU versus CPU performance
 
-Offloading all model layers to the Apple silicon Metal GPU with Flash Attention enabled (`-ngl 99 -fa 1`) delivers 2.20x (+120%) faster prompt processing and 1.50x (+50%) faster token generation than the fastest CPU-only run (`-ngl 0`) on an Apple M4 Pro. 
+Offload all model layers to the Apple silicon Metal GPU with Flash Attention enabled (`-ngl 99 -fa 1`). On an Apple M4 Pro, this delivers 2.20x (+120%) faster prompt processing than the fastest CPU-only run (`-ngl 0`). Token generation is 1.50x (+50%) faster.
 
-Compared to a prebuilt Homebrew version of llama.cpp run with identical flags, the source build improves Metal prompt processing by 18.7% and token generation by 17.7%.
+The source build also outperforms a prebuilt Homebrew version of llama.cpp run with identical flags. Metal prompt processing improves by 18.7%, and token generation improves by 17.7%.
 
-On CPU-only runs (`-ngl 0` at 8 threads), Arm KleidiAI with SME lifts prompt processing by 2.51x (+151%) over the Homebrew package.
+On CPU-only runs (`-ngl 0` at 8 threads), Arm KleidiAI with SME lifts prompt processing over the Homebrew package. The measured increase is 2.51x (+151%).
 
-Run `llama-bench` with full Metal GPU offload (`-ngl 99`) across Flash Attention disabled (`0`) and enabled (`1`), setting `-t` to your performance-core count:
+Run `llama-bench` with full Metal GPU offload (`-ngl 99`). Compare Flash Attention disabled (`0`) and enabled (`1`), and set `-t` to your performance-core count:
 
 ```bash
 P_CORES=$(sysctl -n hw.perflevel0.physicalcpu)
@@ -77,7 +77,7 @@ ggml_metal_device_init: has unified memory    = true
 | gemma4 E4B Q4_0                |   4.26 GiB |     7.46 B | MTL,BLAS   |       8 |   1 |           tg128 |         62.47 ± 0.12 |
 ```
 
-Next, run a CPU-only sweep (`-ngl 0`) across four threads, your performance-core count, and all physical cores (`hw.physicalcpu`) to measure the CPU baseline and see how efficiency cores affect throughput:
+Next, run a CPU-only sweep (`-ngl 0`) to measure the CPU baseline. Compare four threads, your performance-core count, and all physical cores (`hw.physicalcpu`). This shows how efficiency cores affect throughput:
 
 ```bash
 ALL_CORES=$(sysctl -n hw.physicalcpu)
@@ -88,7 +88,7 @@ ALL_CORES=$(sysctl -n hw.physicalcpu)
   -p 512 -n 128
 ```
 
-For reference, here are illustrative results measured on an Apple M4 Pro with 24 GB unified memory running macOS 27.2.1.
+The following reference results were measured on an Apple M4 Pro with 24 GB unified memory running macOS 27.2.1.
 
 | Configuration | Offload (`-ngl`) | Threads (`-t`) | Flash Attention (`-fa`) | Prompt Processing `pp512` (tok/s) | Token Generation `tg128` (tok/s) |
 |---|---|---|---|---|---|
@@ -102,7 +102,7 @@ For reference, here are illustrative results measured on an Apple M4 Pro with 24
 
 ### Verify Metal and KleidiAI usage
 
-Confirm in the `llama-bench` startup lines that `ggml_metal_device_init: GPU name:   MTL0 (Apple M4 Pro)` (or your Mac's chip name) and `has unified memory    = true` appear. The `backend` column in the results table should list `MTL,BLAS`.
+Check the `llama-bench` startup lines for `ggml_metal_device_init: GPU name:   MTL0 (Apple M4 Pro)` or your Mac's chip name. Confirm that `has unified memory    = true` also appears. The `backend` column in the results table should list `MTL,BLAS`.
 
 For CPU-only runs, `-DGGML_CPU_KLEIDIAI=ON` compiles Arm KleidiAI SME kernels into `libggml-cpu.dylib`, which you can verify directly:
 
@@ -121,18 +121,18 @@ The output is similar to:
 00000000000f40d8 D __ZZN4ggml3cpu8kleidiai17extra_buffer_type17get_tensor_traitsEPK11ggml_tensorE6warned
 ```
 
-At runtime, `ggml_kleidiai_select_kernels` checks `ggml_cpu_has_sme()` to select SME kernels on M4 and M5 Macs and falls back automatically to Arm Neon, dot-product, and `i8mm` paths on M1–M3 Macs.
+At runtime, `ggml_kleidiai_select_kernels` checks `ggml_cpu_has_sme()` to select SME kernels on M4 and M5 Macs. On M1–M3 Macs, it falls back to Arm Neon, dot-product, and `i8mm` paths.
 
 ### Interpret Metal, SME, and thread scaling results
 
-Prompt processing (`pp512`, also called prefill) measures how fast the model processes a 512-token input prompt in parallel. Because prefill is compute-bound, Metal GPU processing reaches over 1,078 tok/s—more than double the 489.62 tok/s peak on the 8 performance CPU cores. Fast prefill directly accelerates Hermes Agent because its first turn sends an ~11K-token system prompt and tool schema.
+Prompt processing (`pp512`, also called prefill) measures how fast the model processes a 512-token input prompt in parallel. Prefill is compute-bound. Metal GPU processing reaches over 1,078 tok/s, more than double the 489.62 tok/s peak on the eight performance CPU cores. Fast prefill accelerates Hermes Agent because its first turn sends an ~11K-token system prompt and tool schema.
 
-Token generation (`tg128`, also called decode) measures how fast the model produces 128 output tokens one at a time. Decode is memory-bandwidth bound because each generated token streams model weights from unified memory. Metal reaches 62.47 tok/s with Flash Attention enabled (`-fa 1`), whereas CPU-only decode peaks at 41.60 tok/s on four performance cores.
+Token generation (`tg128`, also called decode) measures how fast the model produces 128 output tokens one at a time. Decode is memory-bandwidth bound because each token streams model weights from unified memory. Metal reaches 62.47 tok/s with Flash Attention enabled (`-fa 1`). CPU-only decode peaks at 41.60 tok/s on four performance cores.
 
 Two Apple silicon behaviors stand out in the CPU-only (`-ngl 0`) sweep:
 
 - KleidiAI and SME acceleration: Compiling with `-DGGML_CPU_KLEIDIAI=ON` enables Arm SME matrix kernels on M4 and M5 Macs. At 8 threads, CPU-only `pp512` rises from 194.91 tok/s on Homebrew to 489.62 tok/s on the source build.
-- Avoid efficiency cores (`-t 12`): Increasing threads from 8 performance cores to all 12 cores causes the macOS scheduler to place worker threads on slower efficiency cores. That stalls synchronization, cutting CPU prefill from 489.62 to 163.35 tok/s and decode from 35.79 to 17.79 tok/s. Always set `-t` to `hw.perflevel0.physicalcpu` so worker threads stay on performance cores.
+- Avoid efficiency cores (`-t 12`): Increasing threads from eight performance cores to all 12 cores places worker threads on slower efficiency cores. That stalls synchronization. CPU prefill falls from 489.62 to 163.35 tok/s, and decode falls from 35.79 to 17.79 tok/s. Set `-t` to `hw.perflevel0.physicalcpu` so worker threads stay on performance cores.
 
 ## What you've accomplished and what's next
 

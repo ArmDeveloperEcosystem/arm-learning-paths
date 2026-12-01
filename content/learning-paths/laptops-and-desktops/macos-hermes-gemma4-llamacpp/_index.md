@@ -17,7 +17,7 @@ prerequisites:
     - An Apple silicon Mac running macOS with at least 16 GB of unified memory
     - At least 15 GB of free disk space for building llama.cpp and storing Gemma 4 E4B
     - Xcode Command Line Tools, Git, and CMake installed
-    - Familiarity with the macOS Terminal, CMake builds, and basic Large Language Model (LLM) inference concepts
+    - Familiarity with the macOS Terminal, CMake builds, and basic large language model (LLM) inference concepts
 
 author: Jason Andrews
 

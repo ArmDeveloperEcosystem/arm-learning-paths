@@ -14,8 +14,8 @@ Autonomous agents place different demands on local inference than chat sessions.
 These tool calls might need the following resources:
 
 - Large context windows: Hermes Agent needs at least a 64K context window to hold system prompts, tool schemas, file contents, and multi-step conversation history.
-- Fast prompt prefill: Hermes Agent sends an ~11K-token system prompt and tool schema on the first turn of a session. Metal GPU acceleration helps process this large prompt quickly.
-- Predictable memory usage: Running Gemma 4 E4B with an 8-bit quantized Key-Value (KV) cache in macOS Unified Memory Architecture (UMA) keeps the `llama-server` memory footprint compact, leaving plenty of headroom even on 16 GB and 24 GB Macs.
+- Fast prompt prefill: Hermes Agent sends an ~11K-token system prompt and tool schema on the first turn of a session. Metal GPU acceleration helps process this large prompt faster.
+- Predictable memory usage: An 8-bit quantized key-value (KV) cache keeps the `llama-server` memory footprint compact in macOS Unified Memory Architecture (UMA). This leaves plenty of headroom even on 16 GB and 24 GB Macs.
 
 ## System architecture
 

@@ -31,7 +31,7 @@ P_CORES=$(sysctl -n hw.perflevel0.physicalcpu)
 ```
 
 {{% notice Tip %}}
-Setting `-t` to `hw.perflevel0.physicalcpu` keeps CPU helper and fallback tasks on your Mac's performance cores and prevents slower efficiency cores from delaying synchronization.
+Setting `-t` to `hw.perflevel0.physicalcpu` keeps CPU helper and fallback tasks on your Mac's performance cores. It prevents slower efficiency cores from delaying synchronization.
 {{% /notice %}}
 
 ### Server flag reference

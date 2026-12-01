@@ -124,7 +124,7 @@ Messages:       12 (1 user, 10 tool calls)
 
 ## Monitor system resources while running
 
-In a separate terminal while `llama-server` is running, inspect its resident set size (RSS), physical memory footprint, and overall system memory pressure on macOS:
+While `llama-server` runs, open a separate terminal to inspect its resident set size (RSS) and physical memory footprint. Also check overall system memory pressure:
 
 ```bash
 ps -o pid=,rss=,comm= -p $(pgrep -n llama-server) | awk '{printf "PID=%s RSS=%.2f GiB CMD=%s\n", $1, $2/1048576, $3}'
@@ -142,17 +142,17 @@ llama-server [65968]: 64-bit    Footprint: 955 MB (16384 bytes per page)
  955 MB    2884 MB      6608 KB       3991    TOTAL
 ```
 
-With Gemma 4 E4B, the 64K context window, and `q8_0` KV cache active, `llama-server` uses about 955 MB of dirty physical footprint plus ~2.8–4.3 GB of clean memory-mapped weights. This fits comfortably on Apple silicon Macs with 16 GB or more of unified memory.
+With Gemma 4 E4B, a 64K context window, and a `q8_0` KV cache, `llama-server` uses about 955 MB of dirty physical footprint. It also uses ~2.8–4.3 GB of clean memory-mapped weights. This fits comfortably on Apple silicon Macs with 16 GB or more of unified memory.
 
 ## Observed agentic performance
 
-The following table summarizes the observed run for Gemma 4 E4B on an Apple M4 Pro with 24 GB unified memory and Metal GPU offload:
+The following table summarizes the observed run for Gemma 4 E4B on an Apple M4 Pro. The Mac has 24 GB of unified memory and Metal GPU offload:
 
 | Metric | Gemma 4 E4B (`Q4_0`, Metal) |
 |---|---|
 | Tool-call format reliability | Clean tool calls (`terminal`, `read_file`, `patch`) |
 | Diagnosis and fix accuracy | Identified and patched both bugs cleanly before verification |
-| Total wall-clock completion time | 47s (cold ~11K-token prefill + 10 tool calls across 12 messages) |
+| Total wall-clock completion time | 47s (cold ~11K-token prefill, plus 10 tool calls across 12 messages) |
 | `llama-server` memory (RSS and dirty footprint) | ~3.62 GiB RSS (`955 MB` dirty footprint + `2.8 GB` mapped file) |
 
 ## What you've accomplished
@@ -161,6 +161,6 @@ You've connected Nous Research Hermes Agent to your local `llama-server` endpoin
 
 You can extend the Learning Path setup by making the following updates:
 
-- Run `llama-server` as a `launchd` service: Create a user LaunchAgent plist in `~/Library/LaunchAgents/` so your local Metal inference server starts automatically at login.
-- Connect local MCP servers to Hermes Agent: Extend Hermes Agent capabilities by attaching Model Context Protocol (MCP) servers for local Git repositories, databases, or documentation search.
-- Experiment with larger models or speculative decoding: Test larger quantized models on 24 GB–64 GB Macs, or evaluate llama.cpp speculative decoding with draft models to push decode speed even higher.
+- Run `llama-server` as a `launchd` service: Create a user LaunchAgent plist in `~/Library/LaunchAgents/`. This starts your local Metal inference server automatically at login.
+- Connect local MCP servers to Hermes Agent: Attach Model Context Protocol (MCP) servers for local Git repositories, databases, or documentation search.
+- Experiment with larger models or speculative decoding: Test larger quantized models on 24 GB–64 GB Macs. You can also evaluate llama.cpp speculative decoding with draft models.
