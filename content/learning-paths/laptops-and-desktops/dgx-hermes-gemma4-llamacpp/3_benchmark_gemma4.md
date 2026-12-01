@@ -161,12 +161,12 @@ The DGX Spark ran Ubuntu 24.04.5 LTS, CUDA 13.0, and GCC 13.3.0 using llama.cpp.
 
 Three hardware characteristics on NVIDIA DGX Spark explain the reference results:
 
-- Massive GPU prefill advantage (`pp512`): Prompt processing is compute-bound. Offloading to Blackwell Tensor Cores (`sm_121a`) lifts `pp512` by 34.9x to 43.8x across all three models. For Hermes Agent, that reduces the cold ~11K-token system prompt prefill from roughly a minute on CPU down to a couple of seconds on GPU.
-- Memory-bandwidth-bound decode (`tg128`) and MoE efficiency: Token generation streams active model weights from unified LPDDR5X memory on every token. Because Gemma 4 26B-A4B activates only ~4B parameters per token, it achieves 61.72 tok/s decode on the GB10 GPU which is 5.3x faster than the 31B dense model (11.59 tok/s) despite having 25.2B total parameters.
-- Heterogeneous Arm CPU thread scaling: When running CPU-only (`-dev none -ngl 0`), staying at 8 to 10 threads keeps worker threads primarily on the 10 Cortex-X925 performance cores (peaking at 25.90 tok/s on E4B). Raising threads to 20 engages the slower Cortex-A725 cores, which slightly improves compute-bound `pp512` (180.39 to 217.83 tok/s) but drops memory-bound `tg128` from 25.90 to 5.52 tok/s because fast cores wait on slower cores at synchronization barriers.
+- Massive GPU prefill advantage (`pp512`): Prompt processing is compute-bound. Offloading to Blackwell Tensor Cores (`sm_121a`) lifts `pp512` by 34.9x to 43.8x across all three models. For Hermes Agent, that reduces the cold ~11K-token system prompt prefill from roughly a minute on CPU to a couple seconds on GPU.
+- Memory-bandwidth-bound decode (`tg128`) and MoE efficiency: Token generation streams active model weights from unified LPDDR5X memory on every token. Because Gemma 4 26B-A4B activates only ~4B parameters per token, it achieves 61.72 tok/s decode on the GB10 GPU. This is 5.3x faster than the 31B dense model (11.59 tok/s), despite having 25.2B total parameters.
+- Heterogeneous Arm CPU thread scaling: When running CPU-only (`-dev none -ngl 0`), staying at eight to 10 threads keeps worker threads primarily on the 10 Cortex-X925 performance cores. This peaks at 25.90 tok/s on E4B. Raising threads to 20 engages the slower Cortex-A725 cores, which slightly improves compute-bound `pp512` (180.39 to 217.83 tok/s). However, raising threads drops memory-bound `tg128` from 25.90 to 5.52 tok/s. This is because fast cores wait on slower cores at synchronization barriers.
 
 ## What you've accomplished and what's next
 
-You've downloaded Gemma 4 E4B, 26B-A4B (MoE), and 31B from Hugging Face and benchmarked Blackwell GPU versus Grace CPU performance with `llama-bench`, confirming massive prefill speedups on GPU and strong MoE decode throughput on unified memory.
+You've downloaded Gemma 4 E4B, 26B-A4B (MoE), and 31B from Hugging Face. You've benchmarked Blackwell GPU versus Grace CPU performance with `llama-bench`. By benchmarking, you confirmed massive prefill speedups on GPU and strong MoE decode throughput on unified memory.
 
-Next, you'll serve Gemma 4 E4B on the GB10 GPU with a 64K context window and verify its OpenAI-compatible API endpoint for Hermes Agent.
+Next, you'll serve Gemma 4 E4B on the GB10 GPU with a 64K context window. You'll verify its OpenAI-compatible API endpoint for Hermes Agent.

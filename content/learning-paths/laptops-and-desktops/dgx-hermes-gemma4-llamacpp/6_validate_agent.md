@@ -9,7 +9,9 @@ layout: learningpathall
 
 ## Create a local test workspace
 
-Create a small test directory containing a Python script with two deliberate bugs so you can evaluate Hermes Agent's end-to-end tool-calling loop in a repeatable way:
+You'll a small test directory containing a Python script with two deliberate bugs. You'll use the script to evaluate the end-to-end tool-calling loop of the Hermes Agent in a repeatable way.
+
+Create the test directory:
 
 ```bash
 mkdir -p ~/hermes-test-workspace
@@ -35,7 +37,7 @@ if __name__ == "__main__":
 EOF
 ```
 
-Running it directly reveals the `KeyError: 'latency'` failure, alongside the division by `len(records) - 1` that skews averages and fails on single-item lists:
+Running the script reveals the `KeyError: 'latency'` failure, alongside the division by `len(records) - 1` that skews averages and fails on single-item lists:
 
 ```bash
 python3 metrics_parser.py
@@ -59,22 +61,22 @@ KeyError: 'latency'
 
 ## Run the multi-step agent prompt
 
-Run Hermes Agent inside `~/hermes-test-workspace` with Gemma 4 E4B active on `llama-server` (you can run interactively with `hermes` or pass the prompt directly with `hermes chat --cli`):
+Run Hermes Agent inside `~/hermes-test-workspace` with Gemma 4 E4B active on `llama-server`. You can run interactively with `hermes` or pass the prompt directly with `hermes chat --cli`:
 
 ```bash
 hermes chat --cli -q "Inspect the current directory, read metrics_parser.py, diagnose any bugs, fix metrics_parser.py, and run python3 metrics_parser.py to verify the output." --oneshot
 ```
 
 {{% notice Note %}}
-On the first turn of a new session, Hermes Agent sends an ~11K-token system prompt and tool schemas. With Blackwell GB10 GPU offloading active (`~7,460 tok/s` prefill with `q8_0` KV cache), cold prefill finishes in ~2–3 seconds, and subsequent tool calls reuse the `llama-server` KV cache.
+On the first turn of a new session, Hermes Agent sends an ~11K-token system prompt and tool schemas. With Blackwell GB10 GPU offloading active (`~7,460 tok/s` prefill with `q8_0` key-value (KV) cache) and cold prefill finishes in ~2–3 seconds. Subsequent tool calls reuse the `llama-server` KV cache.
 {{% /notice %}}
 
 Observe how the agent runs the full tool loop:
 
-1. Lists the workspace files and reads `metrics_parser.py`
-2. Diagnoses both the `r["latency"]` key mismatch and the `len(records) - 1` divisor bug
-3. Patches both lines in `metrics_parser.py`
-4. Runs `python3 metrics_parser.py` and confirms `Average latency: 30.00 ms`
+1. Lists the workspace files and reads `metrics_parser.py`.
+2. Diagnoses both the `r["latency"]` key mismatch and the `len(records) - 1` divisor bug.
+3. Patches both lines in `metrics_parser.py`.
+4. Runs `python3 metrics_parser.py` and confirms `Average latency: 30.00 ms`.
 
 The output is similar to:
 
@@ -116,7 +118,7 @@ Messages:       10 (1 user, 8 tool calls)
 
 ## Monitor system resources while running
 
-In a separate terminal while `llama-server` is running, inspect its resident set size (RSS), GB10 GPU memory allocation, and overall unified memory usage:
+In a separate terminal while `llama-server` is running, inspect its resident set size (RSS). Also note the GB10 GPU memory allocation, and overall unified memory usage:
 
 ```bash
 ps -o pid=,rss=,comm= -p $(pgrep -n llama-server) | awk '{printf "PID=%s RSS=%.2f GiB CMD=%s\n", $1, $2/1048576, $3}'
@@ -132,25 +134,25 @@ pid, process_name, used_gpu_memory [MiB]
 1223023, ./build/bin/llama-server, 4088 MiB
 ```
 
-With Gemma 4 E4B, the 64K context window, and `q8_0` KV cache active, `llama-server` uses ~4,088 MiB (~4.0 GiB) of GB10 unified GPU memory (`3.03 GiB` process RSS), leaving over 115 GB available on a dedicated 128 GB NVIDIA DGX Spark.
+With Gemma 4 E4B, the 64K context window, and `q8_0` KV cache active, `llama-server` uses ~4,088 MiB (~4.0 GiB) of GB10 unified GPU memory (`3.03 GiB` process RSS). It leaves over 115 GB available on a dedicated 128 GB NVIDIA DGX Spark.
 
-## Summary of observed agentic performance
+## Observed agentic performance
 
-The following table summarizes the observed run for Gemma 4 E4B on NVIDIA DGX Spark (Grace Blackwell GB10, 128 GB unified memory, CUDA `sm_121a` offload):
+The following table summarizes the observed run for Gemma 4 E4B on NVIDIA DGX Spark. The DGX Spark has a Grace Blackwell GB10, 128 GB unified memory, and CUDA `sm_121a` offload:
 
 | Metric | Gemma 4 E4B (`Q4_0`, GB10 CUDA) |
 |---|---|
 | Tool-call format reliability | Clean tool calls (`terminal`, `read_file`, `patch`) |
 | Diagnosis and fix accuracy | Identified and patched both bugs cleanly before verification |
-| Total wall-clock completion time | 38s (cold ~11K-token prefill + 8 tool calls across 10 messages) |
-| `llama-server` memory usage | ~3.03 GiB RSS / `4,088 MiB` GPU memory in `nvidia-smi` |
+| Total wall-clock completion time | 38s (cold ~11K-token prefill, plus 8 tool calls across 10 messages) |
+| `llama-server` memory usage | ~3.03 GiB RSS and `4,088 MiB` GPU memory in `nvidia-smi` |
 
-## What you've accomplished and what's next
+## What you've accomplished
 
-You compiled llama.cpp from source with CUDA, Arm CPU flags, and Arm KleidiAI, downloaded Gemma 4 E4B, 26B-A4B MoE, and 31B from Hugging Face, served Gemma 4 E4B with full GB10 GPU offload and a 64K `q8_0` KV cache context window, and connected Nous Research Hermes Agent to verify end-to-end autonomous bug diagnosis, patching, and verification.
+You connected Nous Research Hermes Agent to verify end-to-end autonomous bug diagnosis, patching, and verification.
 
-From here, you can extend this setup by:
+You can extend the Learning Path setup by making the following updates:
 
-- Switching Hermes Agent to Gemma 4 26B-A4B (MoE): Restart `llama-server` with `-m ./models/gemma-4-26B-A4B-it-Q4_0.gguf` and run `hermes config set model.default ./models/gemma-4-26B-A4B-it-Q4_0.gguf` to gain higher reasoning capacity at 61.72 tok/s GPU decode speed.
-- Running `llama-server` as a `systemd` service: Create a user or system `systemd` unit so your local inference server starts automatically on boot and restarts cleanly if needed.
-- Connecting local MCP servers to Hermes Agent: Extend Hermes Agent's capabilities by attaching Model Context Protocol (MCP) servers for local Git repositories, databases, or documentation search.
+- Switch Hermes Agent to Gemma 4 26B-A4B (MoE): Restart `llama-server` with `-m ./models/gemma-4-26B-A4B-it-Q4_0.gguf` and run `hermes config set model.default ./models/gemma-4-26B-A4B-it-Q4_0.gguf`. This allows you to gain higher reasoning capacity at 61.72 tok/s GPU decode speed.
+- Run `llama-server` as a `systemd` service: Create a user or system `systemd` unit so that your local inference server starts automatically on boot and restarts cleanly if needed.
+- Connect local MCP servers to Hermes Agent: Extend Hermes Agent capabilities by attaching model context protocol (MCP) servers for local Git repositories, databases, or documentation search.
