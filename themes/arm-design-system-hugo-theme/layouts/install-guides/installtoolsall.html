@@ -110,13 +110,13 @@ Calls to:
                         <div class="u-display-grid u-gap-1 md:u-grid-columns-2 lg:u-grid-columns-2 xl:u-grid-columns-3 xxl:u-grid-columns-3 u-margin-top-1">
                             {{range $index, $multi := $toolfiles}}
                                 {{ if ne .File.TranslationBaseName "_index" }} 
-                                    <div class="gradient-box">
-                                        <ads-card class="multi-install-card" link="{{.Permalink}}">
+                                    <a class="gradient-box multi-install-card-link" href="{{.Permalink}}" aria-label="{{.Title}} install guide">
+                                        <ads-card class="multi-install-card">
                                             <ads-card-content slot="content">
                                                 <h3 class="multi-tool-selection-title">{{.Title}}</h3>
                                             </ads-card-content>   
                                         </ads-card>
-                                    </div>
+                                    </a>
                                 {{end}}
                             {{end}}
                         </div>

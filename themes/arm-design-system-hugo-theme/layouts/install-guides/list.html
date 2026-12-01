@@ -61,7 +61,7 @@ Calls to:
                   {{- $search_text := trim (delimit $search_parts " " | replaceRE `\s+` " ") " " -}}
                   <ads-card class="tool-card" data-search-text="{{ $search_text }}">
                       <ads-card-content class="tool-card-content" slot="content">
-                          <a class="listing-card-link" href="{{.Permalink}}">
+                          <a class="listing-card-link" href="{{.Permalink}}" aria-label="{{.Title}} install guide">
                               <p class="search-title install-guide-title">{{.Title}}</p>
                           </a>
                       </ads-card-content>   
