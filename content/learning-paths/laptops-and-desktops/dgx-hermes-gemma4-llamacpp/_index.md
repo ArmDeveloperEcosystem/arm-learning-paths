@@ -1,9 +1,6 @@
 ---
-title: Run Hermes Agent with local Gemma 4 and llama.cpp on NVIDIA DGX Spark
+title: Run Hermes Agent with Gemma 4 and llama.cpp on NVIDIA DGX Spark
 
-draft: true
-cascade:
-    draft: true
 
 description: Build llama.cpp with CUDA and Arm KleidiAI on NVIDIA DGX Spark, benchmark Gemma 4 models on GPU versus CPU, and run Hermes Agent with Gemma 4 E4B without cloud APIs.
 
@@ -13,14 +10,14 @@ who_is_this_for: This is an advanced topic for developers who want to run an aut
 
 learning_objectives:
     - Compile llama.cpp from source on NVIDIA DGX Spark with CUDA and Arm KleidiAI optimizations.
-    - Download Gemma 4 E4B, 26B-A4B (MoE), and 31B from Hugging Face and benchmark GPU and CPU performance.
-    - Serve Gemma 4 E4B on the GB10 GPU with a 64K context window and quantized Key-Value (KV) cache using llama-server.
+    - Download Gemma 4 E4B, 26B-A4B Mixture-of-Experts (MoE), and 31B from Hugging Face and benchmark GPU and CPU performance.
+    - Serve Gemma 4 E4B on the GB10 GPU with a 64K context window and quantized key-value (KV) cache using llama-server.
     - Configure Nous Research Hermes Agent to use a local OpenAI-compatible endpoint and validate autonomous code-fixing workflows.
 
 prerequisites:
     - An NVIDIA DGX Spark system (GB10 with 128 GB unified memory) running Ubuntu 24.04 LTS
     - At least 45 GB of free disk space for building llama.cpp and storing Gemma 4 models
-    - Familiarity with the Linux command line, CMake builds, and basic Large Language Model (LLM) inference concepts
+    - Familiarity with the Linux command line, CMake builds, and basic large language model (LLM) inference concepts
 
 author: Jason Andrews
 

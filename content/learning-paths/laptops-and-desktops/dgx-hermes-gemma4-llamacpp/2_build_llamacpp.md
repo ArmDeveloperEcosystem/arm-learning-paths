@@ -19,7 +19,9 @@ lscpu | grep -E "Model name|CPU\(s\)|Core|Socket"
 free -h
 ```
 
-Confirm that `uname -m` prints `aarch64` and that `lscpu` lists 20 CPU cores: 10 Arm Cortex-X925 performance cores and 10 Arm Cortex-A725 efficiency cores. You can inspect which logical CPU IDs map to Cortex-X925 versus Cortex-A725:
+Confirm that `uname -m` prints `aarch64` and that `lscpu` lists 20 CPU cores. The 20 cores are comprised of 10 Arm Cortex-X925 performance cores and 10 Arm Cortex-A725 efficiency cores. 
+
+Inspect which logical CPU IDs map to Cortex-X925 versus Cortex-A725:
 
 ```bash
 lscpu -e=CPU,CORE,MAXMHZ,MODELNAME
@@ -107,18 +109,18 @@ Inspect the CMake configuration output to confirm that all Armv9.2 CPU feature c
 ```
 
 {{% notice Important %}}
-Do not rely on `-DGGML_NATIVE=ON` with Ubuntu 24.04's default GNU Compiler Collection (GCC) 13.3.0 on DGX Spark. GCC 13 predates Cortex-X925 and Cortex-A725 CPU identification, so `-mcpu=native` leaves `-march` empty and causes `HAVE_DOTPROD`, `HAVE_MATMUL_INT8`, `HAVE_SVE`, and `HAVE_FP16_VECTOR_ARITHMETIC` feature probes to fail. Passing `-DGGML_NATIVE=OFF` with an explicit `-DGGML_CPU_ARM_ARCH=armv9-a+dotprod+i8mm+bf16+sve+sve2+fp16` enables every Grace Armv9.2 instruction extension and Arm KleidiAI microkernel.
+Don't rely on `-DGGML_NATIVE=ON` with the Ubuntu 24.04 default GNU Compiler Collection (GCC) 13.3.0 on DGX Spark. GCC 13 predates Cortex-X925 and Cortex-A725 CPU identification. `-mcpu=native` therefore leaves `-march` empty and causes `HAVE_DOTPROD`, `HAVE_MATMUL_INT8`, `HAVE_SVE`, and `HAVE_FP16_VECTOR_ARITHMETIC` feature probes to fail. Passing `-DGGML_NATIVE=OFF` with `-DGGML_CPU_ARM_ARCH=armv9-a+dotprod+i8mm+bf16+sve+sve2+fp16` enables every Grace Armv9.2 instruction extension and Arm KleidiAI microkernel.
 {{% /notice %}}
 
-Here is what each key CMake option controls on DGX Spark:
+What each key CMake option controls on DGX Spark is described as follows:
 
 | Flag | Purpose |
 |---|---|
-| `-DGGML_CUDA=ON` | Enables the CUDA backend for NVIDIA GPU offloading with CUDA Graphs and Flash Attention enabled by default |
-| `-DCMAKE_CUDA_ARCHITECTURES=121a-real` | Compiles GB10 device code directly, unlocking architecture-specific Blackwell tensor instructions |
-| `-DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv9-a+dotprod+i8mm+bf16+sve+sve2+fp16` | Explicitly enables Armv9.2 SIMD, dot-product, INT8 matrix multiply (`i8mm`), BFloat16, FP16, and SVE/SVE2 on the CPUs |
-| `-DGGML_OPENMP=ON` | Enables OpenMP multi-threading for CPU-side execution |
-| `-DGGML_CPU_KLEIDIAI=ON` | Compiles Arm KleidiAI quantized matrix microkernels into `libggml-cpu.so` |
+| `-DGGML_CUDA=ON` | Enables the CUDA backend for NVIDIA GPU offloading with CUDA Graphs and Flash Attention enabled by default. |
+| `-DCMAKE_CUDA_ARCHITECTURES=121a-real` | Compiles GB10 device code directly, unlocking architecture-specific Blackwell tensor instructions. |
+| `-DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv9-a+dotprod+i8mm+bf16+sve+sve2+fp16` | Enables Armv9.2 Single Instruction, Multiple Data (SIMD), dot-product, and INT8 matrix multiply (`i8mm`) on the CPUs. Also enables BFloat16, FP16, and Scalable Vector Extension (SVE) or SVE2. |
+| `-DGGML_OPENMP=ON` | Enables OpenMP multi-threading for CPU-side execution. |
+| `-DGGML_CPU_KLEIDIAI=ON` | Compiles Arm KleidiAI quantized matrix microkernels into `libggml-cpu.so`. |
 
 Compile llama.cpp across all 20 Grace CPU cores:
 
@@ -165,4 +167,4 @@ Confirm that `CUDA0: NVIDIA GB10` appears with `compute capability 12.1` and tha
 
 You've verified your NVIDIA DGX Spark environment, enabled CUDA and explicit Armv9.2 KleidiAI flags in CMake, and compiled llama.cpp from source.
 
-Next, you'll download Gemma 4 E4B, 26B-A4B (MoE), and 31B from Hugging Face and benchmark Blackwell GPU versus CPU performance.
+Next, you'll download Gemma 4 E4B, 26B-A4B Mixture-of-Experts (MoE), and 31B from Hugging Face. You'll benchmark Blackwell GPU versus CPU performance.
