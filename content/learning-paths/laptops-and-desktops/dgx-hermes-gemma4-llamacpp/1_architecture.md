@@ -9,9 +9,7 @@ layout: learningpathall
 
 ## Local autonomous agent capabilities
 
-You'll build local Gemma 4 inference on NVIDIA DGX Spark, connect Hermes Agent to the llama.cpp server, and verify that the agent can fix and test a Python script.
-
-Autonomous agents place different demands on local inference than simple chat sessions. Each user request can initiate multiple back-and-forth tool calls, such as listing directories, reading files, editing code, and running verification commands.
+Autonomous agents place different demands on local inference than chat sessions. Each user request can initiate multiple back-and-forth tool calls, such as listing directories, reading files, editing code, and running verification commands.
 
 These tool calls might need the following resources:
 
@@ -20,6 +18,8 @@ These tool calls might need the following resources:
 - Unified memory headroom: DGX Spark consists of a 20-core Armv9.2 CPU (10 Cortex-X925 performance cores and 10 Cortex-A725 efficiency cores). It pairs the CPU with an NVIDIA GB10 Blackwell GPU with over 128 GB of coherent unified LPDDR5X memory. That pool fits Gemma 4 E4B with a 64K quantized key-value (KV) cache in ~4 GB. It leaves room to benchmark larger 26B and 31B models.
 
 ## System architecture
+
+You'll build local Gemma 4 inference on NVIDIA DGX Spark and connect Hermes Agent to the llama.cpp server. You'll then verify that the agent can fix and test a Python script.
 
 The runtime consists of two local processes communicating over loopback HTTP:
 
@@ -54,7 +54,7 @@ The runtime consists of two local processes communicating over loopback HTTP:
 
 The CPU and GPU share a unified physical memory space without PCIe copies. Offloading all layers with `-ngl 99` lets CUDA kernels access model weights and the KV cache directly. Compiling the CPU backend with Armv9.2 flags and Arm KleidiAI gives you an optimized Grace CPU path for side-by-side benchmarking and CPU fallback.
 
-The OpenAI-compatible `/v1` API exposed by `llama-server` means you can switch models or adjust GPU offloading without changing your Hermes Agent workflow.
+`llama-server` exposes an OpenAI-compatible `/v1` API. This API allows you to switch models or adjust GPU offloading without changing your Hermes Agent workflow.
 
 ## Memory budget with a 64K context window
 

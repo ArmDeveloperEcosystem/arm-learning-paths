@@ -118,7 +118,7 @@ Messages:       10 (1 user, 8 tool calls)
 
 ## Monitor system resources while running
 
-In a separate terminal while `llama-server` is running, inspect its resident set size (RSS). Also note the GB10 GPU memory allocation, and overall unified memory usage:
+In a separate terminal while `llama-server` is running, inspect its resident set size (RSS). Also inspect the GB10 GPU memory allocation and overall unified memory usage:
 
 ```bash
 ps -o pid=,rss=,comm= -p $(pgrep -n llama-server) | awk '{printf "PID=%s RSS=%.2f GiB CMD=%s\n", $1, $2/1048576, $3}'
@@ -149,10 +149,10 @@ The following table summarizes the observed run for Gemma 4 E4B on NVIDIA DGX Sp
 
 ## What you've accomplished
 
-You've connected Nous Research Hermes Agent to your local `llama-server` endpoint, used it to fix both bugs in `metrics_parser.py`, and verified the script's output.
+You've connected Nous Research Hermes Agent to your local `llama-server` endpoint and used it to fix both bugs in `metrics_parser.py`. You've verified the output of the script.
 
 You can extend the Learning Path setup by making the following updates:
 
-- Switch Hermes Agent to Gemma 4 26B-A4B (MoE): Restart `llama-server` with `-m ./models/gemma-4-26B-A4B-it-Q4_0.gguf` and run `hermes config set model.default ./models/gemma-4-26B-A4B-it-Q4_0.gguf`. This allows you to gain higher reasoning capacity at 61.72 tok/s GPU decode speed.
+- Switch Hermes Agent to Gemma 4 26B-A4B (MoE): Restart `llama-server` with `-m ./models/gemma-4-26B-A4B-it-Q4_0.gguf` and run `hermes config set model.default ./models/gemma-4-26B-A4B-it-Q4_0.gguf`. This allows the agent to gain higher reasoning capacity at 61.72 tok/s GPU decode speed.
 - Run `llama-server` as a `systemd` service: Create a user or system `systemd` unit so that your local inference server starts automatically on boot and restarts cleanly if needed.
 - Connect local MCP servers to Hermes Agent: Extend Hermes Agent capabilities by attaching model context protocol (MCP) servers for local Git repositories, databases, or documentation search.

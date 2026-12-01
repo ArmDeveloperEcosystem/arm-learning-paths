@@ -109,7 +109,9 @@ Inspect the CMake configuration output to confirm that all Armv9.2 CPU feature c
 ```
 
 {{% notice Important %}}
-Don't rely on `-DGGML_NATIVE=ON` with the Ubuntu 24.04 default GNU Compiler Collection (GCC) 13.3.0 on DGX Spark. GCC 13 predates Cortex-X925 and Cortex-A725 CPU identification. `-mcpu=native` therefore leaves `-march` empty and causes `HAVE_DOTPROD`, `HAVE_MATMUL_INT8`, `HAVE_SVE`, and `HAVE_FP16_VECTOR_ARITHMETIC` feature probes to fail. Passing `-DGGML_NATIVE=OFF` with `-DGGML_CPU_ARM_ARCH=armv9-a+dotprod+i8mm+bf16+sve+sve2+fp16` enables every Grace Armv9.2 instruction extension and Arm KleidiAI microkernel.
+Don't rely on `-DGGML_NATIVE=ON` with the Ubuntu 24.04 default GNU Compiler Collection (GCC) 13.3.0 on DGX Spark. GCC 13 predates Cortex-X925 and Cortex-A725 CPU identification. `-mcpu=native` therefore leaves `-march` empty and causes `HAVE_DOTPROD`, `HAVE_MATMUL_INT8`, `HAVE_SVE`, and `HAVE_FP16_VECTOR_ARITHMETIC` feature probes to fail. 
+
+Passing `-DGGML_NATIVE=OFF` with `-DGGML_CPU_ARM_ARCH=armv9-a+dotprod+i8mm+bf16+sve+sve2+fp16` enables every Grace Armv9.2 instruction extension and Arm KleidiAI microkernel.
 {{% /notice %}}
 
 The key CMake options control the following features on DGX Spark:
@@ -161,10 +163,10 @@ Available devices:
 00000000000d7740 T _Z33ggml_kleidiai_select_kernels_q8_011cpu_feature
 ```
 
-Confirm that `CUDA0: NVIDIA GB10` appears with `compute capability 12.1` and that `ggml_kleidiai_select_kernels` symbols appear in `libggml-cpu.so`.
+Confirm that `CUDA0: NVIDIA GB10` appears with `compute capability 12.1`. Ensure that `ggml_kleidiai_select_kernels` symbols appear in `libggml-cpu.so`.
 
 ## What you've accomplished and what's next
 
-You've verified your NVIDIA DGX Spark environment, enabled CUDA and explicit Armv9.2 KleidiAI flags in CMake, and compiled llama.cpp from source.
+You've verified your NVIDIA DGX Spark environment, enabled CUDA and Armv9.2 KleidiAI flags in CMake, and compiled llama.cpp from source.
 
 Next, you'll download Gemma 4 E4B, 26B-A4B Mixture-of-Experts (MoE), and 31B from Hugging Face. You'll benchmark Blackwell GPU versus CPU performance.

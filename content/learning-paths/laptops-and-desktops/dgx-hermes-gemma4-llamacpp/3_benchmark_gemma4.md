@@ -9,13 +9,13 @@ layout: learningpathall
 
 ## Download the Gemma 4 GGUF models
 
-You can use the 128 GB unified memory of the DGX Spark for benchmarking on one desktop system. You can benchmark the full range of Gemma 4 architectures: 
+You'll use the 128 GB unified memory of the DGX Spark to benchmark the full range of Gemma 4 architectures on one desktop system: 
 
 - A compact edge model (Gemma 4 E4B)
 - A sparse Mixture-of-Experts (MoE) model (Gemma 4 26B-A4B)
 - A large dense model (Gemma 4 31B)
 
-You'll benchmark all three models, then serve Gemma 4 E4B with Hermes Agent.
+After benchmarking all three models, you'll serve Gemma 4 E4B with Hermes Agent.
 
 From inside your `~/hermes-gemma4/llama.cpp` directory, create a `./models` directory. Set up a Python virtual environment for the Hugging Face CLI:
 

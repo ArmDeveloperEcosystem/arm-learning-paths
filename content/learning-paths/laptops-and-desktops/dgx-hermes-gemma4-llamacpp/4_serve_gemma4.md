@@ -108,7 +108,7 @@ The output is similar to:
 }
 ```
 
-Send a quick `/v1/chat/completions` JSON request to confirm that GB10 GPU inference works end-to-end:
+Send a `/v1/chat/completions` JSON request to confirm that GB10 GPU inference works end-to-end:
 
 ```bash
 curl -s http://127.0.0.1:8080/v1/chat/completions \
