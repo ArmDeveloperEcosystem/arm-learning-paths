@@ -31,7 +31,7 @@ P_CORES=$(sysctl -n hw.perflevel0.physicalcpu)
 ```
 
 {{% notice Tip %}}
-Setting `-t` to `hw.perflevel0.physicalcpu` keeps CPU helper and fallback tasks on your Mac's performance cores. It prevents slower efficiency cores from delaying synchronization.
+Setting `-t` to `hw.perflevel0.physicalcpu` keeps CPU helper and fallback tasks on your Mac performance cores. It prevents slower efficiency cores from delaying synchronization.
 {{% /notice %}}
 
 ### Server flag reference
@@ -47,7 +47,7 @@ Each flag tunes `llama-server` for single-user autonomous agent reliability on A
 | `-np 1` | Reserves the full 64K context for one parallel slot rather than splitting memory across slots. |
 | `--jinja` | Enables Jinja chat template rendering needed for Gemma 4 E4B structured tool calling. |
 | `-fa on` | Enables Metal Flash Attention to cut key-value (KV) memory overhead and maximize prefill and decode throughput. |
-| `--cache-type-k q8_0 --cache-type-v q8_0` | Quantizes the 64K key and value caches to 8-bit so weights and context fit in 16 GB or more of unified memory. |
+| `--cache-type-k q8_0 --cache-type-v q8_0` | Quantizes the 64K key and value caches to 8-bit so that weights and context fit in 16 GB or more of unified memory. |
 
 The server startup output is similar to:
 

@@ -67,7 +67,7 @@ hermes chat --cli -q "Inspect the current directory, read metrics_parser.py, dia
 ```
 
 {{% notice Note %}}
-On the first turn of a new session, Hermes Agent sends an ~11K-token system prompt and tool schemas. With Metal GPU offloading active on Apple M4 Pro, cold prefill finishes in a few seconds. Subsequent tool calls reuse the `llama-server` KV cache.
+On the first turn of a new session, Hermes Agent sends an ~11K-token system prompt and tool schemas. With Metal GPU offloading active on Apple M4 Pro, cold prefill finishes in a few seconds. Subsequent tool calls reuse the `llama-server` key-value (KV) cache.
 {{% /notice %}}
 
 Observe how the agent runs the full tool loop:
@@ -124,7 +124,7 @@ Messages:       12 (1 user, 10 tool calls)
 
 ## Monitor system resources while running
 
-While `llama-server` runs, open a separate terminal to inspect its resident set size (RSS) and physical memory footprint. Also check overall system memory pressure:
+While `llama-server` runs, open a separate terminal to inspect its resident set size (RSS) and physical memory footprint. Also check the overall system memory pressure:
 
 ```bash
 ps -o pid=,rss=,comm= -p $(pgrep -n llama-server) | awk '{printf "PID=%s RSS=%.2f GiB CMD=%s\n", $1, $2/1048576, $3}'
@@ -162,5 +162,5 @@ You've connected Nous Research Hermes Agent to your local `llama-server` endpoin
 You can extend the Learning Path setup by making the following updates:
 
 - Run `llama-server` as a `launchd` service: Create a user LaunchAgent plist in `~/Library/LaunchAgents/`. This starts your local Metal inference server automatically at login.
-- Connect local MCP servers to Hermes Agent: Attach Model Context Protocol (MCP) servers for local Git repositories, databases, or documentation search.
+- Connect local Model Context Protocol (MCP) servers to Hermes Agent: Attach MCP servers for local Git repositories, databases, or documentation search.
 - Experiment with larger models or speculative decoding: Test larger quantized models on 24 GB–64 GB Macs. You can also evaluate llama.cpp speculative decoding with draft models.

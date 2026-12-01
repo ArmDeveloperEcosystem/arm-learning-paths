@@ -83,7 +83,7 @@ The key CMake options control the following features on Apple silicon:
 |---|---|
 | `-DGGML_METAL=ON` | Enables the Metal backend for GPU offloading. |
 | `-DGGML_METAL_EMBED_LIBRARY=ON` | Embeds the compiled Metal shaders in the binaries. |
-| `-DGGML_ACCELERATE=ON` | Links Apple's Accelerate framework for CPU operations. |
+| `-DGGML_ACCELERATE=ON` | Links the Apple Accelerate framework for CPU operations. |
 | `-DGGML_CPU_KLEIDIAI=ON` | Enables Arm KleidiAI microkernels for CPU inference. |
 
 Compile llama.cpp across all available cores:

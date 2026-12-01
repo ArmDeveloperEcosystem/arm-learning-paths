@@ -77,7 +77,7 @@ ggml_metal_device_init: has unified memory    = true
 | gemma4 E4B Q4_0                |   4.26 GiB |     7.46 B | MTL,BLAS   |       8 |   1 |           tg128 |         62.47 ± 0.12 |
 ```
 
-Next, run a CPU-only sweep (`-ngl 0`) to measure the CPU baseline. Compare four threads, your performance-core count, and all physical cores (`hw.physicalcpu`). This shows how efficiency cores affect throughput:
+Next, run a CPU-only sweep (`-ngl 0`) to measure the CPU baseline. Compare four threads, your performance-core count, and all physical cores (`hw.physicalcpu`):
 
 ```bash
 ALL_CORES=$(sysctl -n hw.physicalcpu)
@@ -88,7 +88,9 @@ ALL_CORES=$(sysctl -n hw.physicalcpu)
   -p 512 -n 128
 ```
 
-The following reference results were measured on an Apple M4 Pro with 24 GB unified memory running macOS 27.2.1.
+This shows how efficiency cores affect throughput.
+
+The following reference results were measured on an Apple M4 Pro with 24 GB unified memory running macOS 27.2.1:
 
 | Configuration | Offload (`-ngl`) | Threads (`-t`) | Flash Attention (`-fa`) | Prompt Processing `pp512` (tok/s) | Token Generation `tg128` (tok/s) |
 |---|---|---|---|---|---|
@@ -102,9 +104,9 @@ The following reference results were measured on an Apple M4 Pro with 24 GB unif
 
 ### Verify Metal and KleidiAI usage
 
-Check the `llama-bench` startup lines for `ggml_metal_device_init: GPU name:   MTL0 (Apple M4 Pro)` or your Mac's chip name. Confirm that `has unified memory    = true` also appears. The `backend` column in the results table should list `MTL,BLAS`.
+Check the `llama-bench` startup lines for `ggml_metal_device_init: GPU name:   MTL0 (Apple M4 Pro)` or the chip name of your Mac. Confirm that `has unified memory    = true` also appears. The `backend` column in the results table should list `MTL,BLAS`.
 
-For CPU-only runs, `-DGGML_CPU_KLEIDIAI=ON` compiles Arm KleidiAI SME kernels into `libggml-cpu.dylib`, which you can verify directly:
+For CPU-only runs, `-DGGML_CPU_KLEIDIAI=ON` compiles Arm KleidiAI SME kernels into `libggml-cpu.dylib`. Verify this directly:
 
 ```bash
 nm -gU ./build/bin/libggml-cpu.dylib | grep -iE "kleidi|sme" | head -n 6
@@ -121,9 +123,9 @@ The output is similar to:
 00000000000f40d8 D __ZZN4ggml3cpu8kleidiai17extra_buffer_type17get_tensor_traitsEPK11ggml_tensorE6warned
 ```
 
-At runtime, `ggml_kleidiai_select_kernels` checks `ggml_cpu_has_sme()` to select SME kernels on M4 and M5 Macs. On M1–M3 Macs, it falls back to Arm Neon, dot-product, and `i8mm` paths.
+At runtime, `ggml_kleidiai_select_kernels` checks `ggml_cpu_has_sme()` to select SME kernels on M4 and M5 Macs. On M1, M2, and M3 Macs, it falls back to Arm Neon, dot-product, and `i8mm` paths.
 
-### Interpret Metal, SME, and thread scaling results
+### Interpret benchmark results
 
 Prompt processing (`pp512`, also called prefill) measures how fast the model processes a 512-token input prompt in parallel. Prefill is compute-bound. Metal GPU processing reaches over 1,078 tok/s, more than double the 489.62 tok/s peak on the eight performance CPU cores. Fast prefill accelerates Hermes Agent because its first turn sends an ~11K-token system prompt and tool schema.
 
