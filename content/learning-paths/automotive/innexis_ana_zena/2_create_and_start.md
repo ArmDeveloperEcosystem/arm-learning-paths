@@ -38,7 +38,7 @@ Set up the folder for file-sharing while the virtual platform is stopped. ANA di
 3. Next to **Host Filesystem - Access Path**, select **Browse**. The directory selector shows the ANA project workspace. Select the shared folder in your project.
 4. Set **Host Filesystem - Guest Mount ID** to **share**, then select **Save**.
 
-Confirm that **Access Path** shows the selected project folder and **Guest Mount ID** is **share** before choosing **Start**. You'll use this folder and mount ID for file sharing.
+Confirm that **Access Path** shows the selected project folder and the **Guest Mount ID** is **share** before selecting **Start**. You'll use this folder and mount ID for file sharing.
 
 ![ANA Host Access settings with a project folder and guest mount ID share#center](ana_host_access.png "Configure Host Access before starting")
 
@@ -48,7 +48,7 @@ To start the virtual platform:
 
 1. Open **Lab Manager** from the Web IDE.
 2. Select the virtual platform that you created.
-3. Choose **Start**.
+3. Select **Start**.
 4. Open the **Serial Console** view and select the primary-compute console.
 
 ![ANA Lab Manager showing a stopped virtual platform and its Start button#center](ana_lab_manager_start.png "Start the Zena CSS virtual platform")

@@ -94,7 +94,7 @@ To stop the virtual platform, complete the following steps:
 
 Confirm that its state changes from running to stopped. Keep the project so that you can use it for other Learning Paths.
 
-For a persistence check, start the same project again. In the tested run, the shared folder and files remained in the ANA workspace. However, Linux needed the 9p mount command again after the VP restarted.
+For a persistence check, start the same project again. In the tested run, the shared folder and files remained in the ANA workspace. However, Linux needed the 9p mount command again after the virtual platform restarted.
 
 Remount the share and read `lp1-check.txt` to confirm that it's still available. Stop the virtual platform again when you finish this check.
 

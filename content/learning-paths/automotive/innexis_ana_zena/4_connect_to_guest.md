@@ -73,9 +73,9 @@ systemctl is-active sshd.socket
 
 ## Authorize the tunnel and connect
 
-In the ANA dashboard:
+In the ANA dashboard, complete the following steps:
 
-1. Select or register your local SSH public key and choose **Authorize** for this VP. 
+1. Select or register your local SSH public key and choose **Authorize** for this virtual platform. 
 2. Copy the complete tunnel command that ANA generates and run it on your **local computer**. 
 3. In the copied command, add `-i $HOME/.ssh/PRIV_SSH_KEY_FILENAME`. `PRIV_SSH_KEY_FILENAME` is the name of the private key file whose public key you authorized earlier.
 4. Issue the command in a local terminal. The command should continue running.

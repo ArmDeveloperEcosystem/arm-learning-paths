@@ -18,7 +18,7 @@ Use the following sequence to connect the console views to the [Arm Zena CSS boo
 3. Trusted Firmware-A (TF-A) starts in the Primary Compute secure world. OP-TEE provides secure-world services, while U-Boot continues the normal-world boot.
 4. U-Boot starts systemd-boot, which starts the Linux kernel and Edge Workload Abstraction and Orchestration Layer (EWAOL) userspace.
 
-The Primary Compute Secure and Primary Compute views don't represent separate sets of CPUs. The secure-world software and Linux use the same application processor cores. This sequence describes the boot handoff. Console timestamps from different views aren't a single synchronized timeline.
+The Primary Compute Secure and Primary Compute views don't represent separate sets of CPUs. The secure-world software and Linux use the same application processor cores. This sequence describes the boot handoff. 
 
 ## Inspect the boot consoles
 

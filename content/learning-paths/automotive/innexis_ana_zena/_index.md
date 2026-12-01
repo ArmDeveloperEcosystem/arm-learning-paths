@@ -32,11 +32,11 @@ generated_summary_faq:
   faq_generated_at: '2026-12-01T15:24:16Z'
   faq_source_hash: 002a3e08868adc771f2cbd588ae818f80ce2749a54dc5f75cc390012294dd953
   summary: >-
-    You'll create an Arm Zena CSS virtual platform in Siemens Innexis ANA and boot its EWAOL Linux
-    guest. You'll verify console, SSH, and file access. First, you'll create a project and configure
+    You'll create an Arm Zena CSS virtual platform in Siemens Innexis ANA, boot its EWAOL Linux
+    guest, and verify console, SSH, and file access. First, you'll create a project and configure
     Host Access before starting it. Then, you'll inspect the boot consoles and Linux environment, and
     use ANA port mapping to connect through an authorized SSH tunnel. Finally, you'll exchange a test file
-    through the 9p share.
+    through a 9p share.
   faqs:
   - question: Which console should I use to run Linux commands?
     answer: >-
