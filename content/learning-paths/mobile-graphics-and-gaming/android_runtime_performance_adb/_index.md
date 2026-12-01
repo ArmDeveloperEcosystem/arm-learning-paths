@@ -1,6 +1,10 @@
 ---
 title: Android Runtime Performance Analysis using ADB
 
+draft: true
+cascade:
+    draft: true
+    
 minutes_to_complete: 90
 
 who_is_this_for: This is an introductory topic for developers exploring performance analysis, particularly for Android applications running LiteRT-LM models on Arm hardware.
