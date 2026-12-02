@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare and verify files offline for the tested E8 A0 HP SWD procedure."""
+"""Check MobileSAM files and prepare E8 DevKit HP firmware for programming."""
 
 import argparse
 import hashlib
@@ -13,6 +13,79 @@ APP_START = 0x80000000
 APP_END = 0x80580000
 HP_ADDRESS = 0x80200000
 SECTOR_SIZE = 0x4000
+
+
+def check_model(args):
+    import math
+
+    from executorch.exir._serialize._program import deserialize_pte_binary
+    from executorch.exir.scalar_type import ScalarType
+    from executorch.exir.schema import Tensor
+
+    metadata = json.loads(args.model.with_suffix(".json").read_text())
+    program = deserialize_pte_binary(args.model.read_bytes()).program
+    plan, = [p for p in program.execution_plan if p.name == "forward"]
+    shapes = [[1, 3, 384, 384], [4, 3, 96, 96], [4, 3]]
+    assert len(plan.inputs) == 1 and len(plan.outputs) == 2, "Unexpected input/output count"
+    for index, shape in zip(plan.inputs + plan.outputs, shapes):
+        tensor = plan.values[index].val
+        assert isinstance(tensor, Tensor) and tensor.scalar_type == ScalarType.CHAR, "Expected int8 tensors"
+        assert tensor.sizes == shape, f"Unexpected tensor shape: {tensor.sizes}"
+    assert metadata["input_shape"] == shapes[0], "Unexpected JSON input shape"
+    assert metadata["output_shape"] == shapes[1], "Unexpected JSON mask shape"
+    assert metadata["input_size"] == 384 and metadata["multimask_output"] is True
+    assert metadata["point_prompts_xy"] == [[96, 96], [288, 96], [96, 288], [288, 288]]
+    preprocessing = metadata["preprocessing"]
+    assert preprocessing["resize"] == "longest_side_then_zero_pad"
+    for key, expected in (("pixel_mean", [123.675, 116.28, 103.53]),
+                          ("pixel_std", [58.395, 57.12, 57.375])):
+        values = preprocessing[key]
+        assert len(values) == 3 and all(
+            math.isclose(value, reference, rel_tol=0, abs_tol=0.0001)
+            for value, reference in zip(values, expected)
+        ), f"Unexpected {key}"
+    for name in ("input", "output", "quality"):
+        qparams = metadata["io_quantization"][name]
+        assert qparams["dtype"] == "int8", f"Unexpected {name} type"
+        assert math.isfinite(qparams["scale"]) and qparams["scale"] > 0
+        assert isinstance(qparams["zero_point"], int) and -128 <= qparams["zero_point"] <= 127
+    print("PTE tensor interface and JSON configuration checks passed")
+
+
+def stage(args):
+    template = json.loads(args.app_config.read_text())
+    images = args.tools_dir / "build/images"
+    if not images.is_dir():
+        raise ValueError("Toolkit build/images directory is missing")
+    staged = []
+    for name, build_name in (
+        ("ospi-writer-hp", "build-ospi-writer"),
+        ("mobilesam-live-hp", "build-mobilesam-live"),
+    ):
+        build = args.build_root / build_name / "zephyr"
+        config = build.joinpath(".config").read_text()
+        if not re.search(r"^CONFIG_RTSS_HP=y$", config, re.MULTILINE):
+            raise ValueError(f"{build_name}: build must target HP")
+        address = sum(int(one_match(rf"^{key}=(0x[0-9a-fA-F]+|[0-9]+)$", config, key), 0)
+                      for key in ("CONFIG_FLASH_BASE_ADDRESS", "CONFIG_FLASH_LOAD_OFFSET"))
+        if address != HP_ADDRESS:
+            raise ValueError(f"{build_name}: unexpected HP firmware address {address:#x}")
+        configuration = json.loads(json.dumps(template))
+        hp = configuration["HP_APP"]
+        if hp["cpu_id"] != "M55_HP" or hp.get("signed") is not True:
+            raise ValueError("Template must contain a signed M55_HP application")
+        hp.update(disabled=False, binary=f"{name}.bin", mramAddress=hex(address))
+        hp["flags"] = ["boot"]
+        hp.pop("loadAddress", None)
+        image = build.joinpath("zephyr.bin").read_bytes()
+        if not image:
+            raise ValueError(f"{build_name}: firmware is empty")
+        image += bytes((-len(image)) % 16)
+        staged.append((name, configuration, image))
+    for name, configuration, image in staged:
+        images.joinpath(f"{name}.bin").write_bytes(image)
+        args.build_root.joinpath(f"{name}.json").write_text(json.dumps(configuration, indent=4) + "\n")
+        print(f"Staged {name} for HP at {HP_ADDRESS:#x}")
 
 
 def one_match(pattern, text, label):
@@ -180,6 +253,11 @@ def verify(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    model = commands.add_parser("check-model", help="Check the PTE and matching JSON camera interface")
+    model.add_argument("--model", type=Path, required=True)
+    staging = commands.add_parser("stage", help="Pad the writer and live firmware and copy the HP configuration")
+    for flag in ("build-root", "tools-dir", "app-config"):
+        staging.add_argument(f"--{flag}", type=Path, required=True)
     setup = commands.add_parser("prepare", help="Validate inputs and emit command fragments offline")
     for flag in ("config", "firmware", "package", "package-map", "output-dir"):
         setup.add_argument(f"--{flag}", type=Path, required=True)
@@ -192,11 +270,15 @@ def main():
     check.add_argument("--manifest", type=Path, required=True)
     args = parser.parse_args()
     try:
-        if args.command == "prepare":
+        if args.command == "check-model":
+            check_model(args)
+        elif args.command == "stage":
+            stage(args)
+        elif args.command == "prepare":
             prepare(args)
         else:
             verify(args)
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AssertionError) as error:
         parser.error(str(error))
 
 
