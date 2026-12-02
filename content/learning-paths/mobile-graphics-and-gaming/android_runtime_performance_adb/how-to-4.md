@@ -20,16 +20,16 @@ Without explicit instructions, the Perfetto tracing daemon doesn't know what to 
 
 Download the following `.cfg` file to configure your Perfetto trace:
 ```bash
-cd  $WORK
+cd "$WORK"
 curl -fL -O "$BASE_URL/device-monitor-perfetto.cfg"
 ```
 
-After monitoring is complete, the Bash script will create a `.pftrace` file on the device and automatically extract it into `$WORK/data/`. You can use SQL queries to extract memory and power measurements from the Perfetto trace.
+After monitoring is complete, the Bash script creates a `.pftrace` file on the device and pulls it into `$WORK/data/`. It uses SQL to extract memory and power data from the trace. If the trace does not contain usable current and voltage samples, the script uses readable battery sysfs nodes sampled in parallel as a fallback.
 
 Download these queries into `$WORK/sql/`:
 ```bash
 mkdir -p $WORK/sql
-cd  $WORK/sql
+cd $WORK/sql
 curl -fL -O "$BASE_URL/monitor-memory.sql"
 curl -fL -O "$BASE_URL/power-battery.sql"
 ```
@@ -39,7 +39,7 @@ Again, you should read through the comments of both the Perfetto config and SQL 
 ## Start up JupyterLab
 From your working directory, start up a local JupyterLab server and create a new notebook file:
 ```bash
-cd  $WORK
+cd $WORK
 jupyter lab
 ```
 Create a new notebook and rename it to something appropriate.
@@ -78,7 +78,7 @@ subprocess.run(command, cwd=ROOT, env=environment, check=True)
 ```
 This cell monitors the target device for the specified number of seconds. The monitoring script collects the following data:
 - LLM inference measurements (Prefill, Decode, Time to first token (TTFT))
-- Power measurements
+- Whole-device battery power estimates, when the device exposes current and voltage counters
 - Memory measurements
 - Temperature measurements
 

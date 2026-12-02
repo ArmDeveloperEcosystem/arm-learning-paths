@@ -27,11 +27,11 @@ If **Developer options** isn’t available, enable [developer mode](https://deve
 
 After you enable wireless debugging, the device will request to connect to a Wi-Fi network if it isn't already. Connect the device to the same Wi-Fi network as your host machine.
 
-When the Wi-Fi connection is established, you'll be able to pair your host machine. Select **Pair device with pairing code**. Note the pairing IP address, pairing port, and pairing code shown on the device, then run:
+When the Wi-Fi connection is established, you can pair your host machine. Select **Pair device with pairing code**. Note the pairing IP address, pairing port, and pairing code shown on the device, then run:
 
 ![Screenshot of device pairing pop-up with highlighted Connection and Pairing IP addresses#center](device_pair_popup_blurred.png "Figure 2. Screenshot of device pairing pop-up")
 
-``` bash { output_lines = "2-3" }
+```bash { output_lines = "2-3" }
 adb pair PAIRING_IP_ADDRESS:PAIRING_PORT
 Enter pairing code: PAIRING_CODE
 Successfully paired to PAIRING_IP_ADDRESS:PAIRING_PORT [guid=<device GUID>]
@@ -41,7 +41,7 @@ VPNs can cause connection issues with wireless pairing. Ensure that both devices
 {{% /notice %}}
 
 ## Connect to the target device
-Connect to the target device using the connection IP address:
+Return to the main **Wireless debugging** screen and note the IP address and port shown there. The connection port is usually different from the pairing port. Connect to the target device using the connection address:
 ```bash { output_lines = "2" }
 adb connect DEVICE_IP_ADDRESS:CONNECTION_PORT
 connected to DEVICE_IP_ADDRESS:CONNECTION_PORT
