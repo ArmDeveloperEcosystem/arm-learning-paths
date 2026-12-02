@@ -11,7 +11,7 @@ layout: learningpathall
 
 Before compiling llama.cpp, confirm your macOS version, CPU architecture, performance-core count, and unified memory capacity.
 
-Check the architecture, macOS release, chip model, core topology, and available memory:
+Check the architecture, macOS release, chip model, core topology, and memory size:
 
 ```bash
 uname -m

@@ -9,9 +9,9 @@ layout: learningpathall
 
 ## Local autonomous agent capabilities
 
-Autonomous agents place different demands on local inference than chat sessions. Each user request can initiate multiple back-and-forth tool calls, such as listing directories, reading files, editing code, and running verification commands.
+Autonomous agents place different demands on local inference than chat sessions. Each user request can result in multiple back-and-forth tool calls. These tools calls include listing directories, reading files, editing code, and running verification commands.
 
-These tool calls might need the following resources:
+The tool calls might need the following resources:
 
 - Large context windows: Hermes Agent needs at least a 64K context window to hold system prompts, tool schemas, file contents, and multi-step conversation history.
 - Fast prompt prefill: Hermes Agent sends an ~11K-token system prompt and tool schema on the first turn of a session. This makes GPU acceleration essential for multi-thousand-token-per-second prefill and sub-minute end-to-end tool loops.

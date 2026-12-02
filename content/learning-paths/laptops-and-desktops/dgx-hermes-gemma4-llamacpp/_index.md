@@ -1,5 +1,5 @@
 ---
-title: Run Hermes Agent with Gemma 4 and llama.cpp on NVIDIA DGX Spark
+title: Run Hermes Agent with local Gemma 4 and llama.cpp on NVIDIA DGX Spark
 
 
 description: Build llama.cpp with CUDA and Arm KleidiAI on NVIDIA DGX Spark, benchmark Gemma 4 models on GPU versus CPU, and run Hermes Agent with Gemma 4 E4B without cloud APIs.

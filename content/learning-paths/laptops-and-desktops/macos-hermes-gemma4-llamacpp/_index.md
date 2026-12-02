@@ -1,5 +1,5 @@
 ---
-title: Run Hermes Agent with Gemma 4 and llama.cpp on macOS
+title: Run Hermes Agent with local Gemma 4 and llama.cpp on macOS
 
 description: Build llama.cpp with Metal and Arm KleidiAI support on macOS, serve Gemma 4 E4B locally, and connect Hermes Agent to diagnose and fix code without cloud services.
 
@@ -54,12 +54,12 @@ generated_summary_faq:
     answer: >-
       From `~/hermes-gemma4/llama.cpp`, download the `Q4_0` GGUF file from
       `ggml-org/gemma-4-E4B-it-GGUF` into `./models/`. 
-  - question: How do I connect Hermes Agent without selecting a cloud provider?
+  - question: How do I connect Hermes Agent locally?
     answer: >-
       Press **Ctrl+C** when the **Hermes Agent Setup Wizard** asks you to sign in or select a cloud
-      provider. Set `model.provider` to `local`, `model.base_url` to
+      provider. With `hermes config set`, set `model.provider` to `local`, `model.base_url` to
       `http://127.0.0.1:8080/v1`, and `model.default` to
-      `./models/gemma-4-E4B-it-Q4_0.gguf` with `hermes config set`.
+      `./models/gemma-4-E4B-it-Q4_0.gguf`.
   - question: What should I check if Hermes Agent can't connect or complete tool calls?
     answer: >-
       Check that `llama-server` is running and that `/v1/models` reports the model ID configured

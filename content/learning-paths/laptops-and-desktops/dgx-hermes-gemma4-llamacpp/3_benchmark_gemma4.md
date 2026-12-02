@@ -140,7 +140,7 @@ This helps you compare MoE versus dense scaling on DGX Spark.
 
 ### Reference benchmark results on NVIDIA DGX Spark
 
-The following reference results were measured on an NVIDIA DGX Spark.
+The following reference results were measured on an NVIDIA DGX Spark:
 
 | Model (`Q4_0`) | Size | Execution Mode | Flags | Prompt Processing `pp512` (tok/s) | Token Generation `tg128` (tok/s) |
 |---|---|---|---|---|---|

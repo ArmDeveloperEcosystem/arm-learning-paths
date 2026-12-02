@@ -46,7 +46,7 @@ Offload all model layers to the Apple silicon Metal GPU with Flash Attention ena
 
 The source build also outperforms a prebuilt Homebrew version of llama.cpp run with identical flags. Metal prompt processing improves by 18.7%, and token generation improves by 17.7%.
 
-On CPU-only runs (`-ngl 0` at 8 threads), Arm KleidiAI with SME lifts prompt processing over the Homebrew package. The measured increase is 2.51x (+151%).
+On CPU-only runs (`-ngl 0` at 8 threads), Arm KleidiAI with SME lifts prompt processing by 2.51x (+151%) over the Homebrew package.
 
 Run `llama-bench` with full Metal GPU offload (`-ngl 99`). Compare Flash Attention disabled (`0`) and enabled (`1`), and set `-t` to your performance-core count:
 
@@ -134,7 +134,7 @@ Token generation (`tg128`, also called decode) measures how fast the model produ
 Two Apple silicon behaviors stand out in the CPU-only (`-ngl 0`) sweep:
 
 - KleidiAI and SME acceleration: Compiling with `-DGGML_CPU_KLEIDIAI=ON` enables Arm SME matrix kernels on M4 and M5 Macs. At 8 threads, CPU-only `pp512` rises from 194.91 tok/s on Homebrew to 489.62 tok/s on the source build.
-- Avoid efficiency cores (`-t 12`): Increasing threads from eight performance cores to all 12 cores places worker threads on slower efficiency cores. That stalls synchronization. CPU prefill falls from 489.62 to 163.35 tok/s, and decode falls from 35.79 to 17.79 tok/s. Set `-t` to `hw.perflevel0.physicalcpu` so worker threads stay on performance cores.
+- Avoid efficiency cores (`-t 12`): Increasing threads from eight performance cores to all 12 cores causes the macOS scheduler to place worker threads on slower efficiency cores. That stalls synchronization. CPU prefill falls from 489.62 to 163.35 tok/s, and decode falls from 35.79 to 17.79 tok/s. Set `-t` to `hw.perflevel0.physicalcpu` so that worker threads stay on performance cores.
 
 ## What you've accomplished and what's next
 

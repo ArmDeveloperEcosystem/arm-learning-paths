@@ -170,6 +170,6 @@ Confirm that the JSON response contains a valid `choices[0].message.content` rep
 
 ## What you've accomplished and what's next
 
-You've launched `llama-server` on the Metal GPU with Gemma 4 E4B, a 64K context window, Flash Attention, and an 8-bit KV cache. You've verified its local OpenAI-compatible API.
+You've launched `llama-server` with full Metal GPU offloading, a 64K context window, Flash Attention, and an 8-bit KV cache. You've verified its local OpenAI-compatible API.
 
 Next, you'll install Nous Research Hermes Agent and configure it to use your local `llama-server` endpoint.
