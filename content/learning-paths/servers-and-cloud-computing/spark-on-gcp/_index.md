@@ -3,10 +3,10 @@ title: Deploy Apache Spark on Google Axion
 
 minutes_to_complete: 60
 
-who_is_this_for: This introductory topic is for software developers interested in migrating their Apache Spark workloads from x86_64 platforms to Arm-based platforms, specifically on Google Axion–based C4A virtual machines.  
+who_is_this_for: This introductory topic is for software developers interested in migrating their Apache Spark workloads from x86_64 platforms to Arm-based platforms, specifically on Google Axion–based C4A virtual machines (VMs).  
 
 learning_objectives:
-  - Start an Arm virtual machine on Google Cloud Platform (GCP) using the C4A Google Axion instance family, with RHEL 9 as the base image.
+  - Start an Arm VM on Google Cloud Platform (GCP) using the C4A Google Axion instance family, with RHEL 9 as the base image.
   - Install and configure Apache Spark on an Arm-based GCP C4A instance.
   - Validate Spark functionality through baseline testing.
   - Benchmark Apache Spark performance on Arm.

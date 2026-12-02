@@ -32,7 +32,7 @@ generated_summary_faq:
   summary: >-
     You'll analyze an Arm Neoverse N1 workload with the Arm Telemetry Solution and Linux `perf`. You'll
     then compare a software prefetch change with the baseline. First, you'll review performance
-    events and build the DynamoRIO stride benchmark. You'll collect counting and sampling metrics
+    events and build the DynamoRIO stride benchmark. You'll then collect counting and sampling metrics
     to locate possible bottlenecks. Finally, you'll rebuild the benchmark with prefetch enabled
     and compare its instruction, cycle, runtime, and IPC results.
   faqs:
