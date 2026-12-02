@@ -18,8 +18,8 @@ This text file contains useful information about the benchmark such as:
 Check these fields in the job summary:
 - `device_serial=` matches your target device. If not, repeat the device setup steps.
 - `package_name=` is `com.google.aiedge.examples.phototalk`. If not, check the application setup.
-- `inference_count=` is greater than zero. If not, confirm that you pushed the model to the correct location.
-- `power_source=` is not `unavailable`. If it is, your device might not expose a supported power-monitoring source.
+- `inference_count=` is greater than zero. If not, check that the instrumented build is installed, the engine initialized, and you sent prompts while the monitor was running.
+- `power_source=` identifies either `perfetto_battery` or `battery_sysfs_fallback`. A value of `unavailable` means the device did not expose both current and voltage readings; the rest of the capture is still valid.
 
 ## Download the plotting scripts
 Download the four plotting scripts into `$WORK/plots/`:
@@ -85,11 +85,11 @@ for figure_path in sorted(FIGURES_DIR.glob("*.png")):
     display(Image(filename=str(figure_path)))
 ```
 
-This cell selects the newest timestamped benchmark directory and creates data plots under the `$WORK/data/runtime-perf-TIMESTAMP/figures/` directory. Run the cell and inspect the figures to visualise the following performance measurements:
+This cell selects the newest timestamped benchmark directory and creates data plots under the `$WORK/data/runtime-perf-TIMESTAMP/figures/` directory. A plotting script prints a warning if its device-specific source contains no samples. Run the cell and inspect the available figures to visualise the following performance measurements:
 - TTFT, prefill, and decode speed by prompt length
-- Device temperature over time
+- Mean CPU-sensor temperature over time (or the mean of all reported thermal sensors when no CPU sensor is identified)
 - Application resident memory over time
-- Device power usage over time
+- Estimated whole-device battery power over time
 
 ## What you've accomplished and what's next
 You have converted the measurements from your benchmark into figures that show inference performance and device behaviour over time. You should move on to the next section where you will learn to interpret the results you have gathered.

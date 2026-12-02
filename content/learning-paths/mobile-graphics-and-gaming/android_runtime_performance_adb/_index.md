@@ -7,17 +7,18 @@ cascade:
     
 minutes_to_complete: 90
 
-who_is_this_for: This is an introductory topic for developers exploring performance analysis, particularly for Android applications running LiteRT-LM models on Arm hardware.
+who_is_this_for: This is an introductory topic for Android developers who want to collect and interpret LiteRT-LM runtime measurements on an Arm-based device.
 
 learning_objectives: 
-    - Wirelessly connect, monitor and push an application to an Android device
+    - Connect to an Android device over wireless ADB and install a reference application
     - Extract key runtime performance metrics from an application
     - Visualise performance by plotting graphs from collected data
     - Create a consolidated analysis pipeline using Jupyter Notebook
 
 prerequisites:
-    - A working environment with Python 3.10+, Git, curl and Homebrew installed
-    - An Android device with developer mode, Android 11 or later and at least 5 GB of free storage
+    - A macOS development host with Python 3.10 or later, Git, curl, and Homebrew installed
+    - An Arm-based Android device with Android 11 or later, at least 6 GB of RAM, and at least 8 GB of free storage
+    - The host and Android device connected to the same Wi-Fi network
     - Basic understanding of how to create and run Jupyter Notebooks
 
 # START generated_summary_faq
