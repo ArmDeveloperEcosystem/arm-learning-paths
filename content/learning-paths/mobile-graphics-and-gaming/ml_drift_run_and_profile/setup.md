@@ -8,6 +8,8 @@ layout: learningpathall
 
 ## Set up the host tools
 
+Before running the Android CLI commands, launch Android Studio and complete its initial setup, then install **Android SDK Command-line Tools** from the SDK Manager.
+
 Use the command for your host operating system to set `ANDROID_HOME` to your Android SDK directory. Update the default path to match the actual SDK and tools installation location on your system.
 
 {{< tabpane-normal >}}
@@ -25,10 +27,10 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin
 {{< /tab >}}
 {{< /tabpane-normal >}}
 
-Install the Android NDK and Platform-Tools using your existing Android CLI and set the `ANDROID_NDK_HOME` environment variable which is required at a later step:
+Install Android SDK Platform 36, the Android NDK and Platform-Tools using your existing Android CLI and set the `ANDROID_NDK_HOME` environment variable which is required at a later step:
 
 ```bash
-android --sdk="$ANDROID_HOME" sdk install platform-tools ndk/30.0.16248370
+android --sdk="$ANDROID_HOME" sdk install platform-tools platforms/android-36 ndk/30.0.16248370
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
 ```
 
