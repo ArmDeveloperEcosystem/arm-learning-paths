@@ -121,6 +121,8 @@ Check whether AppArmor user namespace restriction is active on your system:
 sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0
 ```
 
+If the output is `0`, your kernel doesn't restrict unprivileged user namespaces. Skip to [Understand profiles, policies, and key commands](/install-guides/strands-box/#understand-profiles-policies-and-key-commands).
+
 If the output is `1`, add an executable-specific AppArmor profile for `strands-box-contain-trampoline` and load it:
 
 ```bash
@@ -133,9 +135,7 @@ profile strands-box-contain-trampoline /home/*/.strands/box/packages/*/strands-b
 }
 EOF
 sudo apparmor_parser -r /etc/apparmor.d/strands-box-contain-trampoline
-```
-
-Otherwise, skip to [Understand profiles, policies, and key commands](/install-guides/strands-box/#understand-profiles-policies-and-key-commands). 
+``` 
 
 The profile keeps the AppArmor restriction active system-wide, while allowing the Strands Box launcher to set up its isolated namespaces.
 
