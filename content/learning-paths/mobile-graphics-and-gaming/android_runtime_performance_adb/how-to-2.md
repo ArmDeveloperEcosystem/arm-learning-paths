@@ -1,5 +1,6 @@
 ---
 title: Wirelessly connect to an Android device
+description: Pair your macOS host with an Android device over wireless adb and verify the connection before collecting measurements.
 weight: 3
 
 ### FIXED, DO NOT MODIFY
@@ -19,7 +20,7 @@ adb start-server
 
 On the target device, navigate to **Developer options** and enable **Wireless debugging**.
 
-![Screenshot of the Developer options page with highlighted Wireless debugging enable switch#center](wireless_debug_enable.png "Figure 1. Screenshot of Wireless debugging option")
+![Screenshot of the Developer options page with highlighted Wireless debugging enable switch#center](wireless_debug_enable.png "Wireless debugging option in Developer options")
 
 {{% notice %}}
 Use the search bar in the Settings application to find the **Developer options** page.
@@ -30,7 +31,7 @@ After you enable wireless debugging, the device will request to connect to a Wi-
 
 When the Wi-Fi connection is established, you can pair your host machine. Select **Pair device with pairing code**. Note the pairing IP address, pairing port, and pairing code shown on the device, then pair:
 
-![Screenshot of device pairing pop-up with highlighted Connection and Pairing IP addresses#center](device_pair_popup_blurred.png "Figure 2. Screenshot of device pairing pop-up")
+![Screenshot of device pairing pop-up with highlighted Connection and Pairing IP addresses#center](device_pair_popup_blurred.png "Device pairing pop-up")
 
 ```bash { output_lines = "2-3" }
 adb pair PAIRING_IP_ADDRESS:PAIRING_PORT

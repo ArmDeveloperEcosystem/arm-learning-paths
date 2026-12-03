@@ -1,12 +1,13 @@
 ---
-title: Instrument and install reference application
+title: Instrument and install PhotoTalk
+description: Instrument and install PhotoTalk on your Android device, then transfer a LiteRT-LM model for runtime monitoring.
 weight: 4
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
 ---
 
-## Download the reference application
+## Download PhotoTalk
 
 You'll profile the reference application: [PhotoTalk](https://github.com/google-ai-edge/litert-samples/tree/a5ad6a69e782782af24e6b40c0e94f9ae054a099/samples/litert/phototalk_sample_app). PhotoTalk is an open-source LiteRT-LM sample application for interactive image-based conversation. Download it onto your host machine so that you can measure its runtime performance.
 
@@ -19,7 +20,7 @@ git -C litert-samples checkout --detach a5ad6a69e782782af24e6b40c0e94f9ae054a099
 
 This revision uses LiteRT-LM 0.16.1 and LiteRT 2.3.0. Keep the revision unchanged if you want results from repeated runs to use the same application and runtime versions.
 
-## Modify the reference application
+## Instrument PhotoTalk
 
 By default, PhotoTalk doesn’t log LiteRT-LM model performance metrics. You'll need to modify its Conversation API calls to log these metrics. You can apply the same approach to other applications that use the LiteRT-LM Conversation API.
 
@@ -90,7 +91,7 @@ Save and close the file after making the edits. Now, each time the model is call
 
 The monitoring script that you'll use later automatically collects these log entries.
 
-## Install the reference application
+## Install PhotoTalk
 The reference application comes with its own Gradle-based build wrapper. The wrapper will install any missing Android build tools or libraries. The build will use the wireless connection that you previously established.
 
 Install the wrapper:
@@ -116,7 +117,7 @@ The PhotoTalk build might need additional Android SDK packages. Gradle downloads
 For example:
 
 ```bash
-`android --sdk="$ANDROID_HOME" sdk install PACKAGE`
+android --sdk="$ANDROID_HOME" sdk install PACKAGE
 ```
 {{% /notice %}}
 
@@ -124,7 +125,7 @@ For example:
 
 PhotoTalk scans the `/sdcard/Download/` folder of your Android device for compatible `.litertlm` models. Supported model families include Gemma 4 E2B, Gemma 3 1B, and FastVLM (0.5B).
 
-You'll use the newest CPU and GPU-compatible Gemma 4 E2B artifact available from [Hugging Face](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm).
+You'll use the newest CPU and GPU-compatible artifact available from [the Gemma 4 E2B model page on Hugging Face](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm).
 
 {{% notice Note %}}
 Downloading the model can take around 30 minutes, depending on your network connection. The model will remain in `/sdcard/Download/` after completing the Learning Path until you remove it.

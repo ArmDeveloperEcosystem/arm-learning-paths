@@ -1,5 +1,6 @@
 ---
 title: Set up the runtime monitoring environment
+description: Prepare Android SDK, Perfetto, JupyterLab, and model download tools on macOS for monitoring an Arm-based Android device.
 weight: 2
 
 ### FIXED, DO NOT MODIFY
@@ -78,7 +79,7 @@ export PERFETTO_TRACE_PROCESSOR="$WORK/tools/perfetto/trace_processor"
 "$PERFETTO_TRACE_PROCESSOR" --version
 ```
 
-The first invocation downloads the pinned native Trace Processor binary for your macOS architecture and caches it locally.
+The first invocation downloads the pinned Trace Processor binary for your macOS architecture and caches it locally.
 
 ## Install Jupyter Notebook
 

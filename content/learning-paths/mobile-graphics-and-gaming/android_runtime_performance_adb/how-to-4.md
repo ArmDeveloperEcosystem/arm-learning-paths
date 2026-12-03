@@ -1,5 +1,6 @@
 ---
 title: Prepare monitoring assets
+description: Prepare Perfetto monitoring files and a JupyterLab notebook, then test data collection from your Android device.
 weight: 5
 
 ### FIXED, DO NOT MODIFY
@@ -47,7 +48,7 @@ cd $WORK
 jupyter lab
 ```
 Create a new notebook and rename it to something appropriate.
-![Screenshot of JupyterLab web UI with a highlight around the notebook launch tab#center](jupyter_setup.png "Figure 3. Screenshot of JupyterLab Notebook launcher")
+![JupyterLab launcher with the Python 3 notebook tile highlighted for creating a new notebook#center](jupyter_setup.png "JupyterLab notebook launcher")
 
 ## Initiate device monitoring
 In your notebook, create a section titled **Runtime Monitoring** and add the following code:

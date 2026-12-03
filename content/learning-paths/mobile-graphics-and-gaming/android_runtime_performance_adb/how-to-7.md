@@ -1,5 +1,6 @@
 ---
 title: Interpret performance plots
+description: Interpret inference, temperature, power, and memory plots from a PhotoTalk monitoring run on an Arm-based Android device.
 weight: 8
 
 ### FIXED, DO NOT MODIFY
@@ -19,7 +20,7 @@ The following plots are illustrative results from a five-minute PhotoTalk run wi
 
 ### Interpret LLM performance
 
-![Three adjacent performance graphs showing prefill speed, decode speed and ttft against prompt length#center](inference_plot.png "Figure 6. LLM performance plots")
+![Three plots against prompt length showing mostly steady time to first token, rising prefill speed, and falling decode speed#center](inference_plot.png "LLM performance plots")
 
 The figure shows three different plots relating to time-to-first-token (TTFT), prefill and decode speed respectively. The line of best fit gives a rough estimate of the trend of each measure in relation to prompt length.
 
@@ -37,17 +38,19 @@ Decode speed varies across the measurements. This variation can reflect changes 
 
 ### Compare temperature and power
 
-Use temperature and power plots to investigate whether device conditions coincide with changes in large language model (LLM) performance. Do higher temperature or power spikes align with lower decode speeds at the same time? The CSV logs that you collected in `$WORK/data/` contain timestamps to help you correlate events. The power series estimates total battery discharge. Repeat the benchmark under the same conditions before attributing variation to throttling or to the application.
+Use temperature and power plots to investigate whether device conditions coincide with changes in large language model (LLM) performance. Do higher temperature or power spikes align with lower decode speeds at the same time? The CSV logs that you collected in `$WORK/data/` contain timestamps to help you correlate events.
 
-![A line plot from the reference data of temperature plotted against time. Numerous spikes can be observed from a baseline temperature of around 28 degrees#center](temperature_plot.png "Figure 7. Temperature performance plot")
-![A line plot from the reference data of power plotted against time. Numerous spikes can be observed from a baseline power usage of around 1W#center](power_plot.png "Figure 8. Power performance plot")
+The power series estimates total battery discharge. Repeat the benchmark under the same conditions before attributing variation to throttling or to the application.
+
+![A line plot from the reference data of temperature plotted against time. Numerous spikes can be observed from a baseline temperature of around 28 degrees#center](temperature_plot.png "Temperature over time")
+![A line plot from the reference data of power plotted against time. Numerous spikes can be observed from a baseline power usage of around 1W#center](power_plot.png "Whole-device battery power over time")
 
 ### Inspect memory usage
 
 The resident set size stays fairly constant during this run, except for five sharp troughs. These troughs coincide with temperature and power spikes.
 
 Do these troughs align with the timestamps at which new conversations started? In `llm-perf.csv`, you can align the `elapsedSeconds` field of each inference with the time axis of the plot. The number of troughs alone doesn't establish a relationship. Record the conversation start times and repeat the benchmark to check whether the pattern occurs consistently.
-![A graph from the reference data of memory consumption against time#center](memory_plot.png "Figure 9. Memory usage plot")
+![Memory plot showing mostly steady resident memory use with five sharp troughs during the reference run#center](memory_plot.png "Resident memory over time")
 
 Draw your own conclusions about the data that you've collected. Your graph might look slightly different depending on your device and backend.
 

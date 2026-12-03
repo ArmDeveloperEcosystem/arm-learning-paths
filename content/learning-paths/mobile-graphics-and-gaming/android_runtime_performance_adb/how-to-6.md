@@ -1,5 +1,6 @@
 ---
 title: Visualise performance data
+description: Inspect the Android monitoring run summary and plot inference, temperature, memory, and power measurements in JupyterLab.
 weight: 7
 
 ### FIXED, DO NOT MODIFY
@@ -93,7 +94,7 @@ for figure_path in sorted(FIGURES_DIR.glob("*.png")):
 
 This cell selects the newest timestamped benchmark directory and creates data plots under the `$WORK/data/runtime-perf-TIMESTAMP/figures/` directory. A plotting script prints a warning if its device-specific source contains no samples. 
 
-Run the cell and inspect the available figures to visualize the following performance measurements:
+Run the cell and inspect the available figures to visualise the following performance measurements:
 - TTFT, prefill, and decode speed by prompt length
 - Mean CPU-sensor temperature over time, or the mean of all reported thermal sensors when no CPU sensor is identified
 - Application resident memory over time

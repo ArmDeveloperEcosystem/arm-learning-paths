@@ -1,5 +1,6 @@
 ---
 title: Analyze Android runtime performance on Arm using adb
+description: Use adb and Perfetto to collect PhotoTalk runtime measurements on an Arm-based Android device, then plot and interpret the results.
     
 minutes_to_complete: 90
 

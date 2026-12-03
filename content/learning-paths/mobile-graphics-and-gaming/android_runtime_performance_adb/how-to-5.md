@@ -1,5 +1,6 @@
 ---
 title: Capture performance data
+description: Configure PhotoTalk and collect inference and device measurements during a monitored run on your Android device.
 weight: 6
 
 ### FIXED, DO NOT MODIFY
@@ -12,7 +13,7 @@ Now that you have all of the monitoring assets in place, you're ready to capture
 
 On your target device, open PhotoTalk. Confirm that you have at least one non-sensitive image available to use during the benchmark.
 
-![Screenshot of the chat UI which appears when you first open PhotoTalk with the Image selection and settings buttons highlighted#center](phototalk_chat.png "Figure 4. Screenshot of PhotoTalk chat screen")
+![Screenshot of the chat UI which appears when you first open PhotoTalk with the Image selection and settings buttons highlighted#center](phototalk_chat.png "PhotoTalk chat screen")
 
 You can access the settings menu by tapping the cog icon in the UI. Open the settings and verify that the application has detected the model you pushed. You should see the following path under **Model File Path (.litertlm)**: `/sdcard/Download/gemma-4-E2B-it.litertlm`.
 
@@ -28,7 +29,7 @@ Tap **Initialize Engine** and wait for the status message `LiteRT-LM Ready (CPU)
 
 If you chose GPU, check the status message carefully. PhotoTalk falls back to CPU when GPU initialization fails, and the message reports the backend that actually initialized.
 
-![Screenshot of the settings menu in the PhotoTalk application with hardware backend, model path and initialisation confirmation highlighted#center](phototalk_config.png "Figure 5. Screenshot of PhotoTalk settings")
+![PhotoTalk settings showing hardware backend choices, the model path field, and the Initialize Engine button#center](phototalk_config.png "PhotoTalk settings")
 
 ## Capture performance data
 
