@@ -7,21 +7,22 @@ layout: learningpathall
 ---
 
 ## Inspect the benchmark summary
-Inside `$WORK/data/` you should have a directory with the timestamp you ran the benchmark, named: `runtime-perf-TIMESTAMP/`. Open this directory and inspect the file called `summary.txt`.
+Inside `$WORK/data/`, you should have a directory with the timestamp of when you ran the benchmark, named `runtime-perf-TIMESTAMP/`. Open this directory and inspect the file called `summary.txt`.
 
-This text file contains useful information about the benchmark such as:
+This text file contains the following useful information about the benchmark:
 - Duration
 - Number of inference calls
 - Number of measurement samples
 - Device information
 
-Check these fields in the job summary:
-- `device_serial=` matches your target device. If not, repeat the device setup steps.
-- `package_name=` is `com.google.aiedge.examples.phototalk`. If not, check the application setup.
-- `inference_count=` is greater than zero. If not, check that the instrumented build is installed, the engine initialized, and you sent prompts while the monitor was running.
-- `power_source=` identifies either `perfetto_battery` or `battery_sysfs_fallback`. A value of `unavailable` means the device did not expose both current and voltage readings; the rest of the capture is still valid.
+Check the following fields in the job summary:
+- `device_serial=`: Ensure that it matches your target device. If not, repeat the device setup steps.
+- `package_name=`: Ensure that it is `com.google.aiedge.examples.phototalk`. If not, check the application setup.
+- `inference_count=`: Ensure that it's greater than zero. If not, check that the instrumented build is installed and the engine is initialized. Also confirm that you sent prompts while the monitor was running.
+- `power_source=`: Ensure that it identifies either `perfetto_battery` or `battery_sysfs_fallback`. A value of `unavailable` means the device didn't expose both current and voltage readings. In this case, the rest of the capture is still valid.
 
 ## Download the plotting scripts
+
 Download the four plotting scripts into `$WORK/plots/`:
 ```bash
 mkdir -p "$WORK/plots"
@@ -34,14 +35,19 @@ curl -fL -O "$BASE_URL/power_time_plot.py"
 ```
 
 ## Visualise the latest benchmark
+
 The plotting scripts use pandas to load the CSV files and Matplotlib to create the figures.
 
-Create a new Jupyter Notebook section titled **Visualise performance data** and install both packages from a new notebook cell if they are not already available:
+Create a new Jupyter Notebook section titled **Visualise performance data**. 
+
+Install both packages from a new notebook cell if they aren't already available:
+
 ```python
 %pip install pandas matplotlib
 ```
 
 Create another cell and add this Python code:
+
 ```python
 from IPython.display import Image, display
 from pathlib import Path
@@ -85,11 +91,16 @@ for figure_path in sorted(FIGURES_DIR.glob("*.png")):
     display(Image(filename=str(figure_path)))
 ```
 
-This cell selects the newest timestamped benchmark directory and creates data plots under the `$WORK/data/runtime-perf-TIMESTAMP/figures/` directory. A plotting script prints a warning if its device-specific source contains no samples. Run the cell and inspect the available figures to visualise the following performance measurements:
+This cell selects the newest timestamped benchmark directory and creates data plots under the `$WORK/data/runtime-perf-TIMESTAMP/figures/` directory. A plotting script prints a warning if its device-specific source contains no samples. 
+
+Run the cell and inspect the available figures to visualize the following performance measurements:
 - TTFT, prefill, and decode speed by prompt length
-- Mean CPU-sensor temperature over time (or the mean of all reported thermal sensors when no CPU sensor is identified)
+- Mean CPU-sensor temperature over time, or the mean of all reported thermal sensors when no CPU sensor is identified
 - Application resident memory over time
 - Estimated whole-device battery power over time
 
 ## What you've accomplished and what's next
-You have converted the measurements from your benchmark into figures that show inference performance and device behaviour over time. You should move on to the next section where you will learn to interpret the results you have gathered.
+
+You've converted the measurements from your benchmark into figures that show inference performance and device behavior over time. 
+
+Next, you'll learn how to interpret the results that you've gathered.

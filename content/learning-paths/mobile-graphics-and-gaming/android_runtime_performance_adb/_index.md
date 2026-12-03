@@ -1,19 +1,15 @@
 ---
-title: Android Runtime Performance Analysis using ADB
-
-draft: true
-cascade:
-    draft: true
+title: Analyze Android runtime performance on Arm using adb
     
 minutes_to_complete: 90
 
 who_is_this_for: This is an introductory topic for Android developers who want to collect and interpret LiteRT-LM runtime measurements on an Arm-based device.
 
 learning_objectives: 
-    - Connect to an Android device over wireless ADB and install a reference application
-    - Extract key runtime performance metrics from an application
-    - Visualise performance by plotting graphs from collected data
-    - Create a consolidated analysis pipeline using Jupyter Notebook
+    - Connect to an Android device over wireless ADB and install a reference application.
+    - Extract key runtime performance metrics from an application.
+    - Visualise performance by plotting graphs from collected data.
+    - Create a consolidated analysis pipeline using Jupyter Notebook.
 
 prerequisites:
     - A macOS development host with Python 3.10 or later, Git, curl, and Homebrew installed
@@ -45,7 +41,7 @@ generated_summary_faq:
     and consolidated analysis in the Notebook, allowing learners to interpret runtime behavior
     from device-side metrics.
   faqs:
-  - question: How do I know the device is ready for wireless ADB?
+  - question: How do I know that the device is ready for wireless adb?
     answer: >-
       Open Developer options and confirm Wireless debugging is enabled and shows an active pairing.
       The screen displays the connection details used for wireless debugging.
