@@ -5,9 +5,11 @@ weight: 7
 layout: "learningpathall"
 ---
 
-## Deploy to the group
+## Deploy the component to the thing group
 
-On the Ubuntu host, confirm group membership and retrieve the group's ARN:
+After creating the Hello World component, deploy it to the thing group. 
+
+On the host computer, confirm that the board belongs to the thing group. Get the Amazon Resource Name (ARN) of the group:
 
 ```bash
 aws iot list-things-in-thing-group --thing-group-name "$THING_GROUP"
@@ -16,9 +18,15 @@ export GROUP_ARN=$(aws iot describe-thing-group \
 aws greengrassv2 list-deployments --target-arn "$GROUP_ARN"
 ```
 
-The member list must include `MyPocketBeagle2`. This tutorial expects a dedicated group with no previous deployment. If a deployment already exists, inspect it before continuing. A new deployment to the same target replaces that target's previous component selection, so retain any components that you still need. See [Create deployments](https://docs.aws.amazon.com/greengrass/v2/developerguide/create-deployments.html).
+Ensure that the member list includes `MyPocketBeagle2`. Use a dedicated group with no previous deployment. If a deployment already exists, inspect it before continuing. 
 
-Create a deployment document targeting the group ARN, rather than the individual thing ARN:
+{{% notice Note %}}
+A new deployment to the same target replaces the previous component selection of that target. Keep any components that you still need. For more information, see [Create deployments](https://docs.aws.amazon.com/greengrass/v2/developerguide/create-deployments.html) in the AWS documentation.
+{{% /notice %}}
+
+Create a deployment document targeting the group ARN, rather than the individual thing ARN. You can use either the AWS CLI or the console.
+
+To create a deployment using the CLI, run:
 
 ```bash
 python3 - <<'PYTHON'
@@ -28,7 +36,7 @@ from pathlib import Path
 
 request = {
     "targetArn": os.environ["GROUP_ARN"],
-    "deploymentName": "PocketBeagle2 Hello World group deployment",
+    "deploymentName": "PocketBeagle 2 Hello World group deployment",
     "components": {
         "com.arm.HelloGreengrassLiteWorld": {
             "componentVersion": "1.0.1"
@@ -42,13 +50,19 @@ export DEPLOYMENT_ID=$(aws greengrassv2 create-deployment \
 printf '%s\n' "$DEPLOYMENT_ID"
 ```
 
-Keep this deployment ID. The deployment intentionally contains only the custom component; it uses the Lite runtime already installed in the image.
+To create a deployment in the console:
 
-You can perform the same operation in the console by choosing **Greengrass devices > Deployments > Create**, selecting **Thing group**, choosing `PocketBeagle2HelloWorld`, and adding version `1.0.1` of `com.arm.HelloGreengrassLiteWorld`. Review the target and component version before choosing **Deploy**. Use either the CLI or console workflow once.
+1. Select **Greengrass devices**, then select **Deployments** and **Create**.
+2. Select **Thing group**.
+3. Select `PocketBeagleDevices`.
+4. Add version `1.0.1` of `com.arm.HelloGreengrassLiteWorld`. 
+5. Review the target and component version, then select **Deploy**. 
 
-## Check delivery to this device
+Keep the deployment ID for use in subsequent commands. The deployment contains only the Hello World component, because the Greengrass nucleus lite runtime is already installed in the image.
 
-Inspect both the deployment and its effective status on the board:
+## Check delivery to the board
+
+On the host computer, check the deployment and its effective status on the board:
 
 ```bash
 aws greengrassv2 get-deployment --deployment-id "$DEPLOYMENT_ID"
@@ -58,42 +72,64 @@ aws greengrassv2 list-installed-components \
   --core-device-thing-name "$THING_NAME"
 ```
 
-The group deployment can remain `ACTIVE` to serve group members. That status alone does not prove installation on a particular board. Wait for the matching deployment ID to report `SUCCEEDED` in the effective deployments response, and for component version `1.0.1` to appear as running in the installed-components response. Cloud status updates can lag behind device execution.
+The group deployment can remain `ACTIVE` because it keeps serving group members. The status alone doesn't prove installation on a particular board.
 
-## Observe the application on PocketBeagle 2
+In the `list-effective-deployments` output, find the entry whose `deploymentId` matches `$DEPLOYMENT_ID`. Its `coreDeviceExecutionStatus` is `SUCCEEDED` when the board applied the deployment. In the `list-installed-components` output, `com.arm.HelloGreengrassLiteWorld` version `1.0.1` has a `lifecycleState` of `RUNNING`. Cloud status updates can lag behind the board, so repeat the commands after a minute if needed.
 
-On the pocketbeagle2 board via SSH shell, inspect deployment logs and find the component's systemd service:
+## Observe the application on the board
+
+From the host computer, open an SSH session to the board:
+
+```bash
+ssh root@192.168.7.2
+```
+
+On the board, inspect the deployment logs and find the systemd service of the component:
 
 ```bash
 journalctl -u ggl.core.ggdeploymentd.service -b --no-pager -n 100
-systemctl list-units --all --type=service | grep -F HelloGreengrassLiteWorld | awk '{print $1}'
-export COMPONENT_UNIT=`systemctl list-units --all --type=service | grep -F HelloGreengrassLiteWorld | awk '{print $1}'`
+systemctl list-units --all --type=service | grep -F HelloGreengrassLiteWorld
 ```
 
-Use the exact unit name reported by `systemctl` to inspect the component. Replace `COMPONENT_UNIT` with that name:
+The first column of the `systemctl` output is the unit name. Save it in a variable. If the command lists more than one unit, set the variable to the unit that runs the component:
 
 ```bash
-systemctl status ${COMPONENT_UNIT}
+export COMPONENT_UNIT=$(systemctl list-units --all --type=service | grep -F HelloGreengrassLiteWorld | awk '{print $1}')
+systemctl status "$COMPONENT_UNIT"
 ```
 
-You should see that the service is running normally. Next, type:
+The service is `active (running)`. 
+
+Follow its journal:
 
 ```bash
-journalctl -u ${COMPONENT_UNIT} -b -f
+journalctl -u "$COMPONENT_UNIT" -b -f
 ```
 
-For this command (which will be ongoing...) the output should contain this (with additional ones added every 60 seconds):
+The command keeps running and follows the log. 
+
+The output is similar to:
 
 ```output
-Hello from Greengrass Lite on PocketBeagle2!
-Hello from Greengrass Lite on PocketBeagle2!
+Hello from Greengrass nucleus lite on PocketBeagle 2!
+Hello from Greengrass nucleus lite on PocketBeagle 2!
 ```
 
-The journal adds timestamps and service prefixes. Observe at least two messages about 60 seconds apart, then press **Ctrl+C** to stop following the journal. The component continues running.
+There's a new message every 60 seconds.
 
-Successful completion requires all three observations: the thing belongs to the target group, this deployment succeeds on the device, and the application's repeated message appears in the device journal. This proves a cloud group deployment reached the runtime and executed the inline lifecycle command.
+The journal adds timestamps and service prefixes. Wait for at least two messages about 60 seconds apart, then press **Ctrl+C** to stop following the journal. The component continues running.
+
+To ensure that the component ran successfully, confirm the following details:
+
+- The thing belongs to the target group.
+- This deployment succeeds on the device.
+- The repeated message of the application appears in the device journal.
+
+This proves that a cloud group deployment reached the runtime and ran the inline lifecycle command.
 
 ## Troubleshoot a failed deployment
+
+If the deployment fails, check the following information to troubleshoot it:
 
 | Symptom | What to check |
 | --- | --- |
@@ -101,15 +137,13 @@ Successful completion requires all three observations: the thing belongs to the 
 | Authorization or token-exchange failure | Active certificate, attached IoT policy, role alias, and IAM role trust |
 | No matching manifest | `uname -m` is `aarch64`, Linux is running, and the manifest selects `aws_nucleus_lite` |
 | Component exits immediately | Component unit journal and the inline `run` lifecycle command |
-| Edited YAML has no effect | Existing configuration database takes precedence; use supported configuration updates rather than resetting an established device |
+| Edited YAML has no effect | Existing configuration database takes precedence, so use supported configuration updates rather than resetting an established device |
 
-For service-level faults, inspect `systemctl --failed` and the `ggl.core.iotcored.service` and `ggl.core.ggdeploymentd.service` journals. Correct the reported cause before retrying; do not create another identity to work around an authorization error.
+For service-level faults, inspect `systemctl --failed`, as well as the `ggl.core.iotcored.service` and `ggl.core.ggdeploymentd.service` journals. Correct the reported cause before retrying. Don't create another identity to work around an authorization error.
 
-## Optional: remove the test application
+## (Optional) Remove the test application
 
-If you are continuing to [Run Zephyr on the PocketBeagle 2 MCU alongside Yocto Linux](/learning-paths/embedded-and-microcontrollers/ti-pocketbeagle2-yocto-zephyr-part2/), keep the board provisioned and Greengrass running. You can keep the Hello World component deployed for the later verification.
-
-To stop the application through the same group target, revise the group's deployment to omit the component. This is accomplished on the Ubuntu host:
+To stop the application through the same group target, revise the group deployment to omit the component:
 
 ```bash
 python3 - <<'PYTHON'
@@ -119,7 +153,7 @@ from pathlib import Path
 
 Path("update-deployment.json").write_text(json.dumps({
     "targetArn": os.environ["GROUP_ARN"],
-    "deploymentName": "Remove PocketBeagle2 Hello World test",
+    "deploymentName": "Remove PocketBeagle 2 Hello World test",
     "components": {}
 }, indent=2) + "\n")
 PYTHON
@@ -128,10 +162,10 @@ export DEPLOYMENT_ID=$(aws greengrassv2 create-deployment \
 printf '%s\n' "$DEPLOYMENT_ID"
 ```
 
-Wait for this revision to succeed and confirm the application stops. If you added other components to the group deployment, retain them in the component selection. Canceling a deployment is not an uninstall operation.
+Wait for this revision to report `SUCCEEDED`, then confirm that the application stops. If you added other components to the group deployment, keep them in the component selection. Canceling a deployment doesn't uninstall a component.
 
-## What you have accomplished
+## What you've accomplished
 
-You built a Yocto image for an Arm board, provisioned its Greengrass identity, published a custom component, and verified execution after a thing group deployment. To extend the exercise, replace the message loop with a sensor application, publish a new component version, and revise the group deployment to select it.
+You deployed the component and verified that it ran successfully.
 
-Continue with [Run Zephyr on the PocketBeagle 2 MCU alongside Yocto Linux](/learning-paths/embedded-and-microcontrollers/ti-pocketbeagle2-yocto-zephyr-part2/) to add a real-time application alongside Linux.
+To extend the Learning Path, you can replace the message loop with a sensor application. Publish a new component version, and revise the group deployment to select it.

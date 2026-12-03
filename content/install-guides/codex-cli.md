@@ -27,115 +27,132 @@ In this guide, you'll learn how to install Codex CLI on macOS and Arm Linux.
 
 You need an OpenAI account to use Codex CLI. You can either sign in with your [ChatGPT](https://chatgpt.com/) account (Plus, Pro, Team, Edu, or Enterprise plan) or use an OpenAI API key.
 
-Codex CLI requires Node.js 18 or later.
+## Choose an installation method
 
-## Download and install Codex CLI
+Use one of the following methods:
 
-On most systems, install Codex CLI using `npm`. On macOS, there is also the option for you to use Homebrew.
+| Method | Platforms | When to use it |
+| --- | --- | --- |
+| [npm (default)](#install-codex-cli-using-npm) | Arm Linux and macOS | You have or can install Node.js and npm. |
+| [Homebrew](#install-codex-cli-using-homebrew-on-macos) | macOS | You manage command-line tools with Homebrew. |
+| [Standalone installer](#install-codex-cli-with-the-standalone-installer) | Arm Linux and macOS | npm is unavailable or you need to run Codex without Node.js. |
 
-### Use npm to install Codex CLI
+## Install Codex CLI using npm
 
-To install Codex CLI with `npm`, run:
+If you already have Node.js and npm, go to [Install the Codex CLI package](#install-the-codex-cli-package). On macOS, get Node.js and npm from the [Node.js downloads page](https://nodejs.org/en/download).
 
-```console
-npm install -g @openai/codex
-```
+### Install Node.js on Ubuntu or Debian
 
-### Use Homebrew to install Codex CLI on macOS
+These steps use the NodeSource repository to install Node.js 22 and npm on 64-bit Arm Ubuntu or Debian. For other Linux distributions, see the [NodeSource distribution instructions](https://github.com/nodesource/distributions/blob/master/DEV_README.md).
 
-Install [Homebrew](https://brew.sh/) if it's not already available on your computer.
-
-Install Codex CLI using Homebrew:
-
-```console
-brew install --cask codex
-```
-
-## Install Codex CLI on Arm Linux
-
-You can install Codex CLI on Arm Linux distributions using `npm`. This method works on all major Arm Linux distributions including Ubuntu, Debian, CentOS, and others.
-
-### Prerequisites
-
-Before installing Codex CLI, install prerequisite packages and Node.js.
-
-Install the required packages on Ubuntu/Debian systems:
+Install `curl`:
 
 ```bash
 sudo apt update && sudo apt install -y curl
 ```
 
-If you're not using Ubuntu/Debian, use your package manager to install `curl`.
-
-#### Install Node.js on Arm Linux
-
-{{% notice Note %}}If you already have Node.js 18 or later installed, you can skip this section.{{% /notice %}}
-
-Codex CLI requires Node.js version 18 or higher. One way to install Node.js on Arm Linux is by using the NodeSource repository.
-
-Download and run the Node.js setup script. For example, for Node.js 22.x:
+Set up the NodeSource repository for Node.js 22:
 
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 ```
 
-Install Node.js:
+Install Node.js and npm:
 
 ```bash
-sudo apt install nodejs -y
+sudo apt install -y nodejs
 ```
 
-Verify Node.js is installed correctly:
+Check that Node.js and npm are available:
 
 ```bash
 node --version
-```
-
-The output should show version 18 or higher:
-
-```output
-v22.23.2
-```
-
-Verify npm is available:
-
-```bash
 npm --version
 ```
 
-The output shows the npm version:
+The output is similar to:
 
 ```output
-10.9.8
+v22.23.5
+10.9.9
 ```
 
-### Install Codex CLI using npm on Arm Linux
+### Install the Codex CLI package
 
-With Node.js installed, install Codex CLI globally using`npm`.
-
-Install Codex CLI globally:
+Install Codex CLI for your user in `~/.local`. The `--prefix` option tells npm where to install the package, so the command works even when the system npm directory requires root access:
 
 ```bash
-sudo npm install -g @openai/codex
+npm install -g --prefix "$HOME/.local" @openai/codex
 ```
 
-The command downloads and installs the latest version of Codex CLI.
+If `~/.local/bin` is missing from your `PATH`, add it to your current shell:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+To make this change apply to new interactive shells, add the same line to your shell's startup file, such as `~/.bashrc` for Bash or `~/.zshrc` for Zsh.
+
+{{% notice Note %}}
+If you administer a Linux system with a system-wide Node.js installation and want to make Codex available to all users, run `sudo npm install -g @openai/codex`.
+{{% /notice %}}
+
+## Install Codex CLI using Homebrew on macOS
+
+If you prefer Homebrew on macOS, install [Homebrew](https://brew.sh/) and run:
+
+```console
+brew install --cask codex
+```
+
+## Install Codex CLI with the standalone installer
+
+OpenAI's standalone installer selects the release for your operating system and architecture and installs Codex and its supporting files.
+
+### Arm Linux prerequisites
+
+Install `curl`, `tar`, and the system CA certificates if needed. On Ubuntu or Debian, run:
+
+```console
+sudo apt update && sudo apt install -y curl tar ca-certificates
+```
+
+### Run the installer on Arm Linux or macOS
+
+{{% notice Note %}}
+The following commands install Codex CLI version 0.173.0. For another version, replace the version after `--release` with one from the [Codex CLI GitHub releases](https://github.com/openai/codex/releases).
+{{% /notice %}}
+
+Download and run the official installer as your current user:
+
+```console
+curl -fsSL https://chatgpt.com/codex/install.sh -o install-codex.sh
+sh install-codex.sh --release 0.173.0
+```
+
+The installer places the `codex` command in `~/.local/bin` by default. If your current shell can't find `codex`, open a new terminal or add the directory to your current session:
+
+```console
+export PATH="$HOME/.local/bin:$PATH"
+```
 
 ## Confirm Codex CLI is working
 
-You now have the latest version of Codex CLI installed.
+Check which executable your shell finds and print its version:
 
-Confirm the CLI is available by printing the version:
-
-```console
+```bash { env="PATH=$HOME/.local/bin:$PATH" }
+command -v codex
 codex --version
 ```
 
-The output shows the version:
+The output is similar to:
 
 ```output
-codex-cli 0.153.4
+/home/ubuntu/.local/bin/codex
+codex-cli 0.173.0
 ```
+
+The path and version depend on your installation method. If you used the pinned standalone example, the version is `codex-cli 0.173.0`.
 
 ## Authenticate with OpenAI
 
@@ -148,6 +165,7 @@ Run the `codex` command and select **Sign in with ChatGPT** to authenticate:
 ```console
 codex
 ```
+
 This opens a browser window to complete authentication. This option is recommended if you have a ChatGPT Plus, Pro, Team, Edu, or Enterprise plan.
 
 **Option 2: Use an OpenAI API key**
@@ -176,7 +194,6 @@ You can configure various options including the default model, approval mode, an
 
 To see all configuration options, see the [Configuration documentation](https://developers.openai.com/codex/cli/reference/).
 
-
 ## Install the Arm MCP server
 
 The Arm MCP Server is an MCP server providing AI assistants with tools and knowledge for Arm architecture development, migration, and optimization. In this section, you'll learn how to configure the Arm MCP server locally using Docker.
@@ -186,6 +203,7 @@ First, pull the MCP server image to your local machine:
 ```console
 docker pull armlimited/arm-mcp:latest
 ```
+
 Ensure Docker is installed and running. For instructions, see the [Docker install guide](/install-guides/docker/).
 
 ### Configure the Arm MCP server
@@ -223,7 +241,7 @@ The section must be named `mcp_servers` with an underscore. Using `mcp-servers` 
 
 You can also add the Arm MCP server from the Codex CLI, after starting `codex` run:
 
-```bash
+```console
 codex mcp add arm-mcp -- sh -lc 'docker run --rm -i --pull=always -v "$PWD:/workspace" armlimited/arm-mcp:latest'
 ```
 
@@ -306,7 +324,7 @@ startup_timeout_sec = 60
   {{< tab header="Rancher Desktop" >}}
 Install: [Rancher Desktop](https://docs.rancherdesktop.io/getting-started/installation/)
 
-Rancher Desktop uses the Docker container engine via Morby.
+Rancher Desktop uses the Docker container engine via Moby.
 
 Pull the Arm MCP Server image:
 ```console

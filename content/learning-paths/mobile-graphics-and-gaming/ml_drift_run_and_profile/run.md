@@ -36,20 +36,37 @@ bazel run //ml_drift/samples/stable_diffusion:extract_weights -- \
 
 ## Build and deploy the executable
 
+{{% notice %}}
+On macOS, if the build fails with Apple C/C++ toolchain configuration errors, including `InvalidDottedVersionException`, try disabling the Apple toolchain and retrying the build:
+
+```bash
+export BAZEL_NO_APPLE_CPP_TOOLCHAIN=1
+```
+
+If this introduces an absolute path inclusion error referencing `SDKSettings.json`, restore the default toolchain, restart Bazel, and retry the build:
+
+```bash
+unset BAZEL_NO_APPLE_CPP_TOOLCHAIN
+bazel shutdown
+```
+{{% /notice %}}
+
+Android devices can use either 4 KB or 16 KB memory pages. Check the memory page size of your connected device:
+
+```bash
+adb shell getconf PAGE_SIZE
+```
+
+If the command returns `16384`, use the linker flags shown below to ensure compatible executable alignment. If it returns `4096`, the two linker flags can be omitted.
+
 Build the optimized OpenCL sample for Android arm64:
 
 ```bash
 bazel build -c opt --config=android_arm64 \
+  --linkopt=-Wl,-z,max-page-size=16384 \
+  --linkopt=-Wl,-z,common-page-size=16384 \
   //ml_drift/samples/stable_diffusion:sd_gpu_opencl
 ```
-
-{{% notice %}}
-On macOS, if the Android build fails while configuring the Apple C/C++ toolchain, disable that toolchain and retry:
-```bash
-export BAZEL_NO_APPLE_CPP_TOOLCHAIN=1
-```
-{{% /notice %}}
-
 
 Copy the executable and model data to `/data/local/tmp/` on your Android device, then make the executable runnable:
 

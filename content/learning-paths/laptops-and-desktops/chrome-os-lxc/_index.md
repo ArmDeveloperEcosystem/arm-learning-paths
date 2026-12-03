@@ -1,65 +1,66 @@
 ---
-title: Install Ubuntu on ChromeOS Crostini as an LXC container
+title: Install Ubuntu on ChromeOS using Podman and Distrobox
 
-description: Learn how to create and run Ubuntu containers on ChromeOS Crostini using LXC with file sharing and GUI application support on Arm-based Chromebooks.
+description: Run Ubuntu 26.04 containers on an Arm-based Chromebook with Podman and Distrobox, including ChromeOS file sharing and Linux GUI apps.
 
-minutes_to_complete: 60
+minutes_to_complete: 30
 
-who_is_this_for: This Learning Path is for software developers who want to install Ubuntu and other Linux distributions on their Arm-based Chromebook with ChromeOS file sharing and GUI support.
+who_is_this_for: This is for software developers who want to run Ubuntu and other Linux distributions on an Arm-based Chromebook with ChromeOS file sharing and desktop application support.
 
 learning_objectives:
-  - Create and run an Ubuntu 24.04 container on ChromeOS Crostini using LXC and Termina shell
-  - Set up ChromeOS integration for file sharing and GUI applications
-  - Manage LXC containers on ChromeOS
-  - Enable file sharing between ChromeOS and Ubuntu containers
-  - Run Linux GUI applications on your Chromebook with Sommelier integration
+  - Verify or migrate your ChromeOS Linux development environment to Baguette, the containerless Debian 13 virtual machine.
+  - Install Podman and Distrobox to create and run an Ubuntu 26.04 container.
+  - Share ChromeOS and Google Drive folders and export Linux GUI apps to the ChromeOS launcher.
+  - Manage container lifecycles, registries, and images with Distrobox and Podman.
 
 prerequisites:
-    - A ChromeOS device with the Linux development environment enabled. The Lenovo Chromebook Plus 14 is recommended. 
-    - Basic knowledge of the Linux command line
+  - An Arm-based ChromeOS device, such as the Lenovo Chromebook Plus 14, running ChromeOS 147 or later
+  - Basic knowledge of the Linux command line
 
 # START generated_summary_faq
 generated_summary_faq:
   template_version: summary-faq-v3
-  generated_at: '2026-07-28T16:11:59Z'
+  generated_at: '2026-12-01T16:37:58Z'
   generator: ai
   ai_assisted: true
   ai_review_required: true
   model: gpt-5
   prompt_template: summary-faq-v3
-  source_hash: 137e974aee0ccba78e3375a1c8179af392e54a0304cfecdcd53cf4ac5c38917b
-  summary_generated_at: '2026-07-28T16:11:59Z'
-  summary_source_hash: 137e974aee0ccba78e3375a1c8179af392e54a0304cfecdcd53cf4ac5c38917b
-  faq_generated_at: '2026-07-28T16:11:59Z'
-  faq_source_hash: 137e974aee0ccba78e3375a1c8179af392e54a0304cfecdcd53cf4ac5c38917b
+  source_hash: 9dac32652e463f026f411217481cbbe2c7cda180a43433f4715a03cc9a4cc8d2
+  summary_generated_at: '2026-12-01T16:37:58Z'
+  summary_source_hash: 9dac32652e463f026f411217481cbbe2c7cda180a43433f4715a03cc9a4cc8d2
+  faq_generated_at: '2026-12-01T16:37:58Z'
+  faq_source_hash: 9dac32652e463f026f411217481cbbe2c7cda180a43433f4715a03cc9a4cc8d2
   summary: >-
-    You'll set up an Ubuntu 24.04 container on an Arm-based Chromebook with ChromeOS Crostini and
-    LXC from the Termina shell. You'll create and manage the container, share ChromeOS folders with
-    Linux, configure Sommelier, and install a minimal desktop stack. You'll then launch a GUI test app and use `lxc` commands to inspect, stop, and remove the container.
+    You'll set up an Ubuntu 26.04 development container on an Arm-based Chromebook. You'll
+    check that your Linux environment uses Baguette and install Podman and Distrobox to create
+    the container. From Ubuntu, you'll access shared ChromeOS and Google Drive folders and
+    export graphical applications to the ChromeOS launcher. You'll then manage your containers,
+    search for image tags, and clean up unused images.
   faqs:
-  - question: How do I know the Ubuntu container started correctly?
+  - question: How do I enter and exit the Ubuntu 26.04 container?
     answer: >-
-      Run `lxc list` to confirm the container appears with `Status` set to `RUNNING`. Use `lxc info` for
-      details such as Architecture, PID, and creation time that match the example output.
-  - question: How do I share a ChromeOS folder with the Ubuntu container?
+      Run `distrobox enter u26` on the Debian 13 host. To return to the host, run `exit`
+      from inside Ubuntu.
+  - question: Where do my ChromeOS and Google Drive files appear inside the Ubuntu container?
     answer: >-
-      In the ChromeOS Files app, right-click a folder and choose **Share with Linux**. The folder
-      becomes available to Linux apps and the command line inside the container. If the folder doesn't
-      appear, ensure the container is running.
-  - question: How do I launch and verify a Linux GUI app from the container?
+      After you select **Share with Linux** for a folder in the ChromeOS **Files** app, you can
+      access it from Ubuntu. Look under `/mnt/chromeos/shared/MyFiles/` for local folders and
+      `/mnt/chromeos/shared/GoogleDrive/MyDrive/` for Google Drive folders.
+  - question: Do I need to configure Wayland, X11, or Sommelier to run Linux GUI apps?
     answer: >-
-      After enabling Sommelier and installing the minimal desktop packages, start a test application
-      such as `terminator` from the container shell. A window should open on the ChromeOS desktop. If a window doesn't open, revisit the display configuration steps.
-  - question: Which command opens a shell inside the container for installs and configuration?
+      You can launch graphical apps directly from your Ubuntu shell because Distrobox forwards
+      the Wayland and X11 sockets from your Baguette host automatically.
+  - question: How do I list, stop, and remove a Distrobox container?
     answer: >-
-      From the Termina shell, run `lxc exec <container> -- bash` (for example, `lxc exec u1 -- bash`).
-      This places you in the container’s shell to install packages and run commands.
-  - question: How do I stop and remove the container when I am done?
+      From your Debian host, run `distrobox list` to see your containers. Run
+      `distrobox stop u26` to stop the Ubuntu container and `distrobox rm u26` to remove it.
+  - question: What happens to my files if I remove the Ubuntu container?
     answer: >-
-      Use `lxc stop <container>` to stop the container, then `lxc delete <container>` to remove it. Deletion
-      is permanent, so run the delete command only when you no longer need the container.
+      When you remove the container, you delete its root filesystem and installed packages.
+      You keep the personal files in your home directory on the Baguette host.
 # END generated_summary_faq
- 
+
 author: Jason Andrews
 
 generate_summary_faq: false
@@ -82,8 +83,16 @@ further_reading:
       link: https://chromeos.dev/en/linux
       type: documentation
   - resource:
-      title: Linux Containers
-      link: https://linuxcontainers.org/
+      title: Podman Documentation
+      link: https://docs.podman.io/
+      type: documentation
+  - resource:
+      title: Distrobox Documentation
+      link: https://distrobox.it/
+      type: documentation
+  - resource:
+      title: Ubuntu Container Images
+      link: https://hub.docker.com/_/ubuntu
       type: website
 
 ### FIXED, DO NOT MODIFY
