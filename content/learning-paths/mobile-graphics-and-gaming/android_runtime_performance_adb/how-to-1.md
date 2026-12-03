@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## What you'll build for runtime performance monitoring
 
- You'll instrument a Google PhotoTalk sample and collect the following measurements over wireless `adb`:
+ You'll instrument a sample application called PhotoTalk and collect the following measurements over wireless `adb`:
 
 - Inference
 - Memory

@@ -15,19 +15,19 @@ On your target device, open PhotoTalk. Confirm that you have at least one non-se
 
 ![Screenshot of the chat UI which appears when you first open PhotoTalk with the Image selection and settings buttons highlighted#center](phototalk_chat.png "PhotoTalk chat screen")
 
-You can access the settings menu by tapping the cog icon in the UI. Open the settings and verify that the application has detected the model you pushed. You should see the following path under **Model File Path (.litertlm)**: `/sdcard/Download/gemma-4-E2B-it.litertlm`.
+You can access the settings menu by tapping the cog icon in the UI. Open the settings and verify that the application has detected the model that you pushed. You should see the following path under **Model File Path (.litertlm)**: `/sdcard/Download/gemma-4-E2B-it.litertlm`.
 
-{{% notice Tip%}}
+{{% notice Note%}}
 The application will display a warning if it can't find a model at the specified model path. If the warning appears, double check that you've pushed the model and that it's labelled correctly.
 {{% /notice %}}
 
 In this menu, you can also select from the CPU, GPU, or NPU hardware backends.
 
-Select **CPU** for the first run. You can repeat the workflow with **GPU** if your device supports it. NPU requires compatible hardware, a device-specific model, and additional runtime libraries, so don't select it for this Learning Path.
+Select **CPU** for the first run. You can repeat the workflow with the GPU backend if your device supports it. NPU requires compatible hardware, a device-specific model, and additional runtime libraries, so don't select it for this Learning Path.
 
 Tap **Initialize Engine** and wait for the status message `LiteRT-LM Ready (CPU). Select an image!`. 
 
-If you chose GPU, check the status message carefully. PhotoTalk falls back to CPU when GPU initialization fails, and the message reports the backend that actually initialized.
+If you chose the GPU backend, check the status message carefully. PhotoTalk falls back to the CPU backend when GPU initialization fails. The message reports the backend that initialized.
 
 ![PhotoTalk settings showing hardware backend choices, the model path field, and the Initialize Engine button#center](phototalk_config.png "PhotoTalk settings")
 
@@ -50,7 +50,7 @@ For longer tests, automate application use with a script or by modifying the app
 
 After five minutes, the script saves the extracted data in `$WORK/data/`.
 
-Keep the screen brightness, selected backend, network state, and foreground applications unchanged when comparing multiple runs. The power estimate includes the display, radios, operating system, and other device activity in addition to the app.
+Keep the screen brightness, selected backend, network state, and foreground applications unchanged when comparing multiple runs. The power estimate also includes the display, radios, operating system, and other device activity.
 
 ## What you've accomplished and what's next
 

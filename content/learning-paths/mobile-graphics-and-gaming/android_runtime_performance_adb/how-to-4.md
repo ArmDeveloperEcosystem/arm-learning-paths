@@ -9,6 +9,8 @@ layout: learningpathall
 
 ## Download a monitoring script
 
+After setting up PhotoTalk, set up assets for performance monitoring. Assets include Perfetto monitoring files and a Jupyter notebook. 
+
 The Jupyter Notebook will call a script to collect device data for a specified duration over wireless `adb`. Review the comments in the script to understand each section.
 
 Download the script:
@@ -19,6 +21,7 @@ curl -fL -O "$BASE_URL/run-device-monitor.sh"
 ```
 
 ## Download the monitoring configuration and queries
+
 Without explicit instructions, the Perfetto tracing daemon doesn't know what to capture, where to store it, or how to manage memory.
 
 Download the following `.cfg` file to configure your Perfetto trace:
@@ -51,6 +54,7 @@ Create a new notebook and rename it to something appropriate.
 ![JupyterLab launcher with the Python 3 notebook tile highlighted for creating a new notebook#center](jupyter_setup.png "JupyterLab notebook launcher")
 
 ## Initiate device monitoring
+
 In your notebook, create a section titled **Runtime Monitoring** and add the following code:
 ```python
 from pathlib import Path
@@ -82,12 +86,12 @@ print(f"Results: {run_output}")
 subprocess.run(command, cwd=ROOT, env=environment, check=True)
 ```
 This cell monitors the target device for the specified number of seconds. The monitoring script collects the following data:
-- Large language model (LLM) inference measurements (Prefill, Decode, Time to first token (TTFT))
+- Large language model (LLM) inference measurements such as prefill, decode, and time to first token (TTFT)
 - Whole-device battery power estimates, when the device exposes current and voltage counters
 - Memory measurements
 - Temperature measurements
 
-Set `DURATION_SECONDS=10`, then run the monitoring cell to perform a short smoke test. After ten seconds, a timestamped results directory should appear in `$WORK/data`.
+Set `DURATION_SECONDS=10`, then run the monitoring cell to perform a short smoke test. After ten seconds, a timestamped results directory appears in `$WORK/data`.
 
 The directory should contain the following files:
 - Perfetto trace and logs

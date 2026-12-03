@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## Download PhotoTalk
 
-You'll profile the reference application: [PhotoTalk](https://github.com/google-ai-edge/litert-samples/tree/a5ad6a69e782782af24e6b40c0e94f9ae054a099/samples/litert/phototalk_sample_app). PhotoTalk is an open-source LiteRT-LM sample application for interactive image-based conversation. Download it onto your host machine so that you can measure its runtime performance.
+After connecting to your Android device, you'll profile the reference application: [PhotoTalk](https://github.com/google-ai-edge/litert-samples/tree/a5ad6a69e782782af24e6b40c0e94f9ae054a099/samples/litert/phototalk_sample_app). PhotoTalk is an open-source LiteRT-LM sample application for interactive image-based conversation. Download it onto your host machine so that you can measure its runtime performance.
 
 Clone the repository into your working directory, and check out the revision that was validated for this Learning Path:
 ```bash
@@ -36,7 +36,7 @@ import android.util.Log
 import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.ExperimentalFlags
 ```
-Immediately before the class definition, add:
+Immediately before the class definition, add the following line:
 ```kotlin
 @OptIn(ExperimentalApi::class)
 ```
@@ -113,12 +113,16 @@ package:/data/app/
 ```
 
 {{% notice Note%}}
-The PhotoTalk build might need additional Android SDK packages. Gradle downloads missing packages when the required SDK licences have been accepted. If the build reports a missing package or licence, install or accept it using the Android CLI, then run the command again.
-For example:
+The PhotoTalk build might need additional Android SDK packages. Gradle downloads missing packages when the required SDK licences have been accepted. 
+
+If the build reports a missing package or licence, install or accept it using the Android CLI:
 
 ```bash
 android --sdk="$ANDROID_HOME" sdk install PACKAGE
 ```
+
+Then, run the build again.
+
 {{% /notice %}}
 
 ## Download and push a LiteRT-LM model
@@ -128,8 +132,11 @@ PhotoTalk scans the `/sdcard/Download/` folder of your Android device for compat
 You'll use the newest CPU and GPU-compatible artifact available from [the Gemma 4 E2B model page on Hugging Face](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm).
 
 {{% notice Note %}}
-Downloading the model can take around 30 minutes, depending on your network connection. The model will remain in `/sdcard/Download/` after completing the Learning Path until you remove it.
+Downloading the model can take around 30 minutes, depending on your network connection. The model will remain in `/sdcard/Download/` until you remove it.
 {{% /notice %}}
+
+Download the model:
+
 ```bash
 mkdir -p "$WORK/models"
 hf download litert-community/gemma-4-E2B-it-litert-lm \

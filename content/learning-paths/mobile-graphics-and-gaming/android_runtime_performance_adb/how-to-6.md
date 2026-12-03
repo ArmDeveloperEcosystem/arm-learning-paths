@@ -8,7 +8,7 @@ layout: learningpathall
 ---
 
 ## Inspect the benchmark summary
-Inside `$WORK/data/`, you should have a directory with the timestamp of when you ran the benchmark, named `runtime-perf-TIMESTAMP/`. Open this directory and inspect the file called `summary.txt`.
+After capturing performance data, you have a directory with the timestamp of when you ran the benchmark, named `runtime-perf-TIMESTAMP/`. This directory is under `$WORK/data/`. Open `runtime-perf-TIMESTAMP/` and inspect the `summary.txt` file.
 
 This text file contains the following useful information about the benchmark:
 - Duration
@@ -17,10 +17,10 @@ This text file contains the following useful information about the benchmark:
 - Device information
 
 Check the following fields in the job summary:
-- `device_serial=`: Ensure that it matches your target device. If not, repeat the device setup steps.
-- `package_name=`: Ensure that it is `com.google.aiedge.examples.phototalk`. If not, check the application setup.
-- `inference_count=`: Ensure that it's greater than zero. If not, check that the instrumented build is installed and the engine is initialized. Also confirm that you sent prompts while the monitor was running.
-- `power_source=`: Ensure that it identifies either `perfetto_battery` or `battery_sysfs_fallback`. A value of `unavailable` means the device didn't expose both current and voltage readings. In this case, the rest of the capture is still valid.
+- `device_serial`: Ensure that it matches your target device. If not, repeat the device setup steps.
+- `package_name`: Ensure that it's `com.google.aiedge.examples.phototalk`. If not, check the application setup.
+- `inference_count`: Ensure that it's greater than zero. If not, check that the instrumented build is installed and the engine is initialized. Also confirm that you sent prompts while the monitor was running.
+- `power_source`: Ensure that it identifies either `perfetto_battery` or `battery_sysfs_fallback`. A value of `unavailable` means the device didn't expose both current and voltage readings. The rest of the capture is still valid.
 
 ## Download the plotting scripts
 
@@ -95,7 +95,7 @@ for figure_path in sorted(FIGURES_DIR.glob("*.png")):
 This cell selects the newest timestamped benchmark directory and creates data plots under the `$WORK/data/runtime-perf-TIMESTAMP/figures/` directory. A plotting script prints a warning if its device-specific source contains no samples. 
 
 Run the cell and inspect the available figures to visualise the following performance measurements:
-- TTFT, prefill, and decode speed by prompt length
+- Time to first token (TTFT), prefill, and decode speed by prompt length
 - Mean CPU-sensor temperature over time, or the mean of all reported thermal sensors when no CPU sensor is identified
 - Application resident memory over time
 - Estimated whole-device battery power over time
