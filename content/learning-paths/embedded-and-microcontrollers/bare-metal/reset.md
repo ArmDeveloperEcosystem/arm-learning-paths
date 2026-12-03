@@ -72,7 +72,7 @@ The entry point is used by the linker to determine which code is necessary to ke
 
 You can now successfully execute on the FVP without the additional `pctl.startup` parameter from before.
 ```console
-FVP_Base_AEMv8 -a hello.axf
+FVP_Base_AEMvA -a hello.axf
 ```
 A single "Hello World!" message is displayed.
 ```output
