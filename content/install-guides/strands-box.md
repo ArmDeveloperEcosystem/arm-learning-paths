@@ -59,6 +59,17 @@ On Amazon Linux 2023, use:
 sudo dnf install -y curl
 ```
 
+You also need glibc 2.34 or later, `libgcc`, Python 3, and the following GNU utilities:
+
+- `coreutils`
+- `diffutils`
+- `findutils` 
+- `tar`
+- `gzip` 
+- `awk`
+- `sed`
+- `grep`
+
 ## Install Strands Box
 
 Run the official install script to download the `aarch64` Linux release, verify its checksums, and place the `box` CLI in `~/.local/bin`:
@@ -70,7 +81,13 @@ curl -fsSL https://raw.githubusercontent.com/strands-agents/box/main/install.sh 
 The installer unpacks Strands Box under `~/.strands/box/` and adds a box launcher in `~/.local/bin/box`.
 
 {{% notice Note %}}
-The install script downloads the latest stable release by default. To install a specific version, pass `BOX_VERSION` to the shell, for example `curl -fsSL https://raw.githubusercontent.com/strands-agents/box/main/install.sh | BOX_VERSION=0.3.3 sh`. To find available releases, see the [Strands Box GitHub releases](https://github.com/strands-agents/box/releases). The installation steps were verified with version `0.3.3`.
+The install script downloads the latest stable release by default. To install a specific version, pass `BOX_VERSION` to the shell:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/strands-agents/box/main/install.sh | BOX_VERSION=0.3.3 sh
+```
+
+To find available releases, see the [Strands Box GitHub releases](https://github.com/strands-agents/box/releases). The installation steps were verified with version `0.3.3`.
 {{% /notice %}}
 
 The installer adds `~/.local/bin` to your shell configuration file automatically, unless you set `BOX_NO_MODIFY_PATH=1`. 
@@ -104,8 +121,6 @@ Check whether AppArmor user namespace restriction is active on your system:
 sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0
 ```
 
-If the output is `0`, your kernel doesn't restrict unprivileged user namespaces. Skip to [Understand profiles, policies, and key commands](#understand-profiles-policies-and-key-commands).
-
 If the output is `1`, add an executable-specific AppArmor profile for `strands-box-contain-trampoline` and load it:
 
 ```bash
@@ -120,7 +135,9 @@ EOF
 sudo apparmor_parser -r /etc/apparmor.d/strands-box-contain-trampoline
 ```
 
-This keeps the AppArmor restriction active system-wide, while allowing the Strands Box launcher to set up its isolated namespaces.
+Otherwise, skip to [Understand profiles, policies, and key commands](/install-guides/strands-box/#understand-profiles-policies-and-key-commands). 
+
+The profile keeps the AppArmor restriction active system-wide, while allowing the Strands Box launcher to set up its isolated namespaces.
 
 ## Understand profiles, policies, and key commands
 
@@ -152,7 +169,7 @@ Start by listing your local profiles and built-in starters:
 box profile list
 ```
 
-Confirm that the command completes cleanly and lists the built-in starters: `claude`, `codex`, and `kiro`.
+Confirm that the command completes cleanly and lists built-in starters such as `claude`, `codex`, and `kiro`.
 
 To verify `box run` without installing an AI coding agent or configuring model credentials, create a small test workspace. Create a minimal profile that runs the Strands Box policy-enforced shell `strands-shell`.
 
