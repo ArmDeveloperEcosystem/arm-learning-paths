@@ -1,0 +1,92 @@
+---
+title: Generate and load agent telemetry
+description: Populate ClickHouse with deterministic agent events containing a controlled prompt-version regression.
+weight: 6
+layout: learningpathall
+---
+
+## Generate and load agent telemetry
+
+ClickHouse can generate this synthetic dataset without an external data generator. The first seven million rows represent prompt version `v1`; the last three million represent `v2`.
+
+Create the ingestion query:
+
+```bash
+cat > ~/clickhouse-agent-lab/sql/load-agent-events.sql <<'EOF'
+INSERT INTO agent_observability.agent_events
+WITH
+    number >= 7000000 AS is_v2,
+    toUInt32(180 + (number % 120)) AS model_ms,
+    toUInt32(if(is_v2, 350 + (number % 300), 40 + (number % 80))) AS retrieval_ms,
+    toUInt32(25 + (number % 90)) AS tool_ms,
+    multiIf(
+        is_v2 AND number % 20 = 0, 'timeout',
+        number % 500 = 0, 'error',
+        'success'
+    ) AS event_status
+SELECT
+    toDateTime64('2026-01-01 00:00:00', 3) + toIntervalMillisecond(number * 10),
+    number + 1,
+    multiIf(number % 3 = 0, 'support-agent', number % 3 = 1, 'returns-agent', 'billing-agent'),
+    if(is_v2, 'v2', 'v1'),
+    if(number % 5 = 0, 'model-b', 'model-a'),
+    multiIf(number % 4 = 0, 'vector-search', number % 4 = 1, 'customer-records', number % 4 = 2, 'ticketing', 'none'),
+    event_status,
+    toUInt32(500 + (number % 1500)),
+    toUInt32(80 + (number % 420)),
+    model_ms,
+    retrieval_ms,
+    tool_ms,
+    model_ms + retrieval_ms + tool_ms + if(event_status = 'timeout', 1500, 0)
+FROM numbers_mt(10000000);
+EOF
+```
+
+Measure the insertion on your AGI system and save the client timing:
+
+```bash
+/usr/bin/time -v clickhouse-client --time \
+  < ~/clickhouse-agent-lab/sql/load-agent-events.sql \
+  2>&1 | tee ~/clickhouse-agent-lab/results/agent-ingest.txt
+```
+
+The insertion time depends on your CPU, memory, storage, and ClickHouse version.
+
+Validate the row count and the intended 70/30 prompt-version split:
+
+```bash
+clickhouse-client --query "
+SELECT
+    count() AS events,
+    countIf(prompt_version = 'v1') AS v1_events,
+    countIf(prompt_version = 'v2') AS v2_events
+FROM agent_observability.agent_events
+FORMAT PrettyCompact"
+```
+
+The expected counts are:
+
+```output
+┌───events─┬─v1_events─┬─v2_events─┐
+│ 10000000 │   7000000 │   3000000 │
+└──────────┴───────────┴───────────┘
+```
+
+Check the compressed and uncompressed storage size:
+
+```bash
+clickhouse-client --query "
+SELECT
+    formatReadableSize(sum(data_compressed_bytes)) AS compressed,
+    formatReadableSize(sum(data_uncompressed_bytes)) AS uncompressed,
+    round(sum(data_uncompressed_bytes) / sum(data_compressed_bytes), 2) AS compression_ratio
+FROM system.parts
+WHERE active AND database = 'agent_observability' AND table = 'agent_events'
+FORMAT PrettyCompact"
+```
+
+Record the reported values rather than expecting a fixed size across ClickHouse versions.
+
+## What you've accomplished
+
+You loaded ten million reproducible events and verified their distribution and storage footprint. Next, you will query the data to locate the simulated regression.
