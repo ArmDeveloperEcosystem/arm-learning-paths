@@ -20,12 +20,14 @@ west build \
   "$EXECUTORCH_ROOT/zephyr/samples/mobilesam-ethosu" -- \
   -DZEPHYR_EXTRA_MODULES="$EXECUTORCH_ROOT;$SDK_ALIF" \
   -DSDK_ALIF="$SDK_ALIF" \
+  -DEXTRA_CONF_FILE="$EXECUTORCH_ROOT/zephyr/samples/mobilesam-ethosu/headless.conf" \
+  -DEXTRA_DTC_OVERLAY_FILE="$EXECUTORCH_ROOT/zephyr/samples/mobilesam-ethosu/boards/headless.overlay" \
   -DET_PTE_FILE_PATH="$MOBILE_SAM_OUTPUT/mobilesam_live_384_grid4_multimask.pte" \
   -DMODEL_METADATA_PATH="$MOBILE_SAM_OUTPUT/mobilesam_live_384_grid4_multimask.json" \
   -DPython3_EXECUTABLE="$(command -v python)"
 ```
 
-CMake generates the firmware metadata from the JSON and checks the model's operators and working-memory needs. The reference sample selects the MT9M114 camera and the E8's Arm® Ethos™-U85 NPU. The display stays disabled.
+The hosted sample enables its experimental dashboard by default. Both `headless` fragments above select the camera/NPU/UART mode used by this Learning Path. CMake generates the firmware metadata from the JSON and checks the model's operators and working-memory needs. The reference sample selects the MT9M114 camera and the E8's Arm® Ethos™-U85 NPU. The display stays disabled.
 
 ## Check memory use
 
@@ -33,7 +35,7 @@ Near the end of the build, the linker reports memory use. The output is similar 
 
 ```output
 Memory region         Used Size  Region Size  %age Used
-           FLASH:      171160 B      3584 KB      4.66%
+           FLASH:      171268 B      3584 KB      4.67%
              RAM:     7580640 B      7424 KB     99.72%
 ```
 

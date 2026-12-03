@@ -49,37 +49,31 @@ mkdir -p "$ALIF_WORK" "$SILERO_OUTPUT"
 
 Keep these variables available in your working terminal. If you open another terminal, load the same values there.
 
-## Get the application and vendor sources
+## Download example code
 
-The pinned ExecuTorch checkout supplies the exporter and runtime. Clone it with its build dependencies:
+Download the pinned directory from the [code-examples repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/tree/8139cfc1f0a54987e5cf712804212e5cc5debb52/learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples):
+
+```bash
+export CODE_EXAMPLES_REVISION=8139cfc1f0a54987e5cf712804212e5cc5debb52
+export CODE_EXAMPLES_PATH=learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples
+mkdir -p "$ALIF_WORK/code-examples"
+curl --fail --location \
+  "https://gitlab.arm.com/learning-code-examples/code-examples/-/archive/$CODE_EXAMPLES_REVISION/code-examples-$CODE_EXAMPLES_REVISION.tar.gz?path=$CODE_EXAMPLES_PATH" \
+  --output "$ALIF_WORK/code-examples.tar.gz"
+tar -xzf "$ALIF_WORK/code-examples.tar.gz" \
+  -C "$ALIF_WORK/code-examples" --strip-components=1
+export CODE_EXAMPLES_PACKAGE="$ALIF_WORK/code-examples/$CODE_EXAMPLES_PATH"
+```
+
+The package contains application source, the matching patches, programming tools, and a frozen vendor manifest. Model weights and generated firmware are obtained separately. Use a fresh extraction directory when changing the package revision.
+
+## Import the application into the pinned sources
+
+Clone the upstream sources at the revisions expected by this package:
 
 ```bash
 git clone https://github.com/pytorch/executorch.git "$EXECUTORCH_ROOT"
-git -C "$EXECUTORCH_ROOT" checkout --detach \
-  12dac4aa042b66a7229e8d7d3af2bdde8c9f262f
-git -C "$EXECUTORCH_ROOT" submodule update --init --recursive
-```
-
-Download the [E8 Silero application](../silero-alif-e8.zip) to `$ALIF_WORK/silero-alif-e8.zip`. It adds the microphone application, display dashboard, and DevKit configuration to that checkout:
-
-<!-- TODO(author): Verify the Ubuntu host flow before adding Linux to the supported platforms. Confirm permanent external hosting for silero-alif-e8.zip and prepare_mram_programming.py before publication. Keep these local assets and links until replacements are available. -->
-
-```bash
-unzip "$ALIF_WORK/silero-alif-e8.zip" -d "$EXECUTORCH_ROOT"
-```
-
-Also save the [model and programming helper](../prepare_mram_programming.py) as `$ALIF_WORK/prepare_mram_programming.py`:
-
-```bash
-export MRAM_HELPER="$ALIF_WORK/prepare_mram_programming.py"
-python3.12 "$MRAM_HELPER" --help
-```
-
-The output lists commands for checking model files and builds, staging firmware, preparing programming files, checking readbacks, and summarizing live logs.
-
-Clone the matching Alif board support:
-
-```bash
+git -C "$EXECUTORCH_ROOT" checkout --detach 12dac4aa042b66a7229e8d7d3af2bdde8c9f262f
 git clone https://github.com/alifsemi/zephyr_alif.git "$ZEPHYR_BASE"
 git -C "$ZEPHYR_BASE" checkout --detach \
   f002a4d8499c35fc70ec4d5324faa7b01c152c72
@@ -88,7 +82,33 @@ git -C "$SDK_ALIF" checkout --detach \
   1db82c9d0cc594e2b548a13699e8a4157e6dcd4c
 ```
 
-These revisions provide the board names and drivers used by the application. This audio sample uses the unmodified vendor sources; it doesn't need the MobileSAM camera patch.
+Check the package and import plan before applying it:
+
+```bash
+python3.12 "$CODE_EXAMPLES_PACKAGE/install_sources.py" silero \
+  --executorch-root "$EXECUTORCH_ROOT" \
+  --zephyr-base "$ZEPHYR_BASE" --sdk-alif "$SDK_ALIF"
+```
+
+The output is similar to:
+
+```output
+Preflight passed: silero; source destination /your/workspace/executorch/zephyr/samples/silero-vad-ethosu
+No files changed. Repeat with --apply to install the source.
+```
+
+The check verifies package hashes, source revisions, and destination paths. It stops on an existing application or conflicting edits. Apply the checked import, then initialize the source dependencies:
+
+```bash
+python3.12 "$CODE_EXAMPLES_PACKAGE/install_sources.py" silero \
+  --executorch-root "$EXECUTORCH_ROOT" \
+  --zephyr-base "$ZEPHYR_BASE" --sdk-alif "$SDK_ALIF" --apply
+git -C "$EXECUTORCH_ROOT" submodule update --init --recursive
+export MRAM_HELPER="$CODE_EXAMPLES_PACKAGE/tools/prepare_mram_programming.py"
+python3.12 "$MRAM_HELPER" --help
+```
+
+The importer installs the Silero application without applying the MobileSAM camera patches. The shared helper provides the model checks, firmware staging, and readback commands used below. Its `--help` output lists the available commands.
 
 ## Set up Python and Zephyr
 
@@ -116,6 +136,7 @@ The installed package supplies host export tools; the checkout supplies the exam
 Initialize the Zephyr workspace and save its resolved dependencies:
 
 ```bash
+cp "$CODE_EXAMPLES_PACKAGE/vendor/west-frozen.yml" "$ZEPHYR_BASE/west.yml"
 cd "$ALIF_WORK"
 west init -l "$ZEPHYR_BASE"
 west update
@@ -124,7 +145,7 @@ west manifest --freeze --active-only > "$SILERO_OUTPUT/west-manifest.yml"
 python -m pip freeze > "$SILERO_OUTPUT/python-requirements.txt"
 ```
 
-Run `west init` only when creating the workspace. The saved lists capture dependencies that the vendor manifest can otherwise resolve from moving branches.
+The copied manifest pins all 58 active vendor projects before `west update`. It changes the working copy of `west.yml` while keeping the vendor repository at its pinned commit. Run `west init` only when creating the workspace; keep the saved lists for later reproductions.
 
 ## Verify the board tools
 

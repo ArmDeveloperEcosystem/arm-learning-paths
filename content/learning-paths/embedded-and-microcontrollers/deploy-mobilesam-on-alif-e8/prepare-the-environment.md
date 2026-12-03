@@ -55,26 +55,32 @@ mkdir -p "$ALIF_WORK" "$MOBILE_SAM_OUTPUT"
 
 Keep these variables available in each terminal you use for the remaining sections.
 
-## Prepare the sample source
+## Download example code
 
-Download the [MobileSAM sample patch](../mobilesam-alif-e8.patch) to `$ALIF_WORK/mobilesam-alif-e8.patch`. It adds the camera application and exporter settings used here to the following ExecuTorch revision:
 
-<!-- TODO(author): Confirm the externally hosted locations for both patches and replace the local download links before publication. Include the AppKit/OV5675 adaptation in the external sample distribution, or link its separate port. Retain the current assets until their replacements are available. -->
+Download the pinned directory from the [code-examples repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/tree/8139cfc1f0a54987e5cf712804212e5cc5debb52/learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples):
+
+```bash
+export CODE_EXAMPLES_REVISION=8139cfc1f0a54987e5cf712804212e5cc5debb52
+export CODE_EXAMPLES_PATH=learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples
+mkdir -p "$ALIF_WORK/code-examples"
+curl --fail --location \
+  "https://gitlab.arm.com/learning-code-examples/code-examples/-/archive/$CODE_EXAMPLES_REVISION/code-examples-$CODE_EXAMPLES_REVISION.tar.gz?path=$CODE_EXAMPLES_PATH" \
+  --output "$ALIF_WORK/code-examples.tar.gz"
+tar -xzf "$ALIF_WORK/code-examples.tar.gz" \
+  -C "$ALIF_WORK/code-examples" --strip-components=1
+export CODE_EXAMPLES_PACKAGE="$ALIF_WORK/code-examples/$CODE_EXAMPLES_PATH"
+```
+
+The package contains application source, the matching patches, programming tools, and a frozen vendor manifest. Model weights and generated firmware are obtained separately. Use a fresh extraction directory when changing the package revision.
+
+## Import the application into the pinned sources
+
+Clone the upstream sources at the revisions expected by this package:
 
 ```bash
 git clone https://github.com/pytorch/executorch.git "$EXECUTORCH_ROOT"
-cd "$EXECUTORCH_ROOT"
-git checkout --detach baafd7e8eaa4ed7f7e1cacaa42db6ae16f247b2d
-git apply --check "$ALIF_WORK/mobilesam-alif-e8.patch"
-git apply "$ALIF_WORK/mobilesam-alif-e8.patch"
-git submodule update --init --recursive
-```
-
-The checkout is the upstream base; the patch supplies the sample changes. Use this combination for both export and firmware builds.
-
-Clone the matching Alif repositories:
-
-```bash
+git -C "$EXECUTORCH_ROOT" checkout --detach baafd7e8eaa4ed7f7e1cacaa42db6ae16f247b2d
 git clone https://github.com/alifsemi/zephyr_alif.git "$ZEPHYR_BASE"
 git -C "$ZEPHYR_BASE" checkout --detach \
   f002a4d8499c35fc70ec4d5324faa7b01c152c72
@@ -83,23 +89,33 @@ git -C "$SDK_ALIF" checkout --detach \
   1db82c9d0cc594e2b548a13699e8a4157e6dcd4c
 ```
 
-Download the [camera driver patch](../alif-e8-camera-display.patch) to `$ALIF_WORK/alif-e8-camera-display.patch`, then apply it. It provides the capture sequencing needed by this sample:
+Check the package and import plan before applying it:
 
 ```bash
-git -C "$ZEPHYR_BASE" apply --check "$ALIF_WORK/alif-e8-camera-display.patch"
-git -C "$ZEPHYR_BASE" apply "$ALIF_WORK/alif-e8-camera-display.patch"
+python3.12 "$CODE_EXAMPLES_PACKAGE/install_sources.py" mobilesam \
+  --executorch-root "$EXECUTORCH_ROOT" \
+  --zephyr-base "$ZEPHYR_BASE" --sdk-alif "$SDK_ALIF"
 ```
 
-The patch checks produce no output when they succeed. A revision mismatch produces an error such as `patch does not apply`; check the checkout rather than forcing the patch.
+The output is similar to:
 
-Also save the [model and programming helper](../prepare_mram_programming.py) as `$ALIF_WORK/prepare_mram_programming.py`:
+```output
+Preflight passed: mobilesam; source destination /your/workspace/executorch/zephyr/samples/mobilesam-ethosu
+No files changed. Repeat with --apply to install the source.
+```
+
+The check verifies package hashes, source revisions, and destination paths. It stops on an existing application or conflicting edits. Apply the checked import, then initialize the source dependencies:
 
 ```bash
-export MRAM_HELPER="$ALIF_WORK/prepare_mram_programming.py"
+python3.12 "$CODE_EXAMPLES_PACKAGE/install_sources.py" mobilesam \
+  --executorch-root "$EXECUTORCH_ROOT" \
+  --zephyr-base "$ZEPHYR_BASE" --sdk-alif "$SDK_ALIF" --apply
+git -C "$EXECUTORCH_ROOT" submodule update --init --recursive
+export MRAM_HELPER="$CODE_EXAMPLES_PACKAGE/tools/prepare_mram_programming.py"
 python3.12 "$MRAM_HELPER" --help
 ```
 
-The output lists the helper's `check-model`, `stage`, `prepare`, and `verify` commands. You'll use them to check the exported files and prepare firmware for programming.
+The importer applies the MobileSAM support and Alif camera patches, then installs the application. The shared helper provides the model checks, firmware staging, and readback commands used below. Its `--help` output lists the available commands.
 
 ## Set up Python and Zephyr
 
@@ -119,6 +135,7 @@ Disabling MLX avoids building an unrelated Apple GPU backend and its Metal toolc
 Initialize the Zephyr workspace and install its Python requirements:
 
 ```bash
+cp "$CODE_EXAMPLES_PACKAGE/vendor/west-frozen.yml" "$ZEPHYR_BASE/west.yml"
 cd "$ALIF_WORK"
 west init -l "$ZEPHYR_BASE"
 west update
@@ -135,7 +152,7 @@ The dependency check ends with:
 No broken requirements found.
 ```
 
-Run `west init` only when creating the workspace. The two saved dependency lists help you recreate it later.
+The copied manifest pins all 58 active vendor projects before `west update`. It changes the working copy of `west.yml` while keeping the vendor repository at its pinned commit. Run `west init` only when creating the workspace; keep the saved dependency lists for later reproductions.
 
 ## Verify the board tools
 

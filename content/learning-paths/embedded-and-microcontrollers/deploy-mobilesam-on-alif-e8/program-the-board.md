@@ -13,11 +13,10 @@ These commands use the reference DevKit configuration from the setup section. Sa
 
 ## Build the flash writer
 
-Download the [OSPI writer source](../ospi-writer.zip) to `$ALIF_WORK/ospi-writer.zip`. Extract it and build for the same board as the camera application:
+Use the OSPI writer included in the downloaded source package and build it for the same board as the camera application:
 
 ```bash
-unzip "$ALIF_WORK/ospi-writer.zip" -d "$ALIF_WORK"
-export RECOVERY_SOURCE="$ALIF_WORK/ospi-writer"
+export RECOVERY_SOURCE="$CODE_EXAMPLES_PACKAGE/tools/ospi-writer"
 west build \
   -d "$MOBILE_SAM_OUTPUT/build-ospi-writer" \
   -p always \
