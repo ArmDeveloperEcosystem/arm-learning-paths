@@ -29,9 +29,11 @@
     text-align: center;
     line-height: 1.5;
 }
-.ava-guest-overview, .ava-guest-account { flex: none; }
+.ava-guest-overview { flex: none; }
 #ava-guest-panel .ava-guest-account {
+    flex: 1 0 auto;
     display: grid;
+    align-content: center;
     justify-items: center;
     gap: 10px;
     padding-top: 16px;
@@ -55,7 +57,6 @@
     flex: none;
     display: grid;
     gap: 12px;
-    margin-top: auto;
     text-align: left;
     pointer-events: none;
 }
