@@ -1,22 +1,21 @@
 ---
-title: Run and Profile ML Drift on Arm Mali GPUs
+title: Run and profile ML Drift on Arm Mali GPUs
 
-draft: true
-cascade:
-    draft: true
     
 description: Build and run Stable Diffusion on an Android Mali GPU with ML Drift, inspect a unified shader, and profile GPU activity with Arm Streamline.
 minutes_to_complete: 30
 lastmod: 2026-10-30
 who_is_this_for: GPU and system engineers who want to explore ML Drift and its unified shaders for GPU-accelerated workloads in custom graphics and inference runtimes.
 learning_objectives:
-    - Build and run Stable Diffusion on an Android device with an Arm Mali GPU
-    - Capture and inspect Mali GPU activity with Arm Streamline
+    - Build and run Stable Diffusion on an Android device with an Arm Mali GPU.
+    - Capture and inspect Mali GPU activity with Arm Streamline.
 prerequisites:
     - An Android device with an Arm Mali GPU
-    - Android Studio
-    - Arm Performance Studio
+    - A macOS or Linux host computer with Android Studio and [Arm Performance Studio](/install-guides/ams/) installed
+    - An installation of [Homebrew](https://brew.sh/) on your host computer, if you're using macOS
+    - At least 2.13 GB of storage on both your host and Android device
     - Familiarity with C++ and command-line tools
+
 author: Kieran Hejmadi
 
 generate_summary_faq: true
