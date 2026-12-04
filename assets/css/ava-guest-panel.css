@@ -46,13 +46,16 @@
     font-size: var(--ads-cta-button-font-size-large, 16px);
 }
 
+#ava-guest-panel .ava-guest-overview,
+#ava-guest-panel .ava-chat-preview {
+    opacity: .8;
+    filter: blur(.65px);
+}
 #ava-guest-panel .ava-chat-preview {
     flex: none;
     display: grid;
     gap: 12px;
     margin-top: auto;
-    opacity: .8;
-    filter: blur(.65px);
     text-align: left;
     pointer-events: none;
 }
