@@ -93,7 +93,7 @@ adb shell 'cd /data/local/tmp && ./gatord \
 ```
 You'll use `gatord` to profile the running sample with your exported counter configuration.
 
-Keep both processes running concurrently during image generation. Wait a few seconds to capture idle activity.
+Keep both processes running concurrently during image generation. Wait for a few seconds to capture idle activity.
 
 Then, in the first terminal, enter the image description and diffusion step count:
 
@@ -116,7 +116,7 @@ To inspect GPU activity on Arm Streamline, complete the following steps:
 1. Open `sd_gpu_debug` in the **Streamline Data** view. If the capture isn't listed, add `~/Documents/Streamline` to the data locations.
 2. In the **Analyze** dialog, add the exact executable used for the capture.
 3. For the optimized build with debug symbols created earlier, select `<path-to-ml-drift>/bazel-out/arm64-v8a-opt/bin/ml_drift/samples/stable_diffusion/sd_gpu_opencl`.
-4. Select its **Use** checkbox to enable symbol loading, then start the analysis.
+4. Select its **Use** checkbox to enable symbol loading, then select **Analyze** to start the analysis.
 
 ![Streamline Analyze dialog showing an executable with code, symbols, debug information, and call frame information available.#center](./add_debug_image.png "Select the matching executable and enable Use for symbol loading")
 

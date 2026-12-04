@@ -41,7 +41,7 @@ This Learning Path was tested with NDK r30 (`30.0.16248370`), the [2026 LTS rele
 
 ## Install Bazelisk
 
-Install Bazelisk:
+Download and set up Bazelisk:
 
 {{< tabpane >}}
 {{< tab header="MacOS" >}}

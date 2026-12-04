@@ -9,7 +9,9 @@ layout: learningpathall
 
 ## Prepare the model data
 
-From the ML Drift repository root, create a model data directory and download the text vocabulary:
+After setting up tools and connecting your Android device, run Stable Diffusion.
+
+Start by preparing data for the model. From the ML Drift repository root, create a model data directory and download the text vocabulary:
 
 ```bash
 mkdir -p /tmp/sd_1_5
