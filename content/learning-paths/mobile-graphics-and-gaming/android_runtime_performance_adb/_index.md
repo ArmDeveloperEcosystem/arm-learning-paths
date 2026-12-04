@@ -1,19 +1,16 @@
 ---
-title: Android Runtime Performance Analysis using ADB
-
-draft: true
-cascade:
-    draft: true
+title: Analyze Android runtime performance on Arm using adb
+description: Use adb and Perfetto to collect PhotoTalk runtime measurements on an Arm-based Android device, then plot and interpret the results.
     
 minutes_to_complete: 90
 
 who_is_this_for: This is an introductory topic for Android developers who want to collect and interpret LiteRT-LM runtime measurements on an Arm-based device.
 
 learning_objectives: 
-    - Connect to an Android device over wireless ADB and install a reference application
-    - Extract key runtime performance metrics from an application
-    - Visualise performance by plotting graphs from collected data
-    - Create a consolidated analysis pipeline using Jupyter Notebook
+    - Connect to an Android device over wireless ADB and install a reference application.
+    - Extract key runtime performance metrics from an application.
+    - Visualise performance by plotting graphs from collected data.
+    - Create a consolidated analysis pipeline using Jupyter Notebook.
 
 prerequisites:
     - A macOS development host with Python 3.10 or later, Git, curl, and Homebrew installed
@@ -36,36 +33,38 @@ generated_summary_faq:
   faq_generated_at: '2026-11-16T14:03:08Z'
   faq_source_hash: e37c08b32761ed7070a526ef01709ed90b65020241fdbea1440c54866be8748f
   summary: >-
-    This Learning Path shows how to measure Android runtime performance on Arm-based devices using
-    ADB and Perfetto. You set up a macOS host with Android SDK tools, enable wireless debugging,
-    and clone the PhotoTalk LiteRT-LM sample. The app is instrumented by adding logs around its
-    Conversation API to expose runtime metrics. Monitoring assets are prepared, including a script
-    that a Jupyter Notebook calls to collect device telemetry over wireless ADB for a chosen duration.
-    With the app configured and exercised on the device, traces and logs are captured for plotting
-    and consolidated analysis in the Notebook, allowing learners to interpret runtime behavior
-    from device-side metrics.
+    You'll build a repeatable workflow to measure and interpret LiteRT-LM runtime
+    performance on an Arm-based Android device. After setting up a macOS host and wireless `adb`,
+    you'll instrument and install an app called PhotoTalk. You'll then use Perfetto and a Jupyter Notebook to capture
+    inference, memory, temperature, and available battery measurements. Finally, you'll plot the
+    results and interpret runtime behavior while accounting for whole-device power estimates.
   faqs:
-  - question: How do I know the device is ready for wireless ADB?
+  - question: How do I know that the device is ready for wireless adb?
     answer: >-
-      Open Developer options and confirm Wireless debugging is enabled and shows an active pairing.
-      The screen displays the connection details used for wireless debugging.
+      After enabling **Wireless debugging** in **Developer options**, pair and connect your host
+      by using the addresses that are shown on the device. Run `adb devices` and confirm that the connection
+      address appears with the `device` state. Pairing alone doesn't confirm an active connection.
   - question: Should I keep the USB cable connected while collecting data?
     answer: >-
-      No. Use wireless debugging to avoid USB charging, which can distort power-related measurements
-      during monitoring.
+      No. Use wireless `adb` and disconnect the USB cable before monitoring. This avoids USB
+      charging, which can distort power measurements.
   - question: Which parts of PhotoTalk do I modify to log LiteRT-LM metrics?
     answer: >-
-      Update the Conversation API call sites to record LiteRT-LM runtime metrics. PhotoTalk does
-      not log these metrics by default, so add instrumentation where the API is invoked.
+      In `LiteRtLmHelper.kt`, set `ExperimentalFlags.enableBenchmark = true` before
+      `newEngine.initialize()`. Record the start time before `conv.sendMessageAsync(...)`, then
+      call `conv.getBenchmarkInfo()` in `onDone()` and log the metrics.
   - question: What should I do in PhotoTalk before starting a capture?
     answer: >-
-      Open the app, tap Select Image, and ensure you have at least one non-sensitive image ready.
-      Use the settings (cog icon) to configure the model backend you plan to test.
+      Check that **Model File Path (.litertlm)** shows `/sdcard/Download/gemma-4-E2B-it.litertlm`.
+      Select **CPU** for your first run, tap **Initialize Engine**, and wait for
+      `LiteRT-LM Ready (CPU). Select an image!`. Have a non-sensitive image ready, then tap
+      **Select Image** after monitoring starts so the inference is captured.
   - question: What result should I expect after running the monitoring script?
     answer: >-
-      The script collects device data for the specified duration over wireless ADB. Review the
-      script comments to see what files it writes; those artifacts are then used in the Jupyter
-      Notebook for plotting.
+      You should find a timestamped `runtime-perf-TIMESTAMP/` directory under `$WORK/data/` with
+      a Perfetto trace, logs, CSV measurements, and `summary.txt`. The short smoke test has no
+      inference data unless you use PhotoTalk during it. After the full capture, check that
+      `inference_count=` is greater than zero, then plot the available measurements in JupyterLab.
 # END generated_summary_faq
 
 author: Dylan Rees
