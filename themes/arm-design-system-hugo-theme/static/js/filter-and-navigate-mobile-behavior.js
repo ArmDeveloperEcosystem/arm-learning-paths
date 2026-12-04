@@ -53,3 +53,37 @@ function mobileFilterClickedContent(btn_element) {
         document.getElementById('filters-container').classList.remove('u-hide');         // alter u-hide class on id 'filters-container' div to show filters
     }
 }
+
+function initializeMobileAnchorOffset() {
+    const headerContainer = document.querySelector('.content-head-container-mobile');
+    if (!headerContainer) return;
+
+    const header = headerContainer.querySelector('.content-head-mobile');
+    const contentColumn = headerContainer.parentElement;
+    let previousHeight;
+
+    function updateAnchorOffset() {
+        const height = header.getBoundingClientRect().height;
+        if (height === 0 || height === previousHeight) return;
+        previousHeight = height;
+
+        const target = contentColumn.querySelector(':scope > .markdown-content-div :target');
+        const oldOffset = target ? parseFloat(getComputedStyle(target).scrollMarginTop) : 0;
+        const targetWasAligned = oldOffset > 0 && Math.abs(target.getBoundingClientRect().top - oldOffset) <= 1;
+
+        contentColumn.style.setProperty('--mobile-content-header-height', `${height}px`);
+
+        // If the browser already jumped to the fragment, keep it clear as the header grows.
+        // Leave the scroll position alone once the reader has moved away from the anchor.
+        if (targetWasAligned && parseFloat(getComputedStyle(target).scrollMarginTop) > oldOffset) {
+            target.scrollIntoView({ block: 'start', inline: 'nearest' });
+        }
+    }
+
+    updateAnchorOffset();
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(updateAnchorOffset).observe(header, { box: 'border-box' });
+    }
+}
+
+initializeMobileAnchorOffset();

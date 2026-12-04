@@ -170,6 +170,26 @@ Complete the following steps:
 3. Select **Install** and enter your macOS administrator password when prompted.
 4. Wait while the installer copies the files. When the installation finishes, select **Close** to exit the installer.
 
+**Install with Homebrew**
+
+If you use [Homebrew](https://brew.sh/), you can use it to install Arm Performix:
+
+```console
+brew install --cask arm-performix
+```
+
+Enter your macOS administrator password when prompted. Homebrew runs the installer and adds the `apx` binary to your search path.
+
+The output confirms the installation:
+
+```output
+installer: Package name is Arm Performix
+installer: Installing at base path /
+installer: The install was successful.
+==> Linking Binary 'apx' to '/opt/homebrew/bin/apx'
+🍺  arm-performix was successfully installed!
+```
+
 ## Use the Arm Performix CLI
 
 The CLI is useful when you prefer command-line workflows, rather than GUI or MCP-driven workflows.
@@ -211,7 +231,9 @@ $env:Path += ";C:\Program Files\Arm Performix\assets\apx"
 If you installed Arm Performix for a single user, replace `C:\Program Files\Arm Performix` with `C:\Users\<username>\AppData\Local\Programs\Arm Performix`.
   {{< /tab >}}
   {{< tab header="macOS" >}}
-On macOS, you can find it at:
+If you installed Arm Performix using Homebrew, `apx` is already in your `PATH` at `/opt/homebrew/bin/apx`
+
+If you used the `.pkg` installer, you can find it at:
 
 ```bash
 /Applications/Arm\ Performix.app/Contents/assets/apx/apx
@@ -236,7 +258,12 @@ apx --help
 To remove Arm Performix from your system, use the appropriate method for your platform:
 
 * For Windows, open **Settings** > **Apps**, find **Arm Performix**, and select **Uninstall**.
-* For macOS, drag the Arm Performix application from **Applications** to the **Trash**.
+* For macOS, drag the Arm Performix application from **Applications** to the **Trash**, or if you installed with Homebrew, use:
+
+```bash
+brew uninstall --cask arm-performix
+```
+
 * For Linux, remove the package:
 
 ```bash

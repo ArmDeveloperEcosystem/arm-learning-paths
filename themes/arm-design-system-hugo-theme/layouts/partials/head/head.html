@@ -14,6 +14,10 @@ Where it is used:
 {{ $title := print .Title " | " .Site.Title  }}
 {{ if .IsHome }}
     {{ $title = print "Home | " .Site.Title }}
+{{ else if eq .Layout "installtoolsall" }}
+    {{ if not (in (lower .Title) "install guide") }}
+        {{ $title = print .Title ": Install Guide | " .Site.Title }}
+    {{ end }}
 {{ end }}
 
 
@@ -23,7 +27,7 @@ Where it is used:
     <!-- verify site ownership for Google -->
 <meta name="google-site-verification" content="BTfVb1OscFD-pN_bYZaTGmfx2_K3S1EbzvdKPepntvk" />
     <!-- add cannonical link to reinforce this page's validity for search engines, with a trailing / on the URL name-->
-<link rel="canonical" href="{{ .Permalink }}" />
+<link rel="canonical" href="https://learn.arm.com{{ .RelPermalink }}" />
 <title>{{ $title }}</title>
 
 {{/* Meta description */}}

@@ -7,13 +7,12 @@ weight: 5
 layout: learningpathall
 ---
 
-## Run CPU inference and inspect the result
-
-Run a short text prompt with the binary and model you prepared. 
-
 ## Run a text-generation smoke test
 
-Run the following command on the **Zena Linux guest**. It requests zero GPU layers with `-ngl 0`.
+After preparing the binary and the model, run CPU inference using short text prompts. 
+
+Start by running a smoke test on the Zena Linux guest:
+
 ```bash
 LP2_LLAMA_CLI="$LP2_WORK_DIR/llama.cpp/build/bin/llama-cli"
 
@@ -24,7 +23,9 @@ LP2_LLAMA_CLI="$LP2_WORK_DIR/llama.cpp/build/bin/llama-cli"
     -p 'Write one short sentence about a virtual platform.'
 ```
 
-The standard output should show a message similar to the following.
+The command requests zero GPU layers with `-ngl 0`. If the option is missing, you might need to rebuild llama.cpp from an earlier commit. 
+
+The output is similar to:
 
 ```output
 build      : b12790-436d7e81c
@@ -38,19 +39,15 @@ A virtual platform is a platform that allows users to create and share digital c
 Exiting...
 ```
 
-If either option is missing you may need to rebuild llama.cpp from an earlier commit as per the commented instruction in the build llama.cpp section.
+During testing, the CPU-only build reported that no usable GPU was found. However, this type of warning doesn't prevent inference.
 
-The CPU-only build also reported that no usable GPU was found. This warning did not prevent inference. This request is a functional smoke test. The recorded answer used the general meaning of "virtual platform", so it is not a definition of an automotive Virtual SoC or a test of answer quality.
+The answer in the example output used the general meaning of virtual platform. The response isn't a definition of an automotive virtual system-on-chip (vSoC). The smoke test doesn't validate answer quality.
 
-If model loading fails, check the hash and available memory before changing model or runtime settings. Save the failing log and exit code; a changed model or command is a new test condition.
+## Change the prompt and run a second request
 
-## Change the prompt
+Keep the same Zena virtual platform, llama.cpp binary, GGUF file, and runtime flags. Change only the prompt, then compare the two recorded requests. 
 
-Keep the same Zena virtual platform, llama.cpp binary, GGUF file, and runtime flags. Change only the prompt, then compare the two recorded requests. This is a controlled input iteration, not a source-code modification or a performance comparison.
-
-## Run the second request
-
-Save the changed prompt and run the same CPU command in the **guest shell**:
+Save the changed prompt and run the same CPU command in the guest shell:
 
 ```bash
 "$LP2_LLAMA_CLI" \
@@ -60,7 +57,9 @@ Save the changed prompt and run the same CPU command in the **guest shell**:
     -p 'Write one short sentence about an automotive dashboard.'
 ```
 
-The second tested Zena request used the same command options and model path with only the prompt changed. Its saved exit code was `0`, and the standard output included:
+The second Zena request uses the same command options and model path, with only the prompt changed. Its saved exit code was `0`.
+
+The output is similar to:
 
 ```output
 build      : b12790-436d7e81c
@@ -74,9 +73,11 @@ An automotive dashboard is a crucial component of a vehicle's interface, display
 Exiting...
 ```
 
-The two requests demonstrate that the guest application accepted different prompts and generated text. Their output does not establish answer quality or provide a controlled performance comparison. Your generated wording may differ.
+The two requests demonstrate that the guest application accepted different prompts and generated text. The outputs don't establish answer quality or provide a controlled performance comparison. Your generated wording might differ.
 
-## What you have learned
+## What you've accomplished
 
-You built and ran a CPU text workload and preserved evidence for two controlled requests. The result supports functional bring-up on the tested ANA Zena CSS configuration. It does not predict physical-silicon throughput, prove model-answer quality, or show GPU or NPU execution.
+You built and ran a CPU text workload and preserved evidence for two controlled requests. The result supports functional bring-up on the tested ANA Zena CSS configuration. 
+
+Next, you can extend the application to [build a camera to vision-language model pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/). 
 

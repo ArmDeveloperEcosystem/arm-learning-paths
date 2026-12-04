@@ -52,6 +52,7 @@
     --lp-accent-primary: #6023DE;   /* ADS UI Violet 65 */
     --lp-accent-secondary: #D1BAFC; /* ADS UI Violet 04 */
     --lp-hover-text: #D9D9D9;       /* ADS UI Gray 35 */
+    --global-nav-height: 60px;
 
     /* Keep existing site styles working while testing the v5 palette. */
     --arm-green: var(--lp-accent-primary);
@@ -182,7 +183,7 @@ table tbody td {
 /* CLS fix: reserve space for nav before hydration */
 arm-top-navigation:not(:defined) {
     display: block;
-    min-height: 60px;
+    min-height: var(--global-nav-height);
 }
 
 /* Fix global nav height */
@@ -191,7 +192,7 @@ arm-top-navigation:not(:defined) {
 /*************************************/
 #global-nav-height-fixer {
     max-width: 100vw;
-    height: 60px;
+    height: var(--global-nav-height);
     overflow: hidden;
     position: relative;
     top: 0;
@@ -334,6 +335,18 @@ ads-masthead #ads-masthead-title {
 }
 .gradient-box:hover::before {
     opacity: 1;
+}
+
+a.multi-install-card-link {
+    display: block;
+    border: 0;
+    padding: 0;
+    text-decoration: none;
+}
+
+a.multi-install-card-link:focus-visible {
+    outline: 2px solid var(--ads-ui-violet-40);
+    outline-offset: 2px;
 }
 
 
