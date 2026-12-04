@@ -22,10 +22,10 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: clamp(16px, 3dvh, 28px);
     min-height: 0;
     overflow: auto;
-    padding: 32px 24px 20px;
+    padding: clamp(16px, 3dvh, 32px) 20px 16px;
     text-align: center;
     line-height: 1.5;
 }
@@ -33,12 +33,12 @@
 #ava-guest-panel .ava-guest-account {
     display: grid;
     justify-items: center;
-    gap: 14px;
-    padding-top: 24px;
+    gap: 10px;
+    padding-top: 16px;
     border-top: 1px solid var(--vae-border, #393551);
 }
 #ava-guest-panel a { color: var(--ads-link-default, #d1bafc); text-decoration: underline; }
-#ava-guest-panel .c-cta-button {
+#ava-guest-panel .ava-guest-account .c-cta-button {
     justify-content: center;
     min-width: 7.5rem;
     height: var(--ads-cta-button-height-large, 48px);
@@ -46,24 +46,29 @@
     font-size: var(--ads-cta-button-font-size-large, 16px);
 }
 
-/* Reveal the preview only when the account controls leave enough room below. */
-.ava-examples-space { flex: 1; container: ava-examples / size; }
-#ava-guest-panel .ava-examples { display: none; }
-@container ava-examples (min-width: 22rem) and (min-height: 13rem) {
-    #ava-guest-panel .ava-examples {
-        display: flex;
-        justify-content: flex-end;
-        height: 100%;
-        gap: 9px;
-        opacity: .6;
-        filter: blur(.6px);
-        text-align: left;
-        font-size: 14px;
-    }
-    #ava-guest-panel .ava-examples li {
-        border-color: var(--vae-border, #524e66) !important;
-        pointer-events: none;
-    }
+#ava-guest-panel .ava-chat-preview {
+    flex: none;
+    display: grid;
+    gap: 12px;
+    margin-top: auto;
+    opacity: .8;
+    filter: blur(.65px);
+    text-align: left;
+    pointer-events: none;
+}
+#ava-guest-panel .ipxc-suggested-question {
+    border-color: var(--vae-border, #524e66) !important;
+    font-size: 14px;
+    line-height: 1.4;
+}
+#ava-guest-panel .ipxc-chat { border-radius: 8px; }
+#ava-guest-panel .ipxc-chat-input-container { padding: 8px 12px; }
+#ava-guest-panel .ipxc-chat-input { color: var(--vae-text-secondary, #b5b3be); font-size: 14px; }
+#ava-guest-panel .ipxc-chat-send:disabled {
+    align-self: flex-end;
+    background: var(--vae-border, #393551);
+    color: var(--ads-text-accent, #d1bafc);
+    opacity: 1 !important;
 }
 @media (max-width: 699px) {
     #ava-guest-panel {

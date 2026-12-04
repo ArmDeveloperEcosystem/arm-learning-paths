@@ -1,7 +1,6 @@
-function setUpGuestPanel(chatAi, overview) {
+function setUpGuestPanel(chatAi) {
   const fragment = document.getElementById("ava-guest-panel-template").content.cloneNode(true);
   const panel = fragment.querySelector("dialog");
-  panel.querySelector(".ava-guest-overview").append(overview.content.cloneNode(true));
   panel.querySelector(".ava-register").href = ARM_ID_REGISTRATION_URL;
   panel.querySelector(".ava-guest-account button").addEventListener("click", () => {
     document.dispatchEvent(new Event("arm-account-signin"));
@@ -34,7 +33,6 @@ function setUpGuestPanel(chatAi, overview) {
 
     await customElements.whenDefined("chat-ai");
     const chatAi = document.createElement("chat-ai");
-    const overview = document.getElementById("ava-overview");
     chatAi.id = "chat-ai";
     chatAi.setAttribute("theme", "dark");
     chatAi.setAttribute("title", "Arm Virtual Assistant");
@@ -42,7 +40,7 @@ function setUpGuestPanel(chatAi, overview) {
     chatAi.setAttribute("api-url", chatbotApiUrl);
     if (email) {
       chatAi.setAttribute("current-page", "true");
-      chatAi.setAttribute("content", overview.innerHTML.trim());
+      chatAi.setAttribute("content", document.getElementById("ava-overview").innerHTML.trim());
       chatAi.setAttribute("tnc-url", "/terms-and-conditions/arm-virtual-assistant/");
       chatAi.setAttribute("stream", "false");
       chatAi.setAttribute("login-hint", email);
@@ -51,7 +49,7 @@ function setUpGuestPanel(chatAi, overview) {
     } else {
       chatAi.setAttribute("login-on-load", "false");
       chatAi.setAttribute("current-page", "false");
-      setUpGuestPanel(chatAi, overview);
+      setUpGuestPanel(chatAi);
     }
 
     document.body.appendChild(chatAi);
