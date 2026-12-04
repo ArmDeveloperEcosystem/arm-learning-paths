@@ -37,7 +37,7 @@ bazel run //ml_drift/samples/stable_diffusion:extract_weights -- \
 
 ## Build and deploy the executable
 
-{{% notice %}}
+{{% notice Note %}}
 On macOS, the build can fail with Apple C or C++ toolchain configuration errors, including `InvalidDottedVersionException`. If this happens, try disabling the Apple toolchain and retrying the build:
 
 ```bash
