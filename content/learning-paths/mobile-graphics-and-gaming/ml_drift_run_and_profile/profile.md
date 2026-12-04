@@ -1,5 +1,6 @@
 ---
 title: Profile GPU activity with Arm Streamline
+description: Capture Mali GPU activity during ML Drift image generation and inspect the timeline and CPU function samples in Arm Streamline.
 weight: 5
 
 ### FIXED, DO NOT MODIFY
@@ -55,7 +56,7 @@ adb shell chmod +x /data/local/tmp/gatord
 Launch Streamline on your host computer and perform the following steps:
 
 1. Select the connected Android device.
-2. Under **Configure Capture**, enable **Use advanced mode** if **Select Counters** isn't visible. 
+2. Under **Configure Capture**, enable **Use advanced mode** if **Select Counters** isn't visible.
 3. Open **Select Counters** and select the pre-made template matching your target Mali GPU, as shown in the following image.
 
   ![Streamline counter selection showing the Mali G1-Ultra template selected and GPU events populated, identifying the counter configuration to export for capture.#center](./export_streamline_configuration.png)
@@ -68,7 +69,7 @@ Copy the exported counter configuration to your Android device. Replace the firs
 adb push configuration.xml /data/local/tmp/configuration.xml
 ```
 
-Finally, enable the Android GPU driver Perfetto tracing.
+Finally, enable the Android GPU driver Perfetto tracing:
 
 ```bash
 adb shell setprop debug.graphics.gpu.profiler.perfetto 1
@@ -76,15 +77,13 @@ adb shell setprop debug.graphics.gpu.profiler.perfetto 1
 
 ### Capture idle and generation activity
 
-Start the sample on the Android device. Leave it running at the `Enter phrase:` prompt.
-
-In the second terminal, start the profiling agent:
+Start the sample on the Android device. Leave it running at the `Enter phrase:` prompt:
 
 ```bash
 adb shell -t 'cd /data/local/tmp && ./sd_gpu_opencl'
 ```
 
-Start `gatord` on the Android device:
+In the second terminal, start `gatord` on the Android device:
 
 ```bash
 adb shell 'cd /data/local/tmp && ./gatord \
@@ -94,9 +93,9 @@ adb shell 'cd /data/local/tmp && ./gatord \
 ```
 You'll use `gatord` to profile the running sample with your exported counter configuration.
 
-Keep both processes running concurrently during image generation. Wait a few seconds to capture idle activity. 
+Keep both processes running concurrently during image generation. Wait a few seconds to capture idle activity.
 
-Then, in the first terminal, enter the image description and diffusion step count when prompted:
+Then, in the first terminal, enter the image description and diffusion step count:
 
 ```text
 image of a cat in space
@@ -114,9 +113,9 @@ adb pull /data/local/tmp/sd_gpu_debug.apc "$HOME/Documents/Streamline/"
 
 To inspect GPU activity on Arm Streamline, complete the following steps:
 
-1. Open `sd_gpu_debug` in the **Streamline Data** view. If the capture isn't listed, add `~/Documents/Streamline` to the data locations. 
-2. In the **Analyze** dialog, add the exact executable used for the capture. 
-3. For the optimized build with debug symbols created earlier, select `<path-to-ml-drift>/bazel-out/arm64-v8a-opt/bin/ml_drift/samples/stable_diffusion/sd_gpu_opencl`. 
+1. Open `sd_gpu_debug` in the **Streamline Data** view. If the capture isn't listed, add `~/Documents/Streamline` to the data locations.
+2. In the **Analyze** dialog, add the exact executable used for the capture.
+3. For the optimized build with debug symbols created earlier, select `<path-to-ml-drift>/bazel-out/arm64-v8a-opt/bin/ml_drift/samples/stable_diffusion/sd_gpu_opencl`.
 4. Select its **Use** checkbox to enable symbol loading, then start the analysis.
 
 ![Streamline Analyze dialog showing an executable with code, symbols, debug information, and call frame information available.#center](./add_debug_image.png "Select the matching executable and enable Use for symbol loading")
@@ -127,7 +126,7 @@ Use the **Timeline** view to explore how Mali GPU activity changes during image 
 
 ![Streamline Timeline showing GPU activity charts during ML Drift image generation.#center](./streamline_timeline_view.png "Mali GPU activity during image generation")
 
-Select **Mali Timeline** in the details panel below the charts to inspect GPU workload scheduling. Events are grouped by device, process, context, and stream.
+Select **Mali Timeline** in the details panel to inspect GPU workload scheduling. Events are grouped by device, process, context, and stream.
 
 ![Streamline showing GPU activity and compute queue utilization charts above Mali Timeline events in the application's Compute stream.#center](./mali-timeline.png "Mali Timeline aligns GPU compute workloads with activity and utilization charts")
 

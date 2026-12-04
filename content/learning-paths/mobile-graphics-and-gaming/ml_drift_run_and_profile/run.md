@@ -1,5 +1,6 @@
 ---
 title: Build and run Stable Diffusion
+description: Build and run the ML Drift Stable Diffusion sample on an Android Mali GPU, retrieve the image, and inspect its unified shader.
 weight: 4
 
 ### FIXED, DO NOT MODIFY
@@ -98,7 +99,7 @@ Loop time: 11052.8 ms.
 Decode time: 588.189 ms.
 Total diffuser time: 11661 ms.
 ```
-Your timings will vary. 
+Your timings will vary.
 
 The timing values can be described as follows:
 
@@ -138,6 +139,6 @@ Type eta_cond = args.etaCondIn.Read(X, Y, S);
 
 ## What you've accomplished and what's next
 
-You've built and run the OpenCL sample, and retrieved its output. 
+You've built and run the OpenCL sample, and retrieved its output.
 
 Next, you'll use Streamline to confirm Mali GPU activity during image generation. You'll assess how effectively the workload uses GPU compute and memory resources.

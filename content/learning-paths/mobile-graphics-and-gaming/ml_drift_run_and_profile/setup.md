@@ -1,5 +1,6 @@
 ---
-title: Set up host tools 
+title: Set up Android tools and ML Drift
+description: Set up Android SDK tools and Bazelisk, confirm the device's Mali GPU, and clone ML Drift before building the sample.
 weight: 3
 
 ### FIXED, DO NOT MODIFY
@@ -44,16 +45,20 @@ Install Bazelisk:
 
 {{< tabpane >}}
 {{< tab header="MacOS" >}}
+```bash
 brew install bazelisk
+```
 {{< /tab >}}
 {{< tab header="Linux x86" >}}
 
+```bash
 curl -fL -o bazelisk https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64
 mkdir -p "$HOME/.local/bin"
 install -m 755 bazelisk "$HOME/.local/bin/bazel"
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
 source "$HOME/.bashrc"
 bazel --version
+```
 
 {{< /tab >}}
 {{< /tabpane >}}
@@ -68,7 +73,7 @@ adb devices
 adb shell 'dumpsys SurfaceFlinger | grep GLES'
 ```
 
-The output should show the connected device and its GPU, and is similar to: 
+The output should identify your connected device and its GPU. The output is similar to:
 
 ```output
 10.1.16.154:5555        device
@@ -80,7 +85,7 @@ ML Drift supports different OpenCL backends, but profiling with Arm Streamline r
 
 ## Get the source
 
-Clone ML Drift and enter the repository directory. The macOS commands also select the revision that's used for the validated Android build:
+Clone ML Drift and enter the repository directory:
 
 ```bash
 git clone https://github.com/google-ai-edge/ml-drift.git
