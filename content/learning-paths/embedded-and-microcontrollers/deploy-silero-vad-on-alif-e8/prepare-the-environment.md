@@ -1,17 +1,36 @@
 ---
 title: Prepare ExecuTorch and the E8 tools
-description: Pin the source and vendor SDKs, install released export dependencies, and prepare the board connection.
+description: Check your development tools, prepare the pinned source and Python environment, and select the matching E8 board configuration.
 weight: 3
 layout: learningpathall
 ---
 
-## Select the host and workspace
+## Check your development tools
 
-Use an Apple silicon Mac with Python 3.12, CMake, Ninja, Git, and ripgrep installed. Install [Zephyr SDK 0.17.0](https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v0.17.0) for macOS on Arm, including the Arm toolchain. Set its location below.
+Use the Apple silicon Mac from the prerequisites. First, check the host architecture, Python, and build tools:
 
-The upstream Silero example supplies the exporter and audio helpers. The downloadable application adds the E8 Zephyr target, on-board microphone capture, and display dashboard. It is a local port, so use the exact source and vendor revisions in this lesson when reproducing it.
+```bash
+uname -m
+python3.12 --version
+git --version
+cmake --version | head -n 1
+ninja --version
+printf '#include <iostream>\nint main() { std::cout << "C++ toolchain: OK\\n"; }\n' \
+  | c++ -x c++ - -o /tmp/silero-toolchain-check
+/tmp/silero-toolchain-check
+```
 
-Choose a new workspace and define the paths used throughout this Learning Path:
+The output includes `arm64`, `Python 3.12`, version lines for Git, CMake, and Ninja, and:
+
+```output
+C++ toolchain: OK
+```
+
+A missing command or compile error means that prerequisite needs attention before you continue.
+
+## Choose a workspace
+
+Create a new workspace and set the paths used throughout the Learning Path. Replace the SDK and programming-tool paths with your installed locations:
 
 ```bash
 export ALIF_WORK="$HOME/silero-alif-e8"
@@ -23,37 +42,38 @@ export SILERO_VALIDATION_BUILD="$SILERO_OUTPUT/build-validation"
 export SILERO_LIVE_BUILD="$SILERO_OUTPUT/build-live"
 export ZEPHYR_SDK_INSTALL_DIR=/absolute/path/to/zephyr-sdk-0.17.0
 export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
+export ALIF_SE_TOOLS_DIR=/absolute/path/to/alif-security-toolkit
+export JLINK_EXECUTABLE=/absolute/path/to/JLinkExe
 mkdir -p "$ALIF_WORK" "$SILERO_OUTPUT"
 ```
 
-## Get the model source and E8 application
+Keep these variables available in your working terminal. If you open another terminal, load the same values there.
 
-Clone the pinned ExecuTorch source, including its build dependencies:
+## Download example code
+
+Download the pinned directory from the [code-examples repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/tree/8139cfc1f0a54987e5cf712804212e5cc5debb52/learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples):
+
+```bash
+export CODE_EXAMPLES_REVISION=8139cfc1f0a54987e5cf712804212e5cc5debb52
+export CODE_EXAMPLES_PATH=learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples
+mkdir -p "$ALIF_WORK/code-examples"
+curl --fail --location \
+  "https://gitlab.arm.com/learning-code-examples/code-examples/-/archive/$CODE_EXAMPLES_REVISION/code-examples-$CODE_EXAMPLES_REVISION.tar.gz?path=$CODE_EXAMPLES_PATH" \
+  --output "$ALIF_WORK/code-examples.tar.gz"
+tar -xzf "$ALIF_WORK/code-examples.tar.gz" \
+  -C "$ALIF_WORK/code-examples" --strip-components=1
+export CODE_EXAMPLES_PACKAGE="$ALIF_WORK/code-examples/$CODE_EXAMPLES_PATH"
+```
+
+The package contains application source, the matching patches, programming tools, and a frozen vendor manifest. Model weights and generated firmware are obtained separately. Use a fresh extraction directory when changing the package revision.
+
+## Import the application into the pinned sources
+
+Clone the upstream sources at the revisions expected by this package:
 
 ```bash
 git clone https://github.com/pytorch/executorch.git "$EXECUTORCH_ROOT"
-git -C "$EXECUTORCH_ROOT" checkout --detach \
-  12dac4aa042b66a7229e8d7d3af2bdde8c9f262f
-git -C "$EXECUTORCH_ROOT" submodule update --init --recursive
-```
-
-Download the [E8 Silero application](../silero-alif-e8.zip) and save it as `$ALIF_WORK/silero-alif-e8.zip`. The archive contains source code for `zephyr/samples/silero-vad-ethosu`, the microphone and dashboard code, a separate `validation.conf`, license notices, and a README. It contains no model weights or audio.
-
-Check the archive hash, then extract it into the new checkout:
-
-```bash
-shasum -a 256 "$ALIF_WORK/silero-alif-e8.zip"
-unzip "$ALIF_WORK/silero-alif-e8.zip" -d "$EXECUTORCH_ROOT"
-test -f "$EXECUTORCH_ROOT/zephyr/samples/silero-vad-ethosu/src/main.cpp"
-```
-
-The expected SHA256 is `5c7abaa6b0594a0a75a6d9ce57c3e9fee1bae6e1c53ba246806f4f63e01a1164`.
-
-## Pin the vendor board support
-
-This application uses Alif's Zephyr fork and SDK. The board name and NPU configuration below belong to these revisions:
-
-```bash
+git -C "$EXECUTORCH_ROOT" checkout --detach 12dac4aa042b66a7229e8d7d3af2bdde8c9f262f
 git clone https://github.com/alifsemi/zephyr_alif.git "$ZEPHYR_BASE"
 git -C "$ZEPHYR_BASE" checkout --detach \
   f002a4d8499c35fc70ec4d5324faa7b01c152c72
@@ -62,11 +82,37 @@ git -C "$SDK_ALIF" checkout --detach \
   1db82c9d0cc594e2b548a13699e8a4157e6dcd4c
 ```
 
-The selected target is `alif_e8_dk/ae822fa0e5597xx0/rtss_hp`: the Cortex-M55 HP core with an Ethos-U85-256. Do not substitute the HE target or an older sample's U55 configuration.
+Check the package and import plan before applying it:
 
-## Install released Python dependencies
+```bash
+python3.12 "$CODE_EXAMPLES_PACKAGE/install_sources.py" silero \
+  --executorch-root "$EXECUTORCH_ROOT" \
+  --zephyr-base "$ZEPHYR_BASE" --sdk-alif "$SDK_ALIF"
+```
 
-Create an isolated environment for export and firmware code generation:
+The output is similar to:
+
+```output
+Preflight passed: silero; source destination /your/workspace/executorch/zephyr/samples/silero-vad-ethosu
+No files changed. Repeat with --apply to install the source.
+```
+
+The check verifies package hashes, source revisions, and destination paths. It stops on an existing application or conflicting edits. Apply the checked import, then initialize the source dependencies:
+
+```bash
+python3.12 "$CODE_EXAMPLES_PACKAGE/install_sources.py" silero \
+  --executorch-root "$EXECUTORCH_ROOT" \
+  --zephyr-base "$ZEPHYR_BASE" --sdk-alif "$SDK_ALIF" --apply
+git -C "$EXECUTORCH_ROOT" submodule update --init --recursive
+export MRAM_HELPER="$CODE_EXAMPLES_PACKAGE/tools/prepare_mram_programming.py"
+python3.12 "$MRAM_HELPER" --help
+```
+
+The importer installs the Silero application without applying the MobileSAM camera patches. The shared helper provides the model checks, firmware staging, and readback commands used below. Its `--help` output lists the available commands.
+
+## Set up Python and Zephyr
+
+Create a separate environment for this sample, even if you already have a MobileSAM workspace. The two samples use different package versions:
 
 ```bash
 python3.12 -m venv "$ALIF_WORK/.venv"
@@ -79,47 +125,75 @@ python -m pip install -r "$ZEPHYR_BASE/scripts/requirements-base.txt"
 python -m pip check
 ```
 
-These are released packages. The wheel supplies host export and code-generation components; the pinned source supplies the example scripts and the C++ runtime built for Zephyr. Keep this environment active for both operations. The source revision and wheel version are separate pins, so retain the model/firmware validation results for this combination.
+The dependency check ends with:
 
-The vendor base requirements supply the firmware build tools. The `ethos_u` extra installs Vela and TOSA tooling. This board workflow uses the Zephyr SDK compiler and does not require an FVP installation. Do not run the source tree's general nightly dependency installer over this environment.
+```output
+No broken requirements found.
+```
 
-## Initialize the vendor west workspace
+The installed package supplies host export tools; the checkout supplies the example and board runtime. Keep this environment active. Avoid running the checkout's general dependency installer over these pinned packages.
 
-Initialize west once in the new workspace, resolve the vendor modules, and save the resolved versions:
+Initialize the Zephyr workspace and save its resolved dependencies:
 
 ```bash
+cp "$CODE_EXAMPLES_PACKAGE/vendor/west-frozen.yml" "$ZEPHYR_BASE/west.yml"
 cd "$ALIF_WORK"
 west init -l "$ZEPHYR_BASE"
 west update
 west zephyr-export
 west manifest --freeze --active-only > "$SILERO_OUTPUT/west-manifest.yml"
 python -m pip freeze > "$SILERO_OUTPUT/python-requirements.txt"
-cd "$EXECUTORCH_ROOT"
 ```
 
-If resuming an existing workspace, verify its manifest instead of initializing it again. The pinned vendor manifest includes moving module references. Save the frozen manifest above with each build; the Zephyr and SDK commit pins alone do not lock every west project.
+The copied manifest pins all 58 active vendor projects before `west update`. It changes the working copy of `west.yml` while keeping the vendor repository at its pinned commit. Run `west init` only when creating the workspace; keep the saved lists for later reproductions.
 
-## Prepare the board tools
+## Verify the board tools
 
-Install Alif Security Toolkit for your E8 silicon revision and SEGGER J-Link. Follow the Security Toolkit and debug-probe portions of the [E8 board setup guide](https://learn.arm.com/learning-paths/embedded-and-microcontrollers/alif-image-classification/board-setup/). Its CMSIS application build is a separate example.
-
-With board power disconnected, retain the vendor jumper settings and verify that **SW3 (JLOB) is set to EN**, as shown in Figure 1 of the [official Alif DK-E8 User Guide (AUGD0023)](https://alifsemi.com/download/AUGD0023). Connect the board's **PRG USB** port with a data-capable cable and confirm that the host discovers the J-Link probe and serial device.
-
-SW3 enables the onboard J-Link block. The separate SW4 selector routes the USB-to-UART bridge to **UART4** for the HP console at 115200 baud, 8N1, or **SEUART** for Security Toolkit ISP programming. This Learning Path programs application MRAM through J-Link SWD, which is independent of SW4. Close applications holding SEUART before using ISP programming.
-
-Set the installed tool locations and HP device:
+Check the SDK compiler and confirm that the programming tools start:
 
 ```bash
-export ALIF_SE_TOOLS_DIR=/absolute/path/to/alif-security-toolkit
-export JLINK_COMMANDER=/absolute/path/to/JLinkExe
-export ALIF_DEVICE=AE822FA0E5597LS0_M55_HP
-test -d "$ALIF_SE_TOOLS_DIR/build/config"
-test -x "$JLINK_COMMANDER"
-command -v west
+cat "$ZEPHYR_SDK_INSTALL_DIR/sdk_version"
+"$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" --version | head -n 1
+west --version
+(cd "$ALIF_SE_TOOLS_DIR" && ./app-gen-toc --help)
+printf 'Exit\n' > "$SILERO_OUTPUT/check-jlink.jlink"
+"$JLINK_EXECUTABLE" -AutoConnect 0 -NoGui 1 \
+  -CommandFile "$SILERO_OUTPUT/check-jlink.jlink"
 ```
 
-This workflow targets the tested E8 revision A0 device, `AE822FA0E5597LS0`. Select that silicon revision in the Security Toolkit. The full device name above selects the HP core. Other silicon revisions require separately validated board and tool configurations.
+The output includes lines similar to:
+
+```output
+0.17.0
+arm-zephyr-eabi-gcc (Zephyr SDK 0.17.0) 12.2.0
+West version: v1.5.0
+usage: app-gen-toc [-h] ...
+SEGGER J-Link Commander V9.36 ...
+```
+
+These checks don't program the board. Use the [Alif board setup guide](https://learn.arm.com/learning-paths/embedded-and-microcontrollers/alif-image-classification/board-setup/) for initial toolkit and debug setup.
+
+## Select your board configuration
+
+Use the E8 DevKit configuration with its on-board microphones and MW405 display:
+
+```bash
+export ALIF_BOARD=alif_e8_dk/ae822fa0e5597xx0/rtss_hp
+export ALIF_DEVICE=AE822FA0E5597LS0_M55_HP
+```
+
+
+Choose the Security Toolkit application JSON that belongs to your actual board:
+
+```bash
+export ALIF_APP_CONFIG=/absolute/path/to/your-working-hp-application.json
+test -s "$ALIF_APP_CONFIG"
+```
+
+Use a signed HP application configuration with the correct **DEVICE** settings. The supplied helper supports a single user-managed HP image; a template with additional user-managed AP or HE images needs a separately checked programming procedure. Keep your existing device settings and any vendor-managed configuration. Selecting a J-Link device name doesn't configure the toolkit's silicon revision.
+
+With board power disconnected, enable on-board J-Link and set **SW4 to UART4** for application logs. On the DevKit, **SW3 (JLOB)** enables J-Link. Connect the **PRG USB** port with a data cable. See the [DevKit user guide](https://alifsemi.com/download/AUGD0023) for switch locations. This workflow uses SWD programming, so SW4 can stay on UART4.
 
 ## What you've accomplished
 
-You have selected the source, E8 vendor revisions, released Python packages, and board tools. Next, generate the quantized streaming model and its matching probability reference.
+Your tools can start, the source and Python environment are ready, and you've selected the board configuration. Next, export Silero VAD and its recorded-audio reference.
