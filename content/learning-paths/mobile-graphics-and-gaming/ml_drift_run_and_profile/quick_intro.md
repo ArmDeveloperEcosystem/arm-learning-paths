@@ -9,7 +9,9 @@ layout: learningpathall
 
 ## What ML Drift is
 
-ML Drift is the Google open-source GPU compute engine for on-device AI and ML inference. It powers GPU acceleration in LiteRT and is available as a standalone library for custom graphics and inference runtimes. Its unified shaders separate computation from how data is stored and accessed through currently supported GPU APIs. Supported APIs include OpenCL, Metal, WebGPU, and OpenGL ES 3.1 or later. ML Drift generates GPU-specific shader code at runtime, when preparing a workload for execution. This helps you share shader logic across supported platforms while retaining hardware-specific performance optimizations.
+ML Drift is the Google open-source GPU compute engine for on-device AI and ML inference. It powers GPU acceleration in LiteRT and is available as a standalone library for custom graphics and inference runtimes. Its unified shaders separate computation from how data is stored and accessed through currently supported GPU APIs. Supported APIs include OpenCL, Metal, WebGPU, and OpenGL ES 3.1 or later. 
+
+ML Drift generates GPU-specific shader code at runtime, when preparing a workload for execution. This helps you share shader logic across supported platforms while retaining hardware-specific performance optimizations.
 
 Application developers can use ML Drift through the LiteRT GPU accelerator without writing shaders. For custom graphics and inference runtimes, you can use ML Drift standalone C++ APIs to assemble and run GPU workloads. When you need custom computations, you can write portable shaders in the ML Drift Unified Compute Language (UCL).
 
