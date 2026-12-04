@@ -70,6 +70,11 @@
     color: var(--ads-text-accent, #d1bafc);
     opacity: 1 !important;
 }
+@media (max-height: 720px) {
+    #ava-guest-panel .ava-guest-body { gap: 12px; padding-block: 12px; }
+    #ava-guest-panel .ava-chat-preview { gap: 8px; }
+    #ava-guest-panel .ipxc-suggested-questions { gap: 6px; }
+}
 @media (max-width: 699px) {
     #ava-guest-panel {
         inset: 0 0 auto auto;
