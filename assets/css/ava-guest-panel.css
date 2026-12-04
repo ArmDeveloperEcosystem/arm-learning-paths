@@ -10,11 +10,7 @@
     color: var(--vae-text-primary, white);
 }
 #ava-guest-panel:not([open]) { display: none; }
-#ava-guest-panel::backdrop {
-    background: rgb(9 6 24 / 25%);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
-}
+#ava-guest-panel::backdrop { background: rgb(9 6 24 / 25%); }
 .chat-ai-root:has(~ #ava-guest-panel[open]) .ipxc-toggle { display: none; }
 #ava-guest-panel .ipxc-header { cursor: default; }
 #ava-guest-panel .ipxc-logo i { font-size: 20px; }
@@ -110,12 +106,12 @@
     #ava-guest-panel .ipxc-suggested-questions { gap: 6px; }
 }
 @media (prefers-reduced-transparency: reduce) {
-    #ava-guest-panel .ava-guest-account { background: #322a49; }
-    #ava-guest-panel::backdrop { background: rgb(9 6 24 / 75%); }
-    #ava-guest-panel .ava-guest-account, #ava-guest-panel::backdrop {
+    #ava-guest-panel .ava-guest-account {
+        background: #322a49;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
+    #ava-guest-panel::backdrop { background: rgb(9 6 24 / 75%); }
 }
 @media (max-width: 699px) {
     #ava-guest-panel {
