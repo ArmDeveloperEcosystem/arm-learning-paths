@@ -7861,3 +7861,16 @@ vSoC
 vlm
 vsock
 webm
+FastVLM
+JupyterLab
+PhotoTalk
+Rees
+Visualise
+Wirelessly
+fdbea
+licences
+litertlm
+mDNS
+prefilled
+visualise
+wirelessly
