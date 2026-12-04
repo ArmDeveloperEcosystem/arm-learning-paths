@@ -1,0 +1,75 @@
+/* The widget supplies the panel, header, icon, and suggested-question styles. */
+#ava-guest-panel {
+    inset: 2.5% 20px auto auto;
+    width: 480px;
+    max-width: 100%;
+    height: 95dvh;
+    max-height: 100%;
+    margin: 0;
+    border: 0;
+    color: var(--vae-text-primary, white);
+}
+#ava-guest-panel:not([open]) { display: none; }
+#ava-guest-panel::backdrop { background: transparent; }
+.chat-ai-root:has(~ #ava-guest-panel[open]) .ipxc-toggle { display: none; }
+#ava-guest-panel .ipxc-header { cursor: default; }
+#ava-guest-panel .ipxc-logo i { font-size: 20px; }
+#ava-guest-panel form { margin: 0; }
+#ava-guest-panel .ipxc-header-button svg { fill: none; }
+#ava-guest-panel :is(a, .ipxc-header-button):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+#ava-guest-panel .ava-guest-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-height: 0;
+    overflow: auto;
+    padding: 32px 24px 20px;
+    text-align: center;
+    line-height: 1.5;
+}
+.ava-guest-overview, .ava-guest-account { flex: none; }
+#ava-guest-panel .ava-guest-account {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding-top: 24px;
+    border-top: 1px solid var(--vae-border, #393551);
+}
+#ava-guest-panel a { color: var(--ads-link-default, #d1bafc); text-decoration: underline; }
+#ava-guest-panel .c-cta-button {
+    justify-content: center;
+    min-width: 7.5rem;
+    height: var(--ads-cta-button-height-large, 48px);
+    border-radius: var(--ads-cta-button-border-radius, 128px);
+    font-size: var(--ads-cta-button-font-size-large, 16px);
+}
+
+/* Reveal the preview only when the account controls leave enough room below. */
+.ava-examples-space { flex: 1; container: ava-examples / size; }
+#ava-guest-panel .ava-examples { display: none; }
+@container ava-examples (min-width: 22rem) and (min-height: 13rem) {
+    #ava-guest-panel .ava-examples {
+        display: flex;
+        justify-content: flex-end;
+        height: 100%;
+        gap: 9px;
+        opacity: .6;
+        filter: blur(.6px);
+        text-align: left;
+        font-size: 14px;
+    }
+    #ava-guest-panel .ava-examples li {
+        border-color: var(--vae-border, #524e66) !important;
+        pointer-events: none;
+    }
+}
+@media (max-width: 699px) {
+    #ava-guest-panel {
+        inset: 0 0 auto auto;
+        width: min(360px, 100%) !important;
+        height: 100dvh;
+        border-radius: 0;
+    }
+}

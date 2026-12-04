@@ -1,0 +1,47 @@
+<template id="ava-overview">
+    <strong>Discover the right technical content faster</strong><br><br>
+    Arm Virtual Assistant helps developers find relevant Learning Paths, tools, and implementation guidance across AI, cloud, and multi-architecture development.<br><br>
+    Use of the Arm Virtual Assistant is subject to the terms of the <a href="/terms-and-conditions/arm-virtual-assistant/" target="_blank" rel="noopener noreferrer"><strong>Arm Virtual Assistant Terms and Conditions of Use</strong></a>.
+</template>
+
+{{/* The panel lives in the widget's shadow root so it shares the widget's styles. */}}
+<template id="ava-guest-panel-template">
+    <style>{{ (resources.Get "css/ava-guest-panel.css" | minify).Content | safeCSS }}</style>
+    <dialog id="ava-guest-panel" class="chat-app ipxc-panel floating-mode" data-theme="dark" aria-labelledby="ava-guest-title" closedby="any">
+        <header class="ipxc-header">
+            <div class="ipxc-header-top">
+                <span class="ipxc-logo" aria-hidden="true"><i class="fa-sharp fa-solid fa-sparkles"></i></span>
+                <div class="ipxc-title-section">
+                    <div class="u-flex">
+                        <h2 id="ava-guest-title" class="ipxc-title">Arm Virtual Assistant</h2>
+                        <span class="beta">Beta</span>
+                    </div>
+                    <p class="ipxc-subtitle">New Conversation</p>
+                </div>
+                <form method="dialog">
+                    <button type="submit" class="ipxc-header-button" aria-label="Close chat" autofocus>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="7 18 13 12 7 6"/>
+                            <polyline points="13 18 19 12 13 6"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </header>
+        <div class="ava-guest-body">
+            <div class="ava-guest-overview"></div>
+            <div class="ava-guest-account">
+                <p>Sign in with your Arm ID to ask your first question.</p>
+                <button type="button" class="c-cta-button is-primary">Log in</button>
+                <p>Need an Arm ID? <a class="ava-register">Register here</a></p>
+            </div>
+            <div class="ava-examples-space">
+                <ul class="ava-examples ipxc-suggested-questions" aria-label="Example questions">
+                    <li class="ipxc-suggested-question">How do I run a language model on Arm?</li>
+                    <li class="ipxc-suggested-question">How do I deploy my first app on AWS Graviton?</li>
+                    <li class="ipxc-suggested-question">How do I build a multi-architecture container?</li>
+                </ul>
+            </div>
+        </div>
+    </dialog>
+</template>

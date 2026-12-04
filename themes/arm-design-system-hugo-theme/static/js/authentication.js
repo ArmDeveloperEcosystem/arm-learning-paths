@@ -17,6 +17,7 @@ const TENANT_ID_PROD       = "1eb62d43-db15-492b-beab-8a32f6d90351";
 const TENANT_ID            = ENV === "prod" ? TENANT_ID_PROD : TENANT_ID_TEST;
 
 const B2C_DOMAIN      = "account.arm.com";
+const ARM_ID_REGISTRATION_URL = "https://developer.arm.com/register";
 
 const REDIRECT_URI    = window.location.origin + "/";
 //const REDIRECT_URI    = "http://localhost/";
@@ -255,8 +256,10 @@ function isUserSignedIn() {
 function renderAuthInTopNav() {
 
   const topnav = document.querySelector("arm-top-navigation");
+  // The navigation-ready event calls this again after the component loads.
+  if (!topnav?.loginRegister || !topnav.signIn) return;
   const signInData = getSignedInNavData();
-  if (topnav && signInData) {
+  if (signInData) {
       // This signInData will now appear in the top navigation when clicking the user icon
       topnav.signIn(signInData);
   }
@@ -275,7 +278,7 @@ function renderAuthInTopNav() {
         ctaBtn: {
           enableCallback: false,
           label: "register-label",
-          url: "https://developer.arm.com/register",
+          url: ARM_ID_REGISTRATION_URL,
         },
       },
     };
@@ -323,7 +326,7 @@ function signInWithArmId() {
 document.addEventListener('arm-account-signin', (event) => {
   sessionStorage.removeItem(SKIP_AUTO_SIGN_IN_KEY);
   
-  var shadowRoot = document.querySelector('arm-top-navigation').shadowRoot;
+  var shadowRoot = document.querySelector('arm-top-navigation')?.shadowRoot;
   if (shadowRoot) {
 
       const signInButton = shadowRoot.querySelector('.c-utility-navigation-login__sign-in-button');
