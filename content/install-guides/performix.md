@@ -231,7 +231,7 @@ $env:Path += ";C:\Program Files\Arm Performix\assets\apx"
 If you installed Arm Performix for a single user, replace `C:\Program Files\Arm Performix` with `C:\Users\<username>\AppData\Local\Programs\Arm Performix`.
   {{< /tab >}}
   {{< tab header="macOS" >}}
-If you installed Arm Performix using Homebrew, `apx` is already linked into your `PATH` (for example, `/opt/homebrew/bin/apx`).
+If you installed Arm Performix using Homebrew, `apx` is already in your `PATH` at `/opt/homebrew/bin/apx`
 
 If you used the `.pkg` installer, you can find it at:
 
@@ -258,7 +258,12 @@ apx --help
 To remove Arm Performix from your system, use the appropriate method for your platform:
 
 * For Windows, open **Settings** > **Apps**, find **Arm Performix**, and select **Uninstall**.
-* For macOS, drag the Arm Performix application from **Applications** to the **Trash**, or if you installed with Homebrew, run `brew uninstall --cask arm-performix`.
+* For macOS, drag the Arm Performix application from **Applications** to the **Trash**, or if you installed with Homebrew, use:
+
+```bash
+brew uninstall --cask arm-performix
+```
+
 * For Linux, remove the package:
 
 ```bash
