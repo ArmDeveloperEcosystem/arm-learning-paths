@@ -1,5 +1,6 @@
 ---
-title: Build and Run Stable Diffusion
+title: Build and run Stable Diffusion
+description: Build and run the ML Drift Stable Diffusion sample on an Android Mali GPU, retrieve the image, and inspect its unified shader.
 weight: 4
 
 ### FIXED, DO NOT MODIFY
@@ -8,7 +9,9 @@ layout: learningpathall
 
 ## Prepare the model data
 
-From the ML Drift repository root, create a model data directory and download the text vocabulary. The original OpenAI vocabulary is available under an [MIT License](https://github.com/openai/CLIP/blob/main/LICENSE):
+After setting up tools and connecting your Android device, run Stable Diffusion.
+
+Start by preparing data for the model. From the ML Drift repository root, create a model data directory and download the text vocabulary:
 
 ```bash
 mkdir -p /tmp/sd_1_5
@@ -16,8 +19,9 @@ curl --fail --location \
   https://huggingface.co/OpenGVLab/ViCLIP-B-16-hf/resolve/main/bpe_simple_vocab_16e6.txt.gz \
   --output /tmp/sd_1_5/bpe_simple_vocab_16e6.txt.gz
 ```
+The original OpenAI vocabulary is available under an [MIT License](https://github.com/openai/CLIP/blob/main/LICENSE).
 
-Download the model weights in 16-bit floating-point format, available under the [CreativeML Open RAIL-M License](https://huggingface.co/spaces/CompVis/stable-diffusion-license). You need at least 2.13 GB of storage on both your host and Android device:
+Download the model weights in 16-bit floating-point format, available under the [CreativeML Open RAIL-M License](https://huggingface.co/spaces/CompVis/stable-diffusion-license). Ensure that you have at least 2.13 GB of storage on both your host and Android device:
 
 ```bash
 curl --fail --location \
@@ -36,14 +40,14 @@ bazel run //ml_drift/samples/stable_diffusion:extract_weights -- \
 
 ## Build and deploy the executable
 
-{{% notice %}}
-On macOS, if the build fails with Apple C/C++ toolchain configuration errors, including `InvalidDottedVersionException`, try disabling the Apple toolchain and retrying the build:
+{{% notice Note %}}
+On macOS, the build can fail with Apple C or C++ toolchain configuration errors, including `InvalidDottedVersionException`. If this happens, try disabling the Apple toolchain and retrying the build:
 
 ```bash
 export BAZEL_NO_APPLE_CPP_TOOLCHAIN=1
 ```
 
-If this introduces an absolute path inclusion error referencing `SDKSettings.json`, restore the default toolchain, restart Bazel, and retry the build:
+If this introduces an absolute path inclusion error referencing `SDKSettings.json`, restore the default toolchain. Then, restart Bazel and retry the build:
 
 ```bash
 unset BAZEL_NO_APPLE_CPP_TOOLCHAIN
@@ -57,7 +61,7 @@ Android devices can use either 4 KB or 16 KB memory pages. Check the memory page
 adb shell getconf PAGE_SIZE
 ```
 
-If the command returns `16384`, use the linker flags shown below to ensure compatible executable alignment. If it returns `4096`, the two linker flags can be omitted.
+If the command returns `16384`, use the following linker flags to ensure compatible executable alignment. If it returns `4096`, you can omit the two linker flags.
 
 Build the optimized OpenCL sample for Android arm64:
 
@@ -89,7 +93,7 @@ image of a cat in space
 10
 ```
 
-After image generation, the sample prints timing measurements. The output is similar to this example from a Vivo X300 with a Mali G1-Ultra GPU; your timings will vary:
+After image generation, the sample prints timing measurements. The following output was captured from a Vivo X300 with a Mali G1-Ultra GPU:
 
 ```output
 Init time: 20.07 ms.
@@ -97,30 +101,33 @@ Loop time: 11052.8 ms.
 Decode time: 588.189 ms.
 Total diffuser time: 11661 ms.
 ```
+Your timings will vary.
 
-Init time: Time to prepare your text prompt and the starting noise for image generation.
-Loop time: Time spent repeatedly removing noise to form an image that matches your prompt.
-Decode time: Time to turn the model’s compact image representation into pixels and retrieve the result.
-Total diffuser time: Total time for these three stages. It excludes loading the model at startup and saving the image file.
+The timing values can be described as follows:
+
+- Init time: Time to prepare your text prompt and the starting noise for image generation.
+- Loop time: Time spent repeatedly removing noise to form an image that matches your prompt.
+- Decode time: Time to turn the compact image representation of the model into pixels, and retrieve the result.
+- Total diffuser time: Total time for the three stages, excluding loading the model at startup and saving the image file.
 
 ## Retrieve the generated image
 
-When generation finishes and `Enter phrase:` returns, press **Ctrl+C** to exit the sample. On your Mac, copy the generated image from the device and open it:
+When generation finishes and `Enter phrase:` returns, press **Ctrl+C** to exit the sample. Copy the generated image from the device and open it:
 
 ```bash
 adb pull /data/local/tmp/result.bmp ./result.bmp
 open ./result.bmp
 ```
 
-This image was generated by the validated 10-step run on the Android Mali device. Your result can differ:
+The following image was generated by the validated 10-step run on the Android Mali device. Your result can differ:
 
 ![A cat against a space background generated by Stable Diffusion on the Android Mali device, showing the retrieved image output.#center](result-10-steps.bmp "Stable Diffusion output from a 10-step run on Mali-G1 Ultra")
 
-ML Drift lets you reuse unified shader code across GPU backends, reducing the need to maintain separate implementations for each API. Its standalone C++ APIs and custom operation framework let you integrate GPU-accelerated inference into your own runtime and extend it with specialized operations.
+ML Drift lets you reuse unified shader code across GPU backends. Reuse reduces the need to maintain separate implementations for each API. Standalone ML Drift C++ APIs and the custom operation framework let you integrate GPU-accelerated inference into your own runtime. You can extend inference with specialized operations.
 
-## A unified shader in the sample
+## Understand the unified shader in the sample
 
-The sample uses Unified Compute Language (UCL) as an abstraction layer over OpenCL. For example, `ml_drift/samples/stable_diffusion/ops/diffusion_step.cc` contains this excerpt from a kernel template stored in a C++ string:
+The sample uses Unified Compute Language (UCL) as an abstraction layer over OpenCL. For example, `ml_drift/samples/stable_diffusion/ops/diffusion_step.cc` contains the following excerpt from a kernel template that's stored in a C++ string:
 
 ```cpp
 int X = ucl::GetGlobalId<0>();
@@ -130,6 +137,10 @@ if (X >= args.dst.Width() || Y >= args.dst.Height() || S >= args.dst.Slices()) r
 Type eta_cond = args.etaCondIn.Read(X, Y, S);
 ```
 
-`ucl::GetGlobalId` identifies the work item's coordinates, while `args.etaCondIn.Read` expresses a tensor read without specifying its underlying GPU storage. ML Drift translates these abstractions into OpenCL source for this backend, which the driver compiles for the GPU. The same unified shader logic can target other supported backends.
+`ucl::GetGlobalId` identifies the coordinates of the work item. `args.etaCondIn.Read` expresses a tensor read without specifying its underlying GPU storage. ML Drift translates these abstractions into OpenCL source for this backend, which the driver compiles for the GPU. The same unified shader logic can target other supported backends.
 
-You've built and run the OpenCL sample and retrieved its output. Next, use Streamline to confirm Mali GPU activity during image generation and assess how effectively the workload uses GPU compute and memory resources.
+## What you've accomplished and what's next
+
+You've built and run the OpenCL sample, and retrieved its output.
+
+Next, you'll use Streamline to confirm Mali GPU activity during image generation. You'll assess how effectively the workload uses GPU compute and memory resources.
