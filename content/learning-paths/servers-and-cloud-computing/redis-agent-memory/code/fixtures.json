@@ -1,0 +1,48 @@
+{
+  "profiles": {
+    "primary": "release-agent",
+    "collision": "release-tools"
+  },
+  "handoff": {
+    "thread": "session-one",
+    "next_thread": "session-two",
+    "release_id": "build-240",
+    "pending_check": "arm64-release-test"
+  },
+  "build_status": {
+    "release-agent": {
+      "build-240": {"arm64-release-test": "passed"}
+    }
+  },
+  "decisions": {
+    "original": {
+      "profile": "primary",
+      "memory_id": "release-approver",
+      "source_id": "REL-237",
+      "topic": "Release Engineering approves the AArch64 pre-release test before publication.",
+      "answer": "Release Engineering signs off."
+    },
+    "replacement": {
+      "profile": "primary",
+      "memory_id": "release-approver",
+      "source_id": "REL-241",
+      "topic": "The Platform QA lead approves the AArch64 pre-release test before publication.",
+      "answer": "The Platform QA lead signs off."
+    },
+    "collision": {
+      "profile": "collision",
+      "memory_id": "release-approver",
+      "source_id": "TOOLS-119",
+      "topic": "Who signs off on the Arm pre-release test?",
+      "answer": "The Tools team lead signs off."
+    },
+    "unrelated": {
+      "profile": "primary",
+      "memory_id": "artifact-retention",
+      "source_id": "REL-232",
+      "topic": "Store release archives in object storage for thirty days.",
+      "answer": "Keep release archives for thirty days."
+    }
+  },
+  "query": "Who signs off on the Arm pre-release test?"
+}
