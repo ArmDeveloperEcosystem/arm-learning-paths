@@ -2,8 +2,16 @@ function setUpGuestPanel(chatAi) {
   const fragment = document.getElementById("ava-guest-panel-template").content.cloneNode(true);
   const panel = fragment.querySelector("dialog");
   panel.querySelector(".ava-register").href = ARM_ID_REGISTRATION_URL;
-  panel.querySelector(".ava-guest-account button").addEventListener("click", () => {
-    document.dispatchEvent(new Event("arm-account-signin"));
+  const loginButton = panel.querySelector(".ava-guest-account button");
+  const status = panel.querySelector('[role="status"]');
+  const prompt = status.textContent;
+  loginButton.addEventListener("click", async () => {
+    status.textContent = prompt;
+    try {
+      await signInWithArmId(loginButton);
+    } catch {
+      status.textContent = "We couldn’t open Arm ID sign-in. Please try again.";
+    }
   });
   chatAi.shadowRoot.append(fragment);
 
