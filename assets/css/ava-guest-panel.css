@@ -10,7 +10,11 @@
     color: var(--vae-text-primary, white);
 }
 #ava-guest-panel:not([open]) { display: none; }
-#ava-guest-panel::backdrop { background: transparent; }
+#ava-guest-panel::backdrop {
+    background: rgb(9 6 24 / 25%);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
 .chat-ai-root:has(~ #ava-guest-panel[open]) .ipxc-toggle { display: none; }
 #ava-guest-panel .ipxc-header { cursor: default; }
 #ava-guest-panel .ipxc-logo i { font-size: 20px; }
@@ -20,24 +24,49 @@
 
 #ava-guest-panel .ava-guest-body {
     flex: 1;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    isolation: isolate;
+    min-height: 0;
+    overflow: auto;
+    text-align: center;
+    line-height: 1.5;
+    background: radial-gradient(ellipse at 50% 46%, rgb(111 79 164 / 22%), transparent 63%);
+}
+#ava-guest-panel .ava-guest-background {
+    grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
-    gap: clamp(16px, 3dvh, 28px);
+    justify-content: space-between;
+    gap: 16px;
     min-height: 0;
     overflow: auto;
     padding: clamp(16px, 3dvh, 32px) 20px 16px;
-    text-align: center;
-    line-height: 1.5;
 }
-.ava-guest-overview { flex: none; }
+#ava-guest-panel .ava-guest-overview { flex: none; }
 #ava-guest-panel .ava-guest-account {
-    flex: 1 0 auto;
+    grid-area: 1 / 1;
+    z-index: 1;
+    place-self: safe center;
+    box-sizing: border-box;
+    width: min(calc(100% - 40px), 23rem);
+    /* Balance the card against the chat header above the preview. */
+    margin-block: 12px clamp(12px, 12dvh, 6rem);
     display: grid;
-    align-content: center;
     justify-items: center;
-    gap: 10px;
-    padding-top: 16px;
-    border-top: 1px solid var(--vae-border, #393551);
+    gap: 12px;
+    padding: clamp(16px, 3dvh, 28px) 16px;
+    color: white;
+    border: 1px solid rgb(222 210 255 / 33%);
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgb(203 186 240 / 21%), rgb(83 67 120 / 22%) 58%, rgb(142 115 189 / 16%));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 12px 30px rgb(5 2 16 / 36%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    backdrop-filter: blur(18px) saturate(130%);
+}
+#ava-guest-panel .ava-guest-account p:first-child {
+    font-size: 18px;
+    font-weight: 600;
 }
 #ava-guest-panel a { color: var(--ads-link-default, #d1bafc); text-decoration: underline; }
 #ava-guest-panel .ava-guest-account .c-cta-button {
@@ -50,8 +79,8 @@
 
 #ava-guest-panel .ava-guest-overview,
 #ava-guest-panel .ava-chat-preview {
-    opacity: .8;
-    filter: blur(.65px);
+    opacity: .72;
+    filter: blur(1.5px);
 }
 #ava-guest-panel .ava-chat-preview {
     flex: none;
@@ -75,9 +104,18 @@
     opacity: 1 !important;
 }
 @media (max-height: 720px) {
-    #ava-guest-panel .ava-guest-body { gap: 12px; padding-block: 12px; }
+    #ava-guest-panel .ava-guest-background { padding-block: 12px; }
+    #ava-guest-panel .ava-guest-account { padding-block: 14px; gap: 8px; }
     #ava-guest-panel .ava-chat-preview { gap: 8px; }
     #ava-guest-panel .ipxc-suggested-questions { gap: 6px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    #ava-guest-panel .ava-guest-account { background: #322a49; }
+    #ava-guest-panel::backdrop { background: rgb(9 6 24 / 75%); }
+    #ava-guest-panel .ava-guest-account, #ava-guest-panel::backdrop {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
 }
 @media (max-width: 699px) {
     #ava-guest-panel {
