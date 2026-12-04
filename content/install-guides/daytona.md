@@ -49,7 +49,9 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install SDK 2.7.0, the version tested with this guide:
+{{% notice Note %}}
+Tested with SDK 2.7.0. For other versions, check [Daytona releases](https://pypi.org/project/daytona/#history) and API compatibility.
+{{% /notice %}}
 
 ```bash
 python -m pip install "daytona==2.7.0"
@@ -144,7 +146,7 @@ Use your own response because availability can change. If Arm64 is unavailable, 
 
 ## Create and verify an Arm64 sandbox
 
-The example requests `cpu_arch="arm64"` and uses Daytona's default image, which supplied Linux and Python in our verified run. It runs the verification commands inside the sandbox and deletes it afterward.
+The example requests `cpu_arch="arm64"` and uses Daytona's default image, which supplied Linux and Python in the verified run. It runs the verification commands inside the sandbox and deletes it afterward.
 
 Save the following code as `verify_daytona_arm64.py` in your `daytona-arm64` directory:
 
