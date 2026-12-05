@@ -1,78 +1,79 @@
 ---
 title: Prepare models for neural graphics with Arm neural technology
-description: Learn how to export a PyTorch model through the ExecuTorch VGF backend, inspect the generated artifacts, and use TOSA IR when you need deeper debugging for neural graphics workflows.
+description: Learn how to prepare PyTorch models ahead of time using the ExecuTorch VGF backend, generate TOSA and VGF artifacts, and inspect the results for neural graphics workflows.
 
 minutes_to_complete: 45
 
-who_is_this_for: This is an advanced topic for developers who want to understand and debug the model preparation flow used by Arm neural technology in neural graphics pipelines.
+who_is_this_for: This Learning Path is for developers who want to prepare PyTorch models for use with Arm neural technology in neural graphics applications. You’ll learn how to convert and inspect models using prebuilt tools on Linux and macOS.
 
 learning_objectives:
     - Build and export a PyTorch model for ExecuTorch
     - Generate `.vgf` artifacts with the ExecuTorch VGF backend
     - Visualize model structure and generated artifacts using Model Explorer
     - Inspect Tensor Operator Set Architecture (TOSA) intermediate representation when you need to debug operator lowering
-    - Validate the generated model with an ExecuTorch runner and connect it to ML Extensions for Vulkan workflows
+    - Generate a serialized ExecuTorch `.pte` program containing the VGF data
 
 prerequisites:
     - Basic PyTorch and Python experience
     - A Linux machine or macOS machine with Apple Silicon
-    - Python version greater than 3.10 and less than 3.14, and Git installed
+    - Python 3.12 or 3.13 (Python 3.12 recommended)
 
 # START generated_summary_faq
 generated_summary_faq:
   template_version: summary-faq-v3
-  generated_at: '2026-08-21T17:24:50Z'
+  generated_at: '2026-12-04T20:34:06Z'
   generator: ai
   ai_assisted: true
   ai_review_required: true
   model: gpt-5
   prompt_template: summary-faq-v3
-  source_hash: 8e7d30587d44cfb79d6568d49115316e2711391c379c3c43b34d1d6a2256d2df
-  summary_generated_at: '2026-08-21T17:24:50Z'
-  summary_source_hash: 8e7d30587d44cfb79d6568d49115316e2711391c379c3c43b34d1d6a2256d2df
-  faq_generated_at: '2026-08-21T17:24:50Z'
-  faq_source_hash: 8e7d30587d44cfb79d6568d49115316e2711391c379c3c43b34d1d6a2256d2df
+  source_hash: df66b24a57a7fe852d4bebb48bc0865cd235c4a699fbfba1200b30721a42b9fa
+  summary_generated_at: '2026-12-04T20:34:06Z'
+  summary_source_hash: df66b24a57a7fe852d4bebb48bc0865cd235c4a699fbfba1200b30721a42b9fa
+  faq_generated_at: '2026-12-04T20:34:06Z'
+  faq_source_hash: df66b24a57a7fe852d4bebb48bc0865cd235c4a699fbfba1200b30721a42b9fa
   summary: >-
-    You'll prepare a PyTorch model for Arm neural technology by exporting a small `AddSigmoid`
-    reference model with the ExecuTorch VGF backend. First, you'll set up the required environment, generate
-    `.vgf` and `.pte` artifacts, and optionally validate the `.pte` with the VKML runner. Then, you'll
-    inspect the artifacts in Model Explorer and extract TOSA
-    artifacts to debug operator lowering, tensor layouts, and shape flow.
+    You’ll prepare a PyTorch model for neural graphics using the ExecuTorch VGF backend. Starting
+    with a simple `AddSigmoid` model, you’ll export the graph, lower it to TOSA, and generate VGF
+    using the Arm ML SDK Model Converter. You’ll also create a serialized ExecuTorch `.pte` program
+    and use Model Explorer to inspect the generated artifacts, including the intermediate TOSA
+    representation.
   faqs:
-  - question: Which Python version do I need, and how do I check it before creating the environment?
+  - question: What result should I expect after exporting the reference PyTorch model?
     answer: >-
-      Use Python 3.10 or later and earlier than 3.14. Run `python3 --version` and confirm that the
-      reported version is in that range.
-  - question: Why should I start with a minimal AddSigmoid model instead of a production NSS model?
+      You should see an exported file named `add_sigmoid.pt2` in your working directory. This file
+      is the starting point for the ExecuTorch conversion step.
+  - question: After running the ExecuTorch VGF backend conversion, what artifacts are generated?
     answer: >-
-      Start with a small graph to make the export and conversion flow easier to inspect. You can
-      validate PyTorch export, VGF generation, and artifact inspection before you move to a production
-      NSS model.
-  - question: How do I know the VGF export succeeded?
+      You'll generate a serialized ExecuTorch `as-vgf.pte` program containing
+      the VGF data, along with intermediate TOSA and `.vgf` files saved in the
+      `executorch-model/` directory for inspection.
+  - question: How do I verify that Model Explorer and its adapters installed correctly?
     answer: >-
-      After you run `python export_vgf.py`, check for `.vgf` artifacts in `executorch-model/` and
-      the generated `as-vgf.pte` file. For optional runtime validation, build the VKML runner and
-      run `python run_vgf_pte.py`.
-  - question: How should I launch Model Explorer, and what do I open first?
+      Run `python -m pip check` in your active virtual environment to verify
+      that the installed packages have no conflicting dependencies.
+      Then launch Model Explorer using the command provided in the Learning Path
+      to confirm that it starts successfully with the required adapters.
+  - question: Which files do I open in Model Explorer to inspect the converted outputs?
     answer: >-
-      Install Model Explorer and the `pte-adapter-model-explorer`, `tosa-adapter-model-explorer`,
-      and `vgf-adapter-model-explorer` packages in your active virtual environment. Run
-      `model-explorer --extensions=pte_adapter_model_explorer,tosa_adapter_model_explorer,vgf_adapter_model_explorer`,
-      then open a `.vgf` artifact in `executorch-model/` or `as-vgf.pte`.
-  - question: When should I use TOSA for debugging?
+      Open the generated `.vgf` file, the serialized `as-vgf.pte` program,
+      and the intermediate `.tosa` file in Model Explorer. Launch Model Explorer
+      with the TOSA and PTE extensions; the VGF adapter loads automatically.
+      Use the graph selector to switch between the artifacts.
+  - question: Does this Learning Path execute the model at runtime?
     answer: >-
-      Use TOSA to check operator lowering before backend compilation, confirm tensor layout and
-      shape flow, or compare behavior when different backends produce different results.
+      No. You'll generate and inspect the TOSA, VGF, and `.pte` artifacts.
+      You'll execute the model later, outside the scope of this Learning Path.
 # END generated_summary_faq
 
-author: Joshua Marshall-Law
+author: Joshua Marshall-Law, Barbara Corriero
 
 generate_summary_faq: false
 rerun_summary: false
 rerun_faqs: false
 
 ### Tags
-skilllevels: Advanced
+skilllevels: Introductory
 subjects: AI/ML
 armips:
     - Mali
@@ -80,9 +81,9 @@ tools_software_languages:
     - ExecuTorch
     - PyTorch
     - Model Explorer
-    - Jupyter Notebook
     - Vulkan
     - TOSA
+    - VGF
     - NX
 operatingsystems:
     - Linux
@@ -97,6 +98,10 @@ further_reading:
         title: Quantize neural upscaling models with ExecuTorch
         link: /learning-paths/mobile-graphics-and-gaming/quantize-neural-upscaling-models/
         type: learningpath
+    - resource:
+      title: Classify pet images with DeiT-Tiny and Arm VGF using ExecuTorch
+      link: /learning-paths/mobile-graphics-and-gaming/deploy-deit-tiny-with-vgf/
+      type: learningpath
     - resource:
         title: Enable neural graphics using ML Extensions for Vulkan
         link: /learning-paths/mobile-graphics-and-gaming/vulkan-ml-sample/
