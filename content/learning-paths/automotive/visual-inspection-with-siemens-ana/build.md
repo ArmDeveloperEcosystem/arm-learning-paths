@@ -16,7 +16,7 @@ cd code-examples/learning-paths/automotive/visual-inspection-with-siemens-ana
 
 ## How the inspection works
 
-![The worker sends each gear crop and inspection prompt to Qwen. The dashboard serves the saved prediction. Codex ImageGen prompt: Draw four connected blocks on a transparent background showing V4L2 camera input, JPEG gear capture, Qwen inference over HTTP, and results from GET /api/results.#center](inspection-pipeline.png "ImageGen prompt (abridged): Draw four connected blocks on a transparent background showing V4L2 camera input, JPEG gear capture, Qwen inference over HTTP, and results from GET /api/results.")
+![The worker sends each gear crop and inspection prompt to Qwen. The dashboard serves the saved prediction. Codex ImageGen prompt: Draw four connected blocks on a transparent background showing V4L2 camera input, JPEG gear capture, Qwen inference over HTTP, and results from GET /api/results.#center](inspection-pipeline.webp "ImageGen prompt (abridged): Draw four connected blocks on a transparent background showing V4L2 camera input, JPEG gear capture, Qwen inference over HTTP, and results from GET /api/results.")
 
 This minimal example captures one gear at a time. The task-specific code in `inspection/gear_capture.cpp` detects a gear on the belt and crops its image. The Python worker sends the JPEG crop and inspection prompt over HTTP to Qwen running on the llama.cpp server. The source build enables Arm KleidiAI support for CPU inference. The worker saves the prediction in `result.json`, and the dashboard serves it through `GET /api/results`. To adapt the inspection criteria, edit the prompt and accepted conditions in `dashboard/qwen_worker.py`.
 
