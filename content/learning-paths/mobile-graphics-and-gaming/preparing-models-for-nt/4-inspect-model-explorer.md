@@ -55,6 +55,26 @@ Expand `graph_segment_0` to display the `ADD` and `SIGMOID` operations between t
 
 ![VGF graph showing ADD and SIGMOID operations inside graph_segment_0#center](images/model-explorer-vgf.png "VGF graph in Model Explorer")
 
+### Optional: Inspect VGF from the command line
+
+You can also use `vgf_dump` to inspect the generated VGF file from the command line. The tool is provided by the Arm VGF Library, which is installed with the Model Explorer VGF adapter.
+
+Generate a human-readable JSON representation of the VGF file:
+
+```bash
+vgf_dump \
+  --input executorch-model/output_tag0.tosa.vgf \
+  --output executorch-model/output_tag0.json
+```
+
+Display the generated JSON file:
+
+```bash
+cat executorch-model/output_tag0.json
+```
+
+The JSON output describes the VGF structure, including model inputs, outputs, and graph segments. This provides an alternative way to inspect VGF metadata without using the graphical interface.
+
 ### Inspect the ExecuTorch program
 
 Use the graph selector in the top toolbar to select `as-vgf.pte` → `forward`.
@@ -67,6 +87,6 @@ To inspect the VGF graph embedded in the `.pte` program, select `as-vgf.pte (del
 
 ## What you've accomplished and what's next
 
-You've used Model Explorer to inspect the generated VGF artifact and the serialized ExecuTorch `.pte` program. You've verified that the VGF graph contains the expected `ADD` and `SIGMOID` operations and that the ExecuTorch program delegates the computation to the Arm VGF backend.
+You've used Model Explorer to inspect the generated VGF artifact and the serialized ExecuTorch `.pte` program. You've verified that the VGF graph contains the expected `ADD` and `SIGMOID` operations and that the ExecuTorch program delegates the computation to the Arm VGF backend. You’ve also learned how to inspect VGF metadata using the optional `vgf_dump` command-line tool.
 
 Next, you'll examine the intermediate TOSA representation to better understand how the model was lowered before conversion to VGF.
