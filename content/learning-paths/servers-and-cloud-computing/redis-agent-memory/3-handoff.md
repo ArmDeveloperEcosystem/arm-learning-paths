@@ -54,7 +54,7 @@ For this handoff, the Redis key is `redis-memory-lab:thread:release-agent:sessio
 
 `agent.py` is already in your directory. How saving and resuming a handoff works is defined in the following section of the file:
 
-```output
+```python
 key = f"{namespace}:thread:{repo}:{args.thread}"
 trace.update(thread=args.thread, thread_key=key)
 if args.action == "handoff":
@@ -148,8 +148,6 @@ The output is similar to:
 ```
 
 The new `worker_pid` shows that a different process handled `resume`. The matching `thread_key`, `release_id`, and `pending_check` show that it recovered the same handoff from Redis. The assistant then used the build ID and check name to look up `passed` in `fixtures.json`. The remaining `ttl_seconds` shows that the original countdown is still running.
-
-That difference in `worker_pid` with identical state is what Redis-backed memory looks like in practice. The second process had no knowledge of the first. It asked Redis, got the answer, and picked up where the handoff left off.
 
 Keep this `session-one` handoff in Redis as you move forward. You'll confirm later that a separate conversation doesn't inherit it, and watch it expire.
 

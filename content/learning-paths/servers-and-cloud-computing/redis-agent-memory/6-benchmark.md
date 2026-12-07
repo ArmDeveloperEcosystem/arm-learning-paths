@@ -69,7 +69,7 @@ Use the following table to interpret the JSON lines that are printed by `bench_r
 | `redis_used_memory_delta_bytes` | Extra Redis memory used by the JSON records and vector index |
 | `mean_top_k_agreement` | Fraction of the `HNSW` top 10 results that match the `FLAT` exact top 10 |
 
-Compare `p95_ms` for the two indexes to see which responds faster at the slow end of the workload. Then, check `mean_top_k_agreement`. For example, a value of `0.90` means `HNSW` returned, on average, nine of the same 10 results as the exact `FLAT` search. This is regardless of their order.
+Compare `p95_ms` for the two indexes to see which responds faster at the slow end of the workload. Then, check `mean_top_k_agreement`. For example, a value of `0.90` means `HNSW` returned, on average, nine of the same 10 results as the exact `FLAT` search, regardless of order.
 
 In this run, `FLAT` had a slightly lower p95 latency than `HNSW` (0.165 ms versus 0.172 ms). An agreement of `1.0` means that both indexes returned the same set of 10 results for every query. Redis can also use an exact scan for a filtered `HNSW` query. The agreement score alone leaves the search strategy unknown.
 

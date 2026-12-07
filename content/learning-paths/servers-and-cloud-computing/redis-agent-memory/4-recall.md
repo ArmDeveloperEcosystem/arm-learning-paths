@@ -18,9 +18,9 @@ Release Engineering approves the AArch64 pre-release test before publication
 The teammate checking the release asks the following question:
 
 ```text
-"Who signs off on the Arm pre-release test?" 
-``` 
- 
+"Who signs off on the Arm pre-release test?"
+```
+
 Both phrases mention the pre-release test. The question includes the phrase "signs off," while the saved rule says "approves." Vector search helps Redis rank the rule by how closely it matches the meaning of the question.
 
 When you save a rule, the Ollama `all-minilm:22m` model turns the rule text into a list of 384 numbers called an embedding. When you ask a question, the assistant uses the same model to create another embedding. Redis compares the two to rank rules by how closely they match the question.
@@ -33,7 +33,7 @@ You already downloaded `memory.py`, and it's in your directory.
 
 These two functions create the Redis Search index and run repository-filtered vector queries:
 
-```output
+```python
 def create_index(client, index, prefix, algorithm="FLAT"):
     client.execute_command(
         "FT.CREATE", index, "ON", "JSON", "PREFIX", 1, prefix, "SCHEMA",
@@ -134,11 +134,11 @@ The output is similar to:
 
 In the `decision` object, check for `memory_id: "release-approver"`, `source_id: "REL-237"`, and `answer: "Release Engineering signs off."` Redis returns `REL-237` as the closest match in `release-agent`. The question uses different wording from the saved rule, and the archive retention rule (`REL-232`) ranks lower.
 
-Notice that `session-two` has `pending_check: null` and `ttl_seconds: -2`. It accessed the shared approval rule for `release-agent` without inheriting any state from `session-one`. The temporary handoff and the searchable rule are independent by design. That separation is what was described as the two kinds of agent memory.
+Notice that `session-two` has `pending_check: null` and `ttl_seconds: -2`. It accessed the shared approval rule for `release-agent` without inheriting any state from `session-one`. The temporary handoff and the searchable rule are independent by design.
 
 `memory_id` identifies the saved rule within the repository. `source_id` tells you which team decision the answer comes from. Here, `release-approver` is the rule, and `REL-237` is the decision behind it.
 
-## Verify repository filtering and local CPU inference
+## Verify repository filtering
 
 The assistant gets the repository name from the profile in `fixtures.json`. The default profile selects `release-agent`, and `--profile collision` selects `release-tools`. Both commands use the same question so that you can see how changing the repository changes the answer.
 
@@ -159,6 +159,8 @@ Compare the `decision` block from `release-tools` with the earlier `release-agen
 That smaller distance proves the value of combining embeddings with structured filtering. Without `(@repo:{release\-agent})` in the Redis query, `TOOLS-119` would've won on raw semantic similarity and given the engineer the wrong approver.
 
 Look at `embedding_ms` and `lookup_ms` across both calls. The embedding cost is similar because the same question goes to Ollama each time. The lookup cost reflects only the Redis Search round trip within the filtered repository.
+
+## Verify local CPU inference
 
 Check which processor Ollama uses to run the embedding model:
 

@@ -1,5 +1,5 @@
 ---
-title: Set up your environment
+title: Install Redis and Ollama on an Arm server
 description: Install Redis 8, Ollama with the all-minilm:22m embedding model, and a Python virtual environment on an Ubuntu 24.04 Arm server.
 weight: 3
 layout: learningpathall

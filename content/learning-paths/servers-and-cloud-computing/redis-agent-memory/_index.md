@@ -1,5 +1,5 @@
 ---
-title: Resume an AI agent handoff with Redis on Arm
+title: Resume agent handoffs and find approval rules with Redis on Arm
 
 description: Use Redis and Ollama on an Arm server to resume a release handoff and look up approval rules across separate runs of a Python assistant.
 

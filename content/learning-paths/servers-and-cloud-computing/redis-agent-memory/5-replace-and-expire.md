@@ -15,7 +15,7 @@ At the same time, the temporary `session-one` handoff belongs only to `build-240
 
 You already downloaded `agent.py` into your working directory. The following section of the file handles both `save` and `replace`:
 
-```output
+```python
 if args.action in ("save", "replace"):
     fixture = FIXTURES["decisions"][args.decision]
     if fixture["profile"] != args.profile:
