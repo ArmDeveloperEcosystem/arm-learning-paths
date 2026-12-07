@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Why AI agents need external memory
 
-When you use an AI agent in a single interactive session, its process can hold the conversation in memory. An agent in an engineering workflow often runs as a short-lived command-line tool, background worker, or container job that handles one step and exits.
+When you use an AI agent in a single interactive session, the conversation stays in memory. Handling state for such sessions is easier. Building an agent for engineering workflows is different. Production agents often run as short-lived command-line tools, background workers, or container jobs that handle one step and exit.
 
 When a process exits, anything kept only in Python variables disappears. Without external storage, the next engineer or automated job starts blind with no record of the pending task.
 

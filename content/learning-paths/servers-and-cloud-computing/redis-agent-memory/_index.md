@@ -17,6 +17,53 @@ prerequisites:
   - An [Arm-based cloud instance](/learning-paths/servers-and-cloud-computing/csp/) or server running Ubuntu 24.04 with `sudo` access
   - Familiarity with Python and the Linux command line
 
+# START generated_summary_faq
+generated_summary_faq:
+  template_version: summary-faq-v3
+  generated_at: '2026-12-07T19:23:05Z'
+  generator: ai
+  ai_assisted: true
+  ai_review_required: true
+  model: gpt-5
+  prompt_template: summary-faq-v3
+  source_hash: 49f0f92a8699fff9b0350f2a9c942393e0fafb788253af379e44c2bb014fc70a
+  summary_generated_at: '2026-12-07T19:23:05Z'
+  summary_source_hash: 49f0f92a8699fff9b0350f2a9c942393e0fafb788253af379e44c2bb014fc70a
+  faq_generated_at: '2026-12-07T19:23:05Z'
+  faq_source_hash: 49f0f92a8699fff9b0350f2a9c942393e0fafb788253af379e44c2bb014fc70a
+  summary: >-
+    You'll build a Python release assistant on an Arm server with Redis-backed handoffs and
+    repository-scoped approval rules. After installing Redis and Ollama, you'll save a pending check
+    and resume it in a separate process. You'll then find a rule from a new conversation and verify
+    repository filtering. Finally, you'll replace the rule and confirm it remains searchable after
+    the handoff expires. Optionally, you can benchmark and profile Redis vector search.
+  faqs:
+  - question: What architecture should my server report?
+    answer: >-
+      Run `uname -m` and `dpkg --print-architecture`. You should see `aarch64` and `arm64`,
+      respectively.
+  - question: How do I confirm the handoff survived a new agent process?
+    answer: >-
+      Run `python agent.py handoff session-one build-240 arm64-release-test --ttl 1800`, then
+      `python agent.py resume session-one`. You should see a different `worker_pid` with the same
+      `thread_key`, `release_id`, and `pending_check`. You supply `session-one` as the conversation ID.
+  - question: What if the handoff expires before I resume it?
+    answer: >-
+      If `resume` reports `ttl_seconds: -2`, run the `handoff` command again, then retry `resume`.
+      The expired handoff has no saved state.
+  - question: How can I verify repository filtering?
+    answer: >-
+      Ask the same `recall` question with the default profile and `--profile collision`. You should
+      see `repo: "release-agent"` with `source_id: "REL-237"` in the first result and `repo:
+      "release-tools"` with `source_id: "TOOLS-119"` in the second.
+  - question: How do I confirm that the updated rule survives handoff expiry?
+    answer: >-
+      After `python agent.py replace replacement`, recall in `session-two`. Check that
+      `decision.source_id` is `REL-241` while `decision.memory_key` stays the same. After the
+      handoff expires, `resume session-one` shows `ttl_seconds: -2` and null state, while recall
+      still returns `REL-241`.
+# END generated_summary_faq
+
 author: Jason Andrews
 
 generate_summary_faq: false
