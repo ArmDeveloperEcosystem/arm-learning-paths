@@ -149,7 +149,7 @@ The output is similar to:
 hello: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /system/bin/linker64, not stripped
 ```
 
-## Clean up
+## Uninstall Android NDK
 
 To remove the Android NDK, delete the extracted directory:
 
