@@ -1,10 +1,6 @@
 ---
 title: Resume an AI agent handoff with Redis on Arm
 
-draft: true
-cascade:
-    draft: true
-
 description: Use Redis and Ollama on an Arm server to resume a release handoff and look up approval rules across separate runs of a Python assistant.
 
 minutes_to_complete: 60
@@ -15,7 +11,7 @@ learning_objectives:
   - Save a release handoff in Redis and resume it in a new agent run.
   - Ask who can approve a release and verify that the answer comes from the right repository.
   - Update the approval rule and verify that you can still find it after the handoff expires.
-  - Benchmark and profile Redis vector search on Arm (optional).
+  - (Optional) Benchmark and profile Redis vector search on Arm.
 
 prerequisites:
   - An [Arm-based cloud instance](/learning-paths/servers-and-cloud-computing/csp/) or server running Ubuntu 24.04 with `sudo` access
