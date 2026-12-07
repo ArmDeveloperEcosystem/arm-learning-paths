@@ -41,7 +41,7 @@ For this policy, the independent validator constructs these monetary checks:
 
 Both thresholds use the **original** subtotal. The discount calculation uses integer division: `subtotal_cents * 15 // 100`. This rounds down to whole cents. Boundary checks use synthetic catalog items, so you do not need to find a real shop basket worth exactly $79.99.
 
-The protected oracle is maintained separately from generated pricing code. For the supplied prompt, the recorded run reports 14 passing result groups: 12 monetary cases, one basic checkout HTML contract check, and one supplemental QA test group. That QA group contained two generated test methods in the recorded run. Future generated tests can differ.
+The protected oracle is maintained separately from generated pricing code. For the supplied prompt, the December 7, 2026 validation run reports 14 passing result groups: 12 monetary cases, one basic checkout HTML contract check, and one supplemental QA test group. That QA group contained two generated test methods in that run. Future generated tests can differ.
 
 The HTML check verifies a limited contract; it is not an automated browser interaction or accessibility test. Manually confirm the checkout behavior next.
 
@@ -49,7 +49,7 @@ The HTML check verifies a limited contract; it is not an automated browser inter
 
 Open the updated shop through the dashboard. Confirm the Savings row, promotion status, delivery charge, and final total. Change quantities so that a basket crosses each threshold. Empty the basket and check that all monetary values return to zero.
 
-For an original subtotal of $121.00, the expected discount is $18.15, shipping is free, and the final total is $102.85. In the recorded demonstration, the original shop total for that basket was $128.99.
+For an original subtotal of $121.00, the expected discount is $18.15, shipping is free, and the final total is $102.85. The original shop total for that basket is $128.99.
 
 Use the updated link inside the dashboard's shop view: the preview HTML communicates with its parent through a constrained message interface. Opening the raw HTML route alone is not the complete interactive application.
 
