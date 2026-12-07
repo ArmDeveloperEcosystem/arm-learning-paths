@@ -132,7 +132,7 @@ git checkout --detach "$SOURCE_COMMIT"
 git rev-parse HEAD
 ```
 
-The final command must print the full commit in `SOURCE_COMMIT`. Keep this revision for the walkthrough. Read `LICENSE`, `LICENSE-SAMPLECODE`, `LICENSE-SUMMARY`, `NOTICE.md`, and `MODEL_SOURCES.md` in the checkout. The separate [validation record](https://github.com/ranimandepudi/axion-agent-studio/blob/16a3d53578db5e0f9b33040c168f194845ebb3d7/VALIDATION.md) describes the tested environment, application and browser results, build-host differences, and validation limits for this runtime source revision.
+The final command must print the full commit in `SOURCE_COMMIT`. Keep this revision for the walkthrough. Read `LICENSE`, `LICENSE-SAMPLECODE`, `LICENSE-SUMMARY`, `NOTICE.md`, and `MODEL_SOURCES.md` in the checkout. The separate [validation record](https://github.com/ranimandepudi/axion-agent-studio/blob/e1e6395449504e869794aba23f67be7965db11ed/VALIDATION.md) describes the tested environment, application and browser results, build-host differences, and validation limits for this runtime source revision.
 
 For later development, the repository's `main` branch supports `git pull --ff-only`. After preserving any local changes, use `git switch main` followed by `git pull --ff-only` to update it. The tutorial checkout is detached at its tested commit, so return to `main` before pulling updates.
 
