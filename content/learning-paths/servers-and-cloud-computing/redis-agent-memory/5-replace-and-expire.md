@@ -142,4 +142,4 @@ The installed packages, downloaded `all-minilm:22m` model, and Python scripts st
 
 You've replaced an approval rule in place without leaving stale records behind. You've confirmed that it remains searchable after the `session-one` handoff expires. You've also verified the entire multi-process lifecycle end to end with `replay.py`.
 
-You can extend the Learning Path to add persistent state and searchable memory to AI agents on Arm.
+You can extend the Learning Path to add persistent state and searchable memory to AI agents for your use cases on Arm.
