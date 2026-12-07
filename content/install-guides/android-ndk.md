@@ -160,4 +160,4 @@ Edit `~/.bashrc` and remove the `ANDROID_NDK_HOME` and `PATH` environment variab
 
 ## Next steps
 
-You're ready to compile C or C++ projects for Android from your Arm Linux host.
+You're ready to compile C and C++ projects for Android from your Arm Linux host.
