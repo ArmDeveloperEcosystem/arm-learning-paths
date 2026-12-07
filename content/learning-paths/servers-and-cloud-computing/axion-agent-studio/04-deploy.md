@@ -116,7 +116,7 @@ Resolve missing workers, missing hosted-model configuration, or an unreachable v
 | Symptom | Check |
 | --- | --- |
 | Sandbox admission fails | Installed API version and fields, controller availability, server-side dry-run details |
-| Pod remains Pending | Arm labels, gVisor runtime and taints, allocatable CPU/memory, ResourceQuota |
+| Pod remains Pending | Arm labels, gVisor runtime and taints, allocatable CPU, memory and ephemeral storage, image disk space, ResourceQuota |
 | Image pull fails | Registry path, architecture, node identity's repository access |
 | Worker never becomes ready | Init-container events, model checksum and size, llama container logs |
 | Hosted planning returns 403 | Manager's Workload Identity principal, model permission, project and location |

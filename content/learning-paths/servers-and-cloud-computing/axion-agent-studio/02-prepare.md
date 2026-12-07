@@ -11,7 +11,7 @@ Allow approximately two hours for the exercises, plus time for cluster provision
 
 Use a dedicated learning environment. Running VM nodes, disks, Artifact Registry storage, and hosted Gemini requests can incur charges even when the dashboard is idle. Namespace CPU quotas do not cap your cloud bill.
 
-The supplied manifests target the recorded GKE Agent Sandbox API: `agents.x-k8s.io/v1beta1`, with `spec.operatingMode` and `spec.podTemplate`. The recorded cluster uses GKE `1.36.4-gke.1391002`, Container-Optimized OS on `arm64`, and containerd `2.2.7`.
+The supplied manifests target the GKE Agent Sandbox API `agents.x-k8s.io/v1beta1`, with `spec.operatingMode` and `spec.podTemplate`. The validated deployment uses GKE `1.36.4-gke.2377003`, Container-Optimized OS on `arm64`, and containerd `2.2.7`.
 
 The [Agent Sandbox v1.0.9 resource definition](https://github.com/kubernetes-sigs/agent-sandbox/blob/v1.0.9/k8s/crds/agents.x-k8s.io_sandboxes.yaml) includes these fields. Follow [Google's Agent Sandbox installation guidance](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/how-install-agent-sandbox) for your cluster, then verify its installed custom resource definition (CRD) and use server-side dry-run later. Matching field names do not establish that the full workflow runs correctly on another controller release. If the required schema is absent, agree a compatible setup with the cluster administrator before continuing.
 
@@ -22,6 +22,7 @@ export PROJECT_ID="your-project-id"
 export REGION="your-registry-region"
 export CLUSTER_NAME="your-cluster-name"
 export CLUSTER_LOCATION="your-cluster-region-or-zone"
+export GOOGLE_CLOUD_LOCATION="global"
 export REPOSITORY="your-existing-docker-repository"
 export REGISTRY="$REGION-docker.pkg.dev/$PROJECT_ID/$REPOSITORY"
 export TAG="lp-review-1"
@@ -37,17 +38,48 @@ kubectl get nodes -L kubernetes.io/arch,node.kubernetes.io/instance-type,studio.
 
 Confirm that the context is the intended cluster. The Sandbox schema must expose `operatingMode` and `podTemplate`, and the `gvisor` RuntimeClass must exist.
 
+`GOOGLE_CLOUD_LOCATION` selects the Vertex AI endpoint for Gemini. Use `global` for this configuration; it is separate from the cluster location and Artifact Registry region.
+
 The node pools must have the following **custom labels**. These labels are distinct from the GKE node-pool names. Ask the administrator to configure labels on the node pools so replacements retain them.
 
-| Custom `studio.axion.dev/pool` label | Capacity used in the recorded demo | Runtime |
+| Custom `studio.axion.dev/pool` label | Validated node capacity | Runtime |
 | --- | --- | --- |
 | `n4a-regular` | One N4A node, 2 vCPUs | Regular container runtime |
 | `c4a-sandbox` | One C4A node, 16 vCPUs | gVisor |
 | `n4a-sandbox` | One N4A node, 8 vCPUs | gVisor |
 
-All three pools must report `kubernetes.io/arch=arm64`. Sandbox nodes must report `sandbox.gke.io/runtime=gvisor`. Keep separate capacity for system workloads. Verify the node's allocatable resources rather than assuming its advertised capacity is entirely available to Pods. To reproduce the shared-worker placement in this Learning Path, use exactly one eligible C4A node with enough allocatable capacity for all three workers. If several nodes have the `c4a-sandbox` label, Kubernetes can place the workers on different nodes.
+All three pools must report `kubernetes.io/arch=arm64`. Sandbox nodes must report `sandbox.gke.io/runtime=gvisor`. Keep separate capacity for system workloads, such as a regular C4A node with 2 vCPUs and the custom label `studio.axion.dev/pool=system`.
 
-## Check your workstation tools
+Use 100 GiB Hyperdisk Balanced boot disks for the Axion nodes in this setup. For GKE node-pool creation, these settings are `--disk-type=hyperdisk-balanced --disk-size=100`. The disk holds container images, writable layers, logs, and temporary model copies; its full capacity is not available as Pod ephemeral storage.
+
+Verify the node's allocatable resources rather than assuming its advertised capacity is entirely available to Pods. To reproduce the shared-worker placement, use exactly one eligible C4A node. Its allocatable capacity must accommodate the workers' combined requests of 12.75 CPUs, 25.5 GiB of memory, and 21 GiB of ephemeral storage, with room for system workloads and runtime overhead. Image storage also consumes node disk space. If several nodes have the `c4a-sandbox` label, Kubernetes can place the workers on different nodes.
+
+## Check the controller on Arm
+
+Use Agent Sandbox v1.0.9 with this verified image index digest:
+
+```text
+registry.k8s.io/agent-sandbox/agent-sandbox-controller@sha256:ef1a1a3076afc996e711c44b388fbb7ffb7cd6858953d7e685166b299d77bd38
+```
+
+This index includes a Linux Arm64 image. Have the administrator use this controller version and digest when reproducing the checked deployment.
+
+GKE applies an architecture taint to Arm nodes, as described in [Google's Arm workload preparation guide](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/prepare-arm-workloads-for-deployment). The Agent Sandbox v1.0.9 release Deployment has no Arm node selector or architecture-taint toleration. On an all-Arm cluster, have the administrator select `kubernetes.io/arch=arm64` and `studio.axion.dev/pool=system` for the controller, and add a toleration with key `kubernetes.io/arch`, operator `Equal`, value `arm64`, and effect `NoSchedule`. Keep the controller's `runtimeClassName` unset so it runs on the regular system pool. The application execution Pods use `gvisor`.
+
+Check that the controller is available before building the images. These names match the v1.0.9 release; use your administrator's names if they differ:
+
+```bash
+kubectl -n agent-sandbox-system rollout status \
+  deployment/agent-sandbox-controller --timeout=300s
+kubectl -n agent-sandbox-system get deployment agent-sandbox-controller \
+  -o jsonpath='{range .spec.template.spec.containers[*]}{.name}{" "}{.image}{"\n"}{end}'
+kubectl -n agent-sandbox-system get pods \
+  -l app=agent-sandbox-controller -o wide
+```
+
+The rollout must complete, the configured image must match the pinned digest, and the controller Pod must run on the intended regular system node. If it remains Pending, ask the administrator to check its node selector, tolerations, and Pod events. An installed CRD alone does not prove that the controller can manage Sandboxes.
+
+## Check your command-line tools
 
 Use Python 3.12 and Node.js 22 for the companion's Python and frontend checks. Confirm that the command-line tools are available before downloading the model or building images:
 
@@ -61,7 +93,7 @@ kubectl version --client
 docker buildx version
 ```
 
-The Python output must report 3.12 and the Node.js output must report 22. Docker must be running with a Buildx builder capable of producing `linux/arm64` images. The model download and staging step retain two copies of the approximately 4.6 GB GGUF file; allow additional space for Docker images and its build cache.
+The Python output must report 3.12 and the Node.js output must report 22. Run the image-build commands on a workstation or build host where your organization permits Docker. Its Buildx builder must support `linux/arm64` images. The model download and staging step retain two copies of the approximately 4.6 GB GGUF file; allow additional space for Docker images and its build cache.
 
 Python must also have a working trusted certificate store for the model download. If it reports `CERTIFICATE_VERIFY_FAILED`, repair the installation's CA configuration before continuing. On macOS, when `/etc/ssl/cert.pem` is your approved system CA bundle, `export SSL_CERT_FILE=/etc/ssl/cert.pem` selects it for this terminal. Keep certificate verification enabled; see [Python's certificate lookup configuration](https://docs.python.org/3.12/library/ssl.html#ssl.get_default_verify_paths).
 
@@ -100,7 +132,7 @@ git checkout --detach "$SOURCE_COMMIT"
 git rev-parse HEAD
 ```
 
-The final command must print the full commit in `SOURCE_COMMIT`. Keep this revision for the walkthrough. Read `LICENSE`, `LICENSE-SAMPLECODE`, `LICENSE-SUMMARY`, `NOTICE.md`, `MODEL_SOURCES.md`, and `VALIDATION.md` in the checkout. The validation record distinguishes local checks from the fresh GKE walkthrough, which remains pending for this draft.
+The final command must print the full commit in `SOURCE_COMMIT`. Keep this revision for the walkthrough. Read `LICENSE`, `LICENSE-SAMPLECODE`, `LICENSE-SUMMARY`, `NOTICE.md`, and `MODEL_SOURCES.md` in the checkout. The separate [validation record](https://github.com/ranimandepudi/axion-agent-studio/blob/16a3d53578db5e0f9b33040c168f194845ebb3d7/VALIDATION.md) describes the tested environment, application and browser results, build-host differences, and validation limits for this runtime source revision.
 
 For later development, the repository's `main` branch supports `git pull --ff-only`. After preserving any local changes, use `git switch main` followed by `git pull --ff-only` to update it. The tutorial checkout is detached at its tested commit, so return to `main` before pulling updates.
 

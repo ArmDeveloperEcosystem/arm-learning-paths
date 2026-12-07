@@ -54,7 +54,7 @@ These measures reduce exposure to generated code. They do not establish a comple
 
 ## Record the run results
 
-Save the actual node placement, image digests, model checksum, inference settings, policy, tests, and sample timestamps with your run. The saved October 21 run completed in 130.21 seconds with no repair round. That is one observation, not a latency guarantee or comparative benchmark.
+Save the actual node placement, image digests, model checksum, inference settings, policy, tests, and sample timestamps with your run. The December 7, 2026 validation run completed in 147.89 seconds. That is one observation, not a latency guarantee or comparative benchmark.
 
 This workflow demonstrates local model execution and application validation on Arm. It does not measure a C4A-versus-N4A speedup, x86 comparison, throughput under concurrent users, or cost savings. Those claims require a separate controlled experiment with comparable quality and completion criteria.
 
