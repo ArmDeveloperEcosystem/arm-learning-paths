@@ -55,7 +55,7 @@ def search(client, index, repo, vector, k=1, fields=()):
     )
 ```
 
-By default, the index covers JSON documents whose keys start with `redis-memory-lab:decision:`. Redis uses `repo` to limit the search to the selected repository, and `embedding` to rank the rules that match.
+By default, the index covers JSON documents whose keys start with `redis-memory-lab:decision:`. Redis uses `repo` to limit the search to the selected repository and `embedding` to rank the rules that match.
 
 The `search` function builds a k-nearest neighbor (KNN) query. `(@repo:{...})` limits eligible matches to the selected repository. `KNN 1` asks Redis for the single closest match to the question embedding. A smaller cosine distance means that the two embeddings are more similar.
 
@@ -100,7 +100,7 @@ The `init` line shows the index that Redis created. Each `save` line shows the s
 Each `save` command calls Ollama to embed the rule topic text. The command stores the full JSON document in Redis with no TTL, using the key pattern `<namespace>:decision:<repo>:<memory_id>`.
 
 {{% notice Note %}}
-`agent.py save` uses Redis `NX`, which refuses to overwrite an existing decision key. To repeat the Learning Path on the same Redis server, run `export LAB_NAMESPACE="release-lab-$(date +%s)"` to give the lab a fresh set of keys. In the same terminal, rerun the `handoff` command from [Save and resume a release handoff](/learning-paths/servers-and-cloud-computing/redis-agent-memory/3-handoff/). Then, run `init` and the three `save` commands. This keeps the handoff and approval rules in the same namespace.
+`agent.py save` uses Redis `NX`. `NX` refuses to overwrite an existing decision key. To repeat the Learning Path on the same Redis server, run `export LAB_NAMESPACE="release-lab-$(date +%s)"` to give the lab a fresh set of keys. In the same terminal, rerun the `handoff` command from [Save and resume a release handoff](/learning-paths/servers-and-cloud-computing/redis-agent-memory/3-handoff/). Then, run `init` and the three `save` commands. This keeps the handoff and approval rules in the same namespace.
 {{% /notice %}}
 
 ## Ask who signs off in a new conversation
@@ -181,4 +181,4 @@ In the `ollama ps` output, confirm that `all-minilm:22m` appears. On a CPU-only 
 
 You've created a Redis Search vector index and stored approval rules across two repositories using local Ollama embeddings. You confirmed that a reworded question in `session-two` recovers `REL-237` without inheriting the `session-one` handoff. You also confirmed that repository filtering blocks a closer match from `release-tools`.
 
-Next, you'll replace the approval rule in place when team ownership changes. You'll watch the `session-one` handoff expire while the updated rule survives, and run an automated replay of the entire workflow.
+Next, you'll replace the approval rule in place when team ownership changes. You'll watch the `session-one` handoff expire while the updated rule survives and run an automated replay of the entire workflow.

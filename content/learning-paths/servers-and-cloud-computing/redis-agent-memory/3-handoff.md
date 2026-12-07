@@ -11,7 +11,7 @@ You'll simulate a distributed team preparing `build-240` for release while waiti
 
 You'll use `agent.py`, a Python command-line agent that implements the memory layer for release workflows. Each time you run `agent.py`, it performs one action, such as saving or resuming a handoff. It prints the result as JSON.
 
-To simulate the first engineer finishing their workday, you'll run `agent.py` to save `build-240` and `arm64-release-test` in Redis with conversation ID `session-one`. That process exits. 
+To simulate the first engineer finishing their workday, you'll run `agent.py`. The process saves `build-240` and `arm64-release-test` in Redis with conversation ID `session-one`. That process exits. 
 
 To simulate the second engineer coming online in another time zone, you'll start a new `agent.py` process to reopen `session-one`. The agent recovers the pending check from Redis and reads the simulated test result from `fixtures.json`.
 
@@ -127,7 +127,7 @@ The output is similar to:
 
 `HGETALL` returns the `release_id` and `pending_check` pairs. `TTL` shows the remaining seconds before Redis deletes the key automatically. Your `TTL` value is lower than `1800` by the number of seconds that passed since you saved the handoff.
 
-This countdown is the key property. When it reaches zero, Redis deletes the hash automatically. The handoff belongs to this build window, not to future ones. It can't accidentally surface in new work that's done the next day.
+This countdown is the important property. When it reaches zero, Redis deletes the hash automatically. The handoff belongs to this build window, not to future ones. It can't accidentally surface in new work that's done the next day.
 
 ## Resume the handoff in a new process
 
@@ -149,10 +149,10 @@ The output is similar to:
 
 The new `worker_pid` shows that a different process handled `resume`. The matching `thread_key`, `release_id`, and `pending_check` show that it recovered the same handoff from Redis. The assistant then used the build ID and check name to look up `passed` in `fixtures.json`. The remaining `ttl_seconds` shows that the original countdown is still running.
 
-Keep this `session-one` handoff in Redis as you move forward. You'll confirm later that a separate conversation doesn't inherit it, and watch it expire.
+Keep this `session-one` handoff in Redis. You'll confirm later that a separate conversation doesn't inherit it and watch it expire.
 
 ## What you've accomplished and what's next
 
-You've downloaded the release assistant scripts and saved a temporary handoff in a Redis hash with a TTL. You've inspected the live key with `redis-cli`, and resumed the work from a new Python process.
+You've downloaded the release assistant scripts and saved a temporary handoff in a Redis hash with a TTL. You've inspected the live key with `redis-cli` and resumed the work from a new Python process.
 
 Next, you'll create a Redis vector index and save team approval rules for two repositories. You'll look up who signs off on the pre-release test from a new conversation.

@@ -95,9 +95,9 @@ In Performix, perform the following steps:
 4. Leave **Set profiling duration** on **No time limit**.
 5. Set **Analysis mode** to **Dynamic**. 
 
-For more information, see [Run the Instruction Mix recipe](/learning-paths/servers-and-cloud-computing/performix-microarchitecture/3-instruction-mix/).
-
 ![Arm Performix Instruction Mix configuration screen showing Target ready, Workload type set to Attach to a running process with Redis PID 2418 in the Process field, Set profiling duration options, and Analysis mode set to Dynamic.#center](images/target.png "Configuring Arm Performix Instruction Mix to attach to the running Redis process")
+
+For more information, see [Run the Instruction Mix recipe](/learning-paths/servers-and-cloud-computing/performix-microarchitecture/3-instruction-mix/).
 
 On your server, run a sustained `FLAT` search with 50,000 vectors. Skip the Ollama phase to focus the capture on Redis search:
 
@@ -107,16 +107,18 @@ python bench_recall.py --flat-only --skip-embedding --vectors 50000 --seconds 60
 
 When the benchmark prints `Measuring ...:flat`, select **Start** in Performix to capture the query loop. When `bench_recall.py` finishes and returns to the shell prompt, select **Stop** in Performix. `redis-server` keeps running in the background. Use the earlier benchmark run for latency comparisons.
 
-In the workload-wide report, look for **SVE Operations (Load/Store Inclusive)**.
+The chart reports Scalable Vector Extension (SVE) activity. In the workload-wide report, look for **SVE Operations (Load/Store Inclusive)**.
 
 ![Arm Performix workload-wide Instruction Mix chart for Redis FLAT search on Neoverse V3 showing SVE Operations, including loads and stores, at about 49%.#center](images/imix.png "Arm Performix Instruction Mix report for Redis FLAT vector search on Neoverse V3")
 
 During `FLAT` vector search, Performix classified about 49% of the speculatively run instructions of the Redis workload as **SVE Operations (Load/Store Inclusive)**. The test was run on an 8-core Arm Neoverse V3 server with Ubuntu 24.04, Redis `8.12.0`, and Search module version `81201`.
 
-The chart reports Scalable Vector Extension (SVE) activity. Verifying SVE2 specifically would need instruction-level evidence.
+{{% notice Note %}}
+Verifying SVE2 specifically would need instruction-level evidence.
+{{% /notice %}}
 
 ## What you've accomplished and what's next
 
 You've measured local Ollama embedding latency separately from Redis `FLAT` and `HNSW` filtered vector search. You've learned how to use Arm Performix to inspect the Redis instruction mix during search.
 
-Complete the cleanup steps in [Clean up resources](/learning-paths/servers-and-cloud-computing/redis-agent-memory/5-replace-and-expire/) after you finish benchmarking. 
+Complete the cleanup steps in [Clean up resources](/learning-paths/servers-and-cloud-computing/redis-agent-memory/5-replace-and-expire/#clean-up-resources) after you finish benchmarking.

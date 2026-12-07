@@ -45,7 +45,7 @@ sudo apt-get install -y redis-server redis-tools
 sudo systemctl start redis-server
 ```
 
-Query the running Redis server for its version. Check that it responds to `PING`, and inspect its loaded modules and listening addresses:
+Query the running Redis server for its version. Check that it responds to `PING` and inspect its loaded modules and listening addresses:
 
 ```bash
 redis-cli INFO server | grep '^redis_version:'
@@ -71,7 +71,7 @@ Install Ollama by using its official Linux install script. On Ubuntu 24.04, the 
 curl -fsSL https://ollama.com/install.sh | sh
 ```
 
-Check that the Ollama service is running, and print the CLI version:
+Check that the Ollama service is running and print the CLI version:
 
 ```bash
 systemctl is-active ollama
@@ -101,7 +101,7 @@ all-minilm:22m    1b226e2802db    45 MB    Less than a second ago
 
 The model converts short English text into 384-dimensional numeric vectors on the CPU without needing a GPU.
 
-Send a sample sentence to the Ollama embedding API, and print the number of values that it returns:
+Send a sample sentence to the Ollama embedding API and print the number of values that it returns:
 
 ```bash
 curl -fsS http://127.0.0.1:11434/api/embed \
@@ -140,6 +140,6 @@ Keep this virtual environment active in your terminal while you build and test t
 
 ## What you've accomplished and what's next
 
-You've installed and verified Redis 8 with the `search` and `ReJSON` modules. You've set up Ollama as a background service with `all-minilm:22m`, and prepared a Python virtual environment.
+You've installed and verified Redis 8 with the `search` and `ReJSON` modules. You've set up Ollama as a background service with `all-minilm:22m` and prepared a Python virtual environment.
 
 Next, you'll download the release assistant scripts, save a release handoff in Redis, and resume it in a new process.

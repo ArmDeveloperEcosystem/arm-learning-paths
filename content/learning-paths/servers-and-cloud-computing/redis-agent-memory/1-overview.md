@@ -21,7 +21,7 @@ To handle both kinds of memory on one Arm Linux server, you can pair Redis with 
 
 The assistant stores temporary handoff state in a Redis hash and uses the conversation ID to retrieve it. The hash has a time to live (TTL). When the TTL runs out, Redis deletes the handoff. Reopening the original conversation no longer brings back the old task.
 
-Shared team rules fit better as JSON documents that are indexed by Redis Search. When you save a rule, Ollama converts its text into a numeric vector by using the `all-minilm:22m` model running on the CPU. Redis stores that vector alongside fields such as the repository name and decision ID. When a later run asks a reworded question, Ollama embeds the query. Redis finds the closest vector within that repository tag.
+Shared team rules fit better as JSON documents that are indexed by Redis Search. When you save a rule, Ollama converts its text into a numeric vector by using the `all-minilm:22m` model running on the CPU. Redis stores that vector alongside fields such as the repository name and decision ID. When you ask a reworded question in a later run, Ollama embeds the query. Redis finds the closest vector within that repository tag.
 
 The two memory patterns compare as follows:
 
@@ -30,11 +30,11 @@ The two memory patterns compare as follows:
 | Temporary handoff | Key-value fields (Redis hash) | Expires automatically (TTL) | Exact conversation ID |
 | Team approval rule | JSON document with vector | Kept until replaced | Meaning match within the project repository |
 
-The `handoff` and `resume` commands show which conversation the assistant saved or reopened. The `recall` command shows which approval rule it found, and the decision ID behind the answer.
+The `handoff` and `resume` commands show which conversation the assistant saved or reopened. The `recall` command shows which approval rule it found and the decision ID behind the answer.
 
 ## The example scenario
 
-You'll run a Python release assistant on an Ubuntu 24.04 Arm server and test it across independent process runs. First, you'll save a pending pre-release test for `build-240` in one conversation. You'll reopen it from a fresh process, and confirm that the handoff survived.
+You'll run a Python release assistant on an Ubuntu 24.04 Arm server and test it across independent process runs. First, you'll save a pending pre-release test for `build-240` in one conversation. You'll reopen it from a fresh process and confirm that the handoff survived.
 
 Next, you'll start a new conversation by using different phrasing than the saved rule. You'll confirm that Redis returns the rule for your target repository even when another repository holds a closer phrase match. 
 

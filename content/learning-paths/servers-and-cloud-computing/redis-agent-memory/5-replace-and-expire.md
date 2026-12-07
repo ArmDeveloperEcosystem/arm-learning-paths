@@ -103,7 +103,7 @@ Compare the two traces. In the `resume` output, `release_id`, `pending_check`, a
 
 ## Verify the full lifecycle with the automated replay
 
-You can verify every behavior from the Learning Path in one automated run with `replay.py`. Rather than touching your keys, `replay.py` generates a fresh random namespace (`replay-<id>`). It saves the handoff with a 15-second TTL, and launches a separate Python subprocess for every command. `replay.py` checks that worker PIDs change, `session-two` stays isolated from `session-one`, and `release-tools` has a closer raw distance than `release-agent`. It then confirms that `replace` preserves the exact `memory_key` and `REL-241` remains searchable after `session-one` expires.
+You can verify every behavior from the Learning Path in one automated run with `replay.py`. Rather than touching your keys, `replay.py` generates a fresh random namespace (`replay-<id>`). It saves the handoff with a 15-second TTL and launches a separate Python subprocess for every command. `replay.py` checks that worker PIDs change, `session-two` stays isolated from `session-one`, and `release-tools` has a closer raw distance than `release-agent`. It then confirms that `replace` preserves the exact `memory_key` and `REL-241` remains searchable after `session-one` expires.
 
 Run the replay script:
 
@@ -142,5 +142,4 @@ The installed packages, downloaded `all-minilm:22m` model, and Python scripts st
 
 You've replaced an approval rule in place without leaving stale records behind. You've confirmed that it remains searchable after the `session-one` handoff expires. You've also verified the entire multi-process lifecycle end to end with `replay.py`.
 
-You can extend the Learning Path to add persistent state and searchable memory to AI agents on Arm. 
-
+You can extend the Learning Path to add persistent state and searchable memory to AI agents on Arm.
