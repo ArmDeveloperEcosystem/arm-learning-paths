@@ -17,11 +17,59 @@ prerequisites:
     - Access to a Zena CSS virtual platform
     - A host workstation with OpenSSH, a shell, and desktop browser
 
+# START generated_summary_faq
+generated_summary_faq:
+  template_version: summary-faq-v3
+  generated_at: '2026-12-08T21:43:41Z'
+  generator: ai
+  ai_assisted: true
+  ai_review_required: true
+  model: gpt-5
+  prompt_template: summary-faq-v3
+  source_hash: d314ff23504dabb3b66f9db0dde008ab966ea90b70f9f4cd4ac9f7efed05059a
+  summary_generated_at: '2026-12-08T21:43:41Z'
+  summary_source_hash: d314ff23504dabb3b66f9db0dde008ab966ea90b70f9f4cd4ac9f7efed05059a
+  faq_generated_at: '2026-12-08T21:43:41Z'
+  faq_source_hash: d314ff23504dabb3b66f9db0dde008ab966ea90b70f9f4cd4ac9f7efed05059a
+  summary: >-
+    You'll run a gear-inspection application on Arm Zena CSS with Siemens Innexis ANA and compare
+    predictions with a batch manifest. First, you'll generate conveyor footage, connect the virtual
+    camera, and forward dashboard ports. Then, you'll download and verify the Qwen model and vision
+    projector before building the application with CMake. Finally, you'll inspect gears, compare
+    predictions with the manifest, and read completed inspections through the results API.
+  faqs:
+  - question: Which Qwen model format should I use with llama.cpp?
+    answer: >-
+      Use the Arm CPU-optimized Qwen3.5-2B model quantized to Q4_K_M GGUF with its matching vision
+      projector. Use the projector to convert gear images into model input. Keep both downloaded
+      filenames and their directory so that the launcher can find them.
+  - question: How do I compare a prediction with the simulator batch manifest?
+    answer: >-
+      Select **View image** for a completed inspection and compare its serial number, batch number,
+      and tooth condition with **Ground-truth batch manifest** in the simulator. 
+  - question: How can I read completed inspections without using the dashboard?
+    answer: >-
+      Query `http://127.0.0.1:8090/api/results` from the Zena dashboard terminal. You'll receive
+      a JSON array with one entry per completed inspection. You might receive an empty array
+      while the first result is pending.
+  - question: How can I adapt the application to inspect a different defect?
+    answer: >-
+      Update the inspection prompt in `dashboard/qwen_worker.py` to describe your defect.
+      If you introduce a new condition, update the accepted worker labels and the dashboard
+      labels to match. For a different part or background, adapt the detection and cropping
+      logic in `inspection/gear_capture.cpp`.
+  - question: How do I save the results before stopping inspection?
+    answer: >-
+      Select **Stop** to stop capture and inference, then select **Reset** to archive your results
+      under `/tmp/gear-inspection/history/`. You can then close the dashboard tab and stop
+      the inspection services.
+# END generated_summary_faq
+
 author: 
     - Kieran Hejmadi
     - Pramod Mynampati
 
-generate_summary_faq: true
+generate_summary_faq: false
 rerun_summary: false
 rerun_faqs: false
 skilllevels: Advanced
