@@ -36,6 +36,18 @@ operatingsystems:
     - Linux
 further_reading:
     - resource:
+        title: Create an Arm Zena CSS virtual platform on Siemens Innexis ANA
+        link: /learning-paths/automotive/innexis_ana_zena/
+        type: learning-path
+    - resource:
+        title: Run local LLM inference with llama.cpp on Arm Zena CSS
+        link: /learning-paths/automotive/innexis_zena_llamacpp/
+        type: learning-path
+    - resource:
+        title: Build a camera-to-VLM pipeline on Arm Zena CSS
+        link: /learning-paths/automotive/innexis_zena_camera_vlm/
+        type: learning-path
+    - resource:
         title: Arm AI Portal
         link: https://developer.arm.com/ai
         type: website
