@@ -34,14 +34,14 @@ rerun_faqs: false
 
 ### Tags
 skilllevels: Intermediate
-subjects: ML
+subjects: AI/ML
 armips:
     - Mali GPU NX
 tools_software_languages:
     - C++
     - Bash
 operatingsystems:
-    - MacOS
+    - macOS
     - Android
 
 further_reading:
