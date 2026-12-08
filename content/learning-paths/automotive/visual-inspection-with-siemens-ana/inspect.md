@@ -1,5 +1,6 @@
 ---
 title: Run a gear inspection and check the result
+description: Run the inspection services on Arm Zena CSS, compare a prediction with the batch manifest, and read results through the API.
 weight: 5
 layout: learningpathall
 ---
@@ -8,7 +9,7 @@ layout: learningpathall
 
 In the **Zena dashboard terminal**, start the services from the demo directory.
 
-```sh
+```bash
 cd /root/code-examples/learning-paths/automotive/visual-inspection-with-siemens-ana
 ./scripts/manage-services.sh start
 ./scripts/manage-services.sh status
@@ -18,13 +19,13 @@ Look for `RUNNING` beside each service. If startup fails, check the correspondin
 
 You can also check the inspection session through its HTTP API. Run this in the same terminal:
 
-```sh
+```bash
 wget -qO- http://127.0.0.1:8091/api/status
 ```
 
 A fresh session reports:
 
-```json
+```output
 {"status":"READY","captured":0,"pending":0}
 ```
 
@@ -34,17 +35,21 @@ On your **host workstation**, open the [inspection dashboard](http://127.0.0.1:8
 
 Wait for a completed entry in the inspection log. Select **View image** and compare the engraved serial, batch number, and tooth condition with the simulator’s **Ground-truth batch manifest**. The worker maps an intact gear to **Pass** and a broken tooth to **Discard**. A prediction can differ from the manifest.
 
-![Inspection dashboard showing the camera preview and a completed gear reading#center](dashboard.png "Gear inspection on the Zena vSoC")
+![Inspection dashboard with a camera preview and a log entry showing Intact and Pass for gear SG-1JRIA from batch 26017#center](dashboard.png "Gear inspection on the Zena vSoC")
+
+This log entry shows an incorrect pass. The simulator shows broken teeth on gear `SG-1JRIA` from batch `26017`.
+
+## Read completed inspections through the results API
 
 You can also read the predictions from the **Zena dashboard terminal**. The results endpoint on port `8090` returns a JSON array with one entry per completed inspection, or an empty array while the first result is pending.
 
-```sh
+```bash
 wget -qO- http://127.0.0.1:8090/api/results | python3 -m json.tool
 ```
 
 Example response with one completed inspection:
 
-```json
+```output
 [
   {
     "id": "1795784452299148",
@@ -66,14 +71,14 @@ Here the model classified the teeth as `intact`, which the worker mapped to `pas
 
 Select **Stop** to stop capture and inference. To keep the results, select **Reset** while stopped to archive them under `/tmp/gear-inspection/history/`. Close the inspection dashboard tab. In the **Zena dashboard terminal**, shut down the services and check their status:
 
-```sh
+```bash
 ./scripts/manage-services.sh stop
 ./scripts/manage-services.sh status
 ```
 
-Close the port forward and the Innexis tunnel with `Ctrl+C` in each host workstation terminal.
+Press **Ctrl+C** in both host workstation terminals to stop SSH port forwarding and close the Innexis tunnel.
 
-## Summary and Next Steps
+## Summary and next steps
 
 You generated a conveyor video, ran a vision-language model on the Zena vSoC, and checked its gear inspections against the batch manifest. This minimal educational example is designed for you to adapt to your own use case under the [BSD-3-Clause-Clear license](https://gitlab.arm.com/learning-code-examples/code-examples/-/blob/main/learning-paths/automotive/visual-inspection-with-siemens-ana/LICENSE.txt).
 
