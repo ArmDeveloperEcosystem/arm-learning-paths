@@ -7,11 +7,13 @@ layout: learningpathall
 
 ## Generate your camera input
 
+You'll feed simulated conveyor footage into the Innexis virtual camera and use Qwen to inspect gears on the Zena virtual platform. Then, you'll compare a prediction with the simulator's batch manifest.
+
 To generate input for your camera, complete the following steps:
 
-1. On your **host workstation**, download [simulator.html from the example repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/blob/main/learning-paths/automotive/visual-inspection-with-siemens-ana/samples/simulator.html) by using the GitLab **Download** button. The simulator generates a video of gears moving along a manufacturing line, each engraved with a serial number and a batch number. Broken teeth are the only defect in this example video.
+1. On your **host workstation**, download [simulator.html from the example repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/blob/main/learning-paths/automotive/visual-inspection-with-siemens-ana/samples/simulator.html) by using the GitLab **Download** button. The simulator generates a video of gears moving along a manufacturing line. Each gear has an engraved serial number and batch number. Broken teeth are the only defect in this example video.
 
-2. Open the downloaded file in a desktop browser. Keep the following default settings for this run: 
+2. Open the downloaded file in a desktop browser. Keep the following default settings for this run:
 
     - First batch number `26017`
     - 16 gears in total
@@ -21,7 +23,7 @@ To generate input for your camera, complete the following steps:
 
     ![Conveyor showing gears engraved with a serial number and batch number. Gear SG-1JRIA from batch 26017 has broken teeth, the single failure mode in this example.#center](gear-simulator.png "The first two gears have intact teeth. Gear SG-1JRIA from batch 26017 has jagged gaps around its rim where teeth have broken off.")
 
-4. Select **Reset**, then **Download MP4**. Wait for Chrome to save `gear-inspection-batch-26017.mp4`. 
+4. Select **Reset**, then **Download MP4**. Wait for Chrome to save `gear-inspection-batch-26017.mp4`.
 
 Expand **Ground-truth batch manifest** to see which serials have broken teeth. You’ll compare an inspection result with this list later.
 
@@ -31,13 +33,13 @@ Make sure that the virtual system-on-chip (vSoC) is stopped, then upload the MP4
 
 After uploading the MP4, configure the Innexis camera:
 
-1. Under **Device Connections → Audio/Video Inputs**, expand **vsock-camera-0** in **Camera Inputs**. 
+1. Under **Device Connections → Audio/Video Inputs**, expand **vsock-camera-0** in **Camera Inputs**.
 2. Select **File**.
 3. Use **Browse** to choose the uploaded MP4.
 
     ![Innexis Camera Inputs with vsock-camera-0 expanded, File selected, and Browse beside the video path#center](camera-input.png)
 
-4. Enable repeat playback, select **Save**, and start the instance. 
+4. Enable repeat playback, select **Save**, and start the instance.
 
 Innexis feeds the video frames into the guest Video4Linux2 (V4L2) device at `/dev/video0`. The inspection application reads from that device as it would from a physical camera.
 
@@ -61,7 +63,7 @@ If `eth0` doesn't have that address assigned, set the `GUEST_IP_FROM_INNEXIS` en
 export GUEST_IP_FROM_INNEXIS="192.168.122.55"
 ```
 
-Attach the IP address to the ethernet interface in the vSoC:
+Attach the IP address to the Ethernet interface in the vSoC:
 
 ```bash
 ip addr add ${GUEST_IP_FROM_INNEXIS}/24 dev eth0
@@ -71,7 +73,7 @@ ip addr add ${GUEST_IP_FROM_INNEXIS}/24 dev eth0
 
 Open two host workstation terminals.
 
-In the first terminal, first authorize your SSH key. Then, within 60 seconds, run the tunnel command that's supplied by Innexis. The command might require an additional `-i $HOME/.ssh/<YOUR ANA_INNEXIS_SSH_KEY>` argument that includes the name of the file representing your SSH key for Innexis. 
+In the first terminal, authorize your SSH key. Within 60 seconds, run the tunnel command supplied by Innexis. You might need to add `-i $HOME/.ssh/<YOUR ANA_INNEXIS_SSH_KEY>` to the command. Replace the placeholder with your Innexis SSH key filename.
 
 In the second terminal, set the `PORT_FROM_INNEXIS` environment variable with the external SSH port that you found in the **Port Mapping**:
 
@@ -92,6 +94,6 @@ Keep both host workstation terminals open. Run the remaining guest commands as r
 
 ## What you've accomplished and what's next
 
-You've now set up the virtual camera to replay the conveyor video. You've prepared SSH tunnels that give your host access to the inspection dashboard. 
+You've now set up the virtual camera to replay the conveyor video. You've prepared SSH tunnels that give your host access to the inspection dashboard.
 
 Next, you'll download the model and its vision projector.

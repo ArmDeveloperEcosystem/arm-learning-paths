@@ -34,11 +34,11 @@ export PATH="/usr/local/bin:$PATH"
 cmake --version
 ```
 
-If the version is 3.20 or later, continue to [Build the application](#build-the-application). 
+If the version is 3.20 or later, continue to [Build the application](#build-the-application).
 
 If CMake is missing or older, install version 3.28.6.
 
-In the same terminal, start Bash with `bash` if you're using another shell. Then, run the following block: 
+In the same terminal, start Bash with `bash` if you're using another shell. Then, run the following block:
 
 ```bash
 pushd /tmp &&
@@ -48,6 +48,7 @@ tar -xzf cmake-3.28.6-linux-aarch64.tar.gz -C /opt &&
 ln -sfn /opt/cmake-3.28.6-linux-aarch64/bin/cmake /usr/local/bin/cmake &&
 popd
 ```
+
 This block installs CMake under `/opt`, makes it available in this shell, and returns you to the demo directory.
 
 Verify the installation:
@@ -65,10 +66,12 @@ cmake version 3.28.6
 ## Build the application
 
 From the demo directory, configure and build the application:
+
 ```bash
 cmake -S . -B build && cmake --build build --parallel "$(nproc)"
 ```
-CMake uses an existing working `llama-server` or downloads and builds the runtime when needed. Allow a couple minutes for a fresh build on a 16-vCPU vSoC.
+
+CMake uses an existing working `llama-server` or downloads and builds the runtime when needed. Allow a couple of minutes for a fresh build on a 16-vCPU vSoC.
 
 When CMake builds the runtime from source, a successful output ends with lines that are similar to:
 
@@ -76,8 +79,9 @@ When CMake builds the runtime from source, a successful output ends with lines t
 [100%] Completed 'llama_runtime'
 [100%] Built target llama_runtime
 ```
+
 ## What you've accomplished and what's next
 
-You've built the inspection application. 
+You've built the inspection application.
 
 Next, you'll start its services and inspect a gear.

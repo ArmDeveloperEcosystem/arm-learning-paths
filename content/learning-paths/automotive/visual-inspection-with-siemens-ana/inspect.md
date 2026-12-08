@@ -15,7 +15,7 @@ cd /root/code-examples/learning-paths/automotive/visual-inspection-with-siemens-
 ./scripts/manage-services.sh status
 ```
 
-Look for a  `RUNNING` status beside each service. If startup fails, check the corresponding log under `scripts/logs/`.
+Look for a `RUNNING` status beside each service. If startup fails, check the corresponding log under `scripts/logs/`.
 
 In the same terminal, you can also check the inspection session through its HTTP API:
 
@@ -33,8 +33,8 @@ The output of a fresh session is similar to:
 
 To inspect a gear, complete the following steps:
 
-1. On your host workstation, open the [inspection dashboard](http://127.0.0.1:8090). 
-2. Confirm that gears move across the preview, then select **Start inspection**. The application calibrates against the exposed belt before capturing gears. 
+1. On your host workstation, open the [inspection dashboard](http://127.0.0.1:8090).
+2. Confirm that gears move across the preview, then select **Start inspection**. The application calibrates against the exposed belt before capturing gears.
 3. Run the status command again to see the session enter `RUNNING`. The `captured` count shows how many gear images have been saved. The `pending` count shows how many are waiting for a result.
 4. Wait for a completed entry in the inspection log. Select **View image** and compare the engraved serial, batch number, and tooth condition with the simulator **Ground-truth batch manifest**. The worker maps an intact gear to **Pass** and a broken tooth to **Discard**. A prediction can differ from the manifest.
 
@@ -74,9 +74,9 @@ In this inspection, the model classified the teeth as `intact`, which the worker
 
 ## Finish the session
 
-Select **Stop** to stop capture and inference. 
+Select **Stop** to stop capture and inference.
 
-To keep the results, select **Reset** while stopped to archive them under `/tmp/gear-inspection/history/`. Close the inspection dashboard tab. 
+To keep the results, select **Reset** while stopped to archive them under `/tmp/gear-inspection/history/`. Close the inspection dashboard tab.
 
 In the Zena dashboard terminal, shut down the services and check their status:
 
@@ -89,7 +89,7 @@ Press **Ctrl+C** in both host workstation terminals to stop SSH port forwarding 
 
 ## What you've accomplished
 
-You've generated a conveyor video, ran a vision-language model on the Zena vSoC, and checked its gear inspections against the batch manifest. 
+You've generated a conveyor video, run a vision-language model on the Zena vSoC, and checked its gear inspections against the batch manifest.
 
 You can adapt the Learning Path to your own use case under the [BSD-3-Clause-Clear license](https://gitlab.arm.com/learning-code-examples/code-examples/-/blob/main/learning-paths/automotive/visual-inspection-with-siemens-ana/LICENSE.txt) by making the following changes:
 
