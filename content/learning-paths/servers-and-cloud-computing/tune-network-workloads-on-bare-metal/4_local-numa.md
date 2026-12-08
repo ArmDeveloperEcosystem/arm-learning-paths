@@ -6,9 +6,9 @@ weight: 5
 layout: learningpathall
 ---
 
-## Tune with local NUMA (Non-Uniform Memory Access)
+## Tune with local NUMA
 
-In this section, you configure local NUMA and assess the performance uplift achieved through tuning. Cross‑NUMA data transfers generally incur higher latency than intra‑NUMA transfers, so Tomcat should be deployed on the NUMA node where the network interface resides to reduce cross‑node memory traffic and improve throughput and latency.
+In this section, you configure local non-uniform memory access (NUMA) and assess the performance uplift achieved through tuning. Cross‑NUMA data transfers generally incur higher latency than intra‑NUMA transfers, so Tomcat should be deployed on the NUMA node where the network interface resides to reduce cross‑node memory traffic and improve throughput and latency.
 
 ## Configure local NUMA
 
