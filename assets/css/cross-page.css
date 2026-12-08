@@ -203,17 +203,93 @@ arm-top-navigation:not(:defined) {
     background-color: var(--ads-ui-ink-100);
 }
 
-/* Fix Masthead Height */
+/* Fix Masthead Height & reserve exact pre-hydration layout to prevent CLS */
 #expanded-masthead  {
-        min-height: 100px;                  /* Keep baseline height for short titles */
-        height: auto;                       /* Allow 2-line titles to expand */
+        min-height: 132px;                  /* Keep baseline height for 1-line mobile titles */
+        height: auto;                       /* Allow multi-line titles to expand naturally */
         background-position: center; 
         background-repeat: no-repeat;
         background-size: cover; 
         border-bottom: 1px solid #303133;
 }
-#expanded-masthead.is-two-lines {
-        min-height: 160px;
+
+@media (min-width: 768px) {
+        #expanded-masthead {
+                min-height: 174px;          /* Keep baseline height for 1-line desktop titles */
+        }
+}
+
+/* Match hydrated ads-masthead shadow DOM padding and breadcrumb spacing before custom element upgrade */
+ads-masthead:not(:defined) {
+        display: block;
+        box-sizing: border-box;
+        padding: 40px 16px;
+}
+
+ads-masthead:not(:defined) #breadcrumb-element {
+        display: block;
+        min-height: 24px;
+        margin-bottom: 16px;
+}
+
+ads-masthead:not(:defined) #ads-masthead-title {
+        margin: 0;
+}
+
+@media (min-width: 768px) {
+        ads-masthead:not(:defined) {
+                padding: 40px var(--ads-masthead-horizontal-padding, 8px);
+        }
+}
+
+@media (max-width: 576px) {
+        ads-masthead:not(:defined) #breadcrumb-element {
+                min-height: 0;
+                height: 0;
+                margin-bottom: 16px;
+        }
+}
+
+/* Reserve mobile sticky nav button dimensions before hydration */
+ads-button#filter-button:not(.hydrated) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+}
+
+/* Prevent pre-hydration CLS for ADS tags, modals, and expansion panels */
+ads-tag:not(.hydrated) {
+        display: inline-flex;
+        align-items: center;
+        vertical-align: middle;
+        min-height: 28px;
+        padding: 4px 12px;
+        border: 1px solid transparent;
+        margin-right: 4px;
+        margin-bottom: 4px;
+        box-sizing: border-box;
+}
+
+#tags-for-content {
+        min-height: 36px;
+}
+
+ads-modal:not(.hydrated) [slot="body"],
+ads-modal:not(.hydrated) [slot="actions"],
+ads-expansion-panel:not(.hydrated) [slot="content"] {
+        display: none;
+}
+
+/* Reserve width for metadata FontAwesome icons so font swap does not shift text */
+.td-metadata-value i.fa-light,
+.td-metadata-value i.fa-solid,
+.td-metadata-value i.author-social-icon {
+        display: inline-block;
+        min-width: 1em;
+        text-align: center;
 }
 
 
