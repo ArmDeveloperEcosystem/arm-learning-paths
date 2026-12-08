@@ -11,10 +11,6 @@
         {{partial "head/conditional-redirect.html" .}}
         {{partial "head/hotjar-surveys.html" .}}
         {{block "page-head" .}}{{end}}
-
-        {{ if .Param "math" }}
-           {{ partialCached "math.html" . }}
-        {{ end }}
     </head>
     <body>
         <div id="arm-auth-status" role="status" aria-live="polite">
@@ -32,5 +28,15 @@
         
         {{partial "footer/footer.html" .}}
         {{partial "footer/script-includes.html" .}}
+        {{- $hasMath := or (.Store.Get "hasMath") (eq .Params.math true) -}}
+        {{- if not $hasMath -}}
+            {{- $nonCode := .Content | replaceRE `(?s)<pre[^>]*>.*?</pre>` "" | replaceRE `(?s)<code[^>]*>.*?</code>` "" -}}
+            {{- if gt (len (findRE `(\$\$|\\\[|\\\()` $nonCode 1)) 0 -}}
+                {{- $hasMath = true -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if $hasMath -}}
+           {{ partialCached "math.html" . }}
+        {{- end -}}
     </body>
 </html>
