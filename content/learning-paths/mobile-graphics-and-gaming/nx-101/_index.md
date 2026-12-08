@@ -33,7 +33,7 @@ rerun_summary: false
 rerun_faqs: false
 
 ### Tags
-skilllevels: Intermediate
+skilllevels: Advanced
 subjects: AI/ML
 armips:
     - Mali GPU NX
