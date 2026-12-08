@@ -43,6 +43,7 @@ export ALIF_WORK="$HOME/mobilesam-alif-e8"
 export EXECUTORCH_ROOT="$ALIF_WORK/executorch"
 export ZEPHYR_BASE="$ALIF_WORK/zephyr_alif"
 export SDK_ALIF="$ALIF_WORK/sdk-alif"
+export ADAFRUIT_GFX="$ALIF_WORK/Adafruit-GFX-Library"
 export ZEPHYR_SDK_INSTALL_DIR=/absolute/path/to/zephyr-sdk-0.17.0
 export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
 export ALIF_SE_TOOLS_DIR=/absolute/path/to/alif-security-toolkit
@@ -58,10 +59,10 @@ Keep these variables available in each terminal you use for the remaining sectio
 ## Download example code
 
 
-Download the pinned directory from the [code-examples repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/tree/8139cfc1f0a54987e5cf712804212e5cc5debb52/learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples):
+Download the pinned directory from the [code-examples repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/tree/853553219eb7c5abd0f427d67e58df39847bf5ad/learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples):
 
 ```bash
-export CODE_EXAMPLES_REVISION=8139cfc1f0a54987e5cf712804212e5cc5debb52
+export CODE_EXAMPLES_REVISION=853553219eb7c5abd0f427d67e58df39847bf5ad
 export CODE_EXAMPLES_PATH=learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples
 mkdir -p "$ALIF_WORK/code-examples"
 curl --fail --location \
@@ -87,6 +88,9 @@ git -C "$ZEPHYR_BASE" checkout --detach \
 git clone https://github.com/alifsemi/sdk-alif.git "$SDK_ALIF"
 git -C "$SDK_ALIF" checkout --detach \
   1db82c9d0cc594e2b548a13699e8a4157e6dcd4c
+git clone https://github.com/adafruit/Adafruit-GFX-Library.git "$ADAFRUIT_GFX"
+git -C "$ADAFRUIT_GFX" checkout --detach \
+  8cbe21c0a08d4d55af1784dd9411acd17fce2b76
 ```
 
 Check the package and import plan before applying it:
@@ -94,7 +98,8 @@ Check the package and import plan before applying it:
 ```bash
 python3.12 "$CODE_EXAMPLES_PACKAGE/install_sources.py" mobilesam \
   --executorch-root "$EXECUTORCH_ROOT" \
-  --zephyr-base "$ZEPHYR_BASE" --sdk-alif "$SDK_ALIF"
+  --zephyr-base "$ZEPHYR_BASE" --sdk-alif "$SDK_ALIF" \
+  --adafruit-gfx "$ADAFRUIT_GFX"
 ```
 
 The output is similar to:
@@ -109,13 +114,14 @@ The check verifies package hashes, source revisions, and destination paths. It s
 ```bash
 python3.12 "$CODE_EXAMPLES_PACKAGE/install_sources.py" mobilesam \
   --executorch-root "$EXECUTORCH_ROOT" \
-  --zephyr-base "$ZEPHYR_BASE" --sdk-alif "$SDK_ALIF" --apply
+  --zephyr-base "$ZEPHYR_BASE" --sdk-alif "$SDK_ALIF" \
+  --adafruit-gfx "$ADAFRUIT_GFX" --apply
 git -C "$EXECUTORCH_ROOT" submodule update --init --recursive
 export MRAM_HELPER="$CODE_EXAMPLES_PACKAGE/tools/prepare_mram_programming.py"
 python3.12 "$MRAM_HELPER" --help
 ```
 
-The importer applies the MobileSAM support and Alif camera patches, then installs the application. The shared helper provides the model checks, firmware staging, and readback commands used below. Its `--help` output lists the available commands.
+The importer applies the MobileSAM support and Alif camera patches, then installs the application. The importer reads the font from the pinned Adafruit checkout and installs its attribution and license with the application. The font data is not bundled in the source package. The shared helper provides the model checks, firmware staging, and readback commands used below. Its `--help` output lists the available commands.
 
 ## Set up Python and Zephyr
 
