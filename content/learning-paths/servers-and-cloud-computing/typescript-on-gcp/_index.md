@@ -40,7 +40,7 @@ generated_summary_faq:
       Select `c4a-standard-4` and a SUSE Linux Enterprise Server Arm64 image.
   - question: How do I verify that TypeScript is installed and working on SLES?
     answer: >-
-      Compile a simple `.ts` file with `tsc` and run the resulting JavaScript file. Successful compilation
+      Compile a `.ts` file with `tsc` and run the resulting JavaScript file. Successful compilation
       and output confirm that your TypeScript setup works.
   - question: Where should I place the benchmark code, and what output should I expect?
     answer: >-

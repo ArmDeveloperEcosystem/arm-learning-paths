@@ -52,11 +52,11 @@ generated_summary_faq:
       and compare throughput.
   - question: How can I adjust the number of concurrent inference requests?
     answer: >-
-      Change `CONCURRENCY` in `batch_test.py`. You start with a limit of eight simultaneous requests,
+      Change `CONCURRENCY` in `batch_test.py`. You start with a limit of eight simultaneous requests that are
       enforced by a semaphore. Adjust this value to vary the load on your vLLM server.
   - question: How do I verify that accuracy comparisons between BF16 and INT4 completed correctly?
     answer: >-
-      Run the same lm-evaluation-harness tasks against each served model variant. Compare the reported
+      Run the same Language Model Evaluation Harness tasks against each served model variant. Compare the reported
       BF16 and INT4 scores after both evaluations complete.
 # END generated_summary_faq
 
