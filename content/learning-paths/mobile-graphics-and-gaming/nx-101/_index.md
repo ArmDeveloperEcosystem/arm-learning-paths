@@ -1,5 +1,8 @@
 ---
 title: NX 101 - How to run a simple Matmul on Mali NX?
+draft: true
+cascade:
+    draft: true
 description: Learn how to program the Neural Accelerator (NX) in the latest Arm Mali G2 NX GPU
 
 minutes_to_complete: 60
