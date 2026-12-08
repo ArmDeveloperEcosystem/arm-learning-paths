@@ -1,14 +1,14 @@
 ---
-title: Run the Matmul application on the Android Phone
-weight: 7
+title: Run the MatMul application on Android
+weight: 8
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
 ---
 
-## Run the Matmul application on the Android Phone
+## Run the MatMul application on Android
 
-Connect the phone you checked in the [device setup](../1-overall-workflow/#check-your-phone). Run the following commands from the project directory in the same terminal.
+Connect the phone you checked in the [device setup](../1-setup-developer-environment/#check-your-phone). Run the following commands from the project directory in the same terminal.
 
 List connected devices and find your phone's serial number. Its status should be `device`.
 
@@ -58,6 +58,14 @@ Run MatMul on the phone with the VGF model and both input files. The program sav
 adb -s "$serial" shell "cd '$remote' && ./nx-101 matmul.vgf input_a.npy input_b.npy output.npy"
 ```
 
+The output is similar to this final success message captured on the test phone. Driver diagnostics can appear before this line:
+
+```output
+Wrote output.npy
+```
+
+This message means the application reached output readback and wrote the file. The numerical comparison below checks its contents.
+
 Copy the output tensor back to the host.
 
 ```bash
@@ -81,9 +89,19 @@ print(output)
 PYTHON
 ```
 
-When the check passes, Python prints the following matrix.
+The expected output is the following matrix, with no assertion errors. This result was verified on a Mali G2-Ultra NX phone running Android 17, using the application built with NDK r29:
 
 ```output
 [[[21 11]
   [17 57]]]
 ```
+
+A passing check confirms the values, shape, and element type for this graph and these inputs. It does not measure accelerator utilization or inference performance. To investigate execution costs, continue with [NX profiling with MLIA for VS Code](/learning-paths/mobile-graphics-and-gaming/profile-nx-with-mlia-vscode/).
+
+## Troubleshoot a failed run
+
+If the executable fails, retain its error message before retrying. Check the device extensions, the selected phone serial, and that the VGF and input files come from this run. A loader error about `libc++_shared.so` indicates a missing runtime dependency; check the executable’s linked libraries and deploy the matching NDK runtime if needed. Do not verify a previously downloaded output after a failed device run.
+
+## What you've accomplished
+
+You've deployed the graph, executable, and input tensors to Android and compared the returned tensor with a known INT32 reference. This establishes a small graph-to-device workflow that you can extend to more complex models. Use the model-preparation Learning Path in **Further reading** when you are ready to start from a framework model.

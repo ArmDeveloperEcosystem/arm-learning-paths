@@ -1,6 +1,6 @@
 ---
 title: Construct the MatMul application with Scenario Runner
-weight: 5
+weight: 6
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
@@ -12,166 +12,166 @@ Save the [full C++ example](#full-source-code) as `main.cpp` in the `nx-101` pro
 
 ## Walk through the program
 
-### Create Context, DataManager, and Compute
+### Create the execution context
 
-```cpp {{ line_numbers = "true" line_start = "23" }}
-        // Below are all included from "scenario.hpp"
-        ScenarioOptions options; // Default Scenario Runner runtime settings.
-        Context ctx(options, FamilyQueue::Compute); // Vulkan instance/device and compute queue family.
-        DataManager data; // Owns the named tensors and the VGF view.
-        Compute graph(ctx); // Records and submits graph commands on ctx's device.
+Create a Vulkan compute context, a resource manager, and a graph executor. These classes are declared in `scenario.hpp`:
+
+```cpp
+ScenarioOptions options;
+Context ctx(options, FamilyQueue::Compute);
+DataManager data;
+Compute graph(ctx);
 ```
 
-Notes:
+The objects have the following responsibilities:
+
 | Class | Role |
 |---|---|
 | Context | Sets up and holds the Vulkan device environment: instance, device, and selected queue family. The phone’s driver is the underlying runtime. |
 | DataManager | Keeps resources by ID: input and output tensors, buffers, images, and the VGF view of the data graph. |
 | Compute | Creates the graph pipeline and session, binds resources, records commands, submits them, and handles synchronization. |
 
-So DataManager holds the graph description through the VGF view; Compute prepares and runs the graph.
+`DataManager` holds the graph description through the VGF view; `Compute` prepares and runs the graph.
 
-### Tensor Construction
-Tensor Construction creates the two input tensors and the output tensor for MatMul, then loads the input data from NumPy files.
-```cpp {{ line_numbers = "true" line_start = "28" }}
-        // Create A, B, and the result. The VGF expects these three shapes/types.
-        const char *names[] = {"a", "b", "result"};
-        for (int i = 0; i < 3; ++i) {
-            TensorInfo info; // Description used to create a Vulkan tensor.
-            info.debugName = names[i]; // Human-readable name for diagnostics.
-            info.shape = {1, 2, 2}; // Batch 1, two rows, two columns.
-            info.format = i == 2 ? vk::Format::eR32Sint : vk::Format::eR8Sint;
-            // i=0,1: signed int8 inputs; i=2: signed int32 result.
-            data.createTensor(Guid(names[i]), info); // Register by Scenario Runner ID.
-            auto &tensor = data.getTensorMut(Guid(names[i])); // Reference to that tensor. Mut stands for mutable
-            tensor.setup(ctx); // Create the VkTensorARM handle and get memory requirements.
-            tensor.allocateMemory(ctx); // Allocate/bind device memory and create its tensor view.
-            if (i < 2) { // Only A and B have initial data; the graph writes result.
-                TensorDesc input(Guid(names[i]), names[i], info.shape, ShaderAccessType::ReadOnly);
-                input.src = argv[i + 2]; // i=0 -> argv[2] (A); i=1 -> argv[3] (B).
-                tensor.fillFromDescription(ctx, input); // Parse .npy and upload to the tensor.
-            }
-        }
+### Create and populate the tensors
+
+Create two input tensors and one output tensor with the `(1, 2, 2)` shape from the graph. `eR8Sint` represents the signed INT8 inputs; `eR32Sint` represents the INT32 result. Only the inputs are populated from files, because the graph writes the output.
+
+`setup` creates the Vulkan tensor handle, and `allocateMemory` allocates and binds its storage. `fillFromDescription` reads the corresponding NumPy file from `argv[2]` or `argv[3]` and uploads the input:
+
+```cpp
+const char *names[] = {"a", "b", "result"};
+for (int i = 0; i < 3; ++i) {
+    TensorInfo info;
+    info.debugName = names[i];
+    info.shape = {1, 2, 2};
+    info.format = i == 2 ? vk::Format::eR32Sint : vk::Format::eR8Sint;
+
+    data.createTensor(Guid(names[i]), info);
+    auto &tensor = data.getTensorMut(Guid(names[i]));
+    tensor.setup(ctx);
+    tensor.allocateMemory(ctx);
+    if (i < 2) {
+        TensorDesc input(Guid(names[i]), names[i], info.shape, ShaderAccessType::ReadOnly);
+        input.src = argv[i + 2];
+        tensor.fillFromDescription(ctx, input);
+    }
+}
 ```
 
-### VGF View Construction
-VGF View Construction loads the **matmul.vgf** file and exposes the graph information needed to bind tensors and create the Vulkan pipeline.
-```cpp {{ line_numbers = "true" line_start = "47" }}
-        data.createVgfView(Guid("matmul"), argv[1]); // Read the compiled VGF file.
-        const auto &vgf = data.getVgfView(Guid("matmul")); // Reference, not a copy.
+### Load the VGF view
+
+The VGF view loads the `matmul.vgf` file from `argv[1]` and exposes the graph information needed to bind tensors and create the Vulkan pipeline:
+
+```cpp
+data.createVgfView(Guid("matmul"), argv[1]);
+const auto &vgf = data.getVgfView(Guid("matmul"));
 ```
 
-### Bindings
-Bindings maps the input tensors `a` and `b` and the output tensor `result` to their corresponding slots in the VGF graph.
-```cpp {{ line_numbers = "true" line_start = "53" }}
-        // Map the VGF descriptor set 0, slots 0/1/2, to our named tensors.
-        // std::nullopt means no optional level-of-detail value is supplied.
-        const std::vector<TypedBinding> tensors = {
-            {0, 0, Guid("a"), std::nullopt, vk::DescriptorType::eTensorARM},      // Input A.
-            {0, 1, Guid("b"), std::nullopt, vk::DescriptorType::eTensorARM},      // Input B.
-            {0, 2, Guid("result"), std::nullopt, vk::DescriptorType::eTensorARM}, // Output.
-        };
-        auto bindings = vgf.resolveBindings(0 /*segmentIndex*/, data, tensors); // Validate and complete the mapping.
+### Bind the tensors to the graph
+
+Connect the input tensors `a` and `b` and the output tensor `result` to descriptor set 0, bindings 0, 1, and 2. These slots must match the VGF graph’s metadata. `std::nullopt` leaves the optional level-of-detail value unspecified, and `resolveBindings` resolves the mapping for segment 0:
+
+```cpp
+const std::vector<TypedBinding> tensors = {
+    {0, 0, Guid("a"), std::nullopt, vk::DescriptorType::eTensorARM},
+    {0, 1, Guid("b"), std::nullopt, vk::DescriptorType::eTensorARM},
+    {0, 2, Guid("result"), std::nullopt, vk::DescriptorType::eTensorARM},
+};
+auto bindings = vgf.resolveBindings(0, data, tensors);
 ```
 
-### Create Pipeline and then Submit
+### Create the pipeline and submit the graph
 
-```cpp {{ line_numbers = "true" line_start = "61" }}
-        // Build the Vulkan data-graph pipeline/session from VGF segment 0.
-        // false disables optional neural statistics; {} uses its default mode.
-        graph.createPipeline(Compute::PipelineCreateArguments{"matmul", bindings, /*pipelineCache*/nullptr}, 0, vgf, data, false, {});
-        // Record one graph dispatch. true asks the library for implicit barriers.
-        graph.registerPipelineFenced(data, bindings, nullptr, 0, true);
-        graph.submitAndWaitOnFence(); // Submit to Vulkan and wait for completion.
+Create the pipeline and session for VGF segment 0. The `false` argument disables optional neural statistics collection. Record one dispatch with implicit barriers enabled, then submit it and wait for its fence before accessing the result:
+
+```cpp
+graph.createPipeline(Compute::PipelineCreateArguments{"matmul", bindings, nullptr}, 0, vgf, data, false, {});
+
+graph.registerPipelineFenced(data, bindings, nullptr, 0, true);
+graph.submitAndWaitOnFence();
 ```
 
-### Get the result
-```cpp {{ line_numbers = "true" line_start = "68" }}
-data.getTensor(Guid("result")).store(ctx, argv[4]); // Download and write .npy.
+### Save the result
+
+Download the output tensor and write it to the NumPy file named by `argv[4]`. Waiting for the fence in the previous step ensures that graph execution finishes before this readback:
+
+```cpp
+data.getTensor(Guid("result")).store(ctx, argv[4]);
 ```
 
-## Full Source Code
+## Full source code
 
-<details>
-<summary>Show full C++ source</summary>
+Save this complete program as `main.cpp`. It accepts four arguments: the VGF file, the two input files, and the output file. It rejects graphs that do not contain exactly one native data-graph segment and reports setup or execution exceptions on standard error:
 
-```cpp {{ line_numbers = "true" }}
-// Run one INT8 MatMul graph with the Scenario Runner C++ library.
-// Lines beginning with // are comments: they explain the code and are ignored by C++.
-#include "scenario.hpp" // Context, DataManager, Compute, and ScenarioOptions.
+```cpp
+#include "scenario.hpp"
 
-#include <iostream>  // std::cout and std::cerr.
-#include <optional>  // std::nullopt in the tensor bindings.
-#include <stdexcept> // std::runtime_error and std::exception.
-#include <vector>    // std::vector of tensor bindings.
+#include <iostream>
+#include <optional>
+#include <stdexcept>
+#include <vector>
 
-// Let us write Context instead of mlsdk::scenariorunner::Context below.
-// This changes name lookup only; it does not create an object or run code.
 using namespace mlsdk::scenariorunner;
 
-// The OS calls main. argc counts all arguments, including the program name.
-// argv[0] is the program; argv[1..4] are VGF, A.npy, B.npy, and output.npy.
 int main(int argc, char **argv) {
     if (argc != 5) {
         std::cerr << "usage: nx-101 matmul.vgf input_a.npy input_b.npy output.npy\n";
-        return 2; // Invalid command line.
+        return 2;
     }
 
-    try { // Report library or Vulkan errors in the catch block below.
-        ScenarioOptions options; // Default Scenario Runner runtime settings.
-        Context ctx(options, FamilyQueue::Compute); // Vulkan instance/device and compute queue family.
-        DataManager data; // Owns the named tensors and the VGF view.
-        Compute graph(ctx); // Records and submits graph commands on ctx's device.
+    try {
+        ScenarioOptions options;
+        Context ctx(options, FamilyQueue::Compute);
+        DataManager data;
+        Compute graph(ctx);
 
-        // Create A, B, and the result. The VGF expects these three shapes/types.
         const char *names[] = {"a", "b", "result"};
         for (int i = 0; i < 3; ++i) {
-            TensorInfo info; // Description used to create a Vulkan tensor.
-            info.debugName = names[i]; // Human-readable name for diagnostics.
-            info.shape = {1, 2, 2}; // Batch 1, two rows, two columns.
+            TensorInfo info;
+            info.debugName = names[i];
+            info.shape = {1, 2, 2};
             info.format = i == 2 ? vk::Format::eR32Sint : vk::Format::eR8Sint;
-            // i=0,1: signed int8 inputs; i=2: signed int32 result.
-            data.createTensor(Guid(names[i]), info); // Register by Scenario Runner ID.
-            auto &tensor = data.getTensorMut(Guid(names[i])); // Reference to that tensor.
-            tensor.setup(ctx); // Create the VkTensorARM handle and get memory requirements.
-            tensor.allocateMemory(ctx); // Allocate/bind device memory and create its tensor view.
-            if (i < 2) { // Only A and B have initial data; the graph writes result.
+
+            data.createTensor(Guid(names[i]), info);
+            auto &tensor = data.getTensorMut(Guid(names[i]));
+            tensor.setup(ctx);
+            tensor.allocateMemory(ctx);
+            if (i < 2) {
                 TensorDesc input(Guid(names[i]), names[i], info.shape, ShaderAccessType::ReadOnly);
-                input.src = argv[i + 2]; // i=0 -> argv[2] (A); i=1 -> argv[3] (B).
-                tensor.fillFromDescription(ctx, input); // Parse .npy and upload to the tensor.
+                input.src = argv[i + 2];
+                tensor.fillFromDescription(ctx, input);
             }
         }
 
-        data.createVgfView(Guid("matmul"), argv[1]); // Read the compiled VGF file.
-        const auto &vgf = data.getVgfView(Guid("matmul")); // Reference, not a copy.
-        // This demo supports exactly one native data-graph segment.
+        data.createVgfView(Guid("matmul"), argv[1]);
+        const auto &vgf = data.getVgfView(Guid("matmul"));
+
         if (vgf.getNumSegments() != 1 || vgf.getSegmentType(0) != ModuleType::GRAPH)
             throw std::runtime_error("expected one VGF graph segment");
 
-        // Map the VGF descriptor set 0, slots 0/1/2, to our named tensors.
-        // std::nullopt means no optional level-of-detail value is supplied.
         const std::vector<TypedBinding> tensors = {
-            {0, 0, Guid("a"), std::nullopt, vk::DescriptorType::eTensorARM},      // Input A.
-            {0, 1, Guid("b"), std::nullopt, vk::DescriptorType::eTensorARM},      // Input B.
-            {0, 2, Guid("result"), std::nullopt, vk::DescriptorType::eTensorARM}, // Output.
+            {0, 0, Guid("a"), std::nullopt, vk::DescriptorType::eTensorARM},
+            {0, 1, Guid("b"), std::nullopt, vk::DescriptorType::eTensorARM},
+            {0, 2, Guid("result"), std::nullopt, vk::DescriptorType::eTensorARM},
         };
-        auto bindings = vgf.resolveBindings(0, data, tensors); // Validate and complete the mapping.
-        // Build the Vulkan data-graph pipeline/session from VGF segment 0.
-        // false disables optional neural statistics; {} uses its default mode.
-        graph.createPipeline(Compute::PipelineCreateArguments{"matmul", bindings, nullptr}, 0, vgf, data, false, {});
-        // Record one graph dispatch. true asks the library for implicit barriers.
-        graph.registerPipelineFenced(data, bindings, nullptr, 0, true);
-        graph.submitAndWaitOnFence(); // Submit to Vulkan and wait for completion.
+        auto bindings = vgf.resolveBindings(0, data, tensors);
 
-        data.getTensor(Guid("result")).store(ctx, argv[4]); // Download and write .npy.
+        graph.createPipeline(Compute::PipelineCreateArguments{"matmul", bindings, nullptr}, 0, vgf, data, false, {});
+
+        graph.registerPipelineFenced(data, bindings, nullptr, 0, true);
+        graph.submitAndWaitOnFence();
+
+        data.getTensor(Guid("result")).store(ctx, argv[4]);
         std::cout << "Wrote " << argv[4] << '\n';
-        return 0; // Success.
+        return 0;
     } catch (const std::exception &error) {
         std::cerr << "nx-101: " << error.what() << '\n';
-        return 1; // Setup, Vulkan, file, or execution failure.
+        return 1;
     }
 }
-
 ```
 
-</details>
+## What you've accomplished and what's next
+
+You've defined the application’s resource setup, graph bindings, dispatch, and output readback. Next, fetch the pinned libraries and cross-compile the program for Android.
