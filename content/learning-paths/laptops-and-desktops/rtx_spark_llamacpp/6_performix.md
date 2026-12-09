@@ -1,37 +1,36 @@
 ---
-title: "Optional: inspect CPU hotspots with Arm Performix"
+title: "Profile with Arm Performix (optional)"
 description: "Optionally attach Arm Performix to a CPU inference server and interpret recorded function hotspots."
 weight: 7
 draft: true
 layout: learningpathall
 ---
 
+## Inspect CPU hotspots with Arm Performix
+
 The CPU is doing the model's native computation, not just accepting API requests. Use [Arm Performix](https://learn.arm.com/install-guides/performix/) to inspect which functions receive samples while the model serves requests. This connects a working local application to the CPU kernels underneath it.
 
 This section uses **Code Hotspots**. Arm's installation guide lists this recipe as the supported profiling option for Windows Arm64 targets. The tested Windows target did not support the System Utilization recipe. Function sample shares below are not whole-system CPU utilization or an instruction mix.
 
-This capture was completed on RTX Spark. When adapting the workflow to another Windows on Arm device, check the profiling tool, driver, hardware-counter and recipe support on that device before collecting samples. Windows Arm64 software support alone does not establish that every profiling capability is available on every device.
+The illustrated capture was completed on RTX Spark on 28 November 2026 with server PID `6936`. It is separate from the later API and request-script checks. The llama.cpp commit used for this capture has not been established by the screenshots. When adapting the workflow to another Windows on Arm device, check the profiling tool, driver, hardware-counter and recipe support on that device before collecting samples. Windows Arm64 software support alone does not establish that every profiling capability is available on every device.
 
 Keep the CPU server from the previous section running. Complete the one-request API test before starting repeated requests.
 
-<!-- VERIFY: [D1] The API workload and Code Hotspots Attach capture passed with the recorded settings. The GUI sequence, generalized target setup and separated request blocks below still require a reader reproduction pass. The supplied result screenshots have been reviewed; the recorded success and High settings are also supported by the saved run metadata, although they are not visible in the Run Details crop. -->
-
-## 1. Check the prerequisites and connect your target
+## Step 1: Check the prerequisites and test the target
 
 This optional section starts with **Performix already installed** and **an existing, working loopback SSH connection to the same Windows system**. Prepare these before starting the profiling workflow. The tested GUI was 2026.4.2, with engine 1.26.0.
 
 Before continuing, confirm that:
 
 - Performix opens on the Windows host and can use the Windows Arm64 Code Hotspots recipe with the required profiling permissions.
-- Windows OpenSSH Server is already configured and running, with the tutorial target listening on `127.0.0.1:22`.
-- You can sign in to `127.0.0.1` with your own Windows account using a known working authentication method, and you have checked the local server's host-key fingerprint.
+- An SSH connection to `127.0.0.1:22` works with your Windows account, and you have verified the target's identity during setup.
 - The CPU model server from the API section is running, and its single-request API test has returned a nonempty answer.
 
-If either application or SSH is not ready, complete the [Performix installation guide](https://learn.arm.com/install-guides/performix/) and Microsoft's [OpenSSH preparation instructions](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) before entering this optional workflow. Use the [Windows OpenSSH configuration reference](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-server-configuration) for configuration changes. This section assumes those prerequisites are available; it does not install components or change an existing SSH configuration.
+This section assumes Performix and the loopback SSH connection already work. If either prerequisite is unavailable, complete that setup before continuing with the optional profile. The CPU CLI and local model API do not require SSH.
 
-Run the PowerShell commands below locally on Windows, in the terminals identified in the API section. Performix manages its own SSH transport to that same host. SSH is needed for this profiling route, not for the CPU CLI or local model API.
+Run the PowerShell commands below locally on Windows, in the terminals identified in the API section. Performix uses the existing SSH connection to the same host.
 
-In Performix, select **Targets → Add Target**, choose **SSH**, and enter:
+In Performix, open **Targets**. Select your existing loopback target, or choose **Add Target** and enter:
 
 | Field | Value |
 | --- | --- |
@@ -41,11 +40,11 @@ In Performix, select **Targets → Add Target**, choose **SSH**, and enter:
 | User | Your Windows SSH account |
 | Authentication | The method verified for your account; username/password was used in this test |
 
-Connect the target and wait for **Target ready**. This shows target connectivity; it does not yet show that a recipe has collected samples.
+Select the target and click **Test Connection**. Continue when the connection test succeeds. This confirms target connectivity; it does not show that a recipe has collected samples.
 
-If the target cannot connect, resolve its SSH prerequisite before collecting a profile. You can finish the CPU inference and API workflow without completing this optional section; stop the model server using the cleanup section when finished.
+If the connection test fails, resolve the existing SSH prerequisite before collecting a profile. You can finish the CPU inference and API workflow without completing this optional section; stop the model server using the cleanup section when finished.
 
-## 2. Identify your live server process
+## Step 2: Identify your live server process
 
 In **Terminal A**, which still holds `$serverProcess` from server startup:
 
@@ -53,11 +52,11 @@ In **Terminal A**, which still holds `$serverProcess` from server startup:
 Get-Process -Id $serverProcess.Id | Select-Object Id,ProcessName,Path,StartTime
 ```
 
-Use this current server ID in the recipe. Do not copy a PID from a screenshot or an earlier terminal session. A persistent server avoids the manual-attachment problem of a short CLI run ending before profiling begins.
+Use the live server ID in the recipe. The recorded Performix capture used PID `6936`; your PID will differ. A persistent server avoids the manual-attachment problem of a short CLI run ending before profiling begins.
 
-## 3. Configure Code Hotspots
+## Step 3: Configure Code Hotspots
 
-In Performix, open **Recipes → Code Hotspots** and select your ready target. Choose the workload option that attaches to an existing process and enter the current server PID.
+In Performix, open **Recipes → Code Hotspots** and select the target whose connection test succeeded. Choose the workload option that attaches to an existing process and enter the current server PID.
 
 Use the settings below, then leave the recipe ready without starting collection yet:
 
@@ -69,7 +68,7 @@ Use the settings below, then leave the recipe ready without starting collection 
 | Managed code stacks | Disabled for this native workload |
 
 
-## 4. Prepare the request workload
+## Step 4: Prepare the request workload
 
 Create `C:\llama-cpu\tools\Invoke-ProfileLoad.ps1` in a text editor. It builds the CPU-explanation prompt, sends serial requests with up to 256 completion tokens, and prints one progress line after each HTTP request completes. It does not start a server, check model answers or launch Performix. Keep the successful single-request API test as the separate functional check.
 
@@ -146,11 +145,9 @@ $modelId = @($models.data)[0].id
 
 The script receives its endpoint and model ID as arguments; it does not rely on another script leaving local variables in your terminal. Its loopback HTTP check rejects a nonlocal endpoint. Request failures stop the script with a nonzero exit code.
 
-## 5. Run the request workload
+## Step 5: Run the request workload
 
-<!-- VERIFY: [D2] The new parameterized helper has offline request-mock checks only. The original repeated API workload passed; validate the reader-saved script on the target before publication. -->
-
-In Terminal B:
+In Terminal B, use the saved-script execution policy prepared in the Windows setup section. A new PowerShell session needs that Process-scope setup again if scripts are blocked. Then run:
 
 ```powershell
 & 'C:\llama-cpu\tools\Invoke-ProfileLoad.ps1' `
@@ -164,7 +161,7 @@ The script starts at most 100 serial requests and starts no new request after it
 
 This invocation occupies Terminal B. Once progress reports completed requests, switch to Performix and start collection as described next. A progress line counts completed HTTP requests; it does not verify answer text or a sample total. The server remains alive independently of this client script.
 
-## 6. Collect the CPU profile
+## Step 6: Collect the CPU profile
 
 Switch to Performix while Terminal B is sending requests. Start the configured Code Hotspots recipe. Let it complete collection and analysis and open its result page. Confirm the finished run reports success.
 
@@ -180,13 +177,22 @@ A natural completion returns `0`; a request error returns a nonzero code. After 
 
 ### Inspect Run Details
 
+The recorded PID `6936` capture used a request workload with these observed results:
+
+| Observation | Recorded result |
+| --- | --- |
+| Complete, nonempty API responses | 18 |
+| Following request | Canceled when the client was stopped |
+
+These are results from the illustrated capture, not terminal output from the reader-saved script above.
+
 Open **Run Details** in the completed result. Read **Profiling time limit** and **Total run duration** as separate fields: the former is the configured limit, while the latter includes the full run. The screenshot below shows a 30-second limit and 44-second total duration for the recorded process.
 
 ![Performix Run Details showing Code Hotspots, engine 1.26.0, a 30-second profiling limit and a 44-second total run duration.#center](images/nemotron-performix-run.png)
 
 *Run Details distinguishes the configured profiling limit from total run duration. This crop does not show the success status or High sampling setting; neither should be inferred from the duration fields.*
 
-## 7. Inspect the function table
+## Step 7: Inspect the function table
 
 Open **Functions** in the completed Performix result. Sort **Periodic Samples (self)** in descending order and read **Periodic Samples (self) - percentage** for the corresponding shares. Confirm any active filters before interpreting the table.
 
@@ -207,7 +213,7 @@ The CPU backend module, `ggml-cpu.dll`, accounted for 18,465 samples, or 99.75% 
 
 Your sample counts will differ. A hotspot identifies a useful place to investigate; it does not establish a bottleneck's cause or prove that changing that function will improve the application.
 
-## 8. Follow the call paths
+## Step 8: Follow the call paths
 
 Open the same capture's flame graph and locate `ggml_gemv_q8_0_4x8_q8_0`. Expand the relevant branch until its labels are readable. Read the selected metric and legend before interpreting width or color.
 
@@ -223,7 +229,7 @@ The configured limit was 30 seconds; the complete run lasted 44 seconds, and the
 
 The capture also contained a fallback-stop warning and 126 invalid-address warnings. Function data was available, but complete address resolution and GUI source mapping were not established. Source paths referred to the earlier checkout location; moving a source folder does not by itself justify recompilation.
 
-The API workload returned 18 complete nonempty responses, each limited to 256 completion tokens. The next request was canceled when the client was stopped. Repeated requests reused prompt cache, and this context/output configuration differs from the short CLI test. Do not use their displayed rates to calculate a speedup.
+Each response in the recorded capture was limited to 256 completion tokens. Repeated requests reused prompt cache, and this context/output configuration differs from the short CLI test. Do not use their displayed rates to calculate a speedup.
 
 ## What you have learned
 

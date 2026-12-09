@@ -1,18 +1,18 @@
 ---
-title: "Serve the CPU model through a local API"
+title: "Serve the model through a local API"
 description: "Start the native CPU model server and verify a local application request through its HTTP API."
 weight: 6
 draft: true
 layout: learningpathall
 ---
 
+## Serve the CPU model through a local API
+
 A command-line response demonstrates that the CPU can execute the model. A local API makes that capability reusable: your application sends a request while the native server manages model execution. You can then develop the client independently from the inference runtime.
 
 Reuse the same Nemotron file and CPU build. The server stays alive between requests, which also provides a stable process for the optional profiling section.
 
-<!-- VERIFY: [C1] The persistent server, health/models calls and bounded chat request passed with these model/runtime settings. Reader commands below remove experiment logging and normalize paths. Reproduce this reorganized sequence before publication. -->
-
-## 1. Prepare Terminal A
+## Step 1: Start the CPU server
 
 Open Windows PowerShell and keep it open until cleanup. Set the same work directory used in the previous sections:
 
@@ -27,7 +27,7 @@ New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
 
 The runtime logs are ordinary stdout/stderr files used to inspect server startup. Use a new log directory if you want to retain logs from an earlier server session.
 
-## 2. Check the port before starting
+Check that the tutorial port is available before starting the server:
 
 ```powershell
 Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue
@@ -35,9 +35,7 @@ Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinu
 
 Continue only if no listener is returned. This path uses port 8090 for the API. If another application already uses it, resolve that conflict before starting; do not stop an unidentified process.
 
-## 3. Start the CPU server
-
-In Terminal A:
+Start the server in Terminal A:
 
 ```powershell
 $serverArguments = '-m "{0}" -ngl 0 -t 4 -c 4096 --parallel 1 --jinja --reasoning off --host 127.0.0.1 --port {1}' -f $modelPath,$port
@@ -51,14 +49,14 @@ $serverProcess = Start-Process -FilePath $serverPath `
 
 The server requests four inference threads, context 4096 and one parallel slot. It binds to `127.0.0.1`, so the example client connects on the same machine. Keep Terminal A open: `$serverProcess` identifies the server you started and is used during cleanup.
 
-## 4. Inspect startup
-
 In Terminal A, inspect the process identity:
 
 ```powershell
 $serverStartedAtUTC = $serverProcess.StartTime.ToUniversalTime()
 $serverProcess | Select-Object Id,ProcessName,Path,StartTime
 ```
+
+The process ID will vary between runs. Record the ID shown by your terminal for the optional Performix step. The profile illustrated later is from an earlier run that used PID `6936`.
 
 Record the current `Id` if you plan to profile the process. Your process ID will differ each time.
 
@@ -68,9 +66,26 @@ Read the startup log separately:
 Get-Content -LiteralPath (Join-Path $runtimeDir 'server-stderr.txt') -Tail 30
 ```
 
-Wait for model loading to complete and the server to report that it is listening. A live process alone does not establish API readiness. If loading fails, inspect the startup message before sending a request.
+The RTX Spark log after model loading was:
 
-## 5. Check API health in Terminal B
+```text
+warning: no usable GPU found, --gpu-layers option will be ignored
+warning: one possible reason is that llama.cpp was compiled without GPU support
+warning: consult docs/build.md for compilation instructions
+0.00.004.823 I srv  llama_server: initializing ...
+0.00.004.835 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.005.520 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.017.578 I srv    load_model: loading model 'C:\llama-cpu\models\nemotron-3-nano-30b-a3b-q8_0\NVIDIA-Nemotron-3-Nano-30B-A3B-Q8_0.gguf'
+0.39.098.157 I cmn          init: llama threadpool init, n_threads = 4
+0.44.198.712 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.44.241.977 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.44.242.402 I srv  server_run_i: model loaded
+0.44.243.200 I srv  server_on_li: listening on http://127.0.0.1:8090
+```
+
+The log confirms that the model loaded and the server began listening on loopback port `8090`. Check `/health` in Terminal B before sending a model request.
+
+## Step 2: Check the local API in Terminal B
 
 Open a second Windows PowerShell. Keep Terminal A open.
 
@@ -84,11 +99,17 @@ Then query health:
 Invoke-RestMethod -Uri "$baseUrl/health" -TimeoutSec 30
 ```
 
-The tested server returned `status: ok` after loading the model. Continue once your server is ready.
+The recorded RTX Spark response was:
 
-## 6. Discover the model ID
+```text
+status
+------
+ok
+```
 
-In Terminal B:
+The `ok` status confirms that the loaded server is ready to accept requests.
+
+Next, discover the model ID in Terminal B:
 
 ```powershell
 $models = Invoke-RestMethod -Uri "$baseUrl/v1/models" -TimeoutSec 30
@@ -100,6 +121,14 @@ Inspect the returned model entries:
 $models.data | Select-Object id
 ```
 
+The recorded RTX Spark response was:
+
+```text
+id
+--
+C:\llama-cpu\models\nemotron-3-nano-30b-a3b-q8_0\NVIDIA-Nemotron-3-Nano-30B-A3B-Q8_0.gguf
+```
+
 Select the first model from this single-model server:
 
 ```powershell
@@ -108,7 +137,9 @@ $modelId = @($models.data)[0].id
 
 The tested API used the local GGUF path as its model ID. Use the value your server returns instead of copying another machine's path.
 
-## 7. Prepare one bounded chat request
+## Step 3: Send one bounded chat request
+
+Prepare the request in Terminal B:
 
 ```powershell
 $requestBody = @{
@@ -122,7 +153,7 @@ $requestBody = @{
 } | ConvertTo-Json -Depth 5
 ```
 
-## 8. Send the request
+Send the request:
 
 ```powershell
 $response = Invoke-RestMethod -Uri "$baseUrl/v1/chat/completions" `
@@ -130,15 +161,32 @@ $response = Invoke-RestMethod -Uri "$baseUrl/v1/chat/completions" `
     -Body $requestBody -TimeoutSec 180
 ```
 
-## 9. Inspect the response
+Inspect the response:
 
 ```powershell
-$response.choices[0].message.content
-$response.choices[0].finish_reason
-$response.usage
+[pscustomobject]@{
+    Answer = $response.choices[0].message.content
+    FinishReason = $response.choices[0].finish_reason
+    PromptTokens = $response.usage.prompt_tokens
+    CompletionTokens = $response.usage.completion_tokens
+    TotalTokens = $response.usage.total_tokens
+} | Format-List
 ```
 
-The tested Nemotron request returned nonempty answer text, `finish_reason: stop` and 80 completion tokens. Output text and token counts can differ. A successful HTTP response with no answer text is not the same functional result.
+The recorded RTX Spark response was:
+
+```text
+Answer           : A CPU (Central Processing Unit) executes instructions to process data. It fetches commands from
+                   memory, decodes them, performs calculations or logical operations (e.g., arithmetic, comparisons),
+                   and manages data flow between components, enabling a computer to run programs and make decisions.
+                   It’s the “brain” that coordinates all tasks.
+FinishReason     : stop
+PromptTokens     : 25
+CompletionTokens : 66
+TotalTokens      : 91
+```
+
+The response contains an answer and ended with `stop`. The 66 completion tokens are from this single request; wording and token counts can differ on another run. A successful HTTP response with no answer text is not the same functional result.
 
 This API operation shows that a client can use the Arm CPU as its local inference service. The request did not validate tool calling or an agent framework; those are separate integration tasks.
 

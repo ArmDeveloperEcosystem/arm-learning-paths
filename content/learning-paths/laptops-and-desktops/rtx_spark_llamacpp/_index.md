@@ -1,5 +1,5 @@
 ---
-title: Run llama.cpp on the Arm CPU of NVIDIA RTX Spark
+title: llama.cpp CPU Inference on RTX Spark (Windows on Arm)
 description: Build native Arm64 llama.cpp on RTX Spark running Windows, run Nemotron on the CPU, and expose inference through a local API.
 # Editorial estimate; tool and model download times vary.
 minutes_to_complete: 90
@@ -10,22 +10,27 @@ learning_objectives:
   - Serve the CPU model through a local HTTP API and stop the temporary server.
   - Optionally inspect native CPU function hotspots with Arm Performix.
 prerequisites:
-  - "Access to an NVIDIA RTX Spark running Windows on Arm and permission to install development tools. For another Windows on Arm device, check the CPU build target, memory and tool compatibility before adapting these steps."
-  - "Familiarity with PowerShell, source builds and HTTP requests."
-  - "Disk space for a 33,585,500,064-byte model file, plus the compiler tools, source and build outputs."
-  - "Available memory for the model, runtime buffers, context and operating system. The model-file size is not a RAM requirement; a minimum or peak RAM requirement was not measured."
-  - "Internet access for downloading tools, source and model weights. After preparation, the example sends inference requests to the local machine."
-  - "Optional profiling: an installed Performix application and a working loopback SSH connection to the Windows target, as described in the optional profiling section. The CPU CLI and API steps do not require SSH."
+  - "An NVIDIA RTX Spark running Windows on Arm, with permission to install development tools."
+  - "Familiarity with PowerShell, source builds, and HTTP requests."
+  - "At least 35 GB of disk space for the model, plus space for tools and build files, and enough memory to run the model."
+  - "Internet access to download the tools, source, and model."
 # Author and taxonomy values require editorial confirmation; keep this intake unpublished.
-author: []
+author: Odin Shen
+
 generate_summary_faq: false
 rerun_summary: false
 rerun_faqs: false
-skilllevels: ""
-subjects: ""
-armips: []
-tools_software_languages: []
-operatingsystems: []
+skilllevels: Introductory
+subjects: AI/ML
+armips:
+    - Cortex-A
+    - Cortex-X
+operatingsystems:
+    - Windows
+tools_software_languages:
+    - PowerShell
+    - CMake
+    - llama.cpp
 draft: true
 cascade:
   draft: true
@@ -41,6 +46,10 @@ further_reading:
   - resource:
       title: Windows on Arm overview
       link: https://learn.microsoft.com/en-us/windows/arm/overview
+      type: documentation
+  - resource:
+      title: Arm Performix installation guide
+      link: https://learn.arm.com/learning-paths/laptops-and-desktops/dgx_spark_llamacpp/
       type: documentation
   - resource:
       title: Arm Performix installation guide

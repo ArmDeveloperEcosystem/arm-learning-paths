@@ -6,13 +6,14 @@ draft: true
 layout: learningpathall
 ---
 
+## Run Nemotron on the CPU
+
 Use the CPU build to generate text with [NVIDIA Nemotron 3 Nano 30B-A3B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16). The approximately 33.6 GB model file makes this a practical example of running a substantial open-weight model through the Arm CPU.
 
 NVIDIA developed the original model. This path uses the Q8_0 GGUF conversion published by [ggml-org](https://huggingface.co/ggml-org/NVIDIA-Nemotron-3-Nano-30B-A3B-GGUF). Review the [NVIDIA Nemotron Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/) for the model's terms.
 
-<!-- VERIFY: [B1] The reader-saved integrity checker and final bounded generation invocation have passed on target Windows PowerShell 5.1 using the existing model/build. Only the reorganized model-location and fresh-download sequence in steps 1-3 remains to be reproduced; the original download/hash result is retained. Do not redownload working weights merely to repeat the generation check. -->
 
-## 1. Set the model location
+## Step 1: Download the model
 
 Continue in Windows PowerShell. A developer shell is not needed for downloading or running the already-built program.
 
@@ -31,14 +32,19 @@ The revision fixes which published file you download. This is one GGUF file; no 
 
 The selected model and context settings were tested on RTX Spark. On another Windows on Arm device, choose model and context settings that fit its available resources. If you select another model file, use that file's own published identity and checksum and validate its generation separately; the reference below applies only to this Nemotron GGUF.
 
-## 2. Download the model
-
 ```powershell
 & $curlPath --fail --location --retry 3 --retry-delay 5 `
     --continue-at - --output $modelPath $url
 ```
 
-## 3. Check the download operation
+The recorded RTX Spark download displayed this curl progress:
+
+```text
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+100   1156 100   1156   0      0   4261      0                              0
+100 31.27G 100 31.27G   0      0 23.43M      0   22:46   22:46         24.98M
+```
 
 Before invoking another native program, inspect curl's exit code:
 
@@ -46,9 +52,9 @@ Before invoking another native program, inspect curl's exit code:
 $LASTEXITCODE
 ```
 
-The completed fresh download returned `0`. If curl returns a nonzero code, do not proceed to inference. The command requests continuation support, but an interrupted-download recovery was not part of the completed test.
+The original download returned `0`. The directory setup and download sequence shown above has not been reproduced from an empty model directory. If curl returns a nonzero code, do not proceed to inference. Interrupted-download recovery was not part of the completed test.
 
-## 4. Verify the model file
+## Step 2: Verify the model file
 
 Create the model reference and checker as two separate files. The reference contains the known published identity; the checker reads that baseline independently from the downloaded model. The reference fixes the model revision, byte length and SHA256. The script checks size first, then hashes the file and compares the result; it never downloads, repairs or runs a model. Hashing a 33.6 GB file can take time.
 
@@ -110,9 +116,7 @@ catch {
 }
 ```
 
-The reader-saved reference and checker matched the complete examples above. On the tested RTX Spark, the checker completed under native Arm64 Windows PowerShell 5.1 with exit code `0`, confirming that the existing model matched the reference size and SHA256.
-
-Run the saved checker in Windows PowerShell:
+Run the saved checker in Windows PowerShell. If PowerShell blocks the `.ps1` file, follow the execution policy step in the previous section:
 
 ```powershell
 & 'C:\llama-cpu\tools\Test-ModelFile.ps1' `
@@ -120,7 +124,15 @@ Run the saved checker in Windows PowerShell:
     -ReferencePath 'C:\llama-cpu\tools\nemotron-model.json'
 ```
 
-## 5. Inspect the integrity result
+The recorded RTX Spark integrity check returned:
+
+```text
+File                                       SizeBytes SHA256                                                           Verified
+----                                       --------- ------                                                           --------
+NVIDIA-Nemotron-3-Nano-30B-A3B-Q8_0.gguf 33585500064 0D869D64174E82FCD6FC99FCC3C63449BB4064C4896DA89EC8F0E3B7F2B58E02     True
+```
+
+The saved reference and checker were tested with the existing model on RTX Spark under native Arm64 Windows PowerShell 5.1. The checker reported a matching size and SHA256 and returned `0`.
 
 ```powershell
 $LASTEXITCODE
@@ -135,13 +147,11 @@ Continue only when the script reports `Verified: True` and exit code `0`. Its si
 
 A missing file, malformed reference, size mismatch or hash mismatch produces an error and a nonzero exit code. Preserve the file for investigation and do not proceed to inference. These checks establish file identity and integrity; generation is a separate operation below.
 
-## 6. Select the executable
+## Step 3: Generate one CPU response
 
 ```powershell
 $cliPath = Join-Path $workRoot 'src\llama.cpp\build-cpu\bin\llama-cli.exe'
 ```
-
-## 7. Generate one CPU response
 
 ```powershell
 & $cliPath `
@@ -169,25 +179,67 @@ Let the bounded turn finish naturally. The options have distinct purposes:
 | `--jinja --reasoning off` | Apply the chat template with reasoning disabled for this answer |
 | `--single-turn --simple-io` | Complete one conversation turn with simple terminal input/output |
 
-## 8. Check the result
+The recorded RTX Spark run produced this output:
 
-First inspect the native exit code:
+```text
+PS C:\> $cliPath = Join-Path $workRoot 'src\llama.cpp\build-cpu\bin\llama-cli.exe'
+PS C:\> & $cliPath `
+>>     -m $modelPath `
+>>     -ngl 0 `
+>>     -t 4 `
+>>     -c 2048 `
+>>     -n 96 `
+>>     --jinja `
+>>     --reasoning off `
+>>     --single-turn `
+>>     --simple-io `
+>>     -p 'Explain what a CPU does in two short sentences.'
+warning: no usable GPU found, --gpu-layers option will be ignored
+warning: one possible reason is that llama.cpp was compiled without GPU support
+warning: consult docs/build.md for compilation instructions
+
+
+Loading model...
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b13111-218c576c8
+model      : C:\llama-cpu\models\nemotron-3-nano-30b-a3b-q8_0\NVIDIA-Nemotron-3-Nano-30B-A3B-Q8_0.gguf
+ftype      : Q8_0
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> Explain what a CPU does in two short sentences.
+A CPU (Central Processing Unit) executes instructions and performs calculations that enable a computer to run programs and process data. It fetches, decodes, and carries out operations using its arithmetic, logic, and control components to manage the system’s overall processing tasks.
+
+[ Prompt: 3.0 t/s | Generation: 6.4 t/s ]
+```
+
+The output identifies llama.cpp build `b13111-218c576c8` and the Q8_0 GGUF, and shows a nonempty response. The GPU warning is consistent with the CPU-only build. This functional run displayed **Prompt: 3.0 t/s** and **Generation: 6.4 t/s**; these are single-run values, not a controlled benchmark.
+
+After the command completes, check its exit status before running another native program:
 
 ```powershell
 $LASTEXITCODE
 ```
 
-The tested run returned `0` and produced this answer:
+The recorded RTX Spark result was `0`.
 
-```text
-The CPU executes instructions that tell a computer how to perform tasks, acting as the main processor that handles calculations and decisions. It retrieves, decodes, and runs these instructions at high speed, coordinating the operation of all other hardware components.
-```
-
-Your wording can differ. A subsequent validation of the final reader command on RTX Spark also produced a nonempty answer and returned `0` under native Arm64 Windows PowerShell 5.1. The functional result is a nonempty answer from the intended model followed by a successful exit.
-
-The CLI identified the Q8_0 model and the expected build. It also printed a warning that no usable GPU was found and that the GPU-layer option would be ignored. That warning was consistent with this CPU build; the model still generated an answer and exited successfully. A zero-layer request alone is not a substitute for the build and binary checks from the previous section.
-
-The display reported **Prompt: 2.9 t/s** and **Generation: 5.2 t/s**. The first number describes prompt processing, not answer generation. These rounded values came from one functional run and are not a controlled benchmark.
+This confirms that the bounded CPU generation command completed successfully.
 
 ## What the CPU result enables
 
