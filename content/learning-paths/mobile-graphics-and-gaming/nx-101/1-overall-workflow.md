@@ -1,12 +1,13 @@
 ---
 title: Understand the Mali G2-Ultra NX workflow
+description: Trace the TOSA-to-Vulkan workflow for an Android MatMul application and identify how its graph, tensors, and Scenario Runner fit together.
 weight: 2
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
 ---
 
-## What Mali G2-Ultra NX is 
+## What Mali G2-Ultra NX is
 
 [Mali G2-Ultra NX](https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx) is a Mali GPU with dedicated neural accelerators (NX). These accelerators share the memory system, caches, and control structures of the GPU with the shader cores. Keeping neural processing close to graphics data reduces data movement when integrating models into a rendering pipeline.
 
@@ -16,7 +17,7 @@ To use these capabilities, you need both a prepared graph and an application tha
 
 ## What you'll build to run a graph on NX
 
-You'll build an Android C++ command-line application that multiplies two small matrices on a phone with Mali G2-Ultra NX. You'll prepare the graph on your host, deploy it with the application, and compare the phone result with a known INT32 reference.
+You'll build an Android C++ command-line application that multiplies two small matrices. You'll run it on a phone with Mali G2-Ultra NX. You'll prepare the graph on your host, deploy it with the application, and compare the phone result with a known INT32 reference.
 
 Starting with one matrix multiplication (MatMul) makes the entire path inspectable before you attempt a larger neural graphics model. You can follow the shape, element type, and binding of each input from the graph definition to the output file.
 
@@ -31,7 +32,7 @@ The application uses the following components:
 | Scenario Runner C++ library | Sets up Vulkan, loads the VGF, creates tensors, and submits the graph. |
 | ML Extensions for Vulkan and the phone driver | Provide the runtime interface for running the graph on the target device. |
 
-You'll perform the following steps: 
+You'll perform the following steps:
 
 1. Check the host tools and whether your phone supports Vulkan extensions.
 2. Define the INT8 MatMul graph in textual TOSA and convert it to VGF.
@@ -43,6 +44,6 @@ For larger models, a framework exporter produces the graph instead of writing TO
 
 ## What you've learned and what's next
 
-You now know how Mali G2-Ultra NX connects neural acceleration to the GPU. You also learned how the graph asset, input data, and C++ runtime fit together. 
+You now know how Mali G2-Ultra NX connects neural acceleration to the GPU. You also learned how the graph asset, input data, and C++ runtime fit together.
 
 Next, you'll check your developer environment before creating the graph.

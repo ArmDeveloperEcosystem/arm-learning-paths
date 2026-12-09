@@ -1,5 +1,6 @@
 ---
 title: Run the MatMul application on Android
+description: Deploy your MatMul application and tensors to Android with adb, run the graph, and compare its INT32 output with the expected result.
 weight: 8
 
 ### FIXED, DO NOT MODIFY
@@ -10,11 +11,12 @@ layout: learningpathall
 
 Connect the phone that you checked in the [device setup](/learning-paths/mobile-graphics-and-gaming/nx-101/1-setup-developer-environment/#check-your-phone). Run the following commands from the project directory in the same terminal.
 
-List connected devices and find the serial number of your phone: 
+List connected devices and find the serial number of your phone:
 
 ```bash
 adb devices -l
 ```
+
 The status of your phone should be `device`.
 
 Select your phone by replacing `YOUR_DEVICE_SERIAL` with its serial number:
@@ -59,11 +61,12 @@ Run MatMul on the phone with the VGF model and both input files:
 adb -s "$serial" shell "cd '$remote' && ./nx-101 matmul.vgf input_a.npy input_b.npy output.npy"
 ```
 
-The program saves the result as `output.npy`. The output is similar to the following final success message that was captured on the test phone:
+The program saves the result as `output.npy`. The test phone returned this success message:
 
 ```output
 Wrote output.npy
 ```
+
 Driver diagnostics can appear before this line.
 
 This message means that the application reached output readback and wrote the file. To check its contents, you'll perform a numerical comparison.
@@ -91,23 +94,25 @@ print(output)
 PYTHON
 ```
 
-The expected output is the following matrix with no assertion errors. This result was verified on a Mali G2-Ultra NX phone running Android 17, using the application built with NDK r29:
+The expected output is:
 
 ```output
 [[[21 11]
   [17 57]]]
 ```
 
+The comparison should finish without assertion errors. This result was verified on a Mali G2-Ultra NX phone running Android 17, using the application built with NDK r29.
+
 A passing check confirms the values, shape, and element type for this graph and these inputs. It doesn't measure accelerator utilization or inference performance. To investigate execution costs, continue with [NX profiling with MLIA for VS Code](/learning-paths/mobile-graphics-and-gaming/profile-nx-with-mlia-vscode/).
 
 ## Troubleshoot a failed run
 
-If the executable fails, retain its error message before retrying. Check the device extensions, the selected phone serial, and that the VGF and input files come from this run. 
+If the executable fails, retain its error message before retrying. Check the device extensions, the selected phone serial, and that the VGF and input files come from this run.
 
 A loader error about `libc++_shared.so` indicates a missing runtime dependency. Check the linked libraries of the executable and deploy the matching NDK runtime if needed. Don't verify a previously downloaded output after a failed device run.
 
 ## What you've accomplished
 
-You've deployed the graph, executable, and input tensors to Android and compared the returned tensor with a known INT32 reference.
+You've deployed the graph, executable, and input tensors to Android. You've compared the returned tensor with a known INT32 reference.
 
 This establishes a small graph-to-device workflow that you can extend to more complex models. Use the [model-preparation Learning Path](/learning-paths/mobile-graphics-and-gaming/preparing-models-for-nt/) when you're ready to start from a framework model.

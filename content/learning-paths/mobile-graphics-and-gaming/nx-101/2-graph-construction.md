@@ -1,5 +1,6 @@
 ---
 title: Construct the TOSA graph
+description: Define an INT8 MatMul graph in TOSA, convert it to VGF with Model Converter, and identify the tensor bindings for the Android application.
 weight: 4
 
 ### FIXED, DO NOT MODIFY
@@ -23,7 +24,7 @@ mkdir nx-101
 cd nx-101
 ```
 
-In this directory, create a file named `matmul.mlir` by using your editor and copy the following code into it: 
+In this directory, create a file named `matmul.mlir` by using your editor and copy the following code into it:
 
 ```text
 module {
@@ -35,6 +36,7 @@ module {
   }
 }
 ```
+
 This is the complete graph definition that Model Converter will read during conversion.
 
 The graph multiplies two tensors of shape `(1, 2, 2)`. The leading dimension is the batch size. Both inputs contain signed 8-bit integers, and MatMul accumulates products into signed 32-bit integers. The two zero-point operands are zero, so this graph performs ordinary integer matrix multiplication without a zero-point offset or output rescaling.
@@ -51,7 +53,7 @@ python3 -m venv .venv
 
 The model converter is a host-side Arm tool. It turns a model expressed in TOSA into a Vulkan Graph Format (VGF) file that the Vulkan ML runtime can load. The tool runs during model preparation, not during inference on the phone. For more information, see the [Model Converter documentation](https://github.com/arm/ai-ml-sdk-model-converter).
 
-Install the tool: 
+Install the tool:
 
 ```bash
 .venv/bin/python -m pip install 'ai-ml-sdk-model-converter==0.10.0'
@@ -85,6 +87,7 @@ Convert the TOSA MatMul graph into a SPIR-V data graph:
 ```bash
 .venv/bin/model-converter --input build/matmul.tosa --output matmul.vgf --require-static-shape
 ```
+
 The command packages the graph with the tensor shapes, element types, and binding information in `matmul.vgf`.
 
 The final line of the output is similar to:
@@ -97,7 +100,7 @@ This confirms that the converter wrote the deployment asset. The `--require-stat
 
 ## Understand the VGF tensor bindings
 
-Vulkan Graph Format (VGF) packages the graph and its metadata in one deployable file. VGF can also store constants such as model weights and the execution order of multiple segments. For more information, see [Arm ML SDK architecture](https://arm.github.io/ai-ml-sdk-for-vulkan/architecture.html)
+Vulkan Graph Format (VGF) packages the graph and its metadata in one deployable file. VGF can also store constants such as model weights and the execution order of multiple segments. For more information, see [Arm ML SDK architecture](https://arm.github.io/ai-ml-sdk-for-vulkan/architecture.html).
 
 This example has one graph segment and three tensor slots in descriptor set 0. A binding is the numbered slot where the program connects a tensor to the graph.
 

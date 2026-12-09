@@ -13,10 +13,10 @@ learning_objectives:
     - Verify the output tensor against an INT32 reference result.
 
 prerequisites:
-    - A host computer with internet access, a Bash shell, and an OS and CPU architecture that's supported by Model Converter 0.10.0 and [Android NDK r29](/install-guides/android-ndk/) 
+    - A host computer with internet access, a Bash shell, and an OS and CPU architecture that's supported by Model Converter 0.10.0 and [Android NDK r29](/install-guides/android-ndk/)
     - Python 3, Git, CMake 3.25 or later, Ninja, and adb on the host computer
     - Basic C++ programming experience
-    - An Arm64 Android phone running Android 15 or later with [Mali G2-Ultra NX](https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx)
+    - An arm64 Android phone running Android 15 or later with [Mali G2-Ultra NX](https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx)
 
 author: Jerry Ge
 
@@ -58,7 +58,7 @@ further_reading:
         link: https://arm.github.io/ai-ml-sdk-for-vulkan/
         type: documentation
     - resource:
-        title: Scenario-Runner
+        title: Scenario Runner
         link: https://github.com/arm/ai-ml-sdk-scenario-runner
         type: website
 

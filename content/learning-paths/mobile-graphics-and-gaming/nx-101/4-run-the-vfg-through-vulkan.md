@@ -1,5 +1,6 @@
 ---
 title: Construct the MatMul application with Scenario Runner
+description: Create a C++ application with Scenario Runner to load a VGF graph, bind its tensors, submit it through Vulkan, and save the output.
 weight: 6
 
 ### FIXED, DO NOT MODIFY
@@ -29,15 +30,15 @@ The objects have the following responsibilities:
 
 | Class | Role |
 |---|---|
-| Context | Sets up and holds the Vulkan device environment. This includes instance, device, and selected queue family. The phone driver is the underlying runtime. |
-| DataManager | Keeps input and output tensors, buffers, images, and the VGF view of the data graph by ID. |
-| Compute | Creates the graph pipeline and session, binds resources, records commands, submits them, and handles synchronization. |
+| `Context` | Sets up and holds the Vulkan device environment. This includes instance, device, and selected queue family. The phone driver is the underlying runtime. |
+| `DataManager` | Keeps input and output tensors, buffers, images, and the VGF view of the data graph by ID. |
+| `Compute` | Creates the graph pipeline and session, binds resources, records commands, submits them, and handles synchronization. |
 
 `DataManager` holds the graph description through the VGF view. `Compute` prepares and runs the graph.
 
 ### Tensor creation and population
 
-The program creates two input tensors and one output tensor with the `(1, 2, 2)` shape from the graph. `eR8Sint` represents the signed INT8 inputs. `eR32Sint` represents the INT32 result. Only the inputs are populated from files, because the graph writes the output.
+The program creates two input tensors and one output tensor with the `(1, 2, 2)` shape from the graph. `eR8Sint` represents the signed INT8 inputs. `eR32Sint` represents the INT32 result. Only the inputs are populated from files because the graph writes the output.
 
 `setup` creates the Vulkan tensor handle, and `allocateMemory` allocates and binds its storage. `fillFromDescription` reads the corresponding NumPy file from `argv[2]` or `argv[3]` and uploads the input:
 
@@ -72,7 +73,7 @@ const auto &vgf = data.getVgfView(Guid("matmul"));
 
 ### Tensor graph binding
 
-The program connects the input tensors `a` and `b` and the output tensor `result` to descriptor set 0 and bindings 0, 1, and 2. These slots need to match the VGF graph metadata. `std::nullopt` leaves the optional level-of-detail value unspecified, and `resolveBindings` resolves the mapping for segment 0:
+The program connects the input tensors `a` and `b` and the output tensor `result` to descriptor set 0. It uses bindings 0, 1, and 2, respectively. These slots need to match the VGF graph metadata. `std::nullopt` leaves the optional level-of-detail value unspecified, and `resolveBindings` resolves the mapping for segment 0:
 
 ```cpp
 const std::vector<TypedBinding> tensors = {
@@ -178,6 +179,6 @@ The program accepts the VGF file, the two input files, and the output file as ar
 
 ## What you've accomplished and what's next
 
-You've saved the application and learned how it defines resource setup, graph bindings, dispatch, and output readback. 
+You've saved the application and learned how it defines resource setup, graph bindings, dispatch, and output readback.
 
 Next, fetch the pinned libraries and cross-compile the program for Android.

@@ -1,5 +1,6 @@
 ---
 title: Create the input tensors
+description: Generate and inspect signed INT8 NumPy input tensors with the shapes expected by your TOSA MatMul graph.
 weight: 5
 
 ### FIXED, DO NOT MODIFY
@@ -63,6 +64,6 @@ These shapes and types need to match the Tensor Operator Set Architecture (TOSA)
 
 ## What you've accomplished and what's next
 
-You've generated and inspected the two signed INT8 input tensors. 
+You've generated and inspected the two signed INT8 input tensors.
 
 Next, you'll write the C++ application that binds these inputs to the graph and saves its output.

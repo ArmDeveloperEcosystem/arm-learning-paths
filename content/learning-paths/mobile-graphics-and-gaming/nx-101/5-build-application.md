@@ -1,5 +1,6 @@
 ---
 title: Build the program
+description: Fetch the pinned Scenario Runner dependencies and cross-compile your MatMul application for Android arm64 with CMake and the Android NDK.
 weight: 7
 
 ### FIXED, DO NOT MODIFY
@@ -113,18 +114,19 @@ After fetching the dependencies, run the script from `nx-101`:
 bash build.sh
 ```
 
-The output is similar to this final portion of a successful build:
+The end of a successful build looks like this:
 
 ```output
 [309/309] Linking CXX executable nx-101
 Built build/nx-101
 ```
+
 Your task count might differ.
 
-The script creates the Android executable at `build/nx-101`. This confirms that the example compiles and links for Android. 
+The script creates the Android executable at `build/nx-101`. This confirms that the example compiles and links for Android.
 
 ## What you've accomplished and what's next
 
-You've built an Android Arm64 executable from the pinned C++ dependencies. 
+You've built an Android arm64 executable from the pinned C++ dependencies.
 
 Next, you'll deploy it with the Vulkan Graph Format (VGF) and input files, then run the numerical check on the phone result.
