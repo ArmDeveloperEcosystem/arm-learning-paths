@@ -38,7 +38,7 @@ To inspect a gear, complete the following steps:
 3. Run the status command again to see the session enter `RUNNING`. The `captured` count shows how many gear images have been saved. The `pending` count shows how many are waiting for a result.
 4. Wait for a completed entry in the inspection log. Select **View image** and compare the engraved serial, batch number, and tooth condition with the simulator **Ground-truth batch manifest**. The worker maps an intact gear to **Pass** and a broken tooth to **Discard**. A prediction can differ from the manifest.
 
-![Inspection dashboard with a camera preview and a log entry showing Intact and Pass for gear SG-1JRIA from batch 26017#center](dashboard.png "Gear inspection on the Zena vSoC")
+![Inspection dashboard with a camera preview and a log entry showing Intact and Pass for gear SG-1JRIA from batch 26017#center](dashboard.png "Gear inspection on the Zena virtual system-on-chip (vSoC)")
 
 The example log entry shows an incorrect pass. The simulator shows broken teeth on gear `SG-1JRIA` from batch `26017`.
 
@@ -94,6 +94,6 @@ You've generated a conveyor video, run a vision-language model on the Zena vSoC,
 You can adapt the Learning Path to your own use case under the [BSD-3-Clause-Clear license](https://gitlab.arm.com/learning-code-examples/code-examples/-/blob/main/learning-paths/automotive/visual-inspection-with-siemens-ana/LICENSE.txt) by making the following changes:
 
 - Change the conveyor speed, export a new MP4, and check which gears the application captures.
-- Try another vision-language model from the [Arm AI Portal](https://developer.arm.com/ai/models/). Choose one compatible with llama.cpp, and update the model and projector paths in `scripts/manage-services.sh`.
-- Update the inspection prompt in `dashboard/qwen_worker.py` to describe the defect that you want to detect. If you introduce a new condition, update the worker accepted labels and the dashboard labels to match.
-- Try a live video feed by selecting **Camera** under the Innexis audio/video inputs. For a different part or background, adapt the detection and cropping logic in `inspection/gear_capture.cpp`.
+- Try another vision-language model from the [Arm AI Portal](https://developer.arm.com/ai/models/). Choose a model that's compatible with llama.cpp, and update the model and projector paths in `scripts/manage-services.sh`.
+- Update the inspection prompt in `dashboard/qwen_worker.py` to describe the defect that you want to detect. If you introduce a new condition, update the accepted worker labels and the dashboard labels to match.
+- Try a live video feed in Innexis by selecting **Camera** under **Audio/Video Inputs**. For a different part or background, adapt the detection and cropping logic in `inspection/gear_capture.cpp`.

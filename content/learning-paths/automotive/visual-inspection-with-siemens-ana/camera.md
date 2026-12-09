@@ -5,13 +5,15 @@ weight: 2
 layout: learningpathall
 ---
 
-## Generate your camera input
+## Generate camera input
 
 You'll feed simulated conveyor footage into the Innexis virtual camera and use Qwen to inspect gears on the Zena virtual platform. Then, you'll compare a prediction with the simulator's batch manifest.
 
+Continue with your setup from the [introductory Innexis ANA Learning Path](/learning-paths/automotive/innexis_ana_zena).
+
 To generate input for your camera, complete the following steps:
 
-1. On your **host workstation**, download [simulator.html from the example repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/blob/main/learning-paths/automotive/visual-inspection-with-siemens-ana/samples/simulator.html) by using the GitLab **Download** button. The simulator generates a video of gears moving along a manufacturing line. Each gear has an engraved serial number and batch number. Broken teeth are the only defect in this example video.
+1. On your host workstation, download [simulator.html from the example repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/blob/main/learning-paths/automotive/visual-inspection-with-siemens-ana/samples/simulator.html) by using the GitLab **Download** button. The simulator generates a video of gears moving along a manufacturing line. Each gear has an engraved serial number and batch number. Broken teeth are the only defect in this example video.
 
 2. Open the downloaded file in a desktop browser. Keep the following default settings for this run:
 
@@ -33,7 +35,7 @@ Make sure that the virtual system-on-chip (vSoC) is stopped, then upload the MP4
 
 After uploading the MP4, configure the Innexis camera:
 
-1. Under **Device Connections → Audio/Video Inputs**, expand **vsock-camera-0** in **Camera Inputs**.
+1. In Innexis, under **Device Connections → Audio/Video Inputs**, expand **vsock-camera-0** in **Camera Inputs**.
 2. Select **File**.
 3. Use **Browse** to choose the uploaded MP4.
 
@@ -45,13 +47,15 @@ Innexis feeds the video frames into the guest Video4Linux2 (V4L2) device at `/de
 
 ## Forward the inspection dashboard ports over SSH
 
-In Innexis, open **Networking → Port Mapping**. Note the guest IP address that's shown above the TCP rows. Find the row with target port `22` (SSH) and note its **External Port**. The screenshot shows external port `16324` mapped to port `22` on the guest. Use the guest IP and external port from your own instance.
+In Innexis, open **Networking → Port Mapping**. Note the guest IP address that's shown above the TCP rows. Find the row with target port `22` (SSH) and note its **External Port**, as shown in the following screenshot:
 
 ![Port Mapping shows the guest IP above the TCP rows and external port 16324 circled on the row for target port 22#center](external-port.png "Find the external port mapped to SSH")
 
+The screenshot shows external port `16324` mapped to port `22` on the guest. Use the guest IP and external port from your own instance.
+
 ### Confirm IP address assignment in vSoC
 
-As in the [introductory Innexis ANA Learning Path](/learning-paths/automotive/innexis_ana_zena), check whether the guest IP from **Port Mapping** appears on `eth0`. Run the following command in the Zena dashboard terminal:
+As in the [introductory Innexis ANA Learning Path](/learning-paths/automotive/innexis_ana_zena), check whether the guest IP from **Port Mapping** appears on `eth0`. Run the following command in a terminal for the Zena dashboard:
 
 ```bash
 ip -4 addr show dev eth0

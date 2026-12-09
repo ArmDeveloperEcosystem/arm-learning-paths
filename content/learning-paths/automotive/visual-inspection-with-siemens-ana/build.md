@@ -34,7 +34,7 @@ export PATH="/usr/local/bin:$PATH"
 cmake --version
 ```
 
-If the version is 3.20 or later, continue to [Build the application](#build-the-application).
+If the version is 3.20 or later, continue to [Build the application](/learning-paths/automotive/visual-inspection-with-siemens-ana/build/#build-the-application).
 
 If CMake is missing or older, install version 3.28.6.
 
@@ -71,9 +71,9 @@ From the demo directory, configure and build the application:
 cmake -S . -B build && cmake --build build --parallel "$(nproc)"
 ```
 
-CMake uses an existing working `llama-server` or downloads and builds the runtime when needed. Allow a couple of minutes for a fresh build on a 16-vCPU vSoC.
+CMake uses an existing working `llama-server` or downloads and builds the runtime when needed. Allow a couple of minutes for a fresh build on a 16-vCPU virtual system-on-chip (vSoC).
 
-When CMake builds the runtime from source, a successful output ends with lines that are similar to:
+When CMake successfully builds the runtime from source, the output ends with lines that are similar to:
 
 ```output
 [100%] Completed 'llama_runtime'
