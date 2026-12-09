@@ -1,6 +1,9 @@
 ---
 title: Weeny Cloud CLI
 description: Install the Weeny Cloud command-line tool on Arm Linux or macOS on Apple silicon and verify the installation.
+
+draft: true 
+
 minutes_to_complete: 5
 author: Theo McCabe
 official_docs: https://weeny.cloud/docs
