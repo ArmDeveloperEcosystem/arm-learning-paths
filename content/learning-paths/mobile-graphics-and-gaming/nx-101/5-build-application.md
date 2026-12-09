@@ -1,6 +1,6 @@
 ---
 title: Build the program
-weight: 6
+weight: 7
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
@@ -10,14 +10,13 @@ layout: learningpathall
 
 ### Fetch dependencies
 
-Save the following script as `fetch.sh` in the `nx-101` project directory. It downloads the C++ dependencies at fixed revisions.
+Save the following script as `fetch.sh` in the `nx-101` project directory. It downloads the C++ dependencies at fixed revisions. Keep these revisions together: the example uses the Scenario Runner C++ interfaces from this pinned source set. The first CMake configuration also downloads pinned `stb_image.h` and `stb_image_write.h` headers, so keep internet access available through configuration.
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Pin the upstream C++ sources
 fetch() {
   local name="$1" url="$2" revision="$3" path="third_party/$1"
   if [[ ! -d "$path/.git" ]]; then
@@ -40,7 +39,6 @@ fetch json https://github.com/nlohmann/json.git 9cca280a4d0ccf0c08f47a99aa71d1b0
 fetch SPIRV-Headers https://github.com/KhronosGroup/SPIRV-Headers.git 8c5559c134abcf432ec59db842404087b9906c1a
 fetch SPIRV-Tools https://github.com/KhronosGroup/SPIRV-Tools.git 605a0154c7743ed4239c0eb7f3c61f17ffde4fd0
 fetch glslang https://github.com/KhronosGroup/glslang.git 275822a6261ee689aadb1da5f09a0ec2f058685c
-
 ```
 
 Run the script from the project directory.
@@ -48,6 +46,8 @@ Run the script from the project directory.
 ```bash
 bash fetch.sh
 ```
+
+The script is normally silent on success because the Git commands use quiet mode. If it reports a fetch failure, resolve it before configuring the build.
 
 ### Build the Android executable
 
@@ -72,7 +72,6 @@ set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "" FORCE)
 
 add_subdirectory(third_party/scenario-runner)
 
-# Link the upstream C++ library into our small application.
 add_executable(nx-101 main.cpp)
 target_include_directories(nx-101 PRIVATE third_party/scenario-runner/src)
 target_link_libraries(nx-101 PRIVATE ScenarioRunnerLib)
@@ -88,7 +87,6 @@ Save the following script as `build.sh` in `nx-101`. It looks for an NDK under y
 #!/usr/bin/env bash
 set -e
 
-# Build only the example app, linked with ScenarioRunnerLib, for Android.
 ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
 if [[ -z "${ANDROID_NDK_HOME:-}" && -d "$ANDROID_SDK_ROOT/ndk" ]]; then
   ANDROID_NDK_HOME="$(find "$ANDROID_SDK_ROOT/ndk" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
@@ -111,4 +109,15 @@ After fetching the dependencies, run the script from `nx-101`.
 bash build.sh
 ```
 
-The script creates the Android executable at `build/nx-101`.
+The output is similar to this final portion of a successful build; the task count can differ:
+
+```output
+[309/309] Linking CXX executable nx-101
+Built build/nx-101
+```
+
+The script creates the Android executable at `build/nx-101`. This confirms that the example compiles and links for Android; it does not prove that the phone’s driver can execute the graph.
+
+## What you've accomplished and what's next
+
+You've built an Android Arm64 executable from the pinned C++ dependencies. Next, deploy it with the VGF and input files, then run the numerical check on the phone’s result.

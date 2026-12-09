@@ -1,20 +1,33 @@
 ---
-title: Graph Construction
-weight: 3
+title: Construct the TOSA graph
+weight: 4
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
 ---
 
-## Construct the simple neural network using TOSA
-The [Mali G2 NX](https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx) is a [TOSA 1.0](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html) compatible AI accelerator with INT profile ([TOSA-1.0+INT](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html)).
+## Define the MatMul graph
 
-For simplicity, we can simply construct neural network graph using textual TOSA MLIR.
+Mali G2-Ultra NX supports the [TOSA 1.0](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html) INT profile ([TOSA-1.0+INT](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html)).
 
-For more complicated ML contents, it's recommended to use ML Frameworks like Pytorch, Tensorflow to construct the graph then legalize to TOSA.
+This example uses the TOSA dialect of MLIR (Multi-Level Intermediate Representation). MLIR has a textual syntax for defining operations, functions, and tensor types. You will write a graph in that syntax and pass the file to Model Converter, so you can inspect the entire graph without a framework exporter. TOSA describes the tensor operations; Model Converter packages them for execution through the ML Extensions for Vulkan.
 
-```text { line_numbers = "true" }
-// A and B are 1-batch 2x2 signed int8 matrices; MatMul accumulates to int32.
+For a larger model, start with a framework such as PyTorch or TensorFlow and use a compatible exporter to lower its operations to TOSA. Exporter and target support determine which models can run.
+
+## Create the graph file
+
+Create and enter a working directory for the graph, input data, and application sources:
+
+```bash
+mkdir nx-101
+cd nx-101
+```
+
+In this directory, create a file named `matmul.mlir` using your editor and copy the following code into it. This is the complete graph definition that Model Converter will read in the conversion steps below.
+
+The graph multiplies two tensors of shape `(1, 2, 2)`. The leading dimension is the batch size. Both inputs contain signed 8-bit integers, and MatMul accumulates products into signed 32-bit integers. The two zero-point operands are zero, so this example performs ordinary integer matrix multiplication without a zero-point offset or output rescaling.
+
+```text
 module {
   func.func @main(%a: tensor<1x2x2xi8>, %b: tensor<1x2x2xi8>)-> tensor<1x2x2xi32> {
     %zero = "tosa.const"() {values = dense<0> : tensor<1xi8>} : () -> tensor<1xi8>
@@ -25,28 +38,17 @@ module {
 }
 ```
 
-## Create a directory for your experiment
-```
-mkdir nx-101
-```
+## Create the Python environment
 
-## Copy the TOSA MLIR text above into a file
+Isolate the converter and NumPy packages from your system Python:
 
 ```bash
-cd nx-101
-touch matmul.mlir
-# Copy the text into matmul.mlir
-```
-
-## Create the venv
-```
 python3 -m venv .venv
 ```
 
-## Install the model-converter
+## Install Model Converter
 
-What's model-converter?
-The model converter is Arm’s host-side tool that turns a model expressed in TOSA into a VGF file that the Vulkan ML runtime can load. It runs during model preparation, not during inference on the phone. [Source](https://github.com/arm/ai-ml-sdk-model-converter)
+The model converter is Arm’s host-side tool that turns a model expressed in TOSA into a VGF file that the Vulkan ML runtime can load. It runs during model preparation, not during inference on the phone. See the [Model Converter documentation](https://github.com/arm/ai-ml-sdk-model-converter).
 
 ```bash
 .venv/bin/python -m pip install 'ai-ml-sdk-model-converter==0.10.0'
@@ -61,6 +63,18 @@ mkdir -p build
 .venv/bin/model-converter --tosa-flatbuffer --input matmul.mlir --output build/matmul.tosa
 ```
 
+The FlatBuffer command completes without output on success. Confirm that it created a nonempty file:
+
+```bash
+test -s build/matmul.tosa && echo "TOSA FlatBuffer ready"
+```
+
+The expected output is:
+
+```output
+TOSA FlatBuffer ready
+```
+
 ## Convert the TOSA FlatBuffer to VGF
 
 The second `model-converter` command converts the TOSA MatMul graph into a SPIR-V data graph and packages it with the tensor shapes, element types, and binding information in `matmul.vgf`.
@@ -69,7 +83,15 @@ The second `model-converter` command converts the TOSA MatMul graph into a SPIR-
 .venv/bin/model-converter --input build/matmul.tosa --output matmul.vgf --require-static-shape
 ```
 
-### Inspect the VGF metadata
+The output is similar to this final line from Model Converter:
+
+```output
+Successfully saved vgf output to "matmul.vgf"
+```
+
+This confirms that the converter wrote the deployment asset. The `--require-static-shape` option checks that the graph has fixed tensor shapes; it does not validate execution on the phone.
+
+## Understand the VGF tensor bindings
 
 Vulkan Graph Format (VGF) packages the graph and its metadata in one deployable file. VGF can also store constants such as model weights and the execution order of multiple segments. [Arm ML SDK architecture](https://arm.github.io/ai-ml-sdk-for-vulkan/architecture.html)
 
@@ -83,148 +105,6 @@ This example has one graph segment and three tensor slots in descriptor set 0. A
 
 The NumPy files in the next step provide the input values. Scenario Runner uses the VGF metadata to check and bind the tensors, then creates the Vulkan data graph pipeline from the packaged SPIR-V. An app using Vulkan directly can supply the SPIR-V module, pipeline layout, resource descriptions, and any constants itself. [Vulkan data graph specification](https://docs.vulkan.org/spec/latest/chapters/VK_ARM_data_graph/graphs.html)
 
-The JSON below shows the metadata from `vgf_dump`. The SPIR-V module is stored in the binary `matmul.vgf` file.
+## What you've accomplished and what's next
 
-<details>
-<summary>Show the VGF metadata (JSON)</summary>
-
-```json
-{
-    "constants": [],
-    "header": {
-        "major": 0,
-        "minor": 4,
-        "patch": 3
-    },
-    "model_sequence": {
-        "inputs": [
-            {
-                "binding": 0,
-                "index": 0,
-                "mrt_index": 0,
-                "name": "tosa_deserialized_input_0:0"
-            },
-            {
-                "binding": 1,
-                "index": 1,
-                "mrt_index": 1,
-                "name": "tosa_deserialized_input_1:0"
-            }
-        ],
-        "outputs": [
-            {
-                "binding": 2,
-                "index": 0,
-                "mrt_index": 2,
-                "name": "tosa_deserialized_output_0:0"
-            }
-        ],
-        "segments": [
-            {
-                "constants": [],
-                "descriptor_set_infos": [
-                    {
-                        "bindings": [
-                            {
-                                "binding": 0,
-                                "index": 0,
-                                "mrt_index": 0
-                            },
-                            {
-                                "binding": 1,
-                                "index": 1,
-                                "mrt_index": 1
-                            },
-                            {
-                                "binding": 2,
-                                "index": 2,
-                                "mrt_index": 2
-                            }
-                        ],
-                        "set_index": 0
-                    }
-                ],
-                "dispatch_shape": [
-                    0,
-                    0,
-                    0
-                ],
-                "index": 0,
-                "inputs": [
-                    {
-                        "binding": 0,
-                        "index": 0,
-                        "mrt_index": 0
-                    },
-                    {
-                        "binding": 1,
-                        "index": 1,
-                        "mrt_index": 1
-                    }
-                ],
-                "module_index": 0,
-                "name": "graph_segment_0",
-                "outputs": [
-                    {
-                        "binding": 2,
-                        "index": 0,
-                        "mrt_index": 2
-                    }
-                ],
-                "push_constant_ranges": [],
-                "type": "GRAPH"
-            }
-        ]
-    },
-    "modules": [
-        {
-            "entry_point": "graph_partition_0",
-            "index": 0,
-            "name": "graph_partition_0",
-            "shader_code_available": true,
-            "shader_type": "SPIR-V",
-            "type": "GRAPH"
-        }
-    ],
-    "resources": [
-        {
-            "category": "INPUT",
-            "index": 0,
-            "shape": [
-                1,
-                2,
-                2
-            ],
-            "stride": [],
-            "vk_descriptor_type": "VK_DESCRIPTOR_TYPE_TENSOR_ARM",
-            "vk_format": "VK_FORMAT_R8_SINT"
-        },
-        {
-            "category": "INPUT",
-            "index": 1,
-            "shape": [
-                1,
-                2,
-                2
-            ],
-            "stride": [],
-            "vk_descriptor_type": "VK_DESCRIPTOR_TYPE_TENSOR_ARM",
-            "vk_format": "VK_FORMAT_R8_SINT"
-        },
-        {
-            "category": "OUTPUT",
-            "index": 2,
-            "shape": [
-                1,
-                2,
-                2
-            ],
-            "stride": [],
-            "vk_descriptor_type": "VK_DESCRIPTOR_TYPE_TENSOR_ARM",
-            "vk_format": "VK_FORMAT_R32_SINT"
-        }
-    ]
-}
-```
-
-</details>
+You've converted a TOSA MatMul graph into `matmul.vgf` and identified the three tensor bindings the application must supply. Next, create the input files with matching shapes and element types.

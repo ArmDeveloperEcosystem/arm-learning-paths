@@ -1,24 +1,23 @@
 ---
-title: NX 101 - How to run a simple Matmul on Mali NX?
+title: Run an INT8 MatMul graph on Mali G2-Ultra NX
 draft: true
 cascade:
     draft: true
-description: Learn how to program the Neural Accelerator (NX) in the latest Arm Mali G2 NX GPU
+description: Convert a TOSA MatMul graph to VGF, build an Android C++ application with Scenario Runner, and verify INT32 results on a Mali G2-Ultra NX device.
 
 minutes_to_complete: 60
 
-who_is_this_for: AI Developers who wish to develop on Arm Mali NX devices but without Vulkan Experience.
+who_is_this_for: AI developers with C++ experience who want to run a graph on Mali G2-Ultra NX. No prior Vulkan experience is required.
 
 learning_objectives:
-    - Understand the NX engine in the latest Mali G2 GPU.
-    - Program a simple Matmul example to execute on Arm Mali NX device.
+    - Describe the roles of TOSA, VGF, and Scenario Runner in the NX workflow.
+    - Build and run an INT8 MatMul graph on a Mali G2-Ultra NX device.
+    - Verify the output tensor against an INT32 reference result.
 
 prerequisites:
-    - C++ programming experience
-    - An Arm64 phone running Android 15 or later with an [Arm Mali G2-Ultra NX GPU](https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx) and native Vulkan ML driver support. This example was tested on a Xiaomi 18 Fold with Xiaomi XRING O3. [Check your phone's Vulkan support](1-overall-workflow/#check-your-phone) before building.
-    - A host computer with Bash, Python 3, Git, CMake 3.25 or later, and Ninja on your `PATH`. The example was tested with Python 3.12.
-    - The [Android NDK](https://developer.android.com/studio/projects/install-ndk) on your host. Use r28c (`28.2.13676358`) to match the tested setup.
-    - Install [Android SDK Platform-Tools](https://developer.android.com/tools/adb) on your host. Add the `platform-tools` directory to your `PATH` and run `adb version` to confirm that ADB is available.
+    - A host computer with internet access, a Bash shell, and an OS and CPU architecture supported by Model Converter 0.10.0 and Android NDK r29. See [host requirements](1-setup-developer-environment/#check-the-host-tools).
+    - Basic C++ programming experience
+    - An Arm64 Android phone running Android 15 or later with [Mali G2-Ultra NX](https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx)
 
 author: Jerry Ge
 
@@ -33,6 +32,7 @@ rerun_summary: false
 rerun_faqs: false
 
 ### Tags
+
 skilllevels: Advanced
 subjects: AI/ML
 armips:
@@ -40,11 +40,16 @@ armips:
 tools_software_languages:
     - C++
     - Bash
+    - NX
 operatingsystems:
     - macOS
     - Android
 
 further_reading:
+    - resource:
+        title: Prepare models for neural graphics with Arm neural technology
+        link: /learning-paths/mobile-graphics-and-gaming/preparing-models-for-nt/
+        type: learningpath
     - resource:
         title: TOSA 1.0 Specification
         link: https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html

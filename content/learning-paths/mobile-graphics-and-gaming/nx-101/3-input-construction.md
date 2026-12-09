@@ -1,6 +1,6 @@
 ---
-title: Inputs Construction
-weight: 4
+title: Create the input tensors
+weight: 5
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
@@ -11,7 +11,6 @@ layout: learningpathall
 Save the following code as `generate-inputs.py` in the `nx-101` project directory. It defines two matrices with signed INT8 elements.
 
 ```python
-"""Write the two signed int8 matrices used by the C++ MatMul example."""
 from pathlib import Path
 
 import numpy as np
@@ -29,4 +28,37 @@ From the project directory, install NumPy in the virtual environment and run the
 .venv/bin/python generate-inputs.py
 ```
 
-The script creates `build/inputs/input_a.npy` and `build/inputs/input_b.npy`.
+The script creates `build/inputs/input_a.npy` and `build/inputs/input_b.npy`. Each file retains the `(1, 2, 2)` shape and `int8` data type expected by the graph. Negative values exercise signed input handling.
+
+## Inspect the generated tensors
+
+Load the files back on the host to check what the application will receive:
+
+```bash
+.venv/bin/python - <<'PYTHON'
+from pathlib import Path
+import numpy as np
+
+for path in sorted(Path("build/inputs").glob("input_*.npy")):
+    tensor = np.load(path)
+    print(f"{path.name}: shape={tensor.shape}, dtype={tensor.dtype}")
+    print(tensor)
+PYTHON
+```
+
+The expected output is:
+
+```output
+input_a.npy: shape=(1, 2, 2), dtype=int8
+[[[ 1  2]
+  [-3  4]]]
+input_b.npy: shape=(1, 2, 2), dtype=int8
+[[[ 5 -7]
+  [ 8  9]]]
+```
+
+These shapes and types must match the TOSA inputs. For the first output element, the dot product is `1 × 5 + 2 × 8 = 21`. The complete expected result is `[[[21, 11], [17, 57]]]`, stored as INT32. You will compare this reference with the phone’s output after execution.
+
+## What you've accomplished and what's next
+
+You've generated and inspected the two signed INT8 input tensors. Next, write the C++ application that binds these inputs to the graph and saves its output.
