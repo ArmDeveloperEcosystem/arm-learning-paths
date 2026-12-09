@@ -65,7 +65,7 @@ save_pte_program(et_pm, pte_path)
 print("Wrote:", pte_path)
 ```
 
-From your preparing-models-for-nt directory, with the virtual environment activated run:
+From your `preparing-models-for-nt` directory, with the virtual environment activated, run:
 
 ```bash
 python export_vgf.py

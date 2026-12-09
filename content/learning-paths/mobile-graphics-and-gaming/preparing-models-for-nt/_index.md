@@ -66,7 +66,9 @@ generated_summary_faq:
       You'll execute the model later, outside the scope of this Learning Path.
 # END generated_summary_faq
 
-author: Joshua Marshall-Law, Barbara Corriero
+author:
+    - Joshua Marshall-Law
+    - Barbara Corriero
 
 generate_summary_faq: false
 rerun_summary: false

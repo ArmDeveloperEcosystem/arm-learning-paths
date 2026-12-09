@@ -30,13 +30,12 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 ```
-Verify that the virtual environment is using the expected Python version:
+Verify that the virtual environment is using the expected Python version and that the executable path points to the `.venv` directory.
 
 ```bash
 python --version
 which python
 ```
-The Python version should be 3.12 or 3.13, and the executable path should point to the `.venv` directory.
 
 ### Install the prebuilt toolchain
 
@@ -76,8 +75,6 @@ Confirm that all four checks report `PASS`:
 - **TOSA serializer:** The serializer can be imported.
 - **ML SDK Model Converter:** The converter is installed and runs successfully.
 - **`MODEL_CONVERTER_LIB_DIR`:** The converter’s libraries can be found without extra configuration. This is an environment variable that can specify where the Model Converter’s native shared libraries are located.
-
-A successful validation confirms that Python and the TOSA serializer are available, the ML SDK Model Converter can run, and its required libraries can be located without additional configuration.
 
 You might see non-fatal PyTorch warnings during validation. If all four checks report PASS, the environment is ready for offline VGF model conversion.
 
