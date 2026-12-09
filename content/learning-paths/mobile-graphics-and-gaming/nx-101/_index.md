@@ -1,21 +1,20 @@
 ---
 title: Run an INT8 MatMul graph on Mali G2-Ultra NX
-draft: true
-cascade:
-    draft: true
+
 description: Convert a TOSA MatMul graph to VGF, build an Android C++ application with Scenario Runner, and verify INT32 results on a Mali G2-Ultra NX device.
 
 minutes_to_complete: 60
 
-who_is_this_for: AI developers with C++ experience who want to run a graph on Mali G2-Ultra NX. No prior Vulkan experience is required.
+who_is_this_for: AI developers with C++ experience who want to run a graph on Mali G2-Ultra neural accelerators (NX). No prior Vulkan experience is required.
 
 learning_objectives:
-    - Describe the roles of TOSA, VGF, and Scenario Runner in the NX workflow.
+    - Identify the roles of Tensor Operator Set Architecture (TOSA), Vulkan Graph Format (VGF), and Scenario Runner in the NX workflow.
     - Build and run an INT8 MatMul graph on a Mali G2-Ultra NX device.
     - Verify the output tensor against an INT32 reference result.
 
 prerequisites:
-    - A host computer with internet access, a Bash shell, and an OS and CPU architecture supported by Model Converter 0.10.0 and Android NDK r29. See [host requirements](1-setup-developer-environment/#check-the-host-tools).
+    - A host computer with internet access, a Bash shell, and an OS and CPU architecture that's supported by Model Converter 0.10.0 and [Android NDK r29](/install-guides/android-ndk/) 
+    - Python 3, Git, CMake 3.25 or later, Ninja, and adb on the host computer
     - Basic C++ programming experience
     - An Arm64 Android phone running Android 15 or later with [Mali G2-Ultra NX](https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx)
 

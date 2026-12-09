@@ -58,7 +58,7 @@ sudo dnf install -y wget unzip
 You'll install the Android NDK on Arm Linux by downloading the `linux-arm64` zip archive, extracting it, and configuring your environment variables.
 
 {{% notice Note %}}
-The following commands use Android NDK version `r31-beta1`. The same commands work with other versions after `r31`. Replace the file used in these steps with the file for your version of choice. To find the latest version, see [Android NDK downloads](https://developer.android.com/ndk/downloads) or [Android NDK releases on GitHub](https://github.com/android/ndk/releases).
+The following commands use Android NDK version `r31-beta1`. On `aarch64`, the same commands work with other versions after `r31`. Replace the file used in these steps with the file for your version of choice. To find the latest version, see [Android NDK downloads](https://developer.android.com/ndk/downloads) or [Android NDK releases on GitHub](https://github.com/android/ndk/releases).
 {{% /notice %}}
 
 Download the Linux `arm64` zip archive:
