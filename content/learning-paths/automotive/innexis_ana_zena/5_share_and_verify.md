@@ -102,4 +102,4 @@ Remount the share and read `lp1-check.txt` to confirm that it's still available.
 
 You now have a recorded Linux boot and guest environment details. You also have a successful SSH connection, a verified file round trip, and a stopped virtual platform. These results establish a boot and guest-access baseline on this virtual platform.
 
-You can use the saved boot, connection, and file checks as a baseline to [run CPU inference on Arm Zena CSS](/learning-paths/automotive/innexis_zena_llamacpp/). 
+You can use the saved boot, connection, and file checks as a baseline to [run CPU inference on Arm Zena CSS](/learning-paths/automotive/innexis_zena_llamacpp/). You can also use the Zena CSS project that you created in this Learning Path for [visual inspection with a virtual camera](/learning-paths/automotive/visual-inspection-with-siemens-ana/).
