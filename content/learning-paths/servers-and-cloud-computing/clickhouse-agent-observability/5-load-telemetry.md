@@ -50,7 +50,20 @@ Measure the insertion on your AGI system and save the client timing:
   2>&1 | tee ~/clickhouse-agent-lab/results/agent-ingest.txt
 ```
 
-The insertion time depends on your CPU, memory, storage, and ClickHouse version.
+The AGI test run produced the following output (excerpt).
+
+```output
+0.271
+    Command being timed: "clickhouse-client --time"
+    ...
+    Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.35
+    ...
+    Maximum resident set size (kbytes): 139264
+    ...
+    Exit status: 0
+```
+
+ClickHouse Client reported a query time of 0.271 seconds. GNU `time` measured 0.35 seconds of wall-clock time for the entire client invocation, including startup and connection setup. Its peak memory figure applies to the client process. The server generates and inserts the rows, so the client memory figure does not capture server memory use. Insertion time varies with hardware and ClickHouse version.
 
 Validate the row count and the intended 70/30 prompt-version split:
 
@@ -85,7 +98,15 @@ WHERE active AND database = 'agent_observability' AND table = 'agent_events'
 FORMAT PrettyCompact"
 ```
 
-Record the reported values rather than expecting a fixed size across ClickHouse versions.
+The AGI test run returned these values for the active table parts.
+
+```output
+┌─compressed─┬─uncompressed─┬─compression_ratio─┐
+│ 81.23 MiB  │ 429.28 MiB   │              5.28 │
+└────────────┴──────────────┴───────────────────┘
+```
+
+The compression ratio of `5.28` means the uncompressed data was 5.28 times the size of the compressed data. Record the values from your own run, since the reported sizes can vary across ClickHouse versions.
 
 ## What you've accomplished
 

@@ -13,48 +13,79 @@ ClickBench uses almost 100 million anonymized web analytics records and 43 analy
 Run this page on a dedicated AGI test system. The official automation downloads a large dataset, configures and restarts ClickHouse, creates or replaces the `default.hits` table, and drops the Linux page cache while measuring cold queries. It does not replace the `agent_observability` database, but it can affect other work running on the machine.
 {{% /notice %}}
 
-Confirm that the data volume has enough free space:
+Confirm that the ClickHouse data volume has enough free space for both the Parquet download and the loaded table.
 
 ```bash
-df -h /var/lib/clickhouse
+df -h /var/lib/clickhouse/user_files /var/lib/clickhouse
 ```
 
-Clone the official repository and record the exact commit:
+Clone the official repository into a dedicated directory under `/var/lib/clickhouse/user_files`, then record the exact commit. The ClickBench loader creates symlinks in `user_files` to the Parquet files it downloads into the checkout. Keeping the checkout under `user_files` makes those targets visible to the ClickHouse service when filesystem isolation is enabled.
 
 ```bash
-cd ~
-git clone https://github.com/ClickHouse/ClickBench.git
-cd ClickBench
-git rev-parse HEAD | tee ~/clickhouse-agent-lab/results/clickbench-commit.txt
+CLICKBENCH_WORKDIR=$(sudo mktemp -d /var/lib/clickhouse/user_files/clickbench.XXXXXX)
+sudo chmod 755 "$CLICKBENCH_WORKDIR"
+sudo git clone https://github.com/ClickHouse/ClickBench.git "$CLICKBENCH_WORKDIR/ClickBench"
+sudo git -C "$CLICKBENCH_WORKDIR/ClickBench" rev-parse HEAD \
+  | tee ~/clickhouse-agent-lab/results/clickbench-commit.txt
 ```
 
-The `clickhouse/benchmark.sh` entry point installs any missing components, downloads the partitioned Parquet dataset, loads it, runs cold and hot query attempts, and performs a concurrent QPS test.
+Use `systemctl` in the checkout's `start` and `stop` scripts so ClickBench controls the same service you started when installing ClickHouse. This lets the benchmark stop the managed server before dropping caches for each cold query.
 
-Limit individual queries to five minutes and shorten the supplementary concurrency test to one minute for an initial validation run:
+Record the script diff alongside the ClickBench commit so you can reproduce the cold-query setup. 
 
 ```bash
-cd ~/ClickBench/clickhouse
-BENCH_QUERY_TIMEOUT=300 BENCH_CONCURRENT_DURATION=60 ./benchmark.sh \
-  2>&1 | tee ~/clickhouse-agent-lab/results/clickbench.log
+CLICKBENCH_CHECKOUT="$CLICKBENCH_WORKDIR/ClickBench"
+printf '%s\n' '#!/bin/bash' 'exec sudo systemctl start clickhouse-server' \
+  | sudo tee "$CLICKBENCH_CHECKOUT/clickhouse/start" >/dev/null
+printf '%s\n' '#!/bin/bash' 'exec sudo systemctl stop clickhouse-server' \
+  | sudo tee "$CLICKBENCH_CHECKOUT/clickhouse/stop" >/dev/null
+sudo git -C "$CLICKBENCH_CHECKOUT" diff -- clickhouse/start clickhouse/stop \
+  | tee ~/clickhouse-agent-lab/results/clickbench-systemd.patch
 ```
 
-The run can take considerably longer than the other pages. Its duration depends on network, storage, and compute performance.
-
-Inspect the parseable result lines after the run finishes:
+Before starting ClickBench, test one stop/start cycle. After the stop, `ss` should show no listener on port 9000. After the start, the readiness check should print `ClickHouse is ready`.
 
 ```bash
-grep -E '^Load time:|^Data size:|^Startup time:|^Concurrent QPS:|^\[' \
-  ~/clickhouse-agent-lab/results/clickbench.log
+sudo bash -c '
+  cd "$1" || exit 1
+  ./stop || exit 1
+  ss -ltnp "sport = :9000"
+  ./start && ./check && echo "ClickHouse is ready"
+' bash "$CLICKBENCH_CHECKOUT/clickhouse"
 ```
 
-Each query result contains three timings. ClickBench treats the first as the cold run and uses the faster of the second and third for its hot-run comparison. Retain the complete log, system information, ClickHouse version, and ClickBench commit together.
-
-For a publication-quality result, rerun the unmodified concurrency duration on an otherwise idle machine. Use a new output file so the validation run remains available:
+Once both checks pass, run ClickBench on an otherwise idle machine. The script downloads and loads the Parquet dataset, measures startup, runs all 43 queries with cold and hot attempts, and finishes with a 600-second concurrent QPS test. The command limits each query attempt to five minutes.
 
 ```bash
-BENCH_QUERY_TIMEOUT=300 ./benchmark.sh \
+sudo env BENCH_QUERY_TIMEOUT=300 \
+  bash -c 'cd "$1" && exec ./benchmark.sh' bash "$CLICKBENCH_CHECKOUT/clickhouse" \
   2>&1 | tee ~/clickhouse-agent-lab/results/clickbench-full.log
 ```
+
+For a shorter run, add `BENCH_CONCURRENT_DURATION=60` alongside `BENCH_QUERY_TIMEOUT=300` in the command above. This shortens only the final throughput test. The dataset load, startup measurements, and 43-query sweep still run. Record the duration with your QPS result.
+
+Inspect the result lines after the run finishes.
+
+```bash
+grep -E '^Load time:|^Data size:|^Startup time:|^Concurrent (QPS|error ratio):|^\[' \
+  ~/clickhouse-agent-lab/results/clickbench-full.log
+```
+
+Load and startup times are in seconds, and data size is in bytes. Each query result contains three timings. ClickBench treats the first as the cold run and uses the faster of the second and third for its hot-run comparison.
+
+Check the full log for `bench: system did not stop within 60s; proceeding anyway`. If this warning appears, the affected cold timings have unverified restart conditions. Confirm that the lifecycle scripts stop and start the managed service cleanly before using cold timings for comparisons.
+
+The full AGI run with the `systemctl` scripts produced all 43 query result lines without shutdown warnings in the captured output. The summary was:
+
+```output
+Load time: 55.663
+Startup time: 0.710
+Data size: 9511096737
+Concurrent QPS: 53.705
+Concurrent error ratio: 0.000
+```
+
+Retain the complete log, system information, ClickHouse version, ClickBench commit, and lifecycle script diff together.
 
 ## What you've accomplished
 

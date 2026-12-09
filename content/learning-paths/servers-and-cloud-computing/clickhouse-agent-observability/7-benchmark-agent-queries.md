@@ -18,11 +18,24 @@ SELECT toStartOfHour(event_time), avg(total_latency_ms), countIf(status = 'timeo
 EOF
 ```
 
-Record the benchmark utility version and available options:
+Record the installed ClickHouse package versions.
 
 ```bash
-clickhouse-benchmark --version | tee ~/clickhouse-agent-lab/results/clickhouse-benchmark-version.txt
-clickhouse-benchmark --help | head -40
+dpkg-query -W clickhouse-client clickhouse-common-static \
+  | tee ~/clickhouse-agent-lab/results/clickhouse-benchmark-version.txt
+```
+
+The AGI test run returned the following package versions.
+
+```output
+clickhouse-client	26.11.13.2
+clickhouse-common-static	26.11.13.2
+```
+
+Review the benchmark utility's available options.
+
+```bash
+clickhouse-benchmark --help
 ```
 
 Warm the table data and compiled query paths before measuring the custom workload:
@@ -32,6 +45,12 @@ clickhouse-client --database agent_observability \
   --query "SELECT count(), avg(total_latency_ms) FROM agent_events"
 ```
 
+The AGI test run returned 10,000,000 events with a mean recorded event latency of 536.9998 ms.
+
+```output
+10000000	536.9998
+```
+
 Choose a per-query thread limit equal to one quarter of the available logical CPUs, with a minimum of one:
 
 ```bash
@@ -39,6 +58,13 @@ AGENT_QUERY_THREADS=$(( $(nproc) / 4 ))
 if [ "$AGENT_QUERY_THREADS" -lt 1 ]; then AGENT_QUERY_THREADS=1; fi
 printf 'Logical CPUs: %s\nThreads per query: %s\n' "$(nproc)" "$AGENT_QUERY_THREADS" \
   | tee ~/clickhouse-agent-lab/results/agent-benchmark-controls.txt
+```
+
+On the tested AGI CRB, `nproc` reported 136 logical CPUs, giving a per-query thread limit of 34.
+
+```output
+Logical CPUs: 136
+Threads per query: 34
 ```
 
 Run 200 queries at concurrency levels one, two, four, and eight. Keep the dataset and per-query thread limit unchanged:
@@ -58,7 +84,18 @@ for AGENT_CONCURRENCY in 1 2 4 8; do
 done
 ```
 
-For each concurrency level, record QPS and the p50, p95, and p99 latency values. Throughput can rise with concurrency while tail latency also increases, so report both.
+For each concurrency level, record QPS and client-side p50, p95, and p99 latency from the final `Queries executed: 200 (100%)` summary. Use the `Per-query statistics` section to check for errors and compare individual query types.
+
+The AGI CRB run produced the following results with a limit of 34 threads per query. All four runs completed 200 queries with zero errors.
+
+| Concurrent clients | QPS | p50 (ms) | p95 (ms) | p99 (ms) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 27.189 | 35 | 59 | 73 |
+| 2 | 56.183 | 32 | 54 | 68 |
+| 4 | 116.069 | 30 | 53 | 67 |
+| 8 | 281.706 | 21 | 45 | 59 |
+
+Eight clients delivered the highest throughput of the tested levels, and p95 fell from 59 ms at one client to 45 ms at eight clients. The four query types were sampled in different proportions at each level, and each run was short. Repeat the benchmark with more iterations to check whether the pattern holds.
 
 {{% notice Important %}}
 Do not compare these warm custom-workload results with ClickBench cold-query results. They use different queries, cache controls, and reporting methods.

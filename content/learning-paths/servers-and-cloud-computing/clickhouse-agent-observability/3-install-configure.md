@@ -33,7 +33,14 @@ systemctl is-active clickhouse-server
 clickhouse-client --query "SELECT version()"
 ```
 
-The service check should return `active`. The version number depends on the stable repository when you run the command.
+The output is similar to:
+
+```output
+active
+26.11.13.2
+```
+
+The ClickHouse version number depends on the stable repository when you run the command.
 
 Save the exact package and server versions with your benchmark results:
 
@@ -67,12 +74,30 @@ ORDER BY name
 FORMAT PrettyCompact"
 ```
 
-Keep the default settings for the initial measurements. ClickHouse derives several defaults from available hardware, and an untuned run gives you a useful baseline. Record every later change as a separate benchmark configuration.
+The AGI test run returned the following settings.
 
-Run a small analytical query to confirm that the server uses multiple threads correctly:
+```output
+┌─name─────────────┬─value─────┬─changed─┐
+│ log_queries      │ 1         │       0 │
+│ max_memory_usage │ 0         │       0 │
+│ max_threads      │ auto(136) │       0 │
+└──────────────────┴───────────┴─────────┘
+```
+
+On the tested AGI CRB, `lscpu` reported 136 cores per socket, which matched the `136` in `auto(136)`. ClickHouse chooses this value based on the CPU resources available to it, so it can vary by instance. `max_threads` is an upper limit on query-processing threads for a single query. A query may use fewer threads depending on how much work it can do in parallel.
+
+Leave `max_threads` on `auto` for the initial measurements to establish a baseline with the default configuration. Later, the agent query benchmark sets a per-query limit of one quarter of the logical CPUs reported by `nproc`, with a minimum of one thread. It holds that limit fixed across the 1, 2, 4, and 8 client runs so you can see how concurrency affects throughput and latency. Record each later settings change as a separate benchmark configuration.
+
+Run a small analytical query to check that ClickHouse can aggregate a generated dataset.
 
 ```bash
 clickhouse-client --query "SELECT sum(number) FROM numbers_mt(10000000)"
+```
+
+The expected result is the sum of the integers from 0 through 9,999,999.
+
+```output
+49999995000000
 ```
 
 ## What you've accomplished

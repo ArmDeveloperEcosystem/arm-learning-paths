@@ -24,7 +24,18 @@ ORDER BY prompt_version
 FORMAT PrettyCompact"
 ```
 
-The `v2` group should have lower success and higher tail latency than `v1`. The exact percentile values come from the dataset and ClickHouse's quantile calculation.
+The AGI test run returned the following results.
+
+```output
+┌─prompt_version─┬─requests─┬─success_percent─┬─p50_ms─┬─p95_ms─┬─p99_ms─┐
+│ v1             │  7000000 │            99.8 │    388 │    476 │    514 │
+│ v2             │  3000000 │              95 │    816 │   1059 │   2385 │
+└────────────────┴──────────┴─────────────────┴────────┴────────┴────────┘
+```
+
+This regression is expected in the synthetic workload. The generator marks one in 500 `v1` requests as an error, yielding a 99.8% success rate. For `v2`, it marks one in 20 requests as a timeout, including all requests that would otherwise be marked as errors, yielding a 95% success rate.
+
+The generator also assigns higher retrieval latency to `v2` and adds 1,500 ms to each timeout. With 5% of `v2` requests timing out, p99 falls in that slower group. The AGI run showed p99 rising from 514 ms for `v1` to 2,385 ms for `v2`. Your percentile values may vary. Use the stage and status breakdowns below to confirm the simulated regression.
 
 Decompose total latency into its three recorded stages:
 
@@ -42,6 +53,17 @@ ORDER BY prompt_version
 FORMAT PrettyCompact"
 ```
 
+The AGI test run returned these averages in milliseconds.
+
+```output
+┌─prompt_version─┬─model_ms─┬─retrieval_ms─┬─tool_ms─┬─total_ms─┐
+│ v1             │    239.5 │         79.5 │    69.5 │    388.5 │
+│ v2             │    239.5 │        499.5 │    69.5 │    883.5 │
+└────────────────┴──────────┴──────────────┴─────────┴──────────┘
+```
+
+As expected from the generator, mean model and tool latencies are the same for both versions. Slower retrieval adds 420 ms to `v2` on average. The 1,500 ms timeout penalty applies to 5% of `v2` requests and is counted in `total_ms`, adding another 75 ms to the mean. Together, these account for the 495 ms increase in mean total latency.
+
 Compare errors by status to distinguish timeouts from other failures:
 
 ```bash
@@ -57,7 +79,20 @@ ORDER BY prompt_version, status
 FORMAT PrettyCompact"
 ```
 
-Identify whether a particular agent and tool combination has the worst p95 latency:
+The AGI test run returned the expected status counts.
+
+```output
+┌─prompt_version─┬─status──┬──events─┬─percent─┐
+│ v1             │ success │ 6986000 │    99.8 │
+│ v1             │ error   │   14000 │     0.2 │
+│ v2             │ success │ 2850000 │      95 │
+│ v2             │ timeout │  150000 │       5 │
+└────────────────┴─────────┴─────────┴─────────┘
+```
+
+All 14,000 `v1` failures are errors, and all 150,000 `v2` failures are timeouts. Each percentage uses the total for its own prompt version, so the rates account for the different request counts.
+
+Rank agent and tool combinations by p95 latency for `v2`.
 
 ```bash
 clickhouse-client --query "
@@ -74,7 +109,26 @@ LIMIT 12
 FORMAT PrettyCompact"
 ```
 
-The first two comparisons should isolate retrieval as the main latency change and timeouts as the reliability change. Because the generator distributes agents and tools evenly, the last query should not blame a single agent or tool. That negative result is useful: it points to the shared `v2` retrieval behavior.
+The AGI test run returned the following ranking.
+
+```output
+┌─agent_name────┬─tool_name────────┬─requests─┬─p95_ms─┐
+│ returns-agent │ vector-search    │   250000 │   2385 │
+│ billing-agent │ vector-search    │   250000 │   2355 │
+│ support-agent │ vector-search    │   250000 │   2295 │
+│ billing-agent │ none             │   250000 │    990 │
+│ returns-agent │ ticketing        │   250000 │    987 │
+│ support-agent │ customer-records │   250000 │    984 │
+│ billing-agent │ customer-records │   250000 │    978 │
+│ returns-agent │ none             │   250000 │    978 │
+│ support-agent │ ticketing        │   250000 │    975 │
+│ support-agent │ none             │   250000 │    972 │
+│ billing-agent │ ticketing        │   250000 │    969 │
+│ returns-agent │ customer-records │   250000 │    966 │
+└───────────────┴──────────────────┴──────────┴────────┘
+```
+
+All three agents using `vector-search` had p95 latencies above 2,200 ms, while the other combinations were below 1,000 ms in this run. The generator assigns a `v2` timeout when `number % 20 = 0` and assigns `vector-search` when `number % 4 = 0`. Every multiple of 20 is also a multiple of 4, so all 150,000 `v2` timeouts fall among the 750,000 `vector-search` requests. That gives `vector-search` a 20% timeout rate in the synthetic data and puts its p95 among the timed-out requests for each agent. The pattern follows the generator's rules.
 
 {{% notice Note %}}
 If you use Codex during the investigation, ask it to propose read-only `SELECT` queries and explain each query before you run it. Keep schema changes and system commands under your review.
@@ -82,4 +136,4 @@ If you use Codex during the investigation, ask it to propose read-only `SELECT` 
 
 ## What you've accomplished
 
-You confirmed the regression, separated latency by stage, and ruled out an isolated agent or tool. Next, you will turn these investigation queries into a repeatable concurrent workload.
+You confirmed the regression, separated latency by stage, and traced the concentration of timeouts in `vector-search` to the generator. Next, you will turn these investigation queries into a repeatable concurrent workload.

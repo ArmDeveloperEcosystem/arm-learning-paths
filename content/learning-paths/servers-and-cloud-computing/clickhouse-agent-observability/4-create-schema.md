@@ -57,7 +57,15 @@ WHERE database = 'agent_observability'
 FORMAT PrettyCompact"
 ```
 
-The `engine` column should report `MergeTree`, and `total_rows` should be `0` before ingestion.
+The expected output for a newly created table is shown below.
+
+```output
+┌─database────────────┬─name─────────┬─engine────┬─total_rows─┐
+│ agent_observability │ agent_events │ MergeTree │          0 │
+└─────────────────────┴──────────────┴───────────┴────────────┘
+```
+
+The `MergeTree` engine matches the table definition. The `total_rows` value of `0` confirms the table is empty before you load events in the next step.
 
 ## What you've accomplished
 
