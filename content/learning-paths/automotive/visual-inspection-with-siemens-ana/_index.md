@@ -13,9 +13,9 @@ learning_objectives:
     - Run a gear inspection and compare the dashboard prediction with the batch manifest of the simulator.
 
 prerequisites:
-    - Completion of the [introductory Innexis ANA Learning Path](/learning-paths/automotive/innexis_ana_zena)
+    - Completion of the [introductory Innexis Architecture Native Acceleration (ANA) Learning Path](/learning-paths/automotive/innexis_ana_zena)
     - Access to a Zena CSS virtual platform
-    - A host workstation with OpenSSH, a shell, and desktop browser
+    - A host workstation with OpenSSH, a shell, and a desktop browser
 
 # START generated_summary_faq
 generated_summary_faq:

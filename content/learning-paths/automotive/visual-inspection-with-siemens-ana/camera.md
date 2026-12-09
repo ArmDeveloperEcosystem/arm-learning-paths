@@ -7,9 +7,9 @@ layout: learningpathall
 
 ## Generate camera input
 
-You'll feed simulated conveyor footage into the Innexis virtual camera and use Qwen to inspect gears on the Zena virtual platform. Then, you'll compare a prediction with the simulator's batch manifest.
+You'll feed simulated conveyor footage into the Innexis virtual camera and use Qwen to inspect gears on the Zena virtual platform. Then, you'll compare a prediction with the batch manifest of the simulator.
 
-Continue with your setup from the [introductory Innexis ANA Learning Path](/learning-paths/automotive/innexis_ana_zena).
+Continue with your setup from the [introductory Innexis Learning Path](/learning-paths/automotive/innexis_ana_zena).
 
 To generate input for your camera, complete the following steps:
 
