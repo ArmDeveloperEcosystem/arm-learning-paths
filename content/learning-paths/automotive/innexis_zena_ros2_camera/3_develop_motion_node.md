@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Create an event node
 
-You'll create a node that reads `/image` and publishes motion results on `/motion`. It saves the first frame that it receives for inspection. 
+You'll create a node that reads `/image` and publishes motion results on `/motion`. It saves the first frame that it receives for inspection.
 
 Keep the camera publisher running. In the Zena guest, use a text editor to save the following program as `/root/zena-ros-camera/motion_event.py`:
 
@@ -87,7 +87,9 @@ if __name__ == '__main__':
     main()
 ```
 
-The node receives `/image` as `sensor_msgs/msg/Image`. It samples pixels from adjacent frames, calculates their average grayscale difference, and publishes `std_msgs/msg/Bool` on `/motion`. `DEFAULT_THRESHOLD = 8.0` decides when the sampled difference counts as motion. The program also writes its first received frame as a Portable Pixmap (PPM) file at `/work/results/ros-first-frame.ppm` so you can inspect what the ROS 2 subscriber received. This exercise demonstrates simple motion detection on the virtual platform.
+The node receives `/image` as `sensor_msgs/msg/Image`. It samples pixels from adjacent frames, calculates their average grayscale difference, and publishes `std_msgs/msg/Bool` on `/motion`. `DEFAULT_THRESHOLD = 8.0` decides when the sampled difference counts as motion.
+
+The program also saves its first received frame as a Portable Pixmap (PPM) file at `/work/results/ros-first-frame.ppm`. Use this file to inspect what the ROS 2 subscriber received. This exercise demonstrates simple motion detection on the virtual platform.
 
 Check the Python syntax in the Zena guest:
 
@@ -117,7 +119,7 @@ podman exec -it zena-motion-detector bash
 source /opt/ros/jazzy/setup.bash
 ```
 
-Check which node publishes on `/motion`, and receive one message:
+Check which node publishes on `/motion` and receive one message:
 
 ```bash
 ros2 topic info /motion -v
@@ -125,7 +127,7 @@ ros2 topic echo /motion --once
 exit
 ```
 
-`ros2 topic info /motion -v` should report `std_msgs/msg/Bool` and one publisher named `motion_event`. `ros2 topic echo /motion --once` receives one Bool message, which can be `data: false` or `data: true` depending on the current frame.
+`ros2 topic info /motion -v` should report `std_msgs/msg/Bool` and one publisher named `motion_event`. `ros2 topic echo /motion --once` receives one `Bool` message, which can be `data: false` or `data: true` depending on the current frame.
 
 The saved `.ppm` file in the guest is `/root/zena-ros-camera/results/ros-first-frame.ppm`. To copy it to your local machine, follow the file-transfer procedure in [Capture and inspect one frame](/learning-paths/automotive/innexis_zena_camera_vlm/3_capture_a_frame/). Also follow the procedure that's described in [Share a file with the Zena CSS guest](/learning-paths/automotive/innexis_ana_zena/5_share_and_verify/).
 

@@ -5,12 +5,11 @@ weight: 3
 layout: learningpathall
 ---
 
-
 ## Ensure the camera is set up
 
-Ensure that the guest bridge is configured and running, as described in [Build a camera-to-VLM pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/2_configure_virtual_camera/#start-the-guest-bridge-and-choose-the-file). 
+Ensure that the guest bridge is configured and running, as described in [Build a camera-to-VLM pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/2_configure_virtual_camera/#start-the-guest-bridge-and-choose-the-file).
 
-If the bridge isn't set up and you try to invoke the container, it will immediately exit. 
+If you start the container before setting up the bridge, it exits immediately.
 
 ## Publish virtual camera frames to ROS 2
 
@@ -93,7 +92,7 @@ QoS profile:
 Subscription count: 0
 ```
 
-Check that `cam2image` is publishing `/image`. The command also lists subscriber endpoints and QoS settings. The subscriber count might change as you run later steps. 
+Check that `cam2image` is publishing `/image`. The command also lists subscriber endpoints and QoS settings. The subscriber count might change as you run later steps.
 
 To confirm that a reader can receive a frame, request one message without printing its pixel array:
 
@@ -117,7 +116,7 @@ step: 1920
 data: '<sequence type: uint8, length: 921600>
 ```
 
-The 640 × 480 dimensions and `bgr8` encoding describe the delivered ROS 2 image. 
+The 640 × 480 dimensions and `bgr8` encoding describe the delivered ROS 2 image.
 
 Finally, measure how frequently a subscriber receives messages:
 
@@ -154,6 +153,6 @@ Now, type `exit` to leave the container shell. The background publisher continue
 
 ## What you've accomplished and what's next
 
-You've checked both the ROS 2 image topic and message delivery from the virtual camera. 
+You've checked both the ROS 2 image topic and message delivery from the virtual camera.
 
 Next, you'll subscribe to those images from an application node.

@@ -15,8 +15,9 @@ learning_objectives:
 
 prerequisites:
     - A running Zena CSS virtual platform in Siemens Innexis ANA with terminal or authorized SSH access to its EWAOL Linux guest
-    - Completion of [Create an Arm Zena CSS virtual platform on Siemens Innexis ANA](/learning-paths/automotive/innexis_ana_zena/)- Completion of the virtual camera setup and moving-traffic video steps in [Build a camera-to-VLM pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/)
-    - Basic understandinf of Linux, containers, Python, and ROS 2 
+    - Completion of [Create an Arm Zena CSS virtual platform on Siemens Innexis ANA](/learning-paths/automotive/innexis_ana_zena/)
+    - Completion of the virtual camera setup and moving-traffic video steps in [Build a camera-to-VLM pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/)
+    - Basic understanding of Linux, containers, Python, and ROS 2
     - Internet access from the guest to obtain the ROS 2 container base image and packages, with enough guest storage for the build
 
 author: Odin Shen
@@ -40,6 +41,22 @@ operatingsystems:
     - Linux
 
 further_reading:
+    - resource:
+        title: Create an Arm Zena CSS virtual platform on Siemens Innexis ANA
+        link: /learning-paths/automotive/innexis_ana_zena/
+        type: learningpath
+    - resource:
+        title: Run local LLM inference with llama.cpp on Arm Zena CSS
+        link: /learning-paths/automotive/innexis_zena_llamacpp/
+        type: learningpath
+    - resource:
+        title: Build a camera-to-VLM pipeline on Arm Zena CSS
+        link: /learning-paths/automotive/innexis_zena_camera_vlm/
+        type: learningpath
+    - resource:
+        title: Run industrial AI visual inspection on Siemens Innexis ANA
+        link: /learning-paths/automotive/visual-inspection-with-siemens-ana/
+        type: learningpath
     - resource:
         title: Siemens Innexis Architecture Native Acceleration
         link: https://www.siemens.com/en-us/products/ic/hav/innexis/architecture-native-acceleration/

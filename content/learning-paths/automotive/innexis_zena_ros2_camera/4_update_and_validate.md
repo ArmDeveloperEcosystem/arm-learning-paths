@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Change the ROS 2 motion threshold
 
-In the Zena guest, save the log and program from the run with `DEFAULT_THRESHOLD = 8.0` so that you can compare them after the update:
+You'll compare the log and program before and after the update. In the Zena guest, save both from the run with `DEFAULT_THRESHOLD = 8.0`:
 
 ```bash
 podman logs zena-motion-detector > /root/zena-ros-camera/results/motion-before.log
@@ -31,7 +31,7 @@ diff -u /root/zena-ros-camera/motion_event.before.py /root/zena-ros-camera/motio
 python3 -m py_compile /root/zena-ros-camera/motion_event.py
 ```
 
-The expected diff changes `DEFAULT_THRESHOLD` from `8.0` to `2.0`. 
+The expected diff changes `DEFAULT_THRESHOLD` from `8.0` to `2.0`.
 
 ## Run the updated node
 
@@ -43,7 +43,7 @@ podman run -d --name zena-motion-detector --net=host --ipc=container:zena-camera
 podman logs --tail 10 zena-motion-detector
 ```
 
-The log should report `threshold=2.0` and continue recording `frame` and `mean_delta`. 
+The log should report `threshold=2.0` and continue recording `frame` and `mean_delta`.
 
 Check a message from the new node:
 
@@ -61,7 +61,7 @@ data: true
 ---
 ```
 
-`ros2 topic echo /motion --once` receives one result, so you can check that the new node still delivers Bool data. An individual value depends on the current video frame. 
+`ros2 topic echo /motion --once` receives one result, so you can check that the new node still delivers `Bool` data. An individual value depends on the current video frame.
 
 Save the updated node log in the Zena guest:
 
