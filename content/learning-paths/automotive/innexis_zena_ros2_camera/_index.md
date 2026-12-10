@@ -1,15 +1,11 @@
 ---
 title: Develop a ROS 2 camera application on Arm Zena CSS
 
-draft: true
-cascade:
-    draft: true
-
 description: On Arm Zena CSS with Siemens Innexis ANA, publish virtual camera frames and verify a ROS 2 motion node before and after changing its threshold.
 
 minutes_to_complete: 60
 
-who_is_this_for: Robotics and automotive application developers with access to a running Arm Zena CSS virtual platform in Siemens Innexis ANA.
+who_is_this_for: Robotics and automotive application developers with access to a running Arm Zena CSS virtual platform in Siemens Innexis Architecture Native Acceleration (ANA).
 
 learning_objectives:
     - Publish frames from the Zena CSS guest camera as a standard ROS 2 image topic.
@@ -18,10 +14,10 @@ learning_objectives:
     - Change the motion threshold, verify it in the log, and check that the updated node publishes motion results.
 
 prerequisites:
-    - A running Zena CSS virtual platform in Siemens Innexis ANA with terminal or authorized SSH access to its EWAOL Linux guest.
-    - Complete the virtual camera setup and moving-traffic video steps in [Build a Camera-to-VLM Pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/); confirm that the guest camera can receive frames.
-    - Basic Linux, containers, Python, and ROS 2 topic knowledge.
-    - Internet access from the guest to obtain the ROS 2 container base image and packages, with enough guest storage for the build.
+    - A running Zena CSS virtual platform in Siemens Innexis ANA with terminal or authorized SSH access to its EWAOL Linux guest
+    - Completion of [Create an Arm Zena CSS virtual platform on Siemens Innexis ANA](/learning-paths/automotive/innexis_ana_zena/)- Completion of the virtual camera setup and moving-traffic video steps in [Build a camera-to-VLM pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/)
+    - Basic understandinf of Linux, containers, Python, and ROS 2 
+    - Internet access from the guest to obtain the ROS 2 container base image and packages, with enough guest storage for the build
 
 author: Odin Shen
 

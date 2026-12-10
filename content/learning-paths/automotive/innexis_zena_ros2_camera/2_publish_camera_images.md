@@ -6,13 +6,15 @@ layout: learningpathall
 ---
 
 
-## Ensure the camera is setup
+## Ensure the camera is set up
 
-The following steps assume that the guest bridge, configured in this learning prerequisite learning path [Build a camera-to-VLM pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/2_configure_virtual_camera/) has been configured and is currently running. Please ensure that the commands on that page, within the section `Start the guest bridge and choose the file` are configured and active in your Zena guest. If not, the container, invoked below, will immediately exit. 
+Ensure that the guest bridge is configured and running, as described in [Build a camera-to-VLM pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/2_configure_virtual_camera/#start-the-guest-bridge-and-choose-the-file). 
+
+If the bridge isn't set up and you try to invoke the container, it will immediately exit. 
 
 ## Publish virtual camera frames to ROS 2
 
-In the **Zena guest**, start the camera publisher as a background container:
+In the Zena guest, start the camera publisher as a background container:
 
 ```bash
 podman run -d --name zena-camera-publisher --net=host --device=/dev/video0 localhost/zena-ros-camera:jazzy bash -lc 'source /opt/ros/jazzy/setup.bash ; exec ros2 run image_tools cam2image'
@@ -26,7 +28,7 @@ Ensure that the container is running:
 podman ps -all
 ```
 
-Output should resemble:
+The output is similar to:
 
 ```output
 CONTAINER ID  IMAGE                            COMMAND               CREATED        STATUS        PORTS       NAMES
@@ -49,7 +51,7 @@ List the available topics and their message types:
 ros2 topic list -t
 ```
 
-Output should resemble:
+The output is similar to:
 
 ```output
 /flip_image [std_msgs/msg/Bool]
@@ -60,13 +62,13 @@ Output should resemble:
 
 The topic list shows `/image` and its message type.
 
-Now inspect the topic endpoints and quality of service (QoS) settings.
+Inspect the topic endpoints and quality of service (QoS) settings:
 
 ```bash
 ros2 topic info /image -v
 ```
 
-This example shows the publisher and settings for `/image`:
+The following output shows the publisher and settings for `/image`:
 
 ```output
 Type: sensor_msgs/msg/Image
@@ -91,13 +93,15 @@ QoS profile:
 Subscription count: 0
 ```
 
-Check that `cam2image` is publishing `/image`. The command also lists subscriber endpoints and QoS settings. The subscriber count can change as you run later steps. To confirm that a reader can receive a frame, request one message without printing its pixel array.
+Check that `cam2image` is publishing `/image`. The command also lists subscriber endpoints and QoS settings. The subscriber count might change as you run later steps. 
+
+To confirm that a reader can receive a frame, request one message without printing its pixel array:
 
 ```bash
 ros2 topic echo /image --once --no-arr
 ```
 
-This example shows selected metadata fields from a received frame.
+The output shows selected metadata fields from a received frame:
 
 ```output
 header:
@@ -113,15 +117,17 @@ step: 1920
 data: '<sequence type: uint8, length: 921600>
 ```
 
-The 640 × 480 dimensions and `bgr8` encoding describe the delivered ROS 2 image. Finally, measure how frequently a subscriber receives messages:
+The 640 × 480 dimensions and `bgr8` encoding describe the delivered ROS 2 image. 
+
+Finally, measure how frequently a subscriber receives messages:
 
 ```bash
 ros2 topic hz /image
 ```
 
-Press `Ctrl-C` to stop the query.
+Press **Ctrl-C** to stop the query.
 
-The subscriber reports an average arrival rate, as in this example from the virtual platform.
+The subscriber reports an average arrival rate:
 
 ```output
 average rate: 28.967
@@ -142,19 +148,12 @@ average rate: 28.916
         min: 0.023s max: 0.072s std dev: 0.00703s window: 23
 ```
 
-The rate measures how quickly messages arrive at the ROS 2 subscriber in the virtual platform and can vary between runs.
+The rate measures how quickly messages arrive at the ROS 2 subscriber in the virtual platform. This might vary between runs.
 
 Now, type `exit` to leave the container shell. The background publisher continues running.
 
-### ROS 2 command reference
+## What you've accomplished and what's next
 
-| Command | What it tells you |
-| --- | --- |
-| `ros2 topic list -t` | Shows discoverable topic names and message types. Look for `/image [sensor_msgs/msg/Image]`. |
-| `ros2 topic info /image -v` | Shows the publisher and subscriber endpoints and their QoS settings for `/image`. |
-| `ros2 topic echo /image --once --no-arr` | Receives one image message and displays its metadata without printing the pixel array. Check `width`, `height`, `encoding`, `step`, and `frame_id`. |
-| `ros2 topic hz /image` | Subscribes to the image topic and reports the message arrival rate in the virtual platform. |
+You've checked both the ROS 2 image topic and message delivery from the virtual camera. 
 
-## What you've accomplished
-
-You have checked both the ROS 2 image topic and actual message delivery from the virtual camera. Next, subscribe to those images from an application node.
+Next, you'll subscribe to those images from an application node.
