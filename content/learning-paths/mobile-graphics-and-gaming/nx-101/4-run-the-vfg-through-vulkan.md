@@ -1,20 +1,21 @@
 ---
 title: Construct the MatMul application with Scenario Runner
+description: Create a C++ application with Scenario Runner to load a VGF graph, bind its tensors, submit it through Vulkan, and save the output.
 weight: 6
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
 ---
 
-## Prepare the C++ program
+## Understand the C++ application
 
-Save the [full C++ example](#full-source-code) as `main.cpp` in the `nx-101` project directory. The example uses the [Scenario Runner C++ library](https://github.com/arm/ai-ml-sdk-scenario-runner) to set up Vulkan, load the VGF model, and run the graph.
+You'll save a [C++ application](/learning-paths/mobile-graphics-and-gaming/nx-101/4-run-the-vfg-through-vulkan/#save-the-full-source-code) as `main.cpp` in the `nx-101` project directory. The application uses the [Scenario Runner C++ library](https://github.com/arm/ai-ml-sdk-scenario-runner) to set up Vulkan, load the Vulkan Graph Format (VGF) model, and run the graph.
 
-## Walk through the program
+The C++ application defines resource setup, graph bindings, dispatch, and output readback as follows:
 
-### Create the execution context
+### Execution context
 
-Create a Vulkan compute context, a resource manager, and a graph executor. These classes are declared in `scenario.hpp`:
+The following section of the application creates a Vulkan compute context, a resource manager, and a graph executor:
 
 ```cpp
 ScenarioOptions options;
@@ -23,19 +24,21 @@ DataManager data;
 Compute graph(ctx);
 ```
 
+These classes are declared in `scenario.hpp`.
+
 The objects have the following responsibilities:
 
 | Class | Role |
 |---|---|
-| Context | Sets up and holds the Vulkan device environment: instance, device, and selected queue family. The phone’s driver is the underlying runtime. |
-| DataManager | Keeps resources by ID: input and output tensors, buffers, images, and the VGF view of the data graph. |
-| Compute | Creates the graph pipeline and session, binds resources, records commands, submits them, and handles synchronization. |
+| `Context` | Sets up and holds the Vulkan device environment. This includes instance, device, and selected queue family. The phone driver is the underlying runtime. |
+| `DataManager` | Keeps input and output tensors, buffers, images, and the VGF view of the data graph by ID. |
+| `Compute` | Creates the graph pipeline and session, binds resources, records commands, submits them, and handles synchronization. |
 
-`DataManager` holds the graph description through the VGF view; `Compute` prepares and runs the graph.
+`DataManager` holds the graph description through the VGF view. `Compute` prepares and runs the graph.
 
-### Create and populate the tensors
+### Tensor creation and population
 
-Create two input tensors and one output tensor with the `(1, 2, 2)` shape from the graph. `eR8Sint` represents the signed INT8 inputs; `eR32Sint` represents the INT32 result. Only the inputs are populated from files, because the graph writes the output.
+The application creates two input tensors and one output tensor with the `(1, 2, 2)` shape from the graph. `eR8Sint` represents the signed INT8 inputs. `eR32Sint` represents the INT32 result. Only the inputs are populated from files because the graph writes the output.
 
 `setup` creates the Vulkan tensor handle, and `allocateMemory` allocates and binds its storage. `fillFromDescription` reads the corresponding NumPy file from `argv[2]` or `argv[3]` and uploads the input:
 
@@ -59,18 +62,18 @@ for (int i = 0; i < 3; ++i) {
 }
 ```
 
-### Load the VGF view
+### VGF view
 
-The VGF view loads the `matmul.vgf` file from `argv[1]` and exposes the graph information needed to bind tensors and create the Vulkan pipeline:
+The VGF view loads the `matmul.vgf` file from `argv[1]`. It exposes the graph information that's needed to bind tensors and create the Vulkan pipeline:
 
 ```cpp
 data.createVgfView(Guid("matmul"), argv[1]);
 const auto &vgf = data.getVgfView(Guid("matmul"));
 ```
 
-### Bind the tensors to the graph
+### Tensor graph binding
 
-Connect the input tensors `a` and `b` and the output tensor `result` to descriptor set 0, bindings 0, 1, and 2. These slots must match the VGF graph’s metadata. `std::nullopt` leaves the optional level-of-detail value unspecified, and `resolveBindings` resolves the mapping for segment 0:
+The application connects the input tensors `a` and `b` and the output tensor `result` to descriptor set 0. It uses bindings 0, 1, and 2, respectively. These slots need to match the VGF graph metadata. `std::nullopt` leaves the optional level-of-detail value unspecified, and `resolveBindings` resolves the mapping for segment 0:
 
 ```cpp
 const std::vector<TypedBinding> tensors = {
@@ -81,9 +84,9 @@ const std::vector<TypedBinding> tensors = {
 auto bindings = vgf.resolveBindings(0, data, tensors);
 ```
 
-### Create the pipeline and submit the graph
+### Pipeline creation and graph submission
 
-Create the pipeline and session for VGF segment 0. The `false` argument disables optional neural statistics collection. Record one dispatch with implicit barriers enabled, then submit it and wait for its fence before accessing the result:
+The application creates the pipeline and session for VGF segment 0. The `false` argument disables optional neural statistics collection. It records one dispatch with implicit barriers enabled, then submits the dispatch and waits for its fence before accessing the result:
 
 ```cpp
 graph.createPipeline(Compute::PipelineCreateArguments{"matmul", bindings, nullptr}, 0, vgf, data, false, {});
@@ -92,17 +95,17 @@ graph.registerPipelineFenced(data, bindings, nullptr, 0, true);
 graph.submitAndWaitOnFence();
 ```
 
-### Save the result
+### Result storage
 
-Download the output tensor and write it to the NumPy file named by `argv[4]`. Waiting for the fence in the previous step ensures that graph execution finishes before this readback:
+The application downloads the output tensor and writes it to the NumPy file named by `argv[4]`. Waiting for the fence ensures that graph execution finishes before this readback:
 
 ```cpp
 data.getTensor(Guid("result")).store(ctx, argv[4]);
 ```
 
-## Full source code
+### Save the full source code
 
-Save this complete program as `main.cpp`. It accepts four arguments: the VGF file, the two input files, and the output file. It rejects graphs that do not contain exactly one native data-graph segment and reports setup or execution exceptions on standard error:
+Save the complete application as `main.cpp`:
 
 ```cpp
 #include "scenario.hpp"
@@ -172,6 +175,10 @@ int main(int argc, char **argv) {
 }
 ```
 
+The application accepts the VGF file, the two input files, and the output file as arguments. It rejects graphs that don't contain exactly one native data-graph segment. The application reports setup or execution exceptions on standard error.
+
 ## What you've accomplished and what's next
 
-You've defined the application’s resource setup, graph bindings, dispatch, and output readback. Next, fetch the pinned libraries and cross-compile the program for Android.
+You've saved the application and learned how it defines resource setup, graph bindings, dispatch, and output readback.
+
+Next, you'll fetch the pinned libraries and cross-compile the application for Android.

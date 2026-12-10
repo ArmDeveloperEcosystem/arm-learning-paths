@@ -1,16 +1,17 @@
 ---
-title: Build the program
+title: Build the MatMul application
+description: Fetch the pinned Scenario Runner dependencies and cross-compile your MatMul application for Android arm64 with CMake and the Android NDK.
 weight: 7
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
 ---
 
-## Build the program
+## Fetch dependencies
 
-### Fetch dependencies
+To build the C++ matrix multiplication (MatMul) application that you saved earlier, start by downloading dependencies. 
 
-Save the following script as `fetch.sh` in the `nx-101` project directory. It downloads the C++ dependencies at fixed revisions. Keep these revisions together: the example uses the Scenario Runner C++ interfaces from this pinned source set. The first CMake configuration also downloads pinned `stb_image.h` and `stb_image_write.h` headers, so keep internet access available through configuration.
+Save the following script as `fetch.sh` in the `nx-101` project directory:
 
 ```bash
 #!/usr/bin/env bash
@@ -41,17 +42,19 @@ fetch SPIRV-Tools https://github.com/KhronosGroup/SPIRV-Tools.git 605a0154c7743e
 fetch glslang https://github.com/KhronosGroup/glslang.git 275822a6261ee689aadb1da5f09a0ec2f058685c
 ```
 
-Run the script from the project directory.
+The script downloads the C++ dependencies at fixed revisions. Keep these revisions together. The application uses the Scenario Runner C++ interfaces from this pinned source set. The first CMake configuration also downloads pinned `stb_image.h` and `stb_image_write.h` headers, so keep internet access available through configuration.
+
+Run the script from the project directory:
 
 ```bash
 bash fetch.sh
 ```
 
-The script is normally silent on success because the Git commands use quiet mode. If it reports a fetch failure, resolve it before configuring the build.
+The script is silent on success because the Git commands use quiet mode. If it reports a fetch failure, resolve it before configuring the build.
 
-### Build the Android executable
+## Build the Android executable
 
-Save the following configuration as `CMakeLists.txt` next to `main.cpp`. It defines the `nx-101` executable and links it with `ScenarioRunnerLib`.
+Save the following configuration as `CMakeLists.txt` next to `main.cpp`:
 
 ```cmake
 cmake_minimum_required(VERSION 3.25)
@@ -81,7 +84,9 @@ target_link_options(nx-101 PRIVATE
 )
 ```
 
-Save the following script as `build.sh` in `nx-101`. It looks for an NDK under your Android SDK directory (`ANDROID_SDK_ROOT` or `ANDROID_HOME`). To select a specific NDK installation or use an NDK installed separately, set `ANDROID_NDK_HOME` to the NDK directory.
+The configuration defines the `nx-101` executable and links it with `ScenarioRunnerLib`.
+
+Save the following script as `build.sh` in `nx-101`:
 
 ```bash
 #!/usr/bin/env bash
@@ -103,21 +108,27 @@ cp build/android/nx-101 build/nx-101
 echo "Built build/nx-101"
 ```
 
-After fetching the dependencies, run the script from `nx-101`.
+The script looks for an NDK under your Android SDK directory (`ANDROID_SDK_ROOT` or `ANDROID_HOME`). To select a specific NDK installation or use an NDK that's installed separately, set `ANDROID_NDK_HOME` to the NDK directory.
+
+After fetching the dependencies, run the script from `nx-101`:
 
 ```bash
 bash build.sh
 ```
 
-The output is similar to this final portion of a successful build; the task count can differ:
+The output of a successful build includes lines similar to:
 
 ```output
 [309/309] Linking CXX executable nx-101
 Built build/nx-101
 ```
 
-The script creates the Android executable at `build/nx-101`. This confirms that the example compiles and links for Android; it does not prove that the phone’s driver can execute the graph.
+Your task count might differ.
+
+The script creates the Android executable at `build/nx-101`. This confirms that the application compiles and links for Android.
 
 ## What you've accomplished and what's next
 
-You've built an Android Arm64 executable from the pinned C++ dependencies. Next, deploy it with the VGF and input files, then run the numerical check on the phone’s result.
+You've built an Android arm64 executable from the pinned C++ dependencies.
+
+Next, you'll deploy the application with the Vulkan Graph Format (VGF) and input files. Then, you'll run the numerical check on the phone result.
