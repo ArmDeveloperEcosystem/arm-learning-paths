@@ -15,7 +15,9 @@ The supplied manifests target the GKE Agent Sandbox API `agents.x-k8s.io/v1beta1
 
 The [Agent Sandbox v1.0.9 resource definition](https://github.com/kubernetes-sigs/agent-sandbox/blob/v1.0.9/k8s/crds/agents.x-k8s.io_sandboxes.yaml) includes these fields. Follow [Google's Agent Sandbox installation guidance](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/how-install-agent-sandbox) for your cluster, then verify its installed custom resource definition (CRD) and use server-side dry-run later. Matching field names do not establish that the full workflow runs correctly on another controller release. If the required schema is absent, agree a compatible setup with the cluster administrator before continuing.
 
-Use Bash for the commands in this Learning Path. Replace the values in this block with your own existing environment, then keep the terminal open:
+Use Bash and keep this terminal open as your deployment terminal. Replace the five values that start with `your-`. Use the region of your Artifact Registry repository for `REGION` and the region or zone of your GKE cluster for `CLUSTER_LOCATION`. Choose an unused `TAG` for your build. Keep `GOOGLE_CLOUD_LOCATION` set to `global` and `NAMESPACE` set to `axion-agent-studio`, which the companion renderer expects.
+
+Connect to your cluster and check its context, runtime, Sandbox API, and node labels:
 
 ```bash
 export PROJECT_ID="your-project-id"
@@ -40,15 +42,16 @@ Confirm that the context is the intended cluster. The Sandbox schema must expose
 
 `GOOGLE_CLOUD_LOCATION` selects the Vertex AI endpoint for Gemini. Use `global` for this configuration; it is separate from the cluster location and Artifact Registry region.
 
-The node pools must have the following **custom labels**. These labels are distinct from the GKE node-pool names. Ask the administrator to configure labels on the node pools so replacements retain them.
+To reproduce the validated deployment, use the machine types and **custom labels** in the table. These labels are distinct from the GKE node-pool names. Ask the administrator to configure labels on the node pools so replacements retain them.
 
-| Custom `studio.axion.dev/pool` label | Validated node capacity | Runtime |
+| Custom `studio.axion.dev/pool` label | Validated machine type and capacity | Runtime |
 | --- | --- | --- |
-| `n4a-regular` | One N4A node, 2 vCPUs | Regular container runtime |
-| `c4a-sandbox` | One C4A node, 16 vCPUs | gVisor |
-| `n4a-sandbox` | One N4A node, 8 vCPUs | gVisor |
+| `n4a-regular` | One `n4a-standard-2` node, 2 vCPUs | Regular container runtime |
+| `c4a-sandbox` | One `c4a-standard-16` node, 16 vCPUs | gVisor |
+| `n4a-sandbox` | One `n4a-standard-8` node, 8 vCPUs | gVisor |
+| `system` | One `c4a-standard-2` node, 2 vCPUs | Regular container runtime |
 
-All three pools must report `kubernetes.io/arch=arm64`. Sandbox nodes must report `sandbox.gke.io/runtime=gvisor`. Keep separate capacity for system workloads, such as a regular C4A node with 2 vCPUs and the custom label `studio.axion.dev/pool=system`.
+All four pools in the validated deployment use `kubernetes.io/arch=arm64`. The three application pools must use Arm64 nodes, and the two Sandbox pools must also report `sandbox.gke.io/runtime=gvisor`. Keep the system workloads on separate regular capacity.
 
 Use 100 GiB Hyperdisk Balanced boot disks for the Axion nodes in this setup. For GKE node-pool creation, these settings are `--disk-type=hyperdisk-balanced --disk-size=100`. The disk holds container images, writable layers, logs, and temporary model copies; its full capacity is not available as Pod ephemeral storage.
 
@@ -113,7 +116,7 @@ The manager uses Workload Identity Federation for GKE to call Vertex AI without 
 principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/PROJECT_ID.svc.id.goog/subject/ns/axion-agent-studio/sa/studio-manager
 ```
 
-Replace both project identifiers when arranging the binding. The workers and validator do not need this hosted-model permission. Follow [Google's workload authentication guide](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity) for the IAM configuration. Confirm that the Vertex AI and IAM Credentials APIs and the selected Gemini model are available to your project.
+Use your numeric Google Cloud project number for `PROJECT_NUMBER` and the project ID you exported earlier for `PROJECT_ID`. The workers and validator do not need this hosted-model permission. Follow [Google's workload authentication guide](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity) for the IAM configuration. Confirm that the Vertex AI and IAM Credentials APIs and the selected Gemini model are available to your project.
 
 The manifests assume enforced NetworkPolicy and the GKE Dataplane V2 metadata route. They permit the trusted manager to reach its worker services, the validator, DNS, the verified Kubernetes API endpoint, the metadata endpoint, and public HTTPS. The HTTPS rule is not a hostname allowlist. The sandbox workloads do not receive general internet egress or an automatically mounted Kubernetes token.
 

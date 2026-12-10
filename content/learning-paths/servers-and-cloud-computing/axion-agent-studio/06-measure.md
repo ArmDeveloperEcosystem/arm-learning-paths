@@ -35,7 +35,7 @@ A lower frontend percentage does not imply that its model is remote or absent. I
 
 For example, 3.9 sampled cores against a 6.5-CPU limit produces 60%. That is 60% of the agent's configured limit, not 60% of the shared 16-vCPU VM. A CPU limit is a ceiling, not a reservation: the three 6.5-CPU limits do not create 19.5 vCPUs on the 16-vCPU node.
 
-Use the current metrics endpoint for an idle-versus-active comparison:
+Use the current metrics endpoint to compare idle and active CPU use. Run the command with the dashboard idle, then again while the dashboard shows a local worker generating code or tests. If your run has already finished, use its saved `review-evidence/metrics.json` to inspect the run without submitting another request:
 
 ```bash
 curl --fail --silent --show-error \

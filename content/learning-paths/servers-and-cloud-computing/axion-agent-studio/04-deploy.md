@@ -30,16 +30,16 @@ cd "$LP_WORKDIR"
 kubectl get namespace "$NAMESPACE"
 ```
 
-For a fresh environment, the namespace lookup must report `NotFound`. Create this dedicated namespace before dry-running namespaced resources; a dry-run namespace creation alone does not make the namespace available to subsequent objects:
+For a fresh environment, continue only if the namespace lookup reports `NotFound`. Have the authorized operator create the namespace before dry-running the manifest. Use an identity authorized to apply every resource in the manifest for the dry-run as well, including the cluster-scoped observer resources if you enabled node stats:
 
 ```bash
 kubectl create namespace "$NAMESPACE"
 kubectl apply --dry-run=server -f generated/full.json
 ```
 
-If server-side dry-run rejects the Sandbox schema, stop. Resolve API compatibility before applying the workloads. A successful render proves JSON construction, while server-side dry-run checks admission against the actual cluster. The controller creates the underlying Sandbox Pods only after you apply the resources, so their scheduling and readiness still need separate checks.
+If server-side dry-run fails, resolve the reported error before applying the workloads. If you retry, reuse the namespace you already created and rerun the dry-run command. If you abandon the setup at this point, ask the authorized operator to remove the empty tutorial namespace. Server-side dry-run checks admission against the live API. Check Pod scheduling and readiness after you apply the manifests and the controller creates the Pods.
 
-After dry-run succeeds, have an identity authorized for the namespaced resources and the narrowly scoped node observer role apply the workload set:
+After dry-run succeeds, use the same authorized identity to apply the workload set and check the manager rollout:
 
 ```bash
 kubectl apply -f generated/full.json
@@ -94,7 +94,7 @@ Check the model name, four inference threads, context size, and zero GPU layers.
 
 ## Open the dashboard through the manager
 
-Keep your deployment terminal open so its environment variables remain available. Open a second terminal solely for port-forwarding, set the same namespace there, and forward the regular-pool manager service. The service is internal; the tutorial does not create a public load balancer or ingress.
+Keep your deployment terminal open. On the machine where you'll open the browser, open a second terminal for port-forwarding. Confirm that `kubectl config current-context` shows the same cluster as in your deployment terminal. Forward the internal manager service to your local port `8090`:
 
 ```bash
 export NAMESPACE="axion-agent-studio"
@@ -123,4 +123,4 @@ Resolve missing workers, missing hosted-model configuration, or an unreachable v
 | CPU metrics are unavailable | Metrics API and observer permissions; absence of a sample is not zero CPU |
 | Browser connection is refused | Port-forward process, local port, manager Pod and Service endpoints |
 
-Once readiness passes, you have connected the dashboard to the live services. Next, submit a request and inspect the result.
+After `/api/config` reports `live_available: true`, submit your first request to verify that Gemini planning works in your deployment.

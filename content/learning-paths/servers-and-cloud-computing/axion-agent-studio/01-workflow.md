@@ -5,17 +5,19 @@ weight: 2
 layout: learningpathall
 ---
 
+## What you'll build
+
+You'll deploy Axion Agent Studio on an existing Google Kubernetes Engine (GKE) cluster with Google Axion nodes. The sample app gives you a dashboard and a working storefront, catalog, and checkout. From the dashboard, you'll ask the agents to add a 15% discount for baskets of $80 or more and free shipping for baskets of $120 or more. You'll compare the original and updated checkout as you change basket quantities.
+
+Hosted Gemini plans the change. Three Gemma workers running locally on Axion CPUs generate the pricing code, checkout updates, and tests. A separate validator checks the result before the dashboard enables the updated preview. You'll also verify where each workload runs and inspect its CPU usage.
+
 ## Follow the request from plan to preview
 
-Use Axion Agent Studio to add a discount and shipping rule to a prepared shop. Hosted Gemini plans the work, and local Gemma workers implement and test it on Arm-based Google Axion CPUs.
-
-Google Kubernetes Engine (GKE) schedules the workloads, and Agent Sandbox manages the isolated worker environments. This Learning Path extends [Run agent-generated Python in GKE Agent Sandbox on Google Axion](/learning-paths/servers-and-cloud-computing/gke-agent-sandbox/) with a multi-role application workflow. You start with an existing compatible cluster.
-
-The prepared repository contains a working storefront, catalog, and checkout. You submit a request to change its pricing policy and display. The manager provides the relevant source files and role instructions to each worker.
+GKE schedules the workloads, and Agent Sandbox manages the isolated worker environments. The manager provides each worker with the relevant source files and instructions for its role. This workflow builds on [Run agent-generated Python in GKE Agent Sandbox on Google Axion](/learning-paths/servers-and-cloud-computing/gke-agent-sandbox/).
 
 ![Technical deployment diagram showing hosted Gemini outside GKE, an N4A manager, three separate Gemma sandbox Pods sharing one C4A VM, and an N4A validator. The manager coordinates all service calls and enables the shop only after validation passes.#center](images/architecture-technical.svg "Deployment boundaries and numbered workflow stages. VM capacity is distinct from Pod requests and limits.")
 
-[Open the full-size architecture diagram (SVG)](../images/architecture-technical.svg) · [Download the high-resolution PNG](../images/architecture-technical.webp)
+[Open the full-size architecture diagram (SVG)](../images/architecture-technical.svg) · [Open the high-resolution architecture diagram (WebP)](../images/architecture-technical.webp)
 
 1. The **manager** calls hosted Gemini through Vertex AI to extract a supported policy and a plan for three roles.
 2. The **Backend Engineer** and **Frontend Engineer** run concurrently. Each calls its own local Gemma server. The backend produces `pricing.py`. The frontend produces four constrained fragments that the worker assembles into the existing `checkout.html`.
