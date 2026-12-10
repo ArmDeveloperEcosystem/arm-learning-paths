@@ -41,7 +41,7 @@ generated_summary_faq:
   faqs:
   - question: How do TOSA, VGF, and Scenario Runner fit together?
     answer: >-
-      Use Tensor Operator Set Architecture (TOSA) to describe your MatMul operation and tensor types. Convert your graph to
+      Use Tensor Operator Set Architecture (TOSA) to describe your matrix multiplication (MatMul) operation and tensor types. Convert your graph to
       Vulkan Graph Format (VGF) with Model Converter. In your Android application, use
       Scenario Runner to load the VGF, bind tensors, and submit the graph through Vulkan.
       Then, read back the output.
