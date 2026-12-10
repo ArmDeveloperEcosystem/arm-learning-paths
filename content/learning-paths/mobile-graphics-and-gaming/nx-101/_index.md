@@ -9,7 +9,7 @@ who_is_this_for: AI developers with C++ experience who want to run a graph on Ma
 
 learning_objectives:
     - Identify the roles of Tensor Operator Set Architecture (TOSA), Vulkan Graph Format (VGF), and Scenario Runner in the NX workflow.
-    - Build and run an INT8 MatMul graph on a Mali G2-Ultra NX device.
+    - Build and run an INT8 matrix multiplication (MatMul) graph on a Mali G2-Ultra NX device.
     - Verify the output tensor against an INT32 reference result.
 
 prerequisites:
