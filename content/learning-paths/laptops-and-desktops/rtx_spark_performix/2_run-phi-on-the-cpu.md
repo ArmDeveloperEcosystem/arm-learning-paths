@@ -4,6 +4,8 @@ weight: 3
 layout: learningpathall
 ---
 
+## Prepare one fixed Phi model
+
 A useful measurement starts with a known input. The model in this example is Microsoft's CPU INT4 ONNX conversion of Phi-4-mini. It is different from a GGUF model and must be used with the runtime configuration and tokenizer files distributed with it.
 
 The pinned model revision is `fc04c8f93df696602fd9f300a30d1bf2e3081347`. Keep the repository's `LICENSE` and `README.md` with the downloaded assets. The download selects only the CPU model directory, avoiding an unrelated GPU variant.
@@ -17,8 +19,6 @@ INT4 identifies the selected quantized model variant. For this lesson, treat tha
 ## Save the download script
 
 In a text editor, save the complete code below as `C:\Workspace\phi-cpu-profile\scripts\download-model.py`. If you chose another root, save it under that root's `scripts` directory. Save as UTF-8, with the `.py` extension rather than `.py.txt`; do not copy the Markdown fences.
-
-<!-- VERIFY: Execute this packaged reader script in the final workspace; the pinned snapshot download itself succeeded in the original experiment. -->
 
 ```python
 from pathlib import Path
@@ -36,20 +36,65 @@ snapshot_download(
 print("Model download completed.")
 ```
 
-Run it from Windows PowerShell in the workspace root:
+Run it from Windows PowerShell in the workspace root and check the download exit code:
 
 ```powershell
 & '.\tools\python312\python.exe' '.\scripts\download-model.py'
+$downloadExitCode = $LASTEXITCODE
+$downloadExitCode
+if ($downloadExitCode -ne 0) { throw 'Model download failed.' }
 ```
 
-Check download completion separately:
+The tested run fetched 13 files, printed `Model download completed.`, and exited with code `0`. Progress updates and the final message can appear on the same terminal line. Download completion does not yet prove that all required model assets are present.
+
+Check the downloaded CPU model files and the repository's license and README separately:
 
 ```powershell
-if ($LASTEXITCODE -ne 0) { throw 'Model download failed.' }
 $modelDir = '.\models\phi-4-mini\cpu_and_mobile\cpu-int4-rtn-block-32-acc-level-4'
-Get-Item "$modelDir\model.onnx","$modelDir\model.onnx.data","$modelDir\genai_config.json"
-Get-Content "$modelDir\genai_config.json" -Raw
+Get-ChildItem -LiteralPath $modelDir -File -ErrorAction Stop |
+    Sort-Object Name |
+    Select-Object Name,Length
+
+Get-Item -LiteralPath '.\models\phi-4-mini\LICENSE','.\models\phi-4-mini\README.md' -ErrorAction Stop |
+    Select-Object Name,Length
 ```
+
+On the tested NVIDIA RTX Spark, the CPU directory contained:
+
+```output
+Name                        Length
+----                        ------
+added_tokens.json              249
+config.json                   2504
+configuration_phi3.py        10875
+genai_config.json             1520
+merges.txt                 2418348
+model.onnx                52118230
+model.onnx.data         4856573952
+special_tokens_map.json        587
+tokenizer.json            15524095
+tokenizer_config.json         2960
+vocab.json                 3910310
+```
+
+The repository root also contained:
+
+```output
+Name      Length
+----      ------
+LICENSE     1084
+README.md   4659
+```
+
+These 11 CPU files and two top-level files account for the 13 files fetched in the tested run. File sizes can change with a different model revision.
+
+Inspect the model's generation configuration:
+
+```powershell
+Get-Content -LiteralPath (Join-Path $modelDir 'genai_config.json') -Raw -ErrorAction Stop
+```
+
+The tested file sets `filename` to `model.onnx`, leaves `provider_options` empty, sets `do_sample` to `false`, and reports `context_length` as `131072`. These are configuration values; they do not establish which provider runs inference or how much context memory a later request will allocate.
 
 The model graph, external weight data, configuration and tokenizer files work together. Preserve their relative paths. A successful file listing checks their presence, not their contents or inference correctness.
 
@@ -60,8 +105,6 @@ After the file check, you have established that the expected package is present.
 Save the complete code below as `C:\Workspace\phi-cpu-profile\scripts\model-integrity.py`. It records filenames and SHA256 values without overwriting an existing baseline. Check mode only reads files and compares them with the saved baseline. Keep the baseline outside the model directory so it does not become part of its own input.
 
 This checks later local changes; it is not an independent comparison with publisher-provided checksums. If you intentionally select a different model revision, use a new baseline rather than overwriting the original experiment's reference.
-
-<!-- VERIFY: Script acceptance/rejection checks are author-tested; validate these exact reader paths and Python environment before publication. -->
 
 ```python
 import argparse
@@ -102,19 +145,26 @@ else:
     print(f'All {len(current)} model files match the local baseline.')
 ```
 
-Record the baseline once, from Windows PowerShell in the workspace root:
+Record the baseline once, from Windows PowerShell in the workspace root. Preserve an existing baseline instead of overwriting it:
 
 ```powershell
+$baselinePath = '.\results\model-hashes.json'
+if (Test-Path -LiteralPath $baselinePath) {
+    throw 'The baseline already exists. Preserve it before starting another attempt.'
+}
+
 & '.\tools\python312\python.exe' '.\scripts\model-integrity.py' record `
     --model-dir '.\models\phi-4-mini\cpu_and_mobile\cpu-int4-rtn-block-32-acc-level-4' `
-    --baseline '.\results\model-hashes.json'
+    --baseline $baselinePath
+$integrityExitCode = $LASTEXITCODE
+$integrityExitCode
+if ($integrityExitCode -ne 0) { throw 'Baseline creation failed.' }
+
+Get-Item -LiteralPath $baselinePath -ErrorAction Stop |
+    Select-Object Name,Length
 ```
 
-Check completion separately:
-
-```powershell
-if ($LASTEXITCODE -ne 0) { throw 'Baseline creation failed; do not overwrite an existing baseline.' }
-```
+The tested run reported `Recorded local SHA256 baseline: C:\Workspace\phi-cpu-profile\results\model-hashes.json`, returned exit code `0`, and created `model-hashes.json` with a length of 997 bytes. This script hashes the 11 files directly inside the CPU model directory; the top-level `LICENSE` and `README.md` are not included in this local baseline. The tested JSON baseline contained 11 filenames matching the CPU directory listing.
 
 After the measurements, run check mode with the same paths. It can also run from a new session after changing to the workspace root:
 
@@ -122,13 +172,21 @@ After the measurements, run check mode with the same paths. It can also run from
 & '.\tools\python312\python.exe' '.\scripts\model-integrity.py' check `
     --model-dir '.\models\phi-4-mini\cpu_and_mobile\cpu-int4-rtn-block-32-acc-level-4' `
     --baseline '.\results\model-hashes.json'
+$integrityExitCode = $LASTEXITCODE
+$integrityExitCode
+if ($integrityExitCode -ne 0) {
+    throw 'Model integrity check failed. Preserve the files and baseline.'
+}
 ```
 
-Verify the check result:
+The tested check returned:
 
-```powershell
-if ($LASTEXITCODE -ne 0) { throw 'Model integrity check failed. Preserve the files and baseline.' }
+```output
+All 11 model files match the local baseline.
+0
 ```
+
+This confirms that the 11 CPU model files matched the local baseline after measurement. It is not a comparison with publisher-provided hashes.
 
 On the next page you will save the full inference script, execute one request and inspect the generated text before measuring different thread settings. Keeping download verification separate from inference makes a failure easier to locate.
 

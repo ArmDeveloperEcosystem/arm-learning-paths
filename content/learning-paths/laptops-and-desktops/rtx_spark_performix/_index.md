@@ -1,5 +1,5 @@
 ---
-title: Measure and profile Phi inference on NVIDIA RTX Spark
+title: Profile Phi-4-mini CPU Inference on RTX Spark (Windows on Arm)
 description: Run Phi-4-mini on the Arm CPU of NVIDIA RTX Spark N1X, compare inference threads, and inspect CPU hotspots with Arm Performix.
 draft: true
 cascade:

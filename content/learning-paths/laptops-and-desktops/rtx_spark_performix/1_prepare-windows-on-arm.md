@@ -4,41 +4,19 @@ weight: 2
 layout: learningpathall
 ---
 
-A language model that produces an answer is a useful starting point. The next question is how its behavior changes when you adjust the CPU configuration, and which parts of the runtime appear in a profile. In this Learning Path, you will run [Microsoft Phi-4-mini](https://huggingface.co/microsoft/Phi-4-mini-instruct-onnx) with [ONNX Runtime GenAI](https://github.com/microsoft/onnxruntime-genai), compare three thread settings, and inspect the workload with [Arm Performix](https://developer.arm.com/Tools%20and%20Software/Arm%20Performix).
+## Run a repeatable CPU inference experiment
+
+Run [Microsoft Phi-4-mini](https://huggingface.co/microsoft/Phi-4-mini-instruct-onnx) with [ONNX Runtime GenAI](https://github.com/microsoft/onnxruntime-genai) on an Arm CPU. Compare generation speed with 4, 8 and 16 intra-op threads, then use [Arm Performix](https://developer.arm.com/Tools%20and%20Software/Arm%20Performix) to inspect which runtime functions appear in a separate profile. The goal is to choose a thread setting for this fixed workload and identify what to investigate next.
 
 This Learning Path was tested on an NVIDIA RTX Spark N1X running Windows on Arm. You can adapt the CPU inference and thread-measurement workflow to other Windows on Arm devices, subject to model memory requirements and compatible Arm64 packages. Profiling with Arm Performix additionally requires a supported platform, collector driver, and appropriate permissions.
 
-You will keep two kinds of experiment separate. An unprofiled test measures generation speed. A profiling session collects event samples that help you recognize runtime functions and call paths. Keeping these tasks separate avoids quietly including profiler overhead in the throughput measurement.
-
-The outcome is a repeatable way to choose a setting for a particular workload. You do not need to prove that one setting is best for every model or that the widest bar in a flame graph is wasted work.
-
-## What this workflow helps you decide
-
-By the end, you will have three practical skills you can apply when evaluating a local inference configuration:
-
-- **Measure the part of a request that matters.** Separate model loading, warm-up, first-output latency and subsequent generation. Check actual output token IDs so a completion call is not mistaken for another token.
-- **Choose a thread setting using repeated observations.** Compare 4, 8 and 16 intra-op threads with the same model and prompt, then read the variation across runs before selecting a setting for that workload.
-- **Recognize the runtime work behind a profile.** Use the Performix function table and flame graph to identify sampled thread-pool, attention and quantization routines, and distinguish a function's own samples from its calling context.
-
-Your outputs are a set of comparable timing records and a saved profile that you can inspect. Together, they help you separate an observed speed difference from a hypothesis about its cause. That distinction is useful when you change a prompt, deploy to another supported Arm device, or decide which component to investigate next.
-
-## Follow one question through the experiment
-
-Imagine that you are choosing a CPU setting for an application that generates short answers locally. You could start by assigning more threads, but that choice only becomes useful when you can compare its effect on the same request. This tutorial keeps the model and prompt fixed so that the thread setting becomes the main deliberate change.
-
-You will first establish that the runtime can produce a response, then measure repeated requests, and finally inspect a separate profiling session. Each stage answers a narrower question. A valid response checks basic functionality; repeated timing reveals an observed performance pattern; a profile adds names and calling context to sampled execution. These results complement one another, but none replaces the others.
-
-On this Arm system, the CPU is both the inference target and the object of observation. You will work with the native Windows runtime and its CPU thread pool, rather than infer CPU behavior from the presence of an accelerator or from hardware specifications. This makes the lesson useful even when your next investigation uses a different model.
+Keep the measurements separate: an unprofiled test records decode throughput after model loading and warm-up; a profiling run samples a live four-thread workload. Compare repeated timing records before drawing a conclusion about speed. Use the function table and flame graph to recognize sampled work, not to assign a cause to the speed difference.
 
 ## Before you begin
 
 Use a Windows Arm64 machine with enough available memory for the approximately 4.9 GB model assets and runtime allocations. Model download size is not a minimum RAM specification. Have Arm Performix available. The steps below prepare a workspace-local Arm64 Python 3.12.10 without changing PATH or installing a system Python. Use Windows PowerShell 5.1; author automation also used PowerShell 7.6.9, which is a separate environment.
 
-Follow the [Arm Performix installation guide](https://learn.arm.com/install-guides/performix/) for application installation and host/target prerequisites. Check the current support information and confirm platform compatibility with the maintainer. Profiling also requires an existing Performix target that can connect to this machine over SSH, the required collector/driver already prepared, and permission to inspect the workload. Administrator rights may be required for service and collector preparation. This article assumes those prerequisites; it does not install or reconfigure system services or drivers.
-
-<!-- VERIFY: Validate a documented clean-machine installation and target-preparation route before publication, including the supported OS/firmware/driver combination. -->
-
-During testing, this platform experienced unexpected system crashes and some collector shutdown timeouts. Their cause remains unresolved. A successful short capture does not establish platform stability. Use a supported configuration confirmed by your platform/tool maintainer; stop if instability recurs rather than repeating captures.
+Follow the [Arm Performix installation guide](https://learn.arm.com/install-guides/performix/) for application installation and host/target prerequisites. It lists Windows Arm64 targets as partially supported for the Code Hotspots recipe only. Confirm that your exact Windows build, firmware, collector and driver combination is suitable with the platform/tool maintainer before profiling. Profiling also requires an existing Performix target that can connect to this machine over SSH, the required collector/driver already prepared, and permission to inspect the workload. Administrator rights may be required for service and collector preparation. This article assumes those prerequisites; it does not install or reconfigure system services or drivers.
 
 ## Tested configuration
 
@@ -61,14 +39,32 @@ The version table gives you a reference point when your results differ. It is no
 
 Open Windows PowerShell on the machine that will run inference. The following path is an example; your values will differ. Use the same root throughout the article.
 
-<!-- VERIFY: Validate the final reader-root substitutions and exact copied Windows PowerShell 5.1 command blocks end to end. The workspace-local embedded runtime route has been independently rebuilt in an author test directory. -->
-
 ```powershell
 $workRoot = 'C:\Workspace\phi-cpu-profile'
-New-Item -ItemType Directory -Path $workRoot -Force | Out-Null
-Set-Location $workRoot
-New-Item -ItemType Directory -Path '.\scripts','.\models','.\results' -Force | Out-Null
+New-Item -ItemType Directory -Path $workRoot -Force -ErrorAction Stop | Out-Null
+Set-Location -LiteralPath $workRoot -ErrorAction Stop
+New-Item -ItemType Directory -Path '.\scripts','.\models','.\results' -Force -ErrorAction Stop | Out-Null
+
+[pscustomobject]@{
+    ProcessorName = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+    WorkRoot = (Get-Location).Path
+    ScriptsExists = Test-Path -LiteralPath (Join-Path $workRoot 'scripts') -PathType Container
+    ModelsExists = Test-Path -LiteralPath (Join-Path $workRoot 'models') -PathType Container
+    ResultsExists = Test-Path -LiteralPath (Join-Path $workRoot 'results') -PathType Container
+} | Format-List
 ```
+
+On the tested NVIDIA RTX Spark, the output was:
+
+```output
+ProcessorName : NVIDIA RTX Spark N1X
+WorkRoot      : C:\Workspace\phi-cpu-profile
+ScriptsExists : True
+ModelsExists  : True
+ResultsExists : True
+```
+
+Your processor name and workspace path can differ. Confirm that all three directory checks report `True` before continuing.
 
 ## Prepare a workspace-local Python
 
@@ -77,56 +73,134 @@ The experiment uses the official Python 3.12.10 Arm64 embeddable distribution. I
 Download the archive from Python.org and expand it into a new directory. If the runtime directory already exists, stop and inspect it rather than merging a fresh archive into an existing installation.
 
 ```powershell
-New-Item -ItemType Directory -Path '.\tools' -Force | Out-Null
-if (Test-Path '.\tools\python312') { throw 'Runtime directory already exists; preserve it before preparing another environment.' }
+New-Item -ItemType Directory -Path '.\tools' -Force -ErrorAction Stop | Out-Null
+if (Test-Path -LiteralPath '.\tools\python312') {
+    throw 'Runtime directory already exists; preserve it before preparing another environment.'
+}
+
 Invoke-WebRequest 'https://www.python.org/ftp/python/3.12.10/python-3.12.10-embeddable-arm64.zip' `
     -OutFile '.\tools\python-arm64.zip' -ErrorAction Stop
-Expand-Archive '.\tools\python-arm64.zip' '.\tools\python312' -ErrorAction Stop
+Expand-Archive -LiteralPath '.\tools\python-arm64.zip' `
+    -DestinationPath '.\tools\python312' -ErrorAction Stop
+
+[pscustomobject]@{
+    ArchiveBytes = (Get-Item -LiteralPath '.\tools\python-arm64.zip').Length
+    PythonExists = Test-Path -LiteralPath '.\tools\python312\python.exe' -PathType Leaf
+    PathConfigExists = Test-Path -LiteralPath '.\tools\python312\python312._pth' -PathType Leaf
+} | Format-List
 ```
 
-Enable the distribution's site-package loading. This edits only the new interpreter's text configuration; it does not patch a binary or alter a system Python.
+On the tested NVIDIA RTX Spark, the output was:
+
+```output
+ArchiveBytes     : 10408465
+PythonExists     : True
+PathConfigExists : True
+```
+
+Confirm that the archive is nonempty and both file checks report `True` before continuing.
+
+Enable the distribution's site-package loading, then check the interpreter before installing packages. This edits only the new interpreter's text configuration; it does not patch a binary or alter a system Python.
 
 ```powershell
 $pathConfig = '.\tools\python312\python312._pth'
-(Get-Content -LiteralPath $pathConfig) -replace '^#import site$', 'import site' |
-    Set-Content -LiteralPath $pathConfig -Encoding ASCII
-```
+(Get-Content -LiteralPath $pathConfig -ErrorAction Stop) -replace '^#import site$', 'import site' |
+    Set-Content -LiteralPath $pathConfig -Encoding ASCII -ErrorAction Stop
 
-Check the interpreter before installing packages:
+if (-not (Select-String -LiteralPath $pathConfig -Pattern '^import site$' -Quiet)) {
+    throw 'Python site-package loading is not enabled.'
+}
 
-```powershell
 & '.\tools\python312\python.exe' -c "import sys, platform; print(sys.version); print(platform.machine()); print(sys.executable)"
 if ($LASTEXITCODE -ne 0) { throw 'Python startup check failed.' }
 ```
 
+On the tested NVIDIA RTX Spark, the output was:
+
+```output
+3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:31:18) [MSC v.1943 64 bit (ARM64)]
+ARM64
+C:\Workspace\phi-cpu-profile\tools\python312\python.exe
+```
+
 Confirm Python 3.12.10 and ARM64. The executable path should be inside this workspace. A WindowsApps alias on PATH is not used by the remaining commands.
 
-Download the pip bootstrap from the Python Packaging Authority, review the downloaded script, then run it with this interpreter:
+Download [pip's official bootstrap script](https://pip.pypa.io/en/stable/installation/) and record the file identity before executing it. The SHA-256 identifies this download; it is not a code review or a publisher-provided checksum.
 
 ```powershell
-Invoke-WebRequest 'https://bootstrap.pypa.io/get-pip.py' -OutFile '.\tools\get-pip.py' -ErrorAction Stop
+Invoke-WebRequest 'https://bootstrap.pypa.io/get-pip.py' `
+    -OutFile '.\tools\get-pip.py' -ErrorAction Stop
+$bootstrapFile = Get-Item -LiteralPath '.\tools\get-pip.py' -ErrorAction Stop
+
+[pscustomobject]@{
+    FileName = $bootstrapFile.Name
+    Bytes = $bootstrapFile.Length
+    SHA256 = (Get-FileHash -LiteralPath $bootstrapFile.FullName -Algorithm SHA256).Hash
+} | Format-List
 ```
+
+The tested download returned:
+
+```output
+FileName : get-pip.py
+Bytes    : 2397416
+SHA256   : 5E94C07A6EDD97B0253953E677990ADD4F01A9AE5A56EE3FF00FBFA17156985F
+```
+
+The URL can serve an updated script later, so your byte count and SHA-256 can differ. Keep your recorded hash with your experiment notes.
+
+Run the downloaded script with the workspace-local interpreter and confirm that pip was installed into that interpreter:
 
 ```powershell
 & '.\tools\python312\python.exe' '.\tools\get-pip.py' --no-warn-script-location
-```
-
-Check bootstrap completion before installing the tested packages. `olefile` is used later to read official Python symbol packages without running an MSI installer.
-
-```powershell
 if ($LASTEXITCODE -ne 0) { throw 'pip bootstrap failed.' }
-& '.\tools\python312\python.exe' -m pip install onnxruntime==1.32.0 onnxruntime-genai==0.20.0 huggingface-hub==2.5.0 olefile==0.47 --no-warn-script-location
+
+& '.\tools\python312\python.exe' -m pip --version
+if ($LASTEXITCODE -ne 0) { throw 'pip version check failed.' }
 ```
 
-Check package installation separately:
+The relevant lines from the tested output were:
+
+```output
+Successfully installed pip-26.3.1
+pip 26.3.1 from C:\Workspace\phi-cpu-profile\tools\python312\Lib\site-packages\pip (python 3.12)
+```
+
+The pip version can change when the bootstrap script is updated. Confirm that the reported path belongs to your workspace-local interpreter.
+
+Install the tested packages. `olefile` is used later to read official Python symbol packages without running an MSI installer. Check the installer exit code before continuing:
 
 ```powershell
-if ($LASTEXITCODE -ne 0) { throw 'Package installation failed.' }
-& '.\tools\python312\python.exe' -c "import platform, onnxruntime as ort, onnxruntime_genai, olefile; print(platform.machine()); print(ort.__version__); print(ort.get_available_providers())"
+& '.\tools\python312\python.exe' -m pip install onnxruntime==1.32.0 onnxruntime-genai==0.20.0 huggingface-hub==2.5.0 olefile==0.47 --no-warn-script-location
+$pipExitCode = $LASTEXITCODE
+$pipExitCode
+if ($pipExitCode -ne 0) { throw 'Package installation failed.' }
+```
+
+The tested installation log reported all four requested versions as installed, and the final exit code was:
+
+```output
+0
+```
+
+These commands pin the four direct packages. Pip can select newer transitive dependencies in a later run, so preserve the complete installation log with your measurement evidence.
+
+Check the four runtime imports and installed versions separately:
+
+```powershell
+& '.\tools\python312\python.exe' -c "import platform, importlib.metadata as m, onnxruntime as ort, onnxruntime_genai, huggingface_hub, olefile; print(platform.machine()); print({p: m.version(p) for p in ('onnxruntime', 'onnxruntime-genai', 'huggingface-hub', 'olefile')}); print(ort.get_available_providers())"
 if ($LASTEXITCODE -ne 0) { throw 'Runtime import check failed.' }
 ```
 
-The original runtime check reported ARM64, ONNX Runtime 1.32.0, and a provider list including `CPUExecutionProvider`. The scripts explicitly clear accelerator provider choices for this CPU workflow. Import success is a functionality check; inspect binary machine types separately if you need an inventory of every compiled dependency.
+On the tested NVIDIA RTX Spark, the output was:
+
+```output
+ARM64
+{'onnxruntime': '1.32.0', 'onnxruntime-genai': '0.20.0', 'huggingface-hub': '2.5.0', 'olefile': '0.47'}
+['AzureExecutionProvider', 'CPUExecutionProvider']
+```
+
+`CPUExecutionProvider` is available, but this import check does not show which provider a model will actually use. The inference scripts clear provider choices for the CPU workflow. Import success is a functionality check; inspect binary machine types separately if you need an inventory of every compiled dependency.
 
 ## What you have learned
 

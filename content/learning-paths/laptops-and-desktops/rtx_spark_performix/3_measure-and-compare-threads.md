@@ -4,6 +4,8 @@ weight: 4
 layout: learningpathall
 ---
 
+## Compare CPU thread settings
+
 Increasing thread count does not guarantee faster generation. A model request includes different operations, and their parallel work, coordination and memory access can respond differently to thread settings. Begin with measurements rather than assuming that all available cores should be used.
 
 The script sets `intra_op_num_threads` to control parallel execution within operations and keeps `inter_op_num_threads` at one. Read the [ONNX Runtime threading guide](https://onnxruntime.ai/docs/performance/tune-performance/threading.html) for the distinction. This experiment compares configurations; it does not pin specific cores or establish the number of simultaneously active threads at every instant.
@@ -18,56 +20,103 @@ Here the comparison focuses on the interval between completed output tokens afte
 
 Save the complete code as `C:\Workspace\phi-cpu-profile\scripts\timing-worker.py`. It loads the model, warms the session with one generation, then records timestamps for a fresh generation. Token IDs are read after the measured loop, so per-token sequence inspection does not become part of the timing path.
 
-<!-- VERIFY: This worker body matches the tested measurement worker; validate its scripts-directory location and reader Python environment before publication. -->
-
 ```python
 import argparse, json, time, platform
 from pathlib import Path
 import onnxruntime_genai as oga
-p=argparse.ArgumentParser()
-p.add_argument('--threads',type=int,default=4)
-p.add_argument('--tokens',type=int,default=64)
-a=p.parse_args()
-root=Path(__file__).resolve().parents[1]
-model_dir=root/'models/phi-4-mini/cpu_and_mobile/cpu-int4-rtn-block-32-acc-level-4'
-config=oga.Config(str(model_dir))
+
+p = argparse.ArgumentParser()
+p.add_argument('--threads', type=int, default=4)
+p.add_argument('--tokens', type=int, default=64)
+a = p.parse_args()
+root = Path(__file__).resolve().parents[1]
+model_dir = root / 'models/phi-4-mini/cpu_and_mobile/cpu-int4-rtn-block-32-acc-level-4'
+config = oga.Config(str(model_dir))
 config.clear_providers()
-config.overlay(json.dumps({'model':{'decoder':{'session_options':{'intra_op_num_threads':a.threads,'inter_op_num_threads':1}}}}))
-started=time.perf_counter()
-model=oga.Model(config)
-tokenizer=oga.Tokenizer(model)
-prompt='<|system|>You are a helpful assistant.<|end|><|user|>Explain how a CPU executes instructions in a short paragraph.<|end|><|assistant|>'
-input_tokens=tokenizer.encode(prompt)
-params=oga.GeneratorParams(model)
-params.set_search_options(max_length=len(input_tokens)+a.tokens,do_sample=False)
+config.overlay(json.dumps({
+    'model': {
+        'decoder': {
+            'session_options': {
+                'intra_op_num_threads': a.threads,
+                'inter_op_num_threads': 1,
+            }
+        }
+    }
+}))
+started = time.perf_counter()
+model = oga.Model(config)
+tokenizer = oga.Tokenizer(model)
+prompt = '<|system|>You are a helpful assistant.<|end|><|user|>Explain how a CPU executes instructions in a short paragraph.<|end|><|assistant|>'
+input_tokens = tokenizer.encode(prompt)
+params = oga.GeneratorParams(model)
+params.set_search_options(max_length=len(input_tokens) + a.tokens, do_sample=False)
+
 # Warm-up and measured requests share one loaded model; token-ID checks are outside timing.
-w=oga.Generator(model,params);w.append_tokens(input_tokens)
-while not w.is_done():w.generate_next_token()
+w = oga.Generator(model, params)
+w.append_tokens(input_tokens)
+while not w.is_done():
+    w.generate_next_token()
 del w
-results=[]
+
+results = []
 for repeat in range(1):
- g=oga.Generator(model,params);t0=time.perf_counter();g.append_tokens(input_tokens);times=[]
- while not g.is_done():
-  g.generate_next_token();times.append(time.perf_counter())
- ids=list(map(int,g.get_sequence(0)))[len(input_tokens):]
- results.append({'threads':a.threads,'repeat':repeat+1,'output_ids':ids,'output_count':len(ids),'calls':len(times),'call_times':times,'start':t0,'answer':tokenizer.decode(ids)})
- del g
-print(json.dumps(results[0]),flush=True)
+    g = oga.Generator(model, params)
+    t0 = time.perf_counter()
+    g.append_tokens(input_tokens)
+    times = []
+    while not g.is_done():
+        g.generate_next_token()
+        times.append(time.perf_counter())
+    ids = list(map(int, g.get_sequence(0)))[len(input_tokens):]
+    results.append({
+        'threads': a.threads,
+        'repeat': repeat + 1,
+        'output_ids': ids,
+        'output_count': len(ids),
+        'calls': len(times),
+        'call_times': times,
+        'start': t0,
+        'answer': tokenizer.decode(ids),
+    })
+    del g
+
+print(json.dumps(results[0]), flush=True)
 ```
 
-Run one request first:
+Run one request first. Save the complete JSON so you can inspect its token IDs and timestamps without printing them all in the terminal:
 
 ```powershell
-& '.\tools\python312\python.exe' '.\scripts\timing-worker.py' --threads 4 --tokens 128
+$singleRunPath = '.\results\single-run-4t.json'
+if (Test-Path -LiteralPath $singleRunPath) {
+    throw 'Single-run result already exists. Preserve it before another attempt.'
+}
+
+$runJson = & '.\tools\python312\python.exe' '.\scripts\timing-worker.py' --threads 4 --tokens 128
+$workerExitCode = $LASTEXITCODE
+if ($workerExitCode -ne 0) { throw "CPU inference failed with exit code $workerExitCode." }
+
+$runJson | Set-Content -LiteralPath $singleRunPath -Encoding UTF8 -ErrorAction Stop
+$run = $runJson | ConvertFrom-Json -ErrorAction Stop
+
+[pscustomobject]@{
+    Threads = $run.threads
+    OutputTokens = $run.output_count
+    Calls = $run.calls
+    Answer = $run.answer
+    RawResult = (Resolve-Path -LiteralPath $singleRunPath).Path
+} | Format-List
 ```
 
-Check its exit status and read the JSON answer before starting the comparison:
+Selected fields from the tested output were:
 
-```powershell
-if ($LASTEXITCODE -ne 0) { throw 'CPU inference failed.' }
+```output
+Threads      : 4
+OutputTokens : 95
+Calls        : 96
+RawResult    : C:\Workspace\phi-cpu-profile\results\single-run-4t.json
 ```
 
-The tested request explained the fetch-decode-execute cycle. All nine measured requests returned identical token IDs. Your response is a correctness observation for this prompt, not an evaluation of general model quality.
+The answer explained the fetch-decode-execute cycle. This is a correctness observation for the fixed prompt, not an evaluation of general model quality. In the original nine-request comparison, all measured requests returned identical token IDs; the reader comparison below must be checked independently.
 
 ## Understand the timing boundary
 
@@ -90,18 +139,37 @@ Save this complete code as `C:\Workspace\phi-cpu-profile\scripts\compare-threads
 
 The assertions deliberately check the token pattern validated for this pinned example. If they fail, preserve the output and investigate; do not remove them merely to force a result.
 
-<!-- VERIFY: Driver is adapted only for reader scripts/results paths; validate the complete copied version before publication. -->
-
 ```python
-import pathlib,subprocess,sys,json,datetime
-root=pathlib.Path(__file__).resolve().parents[1];out=root/'results'/('corrected-interleaved-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S'));out.mkdir();rows=[]
-for rid,order in enumerate(((4,8,16),(8,16,4),(16,4,8)),1):
- for t in order:
-  p=subprocess.run([sys.executable,str(root/'scripts/timing-worker.py'),'--threads',str(t),'--tokens','128'],capture_output=True,text=True);(out/f'r{rid}-t{t}.stderr.txt').write_text(p.stderr)
-  if p.returncode:raise RuntimeError(p.stderr)
-  x=json.loads(p.stdout);x['round']=rid;n=x['output_count'];assert n==95 and x['calls']==96
-  x['decode_tokens_per_second']=(n-1)/(x['call_times'][n-1]-x['call_times'][0]);rows.append(x);(out/'results.json').write_text(json.dumps(rows,indent=2));print(rid,t,x['decode_tokens_per_second'],flush=True)
-print('Evidence:',out,flush=True)
+import pathlib, subprocess, sys, json, datetime
+
+root = pathlib.Path(__file__).resolve().parents[1]
+out = root / 'results' / (
+    'corrected-interleaved-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S')
+)
+out.mkdir()
+rows = []
+
+for rid, order in enumerate(((4, 8, 16), (8, 16, 4), (16, 4, 8)), 1):
+    for t in order:
+        p = subprocess.run(
+            [sys.executable, str(root / 'scripts/timing-worker.py'), '--threads', str(t), '--tokens', '128'],
+            capture_output=True,
+            text=True,
+        )
+        (out / f'r{rid}-t{t}.stderr.txt').write_text(p.stderr)
+        if p.returncode:
+            raise RuntimeError(p.stderr)
+
+        x = json.loads(p.stdout)
+        x['round'] = rid
+        n = x['output_count']
+        assert n == 95 and x['calls'] == 96
+        x['decode_tokens_per_second'] = (n - 1) / (x['call_times'][n - 1] - x['call_times'][0])
+        rows.append(x)
+        (out / 'results.json').write_text(json.dumps(rows, indent=2))
+        print(rid, t, x['decode_tokens_per_second'], flush=True)
+
+print('Evidence:', out, flush=True)
 ```
 
 Rotating the order reduces the chance that one setting always benefits from running first or always encounters a later background task. The warm-up also gives each newly loaded session a generation before measurement. Neither technique removes every source of variation, which is why the driver preserves individual observations instead of reporting only one average.
@@ -110,26 +178,49 @@ Before executing, keep the power mode consistent and avoid starting other CPU-in
 
 ```powershell
 powercfg.exe /getactivescheme
+if ($LASTEXITCODE -ne 0) { throw 'Could not read the active power plan.' }
 ```
 
-Run the comparison without Performix collection active:
+The tested machine reported:
+
+```output
+Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+```
+
+Your plan might differ; record its name with your results rather than treating the table below as a target score.
+
+Run the comparison without Performix collection active. The script preserves every completed row in a new results directory:
 
 ```powershell
 & '.\tools\python312\python.exe' '.\scripts\compare-threads.py'
+$comparisonExitCode = $LASTEXITCODE
+$comparisonExitCode
+if ($comparisonExitCode -ne 0) {
+    throw 'Thread comparison failed. Preserve the partial results.'
+}
 ```
 
-Check completion separately:
+The tested run printed these per-request rates before validation:
 
-```powershell
-if ($LASTEXITCODE -ne 0) { throw 'Thread comparison failed. Preserve the partial results.' }
-Get-ChildItem '.\results' -Directory -Filter 'corrected-interleaved-*'
+```output
+1 4 30.549237261878837
+1 8 42.25208275809438
+1 16 38.13419911493235
+2 8 41.60831358889714
+2 16 39.156316347150344
+2 4 30.318208955131073
+3 16 39.53317710418756
+3 4 30.361469770374367
+3 8 42.35862560845483
+Evidence: C:\Workspace\phi-cpu-profile\results\corrected-interleaved-20261210-210728
+0
 ```
+
+The nine printed rates and exit code show that the run completed. Check the saved `results.json` before using these numbers in a comparison table.
 
 ## Validate and summarize your measurements
 
 Save the complete code below as `C:\Workspace\phi-cpu-profile\scripts\check-results.py`. This independent, read-only check requires nine rows in the intended rotated order, identical output token IDs, the validated output/call pattern, increasing completion timestamps and rates consistent with the formula. It computes the mean and range instead of relying on the reference table.
-
-<!-- VERIFY: Validator passed the preserved original nine-run dataset; validate invocation against a new reader run before publication. -->
 
 ```python
 import argparse
@@ -165,18 +256,38 @@ for threads in (4, 8, 16):
     print(f'{threads:7d}  {len(rates):4d}  {statistics.mean(rates):13.2f}  {min(rates):7.2f}  {max(rates):7.2f}')
 ```
 
-Use the results directory printed by your comparison run. Replace the timestamp below with that directory's actual name:
+Use the results directory printed by your comparison run. Replace the timestamp below with that directory's actual name, then identify and validate the saved file:
 
 ```powershell
-& '.\tools\python312\python.exe' '.\scripts\check-results.py' `
-    '.\results\corrected-interleaved-YYYYMMDD-HHMMSS\results.json'
+$resultsPath = 'C:\Workspace\phi-cpu-profile\results\corrected-interleaved-YYYYMMDD-HHMMSS\results.json'
+$resultFile = Get-Item -LiteralPath $resultsPath -ErrorAction Stop
+
+[pscustomobject]@{
+    ResultPath = $resultFile.FullName
+    Bytes = $resultFile.Length
+    SHA256 = (Get-FileHash -LiteralPath $resultFile.FullName -Algorithm SHA256).Hash
+} | Format-List
+
+& '.\tools\python312\python.exe' '.\scripts\check-results.py' $resultsPath
+$validationExitCode = $LASTEXITCODE
+$validationExitCode
+if ($validationExitCode -ne 0) {
+    throw 'Measurement validation failed. Preserve the results and error.'
+}
 ```
 
-Check acceptance separately:
+For the tested run, `results.json` was 37,124 bytes with SHA-256 `CD4C9EEAEF4F7BCC3493D156FCBAB59685177E28F1E04E7BDDE73EE075D672AD`. Its validated output was:
 
-```powershell
-if ($LASTEXITCODE -ne 0) { throw 'Measurement validation failed. Preserve the results and inspect the error.' }
+```output
+Nine rotated measurements passed; output token IDs are identical.
+Threads  Runs  Mean tokens/s  Minimum  Maximum
+      4     3          30.41    30.32    30.55
+      8     3          42.07    41.61    42.36
+     16     3          38.94    38.13    39.53
+0
 ```
+
+Your result path, file hash and rates will differ. Keep them together so the summary remains traceable to the nine raw records.
 
 The check never repairs a result or changes its rates. A different output sequence or token pattern needs investigation before using the timing formula. The validated pattern belongs to this fixed model and prompt; changing the workload requires validating the new generation behavior.
 
@@ -184,13 +295,13 @@ The check never repairs a result or changes its rates. A different output sequen
 
 Use this comparison to make a bounded configuration choice: which tested thread setting generates this fixed response fastest under the recorded conditions? You can answer that question without proving which operation limits scaling. Keep the individual runs so that the decision remains traceable to measurements rather than to a single best-looking number.
 
-The tested Balanced-plan configuration produced the following corrected decode rates. Each row summarizes three warmed requests, using the same model, prompt and returned token sequence.
+The author's Windows run under the Balanced power plan produced these decode rates. Each row summarizes three warmed requests using the same model, prompt and returned token sequence. The table matches the nine printed per-run rates and the validator output above.
 
-| Intra-op threads | Mean tokens/s | Minimumâ€“maximum tokens/s |
+| Intra-op threads | Mean tokens/s | Minimum–maximum tokens/s |
 | --- | ---: | ---: |
-| 4 | 30.23 | 30.15â€“30.36 |
-| 8 | 41.14 | 40.99â€“41.24 |
-| 16 | 39.42 | 38.68â€“40.12 |
+| 4 | 30.41 | 30.32–30.55 |
+| 8 | 42.07 | 41.61–42.36 |
+| 16 | 38.94 | 38.13–39.53 |
 
 Eight threads was fastest among these tested settings. These are short requests, not a sustained-load benchmark. Power plan was recorded but CPU frequency and core placement were not fixed, and background applications were not forcibly stopped. Another prompt, context length, machine or runtime can produce a different result. The timing results establish an observed difference; they do not explain its cause.
 
