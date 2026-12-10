@@ -50,7 +50,7 @@ This workflow was validated with Python 3.14.6. If a command is missing, install
 
 ## Select the Android NDK
 
-Install the [Android NDK](/install-guides/android-ndk/) through the Android SDK tools. Use r29 (`29.0.14206865`) to match the validated build.
+Install the [Android NDK](https://developer.android.com/studio/projects/install-ndk) through the Android SDK tools. Use r29 (`29.0.14206865`) to match the validated build.
 
 Set `ANDROID_NDK_HOME` to the installation that you want to use. For r29 in the default macOS SDK location, run:
 
