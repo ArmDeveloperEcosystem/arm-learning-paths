@@ -1,5 +1,5 @@
 ---
-title: Use Hermes Agent with a local Arm CPU model on NVIDIA RTX Spark
+title: Hermes Agent with CPU Inference on RTX Spark (Windows on Arm)
 description: Connect Hermes Agent to a CPU-hosted Nemotron model on NVIDIA RTX Spark N1X, complete a local file task, and verify its output and Arm64 runtime.
 draft: true
 cascade:
@@ -15,8 +15,8 @@ learning_objectives:
 prerequisites:
   - A Windows on Arm computer; the tested platform is NVIDIA RTX Spark N1X
   - Windows PowerShell 5.1 and permission to run reviewed local scripts
-  - An installed Arm64 bundled Hermes Agent application
-  - A prepared CPU-only llama.cpp build and verified Nemotron 3 Nano 30B-A3B Q8_0 model
+  - The CPU-only llama.cpp build and verified Nemotron GGUF from the RTX Spark CPU Learning Path
+  - Permission to install the Arm64 Hermes Agent desktop application
   - Sufficient available memory for the model and a 64000-token server context
 author: Odin Shen
 generate_summary_faq: true

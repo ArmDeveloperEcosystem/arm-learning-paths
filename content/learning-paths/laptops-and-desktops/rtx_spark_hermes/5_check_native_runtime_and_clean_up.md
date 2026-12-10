@@ -1,8 +1,10 @@
 ---
 title: 'Check the native runtime and close the endpoint'
-weight: 9
+weight: 6
 layout: learningpathall
 ---
+
+## Verify the Arm64 runtime and close the endpoint
 
 The file task has answered a functional question: can this application use the local model and tools to produce the requested document? Architecture inspection answers a different question about the implementation running on the machine. A successful final answer does not identify the interpreter or compiled libraries underneath it.
 
@@ -12,9 +14,7 @@ You will follow the live application's Python processes to their executable file
 
 Keep Hermes Desktop open while preparing this check. The script below discovers the running bundled Python processes, collects their loaded Python binaries and reads the architecture field from each file. It returns a failure if inspection is incomplete, so a partial inventory cannot silently pass.
 
-Use a text editor to save the complete code as `C:\Workspace\arm-local-ai\scripts\Test-HermesRuntime.ps1`:
-
-<!-- VERIFY: Validate copying and running this complete inline script on the target Windows PowerShell 5.1 environment. -->
+Use a text editor to save the complete code as `C:\llama-cpu\scripts\Test-HermesRuntime.ps1`:
 
 ```powershell
 #requires -Version 5.1
@@ -116,12 +116,10 @@ catch {
 }
 ```
 
-After saving, run this separate command from Windows PowerShell 5.1:
-
-The packaged script was also run successfully with Windows PowerShell 5.1 on the installed Hermes package 2026.7946.591.0: one unique interpreter binary and 53 unique loaded Python binaries passed ARM64 checks. This later inspection used a newer package than the original file-task configuration. The first assistant-side attempt was blocked by its sandbox CIM permissions; a read-only run outside that sandbox passed. This is not evidence that ordinary readers need administrator privileges.
+After saving, run the script from Windows PowerShell 5.1:
 
 ```powershell
-& 'C:\Workspace\arm-local-ai\scripts\Test-HermesRuntime.ps1'
+& 'C:\llama-cpu\scripts\Test-HermesRuntime.ps1'
 ```
 
 The script first locates Python processes belonging to the bundled Hermes package and displays their executable paths. It then obtains their loaded `.pyd` extensions and Python runtime DLLs. A process ID is temporary, so the script discovers the current processes rather than relying on a number copied from an example.
@@ -141,9 +139,18 @@ The script's `Get-PeArchitecture` helper reads Windows Portable Executable heade
 
 A directory or wheel name containing `arm64` can help you locate a file, but the machine field supplies the binary check. The script stops with an error if the selected inventory cannot be inspected completely or if an inspected binary has another architecture.
 
-The tested application's interpreter and 53 distinct loaded binary files were ARM64: 51 `.pyd` extensions and two Python runtime DLLs. Your count can vary with the package version and features loaded. The purpose is to identify your observed components, not to force the number to match this example.
+With Hermes Agent 2026.8192.2543.0 open, the tested script found one unique interpreter binary and 51 unique loaded Python binaries. All inspected files reported ARM64. Your count can vary with the package version and features loaded.
 
 ## Step 3: Check the script result and its scope
+
+The tested run ended with:
+
+```text
+ARM64 interpreter binaries: 1
+ARM64 loaded Python binaries: 51
+The inspected interpreter and loaded Python binaries are ARM64.
+This result does not cover unloaded packages or unrelated helper processes.
+```
 
 Check the script exit status:
 

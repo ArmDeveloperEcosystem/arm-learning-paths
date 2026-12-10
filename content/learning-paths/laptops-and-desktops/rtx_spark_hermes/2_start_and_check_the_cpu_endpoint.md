@@ -1,8 +1,10 @@
 ---
 title: 'Start the Arm CPU inference API'
-weight: 6
+weight: 3
 layout: learningpathall
 ---
+
+## Serve Nemotron from the Arm CPU
 
 Hermes needs to request model responses repeatedly during a conversation, including after tools return their results. A running API service provides that connection: llama.cpp keeps the model loaded on the Arm CPU while the application sends requests as needed.
 
@@ -18,11 +20,9 @@ The tested Hermes build requires at least **64,000 tokens** of effective context
 
 Open a Windows PowerShell window as **Terminal A**. Keep it open for the foreground server. Define the paths even if an earlier preparation window was closed:
 
-<!-- VERIFY: Reproduce the normalized reader paths; the underlying build, model and server settings have passed on RTX Spark. -->
-
 ```powershell
-$workRoot = 'C:\Workspace\arm-local-ai'
-$serverPath = Join-Path $workRoot 'llama.cpp\build-cpu\bin\llama-server.exe'
+$workRoot = 'C:\llama-cpu'
+$serverPath = Join-Path $workRoot 'src\llama.cpp\build-cpu\bin\llama-server.exe'
 $modelPath = Join-Path $workRoot 'models\nemotron-3-nano-30b-a3b-q8_0\NVIDIA-Nemotron-3-Nano-30B-A3B-Q8_0.gguf'
 ```
 
@@ -44,14 +44,14 @@ In the PowerShell window where you defined `$serverPath` and `$modelPath`, check
 
 The example uses port 8090 as a shared connection point between the two applications. Checking it first avoids accidentally testing a different service that happens to be listening at the address you plan to enter in Hermes.
 
-<!-- VERIFY: Validate the simplified reader command sequence and paths before publication; the underlying server settings are tested. -->
-
 ```powershell
 $port = 8090
 if (Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) {
     throw 'Port 8090 is already in use. Identify its owner before continuing.'
 }
 ```
+
+Before the server launch, a Windows listener query returned no entry for port `8090`. The exact conditional block above was also run after the server had stopped: it returned to the prompt without an error, and `$?` returned `True`. The occupied-port branch was not exercised.
 
 ## Step 2: Start the server
 
@@ -83,13 +83,13 @@ Leave the server window open while using Hermes.
 
 ## Step 3: Check server startup
 
-Wait for model loading to finish. Startup output from the tested configuration included:
+Wait for model loading to finish. The Windows run using the reused CPU build returned:
 
 ```text
-n_threads = 4
-n_slots = 1, n_ctx_slot = 64000
-model loaded
-listening on http://127.0.0.1:8090
+0.39.291.736 I cmn          init: llama threadpool init, n_threads = 4
+0.43.972.147 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 64000, kv_unified = 'false'
+0.44.044.083 I srv  server_run_i: model loaded
+0.44.045.575 I srv  server_on_li: listening on http://127.0.0.1:8090
 ```
 
 Read these messages as a progression. The thread and context lines describe the initialized configuration, `model loaded` marks completion of loading, and the listening address tells you where a client can reach the service. Together they give you a reason to move on to an API check.
@@ -121,6 +121,13 @@ Query model metadata separately:
 ```powershell
 $models = Invoke-RestMethod -Uri "$baseUrl/v1/models" -TimeoutSec 30 -ErrorAction Stop
 $models.data | Select-Object id,@{Name='Context';Expression={$_.meta.n_ctx}} | Format-List
+```
+
+The Windows run returned:
+
+```text
+id      : C:\llama-cpu\models\nemotron-3-nano-30b-a3b-q8_0\NVIDIA-Nemotron-3-Nano-30B-A3B-Q8_0.gguf
+Context : 64000
 ```
 
 Check the result:

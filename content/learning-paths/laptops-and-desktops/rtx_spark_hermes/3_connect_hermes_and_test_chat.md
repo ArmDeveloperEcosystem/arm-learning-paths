@@ -1,8 +1,10 @@
 ---
 title: 'Connect Hermes to the local CPU model'
-weight: 7
+weight: 4
 layout: learningpathall
 ---
+
+## Connect Hermes to the local model API
 
 Use Hermes's custom-provider interface to reuse the CPU inference API. This keeps model serving separate from the agent interface: llama.cpp loads the weights and generates tokens, while Hermes manages the conversation and available tools.
 
@@ -32,15 +34,15 @@ Enter:
 | Use for new chats | Selected |
 | Discover models | Selected |
 
-If discovery lists the model, select the verified Nemotron entry. Otherwise, use the complete ID printed by the PowerShell check. Replace any sample model name left in the form.
+If discovery lists the model, select the verified Nemotron entry. Otherwise, use the complete ID printed by the PowerShell check. When editing an existing endpoint, replace an older model path in **Default Model** even if the endpoint URL and Context are correct. The observed UI could reach the new `8090` route while still displaying an older model path; reachability alone did not validate the saved model choice.
 
 The URL ending in `/v1` is the API service prefix, not a path to your GGUF file. Chat Completions tells Hermes which request interface to use at that service. Together, the URL, API mode and model ID give the application the information it needs to address a model request correctly.
 
 Click **Save**. When editing an existing endpoint, note that a blank API Key field can retain a previously stored key; check the field's instructions if reusing a configuration.
 
-![Hermes custom endpoint active with Chat Completions and a context of 64000.#center](images/hermes-nemotron-context-64000.png)
+![Hermes custom endpoint active at 127.0.0.1 port 8090 with the C:\llama-cpu Nemotron model and context 64000.#center](images/hermes-nemotron-context-64000.png)
 
-*The tested endpoint configuration. The model ID contains the original test file path; your path will differ.*
+*The updated endpoint shows the model path returned by `/v1/models`. The Test message reports that the Chat Completions route is reachable and one model was found; the next step checks an actual model response.*
 
 ## Step 2: Check the selected endpoint
 
@@ -78,7 +80,7 @@ You have now crossed the main application boundary: a message entered in Hermes 
 
 ![Hermes displays LOCAL_NEMOTRON_OK in response to the text-only test.#center](images/hermes-local-nemotron-ok.png)
 
-*The text-response check succeeded. This screenshot captures the reply in the setup conversation; it does not show the model picker or establish that onboarding has finished. Use a normal new session for the file task.*
+*The current chat returned the requested text. The composer shows a truncated Nemotron model entry; the endpoint settings and API checks above establish the full model path and context.*
 
 ## If the request fails
 
