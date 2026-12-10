@@ -59,10 +59,10 @@ Keep these variables available in each terminal you use for the remaining sectio
 ## Download example code
 
 
-Download the pinned directory from the [code-examples repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/tree/853553219eb7c5abd0f427d67e58df39847bf5ad/learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples):
+Download the pinned directory from the [code-examples repository](https://gitlab.arm.com/learning-code-examples/code-examples/-/tree/489e2a0693f6159ea19cd46e9229c3b752389652/learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples):
 
 ```bash
-export CODE_EXAMPLES_REVISION=853553219eb7c5abd0f427d67e58df39847bf5ad
+export CODE_EXAMPLES_REVISION=489e2a0693f6159ea19cd46e9229c3b752389652
 export CODE_EXAMPLES_PATH=learning-paths/embedded-and-microcontrollers/alif-e8-executorch-examples
 mkdir -p "$ALIF_WORK/code-examples"
 curl --fail --location \
@@ -73,7 +73,7 @@ tar -xzf "$ALIF_WORK/code-examples.tar.gz" \
 export CODE_EXAMPLES_PACKAGE="$ALIF_WORK/code-examples/$CODE_EXAMPLES_PATH"
 ```
 
-The package contains application source, the matching patches, programming tools, and a frozen vendor manifest. Model weights and generated firmware are obtained separately. Use a fresh extraction directory when changing the package revision.
+The package contains application, driver, and vendor-manifest patches, an importer, and the shared programming helper. `PATCH-MANIFEST.json` lists every added or modified file and its upstream revision. Model weights and generated firmware are obtained separately. Use a fresh extraction directory when changing the package revision.
 
 ## Import the application into the pinned sources
 
@@ -121,7 +121,7 @@ export MRAM_HELPER="$CODE_EXAMPLES_PACKAGE/tools/prepare_mram_programming.py"
 python3.12 "$MRAM_HELPER" --help
 ```
 
-The importer applies the MobileSAM support and Alif camera patches, then installs the application. The importer reads the font from the pinned Adafruit checkout and installs its attribution and license with the application. The font data is not bundled in the source package. The shared helper provides the model checks, firmware staging, and readback commands used below. Its `--help` output lists the available commands.
+The importer applies the MobileSAM support, Alif driver, vendor-manifest, application, and OSPI writer patches to the pinned checkouts. The importer reads the font from the pinned Adafruit checkout and installs its attribution and license with the application. The font data is not bundled in the source package. The shared helper provides the model checks, firmware staging, and readback commands used below. Its `--help` output lists the available commands.
 
 ## Set up Python and Zephyr
 
@@ -141,7 +141,6 @@ Disabling MLX avoids building an unrelated Apple GPU backend and its Metal toolc
 Initialize the Zephyr workspace and install its Python requirements:
 
 ```bash
-cp "$CODE_EXAMPLES_PACKAGE/vendor/west-frozen.yml" "$ZEPHYR_BASE/west.yml"
 cd "$ALIF_WORK"
 west init -l "$ZEPHYR_BASE"
 west update
@@ -158,7 +157,7 @@ The dependency check ends with:
 No broken requirements found.
 ```
 
-The copied manifest pins all 58 active vendor projects before `west update`. It changes the working copy of `west.yml` while keeping the vendor repository at its pinned commit. Run `west init` only when creating the workspace; keep the saved dependency lists for later reproductions.
+The importer patches the vendor manifest to pin all 58 active projects before `west update`. It changes the working copy of `west.yml` while keeping the vendor repository at its pinned commit. Run `west init` only when creating the workspace; keep the saved dependency lists for later reproductions.
 
 ## Verify the board tools
 

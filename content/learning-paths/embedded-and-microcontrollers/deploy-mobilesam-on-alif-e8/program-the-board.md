@@ -13,10 +13,10 @@ These commands use the reference DevKit configuration from the setup section. Sa
 
 ## Build the flash writer
 
-Use the OSPI writer included in the downloaded source package and build it for the same board as the camera application:
+Use the OSPI writer added to your ExecuTorch checkout by the importer and build it for the same board as the camera application:
 
 ```bash
-export RECOVERY_SOURCE="$CODE_EXAMPLES_PACKAGE/tools/ospi-writer"
+export RECOVERY_SOURCE="$EXECUTORCH_ROOT/zephyr/samples/alif-ospi-writer"
 west build \
   -d "$MOBILE_SAM_OUTPUT/build-ospi-writer" \
   -p always \
