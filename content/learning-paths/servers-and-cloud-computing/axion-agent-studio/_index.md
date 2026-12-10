@@ -10,7 +10,7 @@ learning_objectives:
   - Verify Arm VM placement and distinguish workload CPU usage from VM capacity.
   - Compare the original and validated checkout, then remove the tutorial workloads.
 prerequisites:
-  - An existing GKE Standard cluster with Workload Identity Federation, enforced NetworkPolicy, and the compatible Agent Sandbox API described in Prepare your environment
+  - An existing GKE Standard cluster with Dataplane V2, Workload Identity Federation, enforced NetworkPolicy, and the compatible Agent Sandbox API described in Prepare your environment section
   - Available C4A and N4A node capacity, Artifact Registry access, and a Google Cloud project with billing and Vertex AI model access
   - A Linux or macOS workstation with Bash, Git, Python 3.12, Node.js 22, Google Cloud CLI, the GKE authentication plugin, and kubectl, plus Docker Buildx on a permitted workstation or build host
   - Permission to deploy namespaced Kubernetes resources and an administrator who can configure node pools and the required IAM binding
