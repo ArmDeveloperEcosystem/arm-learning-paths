@@ -22,7 +22,7 @@ author: Odin Shen
 generate_summary_faq: true
 rerun_summary: false
 rerun_faqs: false
-skilllevels: Intermediate
+skilllevels: Introductory
 subjects: Agentic AI
 armips:
   - Cortex-A
