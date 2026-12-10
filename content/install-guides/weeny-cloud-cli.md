@@ -17,11 +17,36 @@ multitool_install_part: false
 layout: installtoolsall
 ---
 
-The Weeny Cloud command-line interface (CLI) sends local projects to Weeny Cloud Linux servers and manages deployments and SSH connections. This guide installs the CLI on your Arm Linux or Apple silicon development machine. You can verify the local installation before signing in.
+The Weeny Cloud command-line interface (CLI) sends local projects to Weeny Cloud Linux servers and manages deployments and SSH connections. This guide installs the CLI on your Arm Linux or macOS development machine. You can verify the local installation before signing in.
 
 ## Before you begin
 
-Use a native Arm build of Node.js 22 or later with npm. Download the build for your operating system from the [Node.js downloads page](https://nodejs.org/en/download).
+The CLI requires a native Arm build of Node.js 22 or later with npm. If you already have one, skip to [Check Node.js](#check-nodejs).
+
+### Install Node.js on Ubuntu or Debian
+
+These steps use the NodeSource repository to install Node.js 22 and npm on 64-bit Arm Ubuntu or Debian. For other Linux distributions, see the [NodeSource distribution instructions](https://github.com/nodesource/distributions/blob/master/DEV_README.md).
+
+```bash
+sudo apt update && sudo apt install -y curl
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+```
+
+### Install Node.js on macOS
+
+On macOS, you can install Node.js 22 from the command line is with [Homebrew](https://brew.sh/). You can also use another installer, such as [nvm](https://github.com/nvm-sh/nvm). 
+
+Homebrew installs the `node@22` formula without linking it, so add it to your `PATH`.
+
+```bash
+brew install node@22
+export PATH="$(brew --prefix node@22)/bin:$PATH"
+```
+
+To keep that path in new terminals, add the `export PATH` line to your `~/.zshrc`.
+
+### Check Node.js
 
 Check your Node.js version and architecture, then check that npm is available.
 
@@ -31,12 +56,20 @@ node -p process.arch
 npm --version
 ```
 
-`node -p process.arch` should print `arm64` on both platforms. If it prints `x64`, install the Arm64 Node.js build. On Apple silicon, also check that your terminal runs natively. `uname -m` prints `arm64` in a native terminal and `x86_64` in a terminal running under Rosetta.
+The output is similar to:
+
+```output
+v22.24.0
+arm64
+10.9.9
+```
+
+The `node -p process.arch` command prints `arm64`.
 
 ## Install the CLI
 
 {{% notice Note %}}
-The examples use Weeny Cloud CLI version `0.18.2`. To use another version, replace `0.18.2` in the commands. Find the current version in the [npm registry](https://registry.npmjs.org/weeny-cloud/latest).
+The examples use Weeny Cloud CLI version `0.18.2`. To use another version, replace `0.18.2` in the commands. 
 {{% /notice %}}
 
 Install the npm package for your user and add its executable directory to the current shell's `PATH`.
@@ -50,10 +83,9 @@ To keep that path in new terminals, add the `export` line to your shell startup 
 
 ## Verify the installation
 
-Check that npm lists `weeny-cloud@0.18.2` in the chosen directory and that the CLI can print its SSH usage.
+Check that the CLI can print its SSH usage.
 
 ```bash
-npm ls --global --prefix "$HOME/.local" --depth=0 weeny-cloud
 weeny-cloud help ssh
 ```
 
