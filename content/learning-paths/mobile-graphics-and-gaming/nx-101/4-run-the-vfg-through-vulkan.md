@@ -7,15 +7,15 @@ weight: 6
 layout: learningpathall
 ---
 
-## Understand the C++ program
+## Understand the C++ application
 
-You'll save a [C++ example program](/learning-paths/mobile-graphics-and-gaming/nx-101/4-run-the-vfg-through-vulkan/#save-the-full-source-code) as `main.cpp` in the `nx-101` project directory. The program uses the [Scenario Runner C++ library](https://github.com/arm/ai-ml-sdk-scenario-runner) to set up Vulkan, load the Vulkan Graph Format (VGF) model, and run the graph.
+You'll save a [C++ application](/learning-paths/mobile-graphics-and-gaming/nx-101/4-run-the-vfg-through-vulkan/#save-the-full-source-code) as `main.cpp` in the `nx-101` project directory. The application uses the [Scenario Runner C++ library](https://github.com/arm/ai-ml-sdk-scenario-runner) to set up Vulkan, load the Vulkan Graph Format (VGF) model, and run the graph.
 
-The C++ program defines resource setup, graph bindings, dispatch, and output readback as follows:
+The C++ application defines resource setup, graph bindings, dispatch, and output readback as follows:
 
 ### Execution context
 
-The following section of the program creates a Vulkan compute context, a resource manager, and a graph executor:
+The following section of the application creates a Vulkan compute context, a resource manager, and a graph executor:
 
 ```cpp
 ScenarioOptions options;
@@ -38,7 +38,7 @@ The objects have the following responsibilities:
 
 ### Tensor creation and population
 
-The program creates two input tensors and one output tensor with the `(1, 2, 2)` shape from the graph. `eR8Sint` represents the signed INT8 inputs. `eR32Sint` represents the INT32 result. Only the inputs are populated from files because the graph writes the output.
+The application creates two input tensors and one output tensor with the `(1, 2, 2)` shape from the graph. `eR8Sint` represents the signed INT8 inputs. `eR32Sint` represents the INT32 result. Only the inputs are populated from files because the graph writes the output.
 
 `setup` creates the Vulkan tensor handle, and `allocateMemory` allocates and binds its storage. `fillFromDescription` reads the corresponding NumPy file from `argv[2]` or `argv[3]` and uploads the input:
 
@@ -62,7 +62,7 @@ for (int i = 0; i < 3; ++i) {
 }
 ```
 
-### VGF view load
+### VGF view
 
 The VGF view loads the `matmul.vgf` file from `argv[1]`. It exposes the graph information that's needed to bind tensors and create the Vulkan pipeline:
 
@@ -73,7 +73,7 @@ const auto &vgf = data.getVgfView(Guid("matmul"));
 
 ### Tensor graph binding
 
-The program connects the input tensors `a` and `b` and the output tensor `result` to descriptor set 0. It uses bindings 0, 1, and 2, respectively. These slots need to match the VGF graph metadata. `std::nullopt` leaves the optional level-of-detail value unspecified, and `resolveBindings` resolves the mapping for segment 0:
+The application connects the input tensors `a` and `b` and the output tensor `result` to descriptor set 0. It uses bindings 0, 1, and 2, respectively. These slots need to match the VGF graph metadata. `std::nullopt` leaves the optional level-of-detail value unspecified, and `resolveBindings` resolves the mapping for segment 0:
 
 ```cpp
 const std::vector<TypedBinding> tensors = {
@@ -86,7 +86,7 @@ auto bindings = vgf.resolveBindings(0, data, tensors);
 
 ### Pipeline creation and graph submission
 
-The program creates the pipeline and session for VGF segment 0. The `false` argument disables optional neural statistics collection. It records one dispatch with implicit barriers enabled, then submits the dispatch and waits for its fence before accessing the result:
+The application creates the pipeline and session for VGF segment 0. The `false` argument disables optional neural statistics collection. It records one dispatch with implicit barriers enabled, then submits the dispatch and waits for its fence before accessing the result:
 
 ```cpp
 graph.createPipeline(Compute::PipelineCreateArguments{"matmul", bindings, nullptr}, 0, vgf, data, false, {});
@@ -97,7 +97,7 @@ graph.submitAndWaitOnFence();
 
 ### Result storage
 
-The program downloads the output tensor and writes it to the NumPy file named by `argv[4]`. Waiting for the fence ensures that graph execution finishes before this readback:
+The application downloads the output tensor and writes it to the NumPy file named by `argv[4]`. Waiting for the fence ensures that graph execution finishes before this readback:
 
 ```cpp
 data.getTensor(Guid("result")).store(ctx, argv[4]);
@@ -105,7 +105,7 @@ data.getTensor(Guid("result")).store(ctx, argv[4]);
 
 ### Save the full source code
 
-Save the complete program as `main.cpp`:
+Save the complete application as `main.cpp`:
 
 ```cpp
 #include "scenario.hpp"
@@ -175,10 +175,10 @@ int main(int argc, char **argv) {
 }
 ```
 
-The program accepts the VGF file, the two input files, and the output file as arguments. It rejects graphs that don't contain exactly one native data-graph segment. The program reports setup or execution exceptions on standard error.
+The application accepts the VGF file, the two input files, and the output file as arguments. It rejects graphs that don't contain exactly one native data-graph segment. The application reports setup or execution exceptions on standard error.
 
 ## What you've accomplished and what's next
 
 You've saved the application and learned how it defines resource setup, graph bindings, dispatch, and output readback.
 
-Next, fetch the pinned libraries and cross-compile the program for Android.
+Next, you'll fetch the pinned libraries and cross-compile the application for Android.

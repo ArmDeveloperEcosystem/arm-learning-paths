@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## Run the MatMul application on Android
 
-Connect the phone that you checked in the [device setup](/learning-paths/mobile-graphics-and-gaming/nx-101/1-setup-developer-environment/#check-your-phone). Run the following commands from the project directory in the same terminal.
+To run the matrix multiplication (MatMul) application, connect [your phone](/learning-paths/mobile-graphics-and-gaming/nx-101/1-setup-developer-environment/#check-your-phone) to your host computer. Run the following commands from the project directory in the same terminal.
 
 List connected devices and find the serial number of your phone:
 
@@ -17,7 +17,7 @@ List connected devices and find the serial number of your phone:
 adb devices -l
 ```
 
-The status of your phone should be `device`.
+The expected status of your phone is `device`.
 
 Select your phone by replacing `YOUR_DEVICE_SERIAL` with its serial number:
 
@@ -49,7 +49,7 @@ Remove any output file from an earlier run:
 adb -s "$serial" shell "test ! -e '$remote/output.npy' || rm '$remote/output.npy'"
 ```
 
-Mark the program as executable on the phone:
+Mark the application as executable on the phone:
 
 ```bash
 adb -s "$serial" shell "chmod 755 '$remote/nx-101'"
@@ -61,13 +61,13 @@ Run MatMul on the phone with the VGF model and both input files:
 adb -s "$serial" shell "cd '$remote' && ./nx-101 matmul.vgf input_a.npy input_b.npy output.npy"
 ```
 
-The program saves the result as `output.npy`. The test phone returned this success message:
+The application saves the result as `output.npy`. The test phone returned the following success message:
 
 ```output
 Wrote output.npy
 ```
 
-Driver diagnostics can appear before this line.
+Driver diagnostics might appear before this line.
 
 This message means that the application reached output readback and wrote the file. To check its contents, you'll perform a numerical comparison.
 
@@ -105,7 +105,7 @@ The comparison should finish without assertion errors. This result was verified 
 
 A passing check confirms the values, shape, and element type for this graph and these inputs. It doesn't measure accelerator utilization or inference performance. To investigate execution costs, continue with [NX profiling with MLIA for VS Code](/learning-paths/mobile-graphics-and-gaming/profile-nx-with-mlia-vscode/).
 
-## Troubleshoot a failed run
+### Troubleshoot a failed run
 
 If the executable fails, retain its error message before retrying. Check the device extensions, the selected phone serial, and that the VGF and input files come from this run.
 
@@ -115,4 +115,4 @@ A loader error about `libc++_shared.so` indicates a missing runtime dependency. 
 
 You've deployed the graph, executable, and input tensors to Android. You've compared the returned tensor with a known INT32 reference.
 
-This establishes a small graph-to-device workflow that you can extend to more complex models. Use the [model-preparation Learning Path](/learning-paths/mobile-graphics-and-gaming/preparing-models-for-nt/) when you're ready to start from a framework model.
+The Learning Path establishes a small graph-to-device workflow that you can extend to more complex models. When you're ready to start from a framework model, use the [model-preparation Learning Path](/learning-paths/mobile-graphics-and-gaming/preparing-models-for-nt/).

@@ -11,7 +11,7 @@ layout: learningpathall
 
 Mali G2-Ultra NX supports the [TOSA 1.0](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html) INT profile ([TOSA-1.0+INT](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html)).
 
-This example uses the Tensor Operator Set Architecture (TOSA) dialect of Multi-Level Intermediate Representation (MLIR). MLIR has a textual syntax for defining operations, functions, and tensor types. You'll write a graph in that syntax and pass the file to Model Converter. This allows you to inspect the entire graph without a framework exporter. TOSA describes the tensor operations, and Model Converter packages them for execution through the ML Extensions for Vulkan.
+You'll use the Tensor Operator Set Architecture (TOSA) dialect of Multi-Level Intermediate Representation (MLIR). MLIR has a textual syntax for defining operations, functions, and tensor types. You'll write a graph in that syntax and pass the file to Model Converter. This allows you to inspect the entire graph without a framework exporter. TOSA describes the tensor operations, and Model Converter packages them for execution through the ML Extensions for Vulkan.
 
 For a larger model, start with a framework such as PyTorch or TensorFlow. Use a compatible exporter to lower its operations to TOSA. Exporter and target support determine which models can run.
 
@@ -24,7 +24,7 @@ mkdir nx-101
 cd nx-101
 ```
 
-In this directory, create a file named `matmul.mlir` by using your editor and copy the following code into it:
+In this directory, create a file named `matmul.mlir` by using your editor. Copy and paste the following code in the file:
 
 ```text
 module {
@@ -39,7 +39,7 @@ module {
 
 This is the complete graph definition that Model Converter will read during conversion.
 
-The graph multiplies two tensors of shape `(1, 2, 2)`. The leading dimension is the batch size. Both inputs contain signed 8-bit integers, and MatMul accumulates products into signed 32-bit integers. The two zero-point operands are zero, so this graph performs ordinary integer matrix multiplication without a zero-point offset or output rescaling.
+The graph multiplies two tensors of shape `(1, 2, 2)`. The leading dimension is the batch size. Both inputs contain signed 8-bit integers, and matrix multiplication (MatMul) accumulates products into signed 32-bit integers. The two zero-point operands are zero, so this graph performs ordinary integer MatMul without a zero-point offset or output rescaling.
 
 ## Create the Python environment
 
@@ -51,7 +51,7 @@ python3 -m venv .venv
 
 ## Install Model Converter
 
-The model converter is a host-side Arm tool. It turns a model expressed in TOSA into a Vulkan Graph Format (VGF) file that the Vulkan ML runtime can load. The tool runs during model preparation, not during inference on the phone. For more information, see the [Model Converter documentation](https://github.com/arm/ai-ml-sdk-model-converter).
+The model converter is a host-side Arm tool. It turns a model that's expressed in TOSA into a Vulkan Graph Format (VGF) file that the Vulkan ML runtime can load. The tool runs during model preparation, not during inference on the phone. For more information, see the [Model Converter documentation](https://github.com/arm/ai-ml-sdk-model-converter).
 
 Install the tool:
 
@@ -61,7 +61,7 @@ Install the tool:
 
 ## Convert TOSA MLIR to a TOSA FlatBuffer
 
-Create the output directory and save a binary representation of the TOSA graph as `build/matmul.tosa`.
+Create the output directory and save a binary representation of the TOSA graph as `build/matmul.tosa`:
 
 ```bash
 mkdir -p build
@@ -100,9 +100,9 @@ This confirms that the converter wrote the deployment asset. The `--require-stat
 
 ## Understand the VGF tensor bindings
 
-Vulkan Graph Format (VGF) packages the graph and its metadata in one deployable file. VGF can also store constants such as model weights and the execution order of multiple segments. For more information, see [Arm ML SDK architecture](https://arm.github.io/ai-ml-sdk-for-vulkan/architecture.html).
+VGF packages the graph and its metadata in one deployable file. VGF can also store constants such as model weights and the execution order of multiple segments. For more information, see [Arm ML SDK architecture](https://arm.github.io/ai-ml-sdk-for-vulkan/architecture.html).
 
-This example has one graph segment and three tensor slots in descriptor set 0. A binding is the numbered slot where the program connects a tensor to the graph.
+The example application has one graph segment and three tensor slots in descriptor set 0. A binding is the numbered slot where the application connects a tensor to the graph:
 
 | Tensor | Binding | Shape | Element type |
 | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ This example has one graph segment and three tensor slots in descriptor set 0. A
 | Input B | 1 | `(1, 2, 2)` | INT8 |
 | Output | 2 | `(1, 2, 2)` | INT32 |
 
-NumPy files provide the input values. Scenario Runner uses the VGF metadata to check and bind the tensors. It then creates the Vulkan data graph pipeline from the packaged SPIR-V. An app using Vulkan directly can supply the SPIR-V module, pipeline layout, resource descriptions, and any constants itself. For more information, see the [Vulkan data graph specification](https://docs.vulkan.org/spec/latest/chapters/VK_ARM_data_graph/graphs.html).
+NumPy files provide the input values. Scenario Runner uses the VGF metadata to check and bind the tensors. It then creates the Vulkan data graph pipeline from the packaged SPIR-V. An app using Vulkan can directly supply the SPIR-V module, pipeline layout, resource descriptions, and any constants. For more information, see the [Vulkan data graph specification](https://docs.vulkan.org/spec/latest/chapters/VK_ARM_data_graph/graphs.html).
 
 ## What you've accomplished and what's next
 

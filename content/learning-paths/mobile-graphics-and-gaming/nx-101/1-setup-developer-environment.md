@@ -17,7 +17,7 @@ These instructions were tested on macOS with Apple Silicon. You should be able t
 The prebuilt [Model Converter packages](https://pypi.org/project/ai-ml-sdk-model-converter/0.10.0/#files) and [NDK host toolchains](https://developer.android.com/ndk/guides/other_build_systems) overlap on macOS with Apple Silicon, Linux x86-64, and Windows x86-64. Model Converter 0.10.0 has no Intel macOS wheel, and NDK r29 has no native Linux arm64 toolchain. Other host setups haven't been validated for this Learning Path.
 {{% / notice %}}
 
-On another host, install the packages for that OS and CPU architecture, and set `ANDROID_NDK_HOME` to your NDK installation. The examples use macOS SDK paths and Unix-style virtual-environment paths. On Windows, use a Bash environment, adapt `.venv/bin/` paths to `.venv/Scripts/`, and use the Python command available in that environment. Confirm that Android Debug Bridge (`adb`) can access the USB-connected phone before continuing.
+The examples use macOS SDK paths and Unix-style virtual-environment paths. On other hosts, install the packages for that OS and CPU architecture, and set `ANDROID_NDK_HOME` to your NDK installation. On Windows, use a Bash environment, adapt `.venv/bin/` paths to `.venv/Scripts/`, and use the Python command available in that environment. Confirm that Android Debug Bridge (`adb`) can access the USB-connected phone before continuing.
 
 Check that all prerequisite tools are available in your terminal:
 
@@ -42,7 +42,7 @@ Android Debug Bridge version 1.0.41
 Version 36.0.2-14143358
 ```
 
-Your patch versions and installation paths can differ.
+Your patch versions and installation paths might differ.
 
 This workflow was validated with Python 3.14.6. If a command is missing, install the tool before continuing. For CMake installation instructions, see the [CMake install guide](/install-guides/cmake/).
 
@@ -60,7 +60,7 @@ cat "$ANDROID_NDK_HOME/source.properties"
 test -f "$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" && echo "Android CMake toolchain found"
 ```
 
-The properties file reports the installed NDK revision. Confirm that it matches the directory you selected.
+The properties file reports the installed NDK revision. Confirm that it matches the directory that you selected.
 
 The expected output is:
 
@@ -78,7 +78,7 @@ Enable **Developer options** and **USB debugging** on the phone. Connect it to y
 adb devices -l
 ```
 
-The output should include a line with the status `device`. A shortened device list looks like this:
+The output should include a line with the status `device`, similar to:
 
 ```output
 List of devices attached
@@ -89,7 +89,7 @@ Use the serial number that's reported for your phone.
 
 An `unauthorized` device needs the USB debugging prompt accepted on the phone. An `offline` device needs its connection restored before continuing.
 
-Check the Vulkan extensions exposed by the driver, replacing `YOUR_DEVICE_SERIAL` with the reported serial number:
+Check the Vulkan extensions that are exposed by the driver, replacing `YOUR_DEVICE_SERIAL` with the reported serial number:
 
 ```bash
 serial=YOUR_DEVICE_SERIAL
@@ -113,4 +113,4 @@ Extension names are an initial compatibility check. Pipeline creation and execut
 
 You've checked the host tools, selected an Android cross-compilation toolchain, and checked the phone connection and driver capabilities.
 
-Next, you'll create the project directory and define the MatMul graph.
+Next, you'll create the project directory and define the matrix multiplication graph.

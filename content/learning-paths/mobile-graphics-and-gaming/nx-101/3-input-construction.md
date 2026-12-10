@@ -9,6 +9,8 @@ layout: learningpathall
 
 ## Create the NumPy inputs
 
+After creating the matrix multiplication graph, you need to create input tensors for it.
+
 Save the following code as `generate-inputs.py` in the `nx-101` project directory:
 
 ```python
