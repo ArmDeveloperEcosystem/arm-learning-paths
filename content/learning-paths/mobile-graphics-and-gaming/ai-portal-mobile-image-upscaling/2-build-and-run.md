@@ -119,7 +119,7 @@ adb shell am start -n org.arm.learningpath.upscaling/.MainActivity
 
 The `adb install -r` command should report `Success`. The launch command should report that it started `org.arm.learningpath.upscaling/.MainActivity`.
 
-Photo Upscale uses one ExecuTorch adapter for all supported models. Use **Add or change model** to load a model. **Upscale photo** remains unavailable until you import a supported model and choose a saved photo. **Inspect detail** and **Save image** appear after upscaling. Installing with `adb install -r` preserves models that were imported previously. On a first installation, the app reports **Model setup needed**.
+Photo Upscale uses one ExecuTorch adapter for the supported model. Use **Add or change model** to load a model. **Upscale photo** remains unavailable until you import a supported model and choose a saved photo. **Inspect detail** and **Save image** appear after upscaling. Installing with `adb install -r` preserves a model that was imported previously. On a first installation, the app reports **Model setup needed**.
 
 Confirm that the application opens and shows **Model setup needed**, an empty photo preview, and an unavailable **Upscale photo** button:
 
