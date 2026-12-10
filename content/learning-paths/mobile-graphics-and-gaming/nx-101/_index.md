@@ -47,20 +47,20 @@ generated_summary_faq:
       Then, read back the output.
   - question: How do the two graph-conversion steps differ?
     answer: >-
-      First, you convert `matmul.mlir` into `build/matmul.tosa`, a binary representation
-      of your TOSA graph. Then, you convert that FlatBuffer into `matmul.vgf`, which
+      The first conversion step involves converting `matmul.mlir` into `build/matmul.tosa`, a binary representation
+      of your TOSA graph. The second converstion step involves converting that FlatBuffer into `matmul.vgf`. `matmul.vgf`
       packages the graph with its tensor shapes, element types, and bindings for deployment.
       Use `--require-static-shape` in the second step to check that your graph has fixed tensor shapes.
-  - question: Which tensor details must match the graph metadata?
+  - question: Which tensor details need to match the graph metadata?
     answer: >-
       Keep the `(1, 2, 2)` shape for all three tensors. Use signed INT8 for inputs `a` and
       `b` and INT32 for `result`. Bind them to descriptor set 0 at bindings 0, 1, and 2,
       respectively. Match these bindings to the VGF metadata.
   - question: Why does the build use a pinned set of dependency revisions?
     answer: >-
-      Keep the revisions in `fetch.sh` together because your example uses Scenario Runner
+      Keep the revisions in `fetch.sh` together because the application uses Scenario Runner
       interfaces from that pinned source set. Keep internet access available during CMake
-      configuration so that you can download the pinned `stb_image.h` and `stb_image_write.h`
+      configuration to download the pinned `stb_image.h` and `stb_image_write.h`
       headers.
   - question: When should I use a framework exporter instead of writing TOSA by hand?
     answer: >-
