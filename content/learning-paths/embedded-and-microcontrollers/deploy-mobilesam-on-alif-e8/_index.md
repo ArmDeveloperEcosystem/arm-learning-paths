@@ -1,24 +1,22 @@
 ---
 title: Deploy MobileSAM on Alif Ensemble E8 with ExecuTorch
-description: Export MobileSAM, deploy camera and NPU inference on the Alif E8, and validate live progress through UART and retained integer-model references.
+description: Bring MobileSAM segmentation to an Alif Ensemble E8 camera application using ExecuTorch and Zephyr, then check inference on the board.
 minutes_to_complete: 120
 draft: true
 cascade:
   draft: true
 who_is_this_for: This Learning Path is for embedded ML developers who want to deploy live MobileSAM segmentation on an Alif Ensemble E8 using ExecuTorch and Zephyr.
 learning_objectives:
-  - Trace the fixed-prompt and quantized tensor contracts from model export to live camera inference
-  - Export a MobileSAM model for the E8 HP core and Ethos-U85-256
-  - Build a Zephyr application within its scratch and application RAM budgets
-  - Program and verify the model and firmware, then validate camera capture and NPU inference through UART
-  - Distinguish integer execution agreement from image accuracy and the optional dashboard's known DSI errors
+  - Explain how MobileSAM, ExecuTorch, and Zephyr work together on an embedded camera
+  - Export a quantized MobileSAM model for the board's NPU
+  - Build and program a camera application with its matching model
+  - Check live inference and assess the quality of the segmentation masks
 prerequisites:
-  - An [Alif Ensemble E8 Development Kit](https://alifsemi.com/support/kits/ensemble-e8devkit/), revision A0 (`AE822FA0E5597LS0`), with its MT9M114 selfie camera; the default application does not use the display
-  - Internet access to download the supplied public calibration image; optionally, an RGB image representative of your own camera scenes
+  - An Alif Ensemble E8 DevKit with its MT9M114 camera, external flash, and J-Link debug access
   - Experience with PyTorch model export, C++, and Zephyr builds
   - An Apple silicon Mac with Python 3.12, Git, CMake, Ninja, and a C++ build toolchain
   - Zephyr SDK 0.17.0, west, Alif Security Toolkit, SEGGER J-Link, and Expect
-  - Access to the HP UART4 console through PRG USB and the board's SW4 selector
+  - A USB data cable and access to the board's application UART console
 author: Usamah Zaheer
 generate_summary_faq: false
 rerun_summary: false
