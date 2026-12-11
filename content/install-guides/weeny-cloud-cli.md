@@ -13,6 +13,14 @@ tool_install: true
 multi_install: false
 multitool_install_part: false
 layout: installtoolsall
+additional_search_terms:
+- weeny-cloud
+- nodejs
+- npm
+- npx
+- ssh
+- arm64
+- aarch64
 ---
 
 The Weeny Cloud CLI sends local projects to Weeny Cloud Linux servers and manages deployments and SSH connections. You'll install the CLI on your Arm Linux or macOS development machine, then verify the local installation before signing in.
@@ -77,7 +85,7 @@ npm view weeny-cloud versions
 ```
 {{% /notice %}}
 
-Install the npm package for your user and add its executable directory to the current shell's `PATH`:
+Install the npm package for your user and add its executable directory to the `PATH` of the current shell:
 
 ```bash
 npm install --global --prefix "$HOME/.local" weeny-cloud@0.18.2
