@@ -11,7 +11,7 @@ layout: learningpathall
 
 The [Arm AI Portal](https://developer.arm.com/ai/models) is a catalog of AI models across different runtimes, use cases, and profiles that are optimized for different Arm-based targets. The AI Portal provides benchmarking and compatibility data, code examples, and deployment methods.
 
-You'll use an example application called Photo Upscale to upscale a saved photo locally on an Arm-based Android device. You'll import a model, using QuickSRNetSmall first, run inference, compare image detail, and save the output as a PNG. The same application also supports SESR-M5 and RealESR-general-x4v3 models.
+You'll use an example application called Photo Upscale to upscale a saved photo locally on an Arm-based Android device. You'll import RealESR-general-x4v3, run inference, compare image detail, and save the output as a PNG.
 
 Use an Arm-based Android device with the `arm64-v8a` Application Binary Interface (ABI) and Android 9 (API 28) or later. The application accepts images at most 512 × 512 pixels. It produces an image four times wider and taller, up to 2048 × 2048. Start with the supplied 96 × 64 sample. If either dimension exceeds 512 pixels, resize a copy beforehand in an image editor.
 

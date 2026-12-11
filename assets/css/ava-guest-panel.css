@@ -1,0 +1,94 @@
+/* The widget supplies the panel, header, icon, and suggested-question styles. */
+#ava-guest-panel {
+    inset: 2.5% 20px auto auto;
+    width: 480px;
+    max-width: 100%;
+    height: 95dvh;
+    max-height: 100%;
+    margin: 0;
+    border: 0;
+    color: var(--vae-text-primary, white);
+}
+#ava-guest-panel:not([open]) { display: none; }
+#ava-guest-panel::backdrop { background: rgb(9 6 24 / 25%); }
+.chat-ai-root:has(~ #ava-guest-panel[open]) .ipxc-toggle { display: none; }
+#ava-guest-panel .ipxc-header { cursor: default; }
+#ava-guest-panel .ipxc-logo i { font-size: 20px; }
+#ava-guest-panel form { margin: 0; }
+#ava-guest-panel .ipxc-header-button svg { fill: none; }
+#ava-guest-panel :is(a, .ipxc-header-button):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+#ava-guest-panel .ava-guest-body {
+    flex: 1;
+    display: grid;
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    gap: 16px;
+    min-height: 0;
+    overflow: auto;
+    padding: clamp(16px, 3dvh, 32px) 20px 16px;
+    text-align: center;
+    line-height: 1.5;
+    background: radial-gradient(ellipse at 50% 46%, rgb(111 79 164 / 22%), transparent 63%);
+}
+#ava-guest-panel .ava-guest-account {
+    align-self: center;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    color: white;
+}
+#ava-guest-panel .ava-guest-account p:first-child {
+    font-size: 18px;
+    font-weight: 600;
+}
+#ava-guest-panel a { color: var(--ads-link-default, #d1bafc); text-decoration: underline; }
+#ava-guest-panel .ava-guest-account .c-cta-button {
+    justify-content: center;
+    min-width: 7.5rem;
+    height: var(--ads-cta-button-height-large, 48px);
+    border-radius: var(--ads-cta-button-border-radius, 128px);
+    font-size: var(--ads-cta-button-font-size-large, 16px);
+}
+
+#ava-guest-panel .ava-guest-overview,
+#ava-guest-panel .ava-chat-preview {
+    opacity: .72;
+    filter: blur(1.5px);
+}
+#ava-guest-panel .ava-chat-preview {
+    display: grid;
+    gap: 12px;
+    text-align: left;
+    pointer-events: none;
+}
+#ava-guest-panel .ipxc-suggested-question {
+    border-color: var(--vae-border, #524e66) !important;
+    font-size: 14px;
+    line-height: 1.4;
+}
+#ava-guest-panel .ipxc-chat { border-radius: 8px; }
+#ava-guest-panel .ipxc-chat-input-container { padding: 8px 12px; }
+#ava-guest-panel .ipxc-chat-input { color: var(--vae-text-secondary, #b5b3be); font-size: 14px; }
+#ava-guest-panel .ipxc-chat-send:disabled {
+    align-self: flex-end;
+    background: var(--vae-border, #393551);
+    color: var(--ads-text-accent, #d1bafc);
+    opacity: 1 !important;
+}
+@media (max-height: 720px) {
+    #ava-guest-panel .ava-guest-body { padding-block: 12px; }
+    #ava-guest-panel .ava-guest-account { gap: 8px; }
+    #ava-guest-panel .ava-chat-preview { gap: 8px; }
+    #ava-guest-panel .ipxc-suggested-questions { gap: 6px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    #ava-guest-panel::backdrop { background: rgb(9 6 24 / 75%); }
+}
+@media (max-width: 699px) {
+    #ava-guest-panel {
+        inset: 0 0 auto auto;
+        width: min(360px, 100%) !important;
+        height: 100dvh;
+        border-radius: 0;
+    }
+}

@@ -11,10 +11,6 @@
         {{partial "head/conditional-redirect.html" .}}
         {{partial "head/hotjar-surveys.html" .}}
         {{block "page-head" .}}{{end}}
-
-        {{ if .Param "math" }}
-           {{ partialCached "math.html" . }}
-        {{ end }}
     </head>
     <body>
         <div id="arm-auth-status" role="status" aria-live="polite">
@@ -22,7 +18,6 @@
             <span class="arm-loading-label">Loading page</span>
         </div>
         {{partial "header/nav-masthead.html" .}}
-        {{partial "header/ai-sign-in-banner.html" .}}
 
         {{/* Where all content sits. Each layout file defines "main" which then sits here. */}}
         <div id="main" class="c-container is-responsive-width" style="min-height: 250px;">
@@ -33,5 +28,15 @@
         
         {{partial "footer/footer.html" .}}
         {{partial "footer/script-includes.html" .}}
+        {{- $hasMath := or (.Store.Get "hasMath") (eq .Params.math true) -}}
+        {{- if not $hasMath -}}
+            {{- $nonCode := .Content | replaceRE `(?s)<pre[^>]*>.*?</pre>` "" | replaceRE `(?s)<code[^>]*>.*?</code>` "" -}}
+            {{- if gt (len (findRE `(\$\$|\\\[|\\\()` $nonCode 1)) 0 -}}
+                {{- $hasMath = true -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if $hasMath -}}
+           {{ partialCached "math.html" . }}
+        {{- end -}}
     </body>
 </html>

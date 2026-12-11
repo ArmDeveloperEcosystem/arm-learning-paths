@@ -1,6 +1,6 @@
 ---
 title: Inspect TOSA artifacts
-weight: 6
+weight: 7
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
@@ -8,118 +8,67 @@ layout: learningpathall
 
 ## Understand the role of TOSA
 
-The primary workflow in this Learning Path is PyTorch export to `.vgf` with the ExecuTorch VGF backend. If you want to understand what happens in the middle, Tensor Operator Set Architecture (TOSA) is the stable intermediate representation (IR) between PyTorch export and backend-specific artifacts such as `.vgf`.
+Tensor Operator Set Architecture (TOSA) provides a standardized intermediate representation (IR) for machine learning operations, independent of a specific ML framework or hardware backend.
 
-By extracting TOSA, you can:
+Without a common intermediate representation, supporting multiple ML frameworks and hardware backends may require a dedicated conversion path for each combination. As the number of frameworks and backends grows, maintaining these conversion paths becomes increasingly complex.
 
-- Check operator lowering before backend compilation
-- Confirm tensor layout and shape flow
-- Compare behavior when different backends produce different results
+TOSA addresses this problem by providing a common representation between ML frameworks and backend compilers. Frameworks can lower their operations to TOSA, while backend compilers can consume TOSA to generate their target-specific representations.
 
-This is especially useful when you debug export issues before deployment to NX-enabled pipelines, but you don't need to start here for the normal model preparation workflow.
+![Two illustrative conversion architectures: without a common intermediate representation, three frameworks connect directly to three generic backends through nine paths; with TOSA, three framework-to-TOSA and three TOSA-to-backend paths make six.](images/tosa-common-ir-comparison.svg "TOSA as a common intermediate representation")
 
-## Dump TOSA for the exported model
+By introducing a common intermediate representation, ML frameworks and backend compilers can evolve independently. Adding a new framework requires implementing a conversion to TOSA rather than developing a separate conversion path for every backend that supports it.
 
-Create a Python file named `dump_tosa.py`. This script loads the `add_sigmoid.pt2` file created in [Create a reference model](/learning-paths/mobile-graphics-and-gaming/preparing-models-for-nt/2-create-reference-model/):
+In our Learning Path, the ExecuTorch Arm VGF backend lowers the supported PyTorch operations to TOSA. The Arm ML SDK Model Converter then converts the TOSA representation into VGF.
 
-```python
-from pathlib import Path
+Inspecting the generated TOSA artifact allows you to examine the intermediate graph, verify its operations and tensor properties, and better understand the model preparation process.
 
-import torch
+## Inspect the generated TOSA artifact
 
-from executorch.backends.arm.tosa import TosaSpecification
-from executorch.backends.arm.tosa.compile_spec import TosaCompileSpec
-from executorch.backends.arm.util._factory import create_partitioner
-from executorch.exir import EdgeCompileConfig, to_edge_transform_and_lower
+The TOSA artifact was generated during the VGF conversion step and saved in the `executorch-model/` directory.
 
-BASE_DUMP = Path("tosa-dump")
-
-
-def dump_tosa(ep, profile_str: str, label: str):
-    BASE_DUMP.mkdir(parents=True, exist_ok=True)
-
-    tosa_spec = TosaSpecification.create_from_string(profile_str)
-    compile_spec = TosaCompileSpec(tosa_spec)
-    compile_spec.dump_intermediate_artifacts_to(str(BASE_DUMP))
-
-    partitioner = create_partitioner(compile_spec)
-
-    _ = to_edge_transform_and_lower(
-        ep,
-        partitioner=[partitioner],
-        compile_config=EdgeCompileConfig(_check_ir_validity=False),
-    )
-
-    tosa_files = list(BASE_DUMP.rglob("*.tosa"))
-    print(f"\\n{label}")
-    print(f"  Profile: {profile_str}")
-    print(f"  Dump dir: {BASE_DUMP.resolve()}")
-    print(f"  Total .tosa files so far: {len(tosa_files)}")
-
-
-# FP profile used in this tutorial
-# For INT flows, see the quantization LP.
-exported_model = torch.export.load("add_sigmoid.pt2")
-dump_tosa(exported_model, "TOSA-1.0+FP", "AddSigmoidModel (float)")
-```
-
-Run the script:
+Return to Model Explorer. If it is no longer running, launch it again using:
 
 ```bash
-python dump_tosa.py
+model-explorer --extensions=tosa_adapter_model_explorer,pte_adapter_model_explorer
 ```
 
-You should now have one or more `.tosa` files under `tosa-dump/` for inspection.
+The TOSA artifact was loaded in the previous step. Use the graph selector in the top toolbar to select `output_tag0_TOSA-1.0+FP+INT+int4+int16.tosa` → `main`.
 
-## (Optional) Convert TOSA to VGF with model_converter
+If Model Explorer was restarted, reload the TOSA artifact from the `executorch-model/` directory before selecting the graph.
 
-The ExecuTorch VGF backend is the recommended path in this Learning Path. When you need to compare the intermediate TOSA route explicitly, create a Python file named `convert_tosa_to_vgf.py`:
+Expand the `main` layer to display the operations in the TOSA representation.
 
-```python
-import pathlib
-import subprocess
+Verify that the graph contains the expected sequence:
 
-tosa_path = pathlib.Path("./tosa-dump/output_tag0_TOSA-1.0+FP.tosa")
-vgf_path = pathlib.Path("./executorch-model/model-from-tosa.vgf")
+**GraphInputs → ADD → SIGMOID → GraphOutputs**
 
-vgf_path.parent.mkdir(parents=True, exist_ok=True)
+The `ADD` operation combines the two input tensors, and `SIGMOID` applies the activation function to the result. This confirms that the expected operations are present in the intermediate TOSA representation.
 
-subprocess.run(
-    [
-        "model_converter",
-        "--input",
-        str(tosa_path),
-        "--output",
-        str(vgf_path),
-    ],
-    check=True,
-)
+![TOSA graph showing ADD and SIGMOID operations#center](images/model-explorer-tosa.png "TOSA graph in Model Explorer")
 
-print("Wrote:", vgf_path.resolve())
-```
+### Inspect tensor properties
 
-Run the script:
+Select the `ADD` operation in the TOSA graph and examine the **Node Info** panel on the right.
 
-```bash
-python convert_tosa_to_vgf.py
-```
+Verify that both input tensors, `x` and `y`, have shape `[1, 1, 1, 1]` and data type `FP32`. The output tensor, `tosa_add_default`, should have the same shape and data type.
 
-You can now compare the direct ExecuTorch VGF backend output with the `.vgf` generated from TOSA.
+This confirms that the tensor shapes and data types are preserved during lowering from the exported PyTorch model to TOSA.
+
+![TOSA ADD operation showing input and output tensor shapes and data types#center](images/model-explorer-tosa-tensors.png "TOSA tensor properties in Model Explorer")
 
 ## What you've accomplished
 
-You've now completed a manual model preparation workflow for Arm neural technology. You set up the ExecuTorch environment and created and exported an `AddSigmoid` PyTorch reference model. You then lowered it with the ExecuTorch VGF backend, generated `.vgf` and `.pte` artifacts, validated the output with an ExecuTorch runner, and inspected the generated graph in Model Explorer. You also learned where TOSA fits in the workflow.
+You've completed the ahead-of-time model preparation workflow using ExecuTorch and the Arm ML SDK for Vulkan.
 
-In addition to Model Gym for higher-level training, evaluation, and export workflows, you now have this manual ExecuTorch flow. 
+Starting with a simple PyTorch `AddSigmoid` model, you've:
 
-Use [Model Gym](/learning-paths/mobile-graphics-and-gaming/model-training-gym/) when you want to:
-- Fine-tune NSS quickly
-- Work through notebook-based training and evaluation
-- Standardize export pipelines with less backend-level tuning
+- Exported the model using PyTorch.
+- Lowered the model to the TOSA intermediate representation.
+- Converted TOSA to VGF using the Arm ML SDK Model Converter.
+- Generated a serialized ExecuTorch `.pte` program containing the VGF data.
+- Inspected the generated VGF, `.pte`, and TOSA artifacts using Model Explorer.
 
-Use the manual flow from this Learning Path when you need to:
-- Debug export correctness at the TOSA level
-- Control backend partitioning and artifact generation
-- Validate backend/runtime behavior with custom test graphs
-- Build confidence with a toy model before moving to Scenario Runner or engine-level validation
+You've also learned how TOSA provides a common intermediate representation that simplifies model preparation across different ML frameworks and hardware backends.
+
+The generated artifacts can now be used for integration with a compatible runtime environment. Runtime execution and validation are outside the scope of this Learning Path.
 
