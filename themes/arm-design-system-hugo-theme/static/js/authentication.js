@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------
 //                 Azure AD B2C Configuration
 // ----------------------------------------------------------------------
-const POLICY          = "b2c_1a_arm_accounts.susi";
+const POLICY          = "b2c_1a_open_public.susi";
 const ENV             = "prod"; // Change to "test" for testing environment
 
 const CLIENT_ID_TEST       = "20ede7b2-aeb1-43d4-81f9-fc1b7fbfca5e";
@@ -16,7 +16,10 @@ const TENANT_ID_TEST       = "f15a8617-9b4e-41dd-8614-adea42784599";
 const TENANT_ID_PROD       = "1eb62d43-db15-492b-beab-8a32f6d90351";
 const TENANT_ID            = ENV === "prod" ? TENANT_ID_PROD : TENANT_ID_TEST;
 
-const B2C_DOMAIN      = "account.arm.com";
+const B2C_DOMAIN_TEST      = "qa-account.arm.com";
+const B2C_DOMAIN_PROD      = "account.arm.com";
+const B2C_DOMAIN           = ENV === "prod" ? B2C_DOMAIN_PROD : B2C_DOMAIN_TEST;
+const ARM_ID_REGISTRATION_URL = "https://developer.arm.com/register";
 
 const REDIRECT_URI    = window.location.origin + "/";
 //const REDIRECT_URI    = "http://localhost/";
@@ -24,6 +27,9 @@ const REDIRECT_URI    = window.location.origin + "/";
 // const REDIRECT_URI = "https://learn.arm.com/";
 
 const AUTHORITY = `https://${B2C_DOMAIN}/tfp/${TENANT_DOMAIN}/${POLICY}/`;
+const EXPECTED_ISSUER = `https://${B2C_DOMAIN}/tfp/${TENANT_ID}/${POLICY}/v2.0/`;
+const SKIP_AUTO_SIGN_IN_KEY = "learningPaths.skipAutoSignIn";
+const AUTO_SIGN_IN_ATTEMPT_KEY = "learningPaths.autoSignInAttempted";
 
 window.msalConfig = {
   auth: {
@@ -93,9 +99,36 @@ function isExpectedAccount(account) {
   const claims = account?.idTokenClaims;
   const policy = claims?.tfp ?? claims?.acr;
 
-  return claims?.aud === CLIENT_ID &&
+  return claims?.iss === EXPECTED_ISSUER &&
+    claims?.aud === CLIENT_ID &&
     typeof policy === "string" &&
     policy.toLowerCase() === POLICY.toLowerCase();
+}
+
+function shouldAttemptAutomaticSignIn() {
+  return window.armLearningPathsAutoSignInEligible === true;
+}
+
+async function tryAutomaticSignIn() {
+  if (
+    window.self !== window.top ||
+    sessionStorage.getItem(SKIP_AUTO_SIGN_IN_KEY) ||
+    sessionStorage.getItem(AUTO_SIGN_IN_ATTEMPT_KEY) ||
+    !shouldAttemptAutomaticSignIn()
+  ) {
+    return;
+  }
+
+  // This MSAL version requires a login hint for ssoSilent. A top-level request
+  // with prompt=none can reuse the B2C cookie without prompting for credentials.
+  sessionStorage.setItem(AUTO_SIGN_IN_ATTEMPT_KEY, "true");
+  try {
+    await msalInstance.loginRedirect({ ...window.loginRequest, prompt: "none" });
+    return true;
+  } catch (error) {
+    console.debug("Automatic Arm ID sign-in unavailable:", error);
+    return false;
+  }
 }
 
 async function getIdTokenClaimsForAccount(account) {
@@ -149,20 +182,25 @@ async function initAuth() {
         // await msalInstance.initialize(); // recommended in newer msal-browser docs, but we don't have newest version
     
         const result = await msalInstance.handleRedirectPromise(); // safe to call every load
+
+        if (result) sessionStorage.removeItem(AUTO_SIGN_IN_ATTEMPT_KEY);
     
         if (isExpectedAccount(result?.account)) {
           msalInstance.setActiveAccount(result.account);
-        } else {
-          getAccount();
         }
+
+        if (!getAccount() && await tryAutomaticSignIn()) return;
 
         await updateDigitalDataForCurrentUser();
     
         renderAuthInTopNav();
+        window.finishArmAuthLoading?.();
       })().catch((e) => {
         console.log("Auth init failed:", e);
+        sessionStorage.removeItem(AUTO_SIGN_IN_ATTEMPT_KEY);
         clearDigitalDataUser();
         renderAuthInTopNav();
+        window.finishArmAuthLoading?.();
       });
     
       return authInitPromise;
@@ -222,8 +260,10 @@ function isUserSignedIn() {
 function renderAuthInTopNav() {
 
   const topnav = document.querySelector("arm-top-navigation");
+  // The navigation-ready event calls this again after the component loads.
+  if (!topnav?.loginRegister || !topnav.signIn) return;
   const signInData = getSignedInNavData();
-  if (topnav && signInData) {
+  if (signInData) {
       // This signInData will now appear in the top navigation when clicking the user icon
       topnav.signIn(signInData);
   }
@@ -242,7 +282,7 @@ function renderAuthInTopNav() {
         ctaBtn: {
           enableCallback: false,
           label: "register-label",
-          url: "https://developer.arm.com/register",
+          url: ARM_ID_REGISTRATION_URL,
         },
       },
     };
@@ -270,6 +310,7 @@ document.addEventListener('arm-account-signout', (event) => {
     }
 
   clearDigitalDataUser();
+  sessionStorage.setItem(SKIP_AUTO_SIGN_IN_KEY, "true");
 
   const account = getAccount();
   window.dispatchEvent(new Event('VFAE-logout'));
@@ -282,26 +323,42 @@ document.addEventListener('arm-account-signout', (event) => {
 
 });
 
-function signInWithArmId() {
-  return msalInstance.loginRedirect({ ...loginRequest });
-}
-
-document.addEventListener('arm-account-signin', (event) => {
-  
-  var shadowRoot = document.querySelector('arm-top-navigation').shadowRoot;
-  if (shadowRoot) {
-
-      const signInButton = shadowRoot.querySelector('.c-utility-navigation-login__sign-in-button');
-    if (signInButton) {
-        signInButton.textContent = "Redirecting...";
-    }
-    else {
-        console.log("Sign-in button not found in DOM.");
-    }
+let pendingSignIn;
+async function signInWithArmId(button) {
+  if (button?.getAttribute("aria-disabled") === "true") return;
+  const label = button?.textContent;
+  if (button) {
+    button.setAttribute("aria-disabled", "true");
+    if (button instanceof HTMLButtonElement) button.disabled = true;
+    button.textContent = "Redirecting…";
   }
 
+  try {
+    if (!pendingSignIn) {
+      sessionStorage.removeItem(SKIP_AUTO_SIGN_IN_KEY);
+      pendingSignIn = msalInstance.loginRedirect({ ...loginRequest }).finally(() => {
+        pendingSignIn = undefined;
+      });
+    }
+    await pendingSignIn;
+  } finally {
+    if (button) {
+      button.removeAttribute("aria-disabled");
+      if (button instanceof HTMLButtonElement) button.disabled = false;
+      button.textContent = label;
+    }
+  }
+}
 
-  signInWithArmId();
+document.addEventListener("arm-account-signin", () => {
+  const nav = document.querySelector("arm-top-navigation");
+  const button = nav?.shadowRoot?.querySelector(".js-login-btn");
+  signInWithArmId(button).catch(error => console.warn("Unable to start Arm ID sign-in:", error));
+});
+
+// Back from Arm ID can restore a page with its redirect promise still pending.
+window.addEventListener("pageshow", event => {
+  if (event.persisted && pendingSignIn) window.location.reload();
 });
 
 document.addEventListener("arm-top-navigation-ready", function (e) {

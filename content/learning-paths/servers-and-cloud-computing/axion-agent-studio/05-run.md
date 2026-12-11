@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Inspect the starting shop
 
-Open the dashboard's shop preview before starting a run. Change basket quantities and note the original subtotal, shipping, and total. Return to the overview. The prepared shop is the code context for the agents; the prompt does not provide a new repository.
+Select **Shop preview** before starting a run. Change basket quantities and note the original subtotal, shipping, and total. Return to **Overview** to submit a change to the prepared shop.
 
 Paste this request into the request field and select **Run live agents**:
 
@@ -41,15 +41,15 @@ For this policy, the independent validator constructs these monetary checks:
 
 Both thresholds use the **original** subtotal. The discount calculation uses integer division: `subtotal_cents * 15 // 100`. This rounds down to whole cents. Boundary checks use synthetic catalog items, so you do not need to find a real shop basket worth exactly $79.99.
 
-The protected oracle is maintained separately from generated pricing code. For the supplied prompt, the recorded run reports 14 passing result groups: 12 monetary cases, one basic checkout HTML contract check, and one supplemental QA test group. That QA group contained two generated test methods in the recorded run. Future generated tests can differ.
+The protected oracle is maintained separately from generated pricing code. For the supplied prompt, the December 7, 2026 validation run reports 14 passing result groups: 12 monetary cases, one basic checkout HTML contract check, and one supplemental QA test group. That QA group contained two generated test methods in that run. Future generated tests can differ.
 
 The HTML check verifies a limited contract; it is not an automated browser interaction or accessibility test. Manually confirm the checkout behavior next.
 
 ## Compare the updated shop
 
-Open the updated shop through the dashboard. Confirm the Savings row, promotion status, delivery charge, and final total. Change quantities so that a basket crosses each threshold. Empty the basket and check that all monetary values return to zero.
+Open **Shop preview** for the passed run. Clear the basket and add two Everyday Totes. Increase the quantity to three, then four, to cross the discount and free-shipping thresholds. Check the Savings row, promotion status, delivery charge, and final total at each quantity. The updated totals should be $71.99, $89.59, and $108.80, respectively. Empty the basket again and check that all monetary values return to zero.
 
-For an original subtotal of $121.00, the expected discount is $18.15, shipping is free, and the final total is $102.85. In the recorded demonstration, the original shop total for that basket was $128.99.
+For a mixed basket, add one Focus Headphones and one Everyday Tote. The $121.00 subtotal should give $18.15 in savings and free shipping. Compare the updated total of $102.85 with the original total of $128.99.
 
 Use the updated link inside the dashboard's shop view: the preview HTML communicates with its parent through a constrained message interface. Opening the raw HTML route alone is not the complete interactive application.
 
@@ -70,7 +70,7 @@ curl --fail --silent --show-error \
 python3 -m json.tool review-evidence/run.json
 ```
 
-Confirm `mode` is `live`, `status` is `passed`, `tests.failed` is zero, and `preview_url` is populated. Inspect the policy values: 15, 8000, 12000, and 799. A generated summary alone is not success evidence.
+Confirm `mode` is `live`, `status` is `passed`, `tests.failed` is zero, and `preview_url` is populated. In `policy`, check that `discount_percent` is `15`, `discount_threshold_cents` is `8000`, `free_shipping_threshold_cents` is `12000`, and `base_shipping_cents` is `799`. Use these fields and the test results to verify the run.
 
 If the request is rejected as unsupported, keep it within the existing pricing and display contract. If checks still fail after the repair round, the updated preview stays unavailable. Inspect the recorded failure instead of presenting it as a successful change.
 

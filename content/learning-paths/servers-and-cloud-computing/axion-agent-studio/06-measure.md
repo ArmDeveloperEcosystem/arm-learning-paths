@@ -35,7 +35,7 @@ A lower frontend percentage does not imply that its model is remote or absent. I
 
 For example, 3.9 sampled cores against a 6.5-CPU limit produces 60%. That is 60% of the agent's configured limit, not 60% of the shared 16-vCPU VM. A CPU limit is a ceiling, not a reservation: the three 6.5-CPU limits do not create 19.5 vCPUs on the 16-vCPU node.
 
-Use the current metrics endpoint for an idle-versus-active comparison:
+Use the current metrics endpoint to compare idle and active CPU use. Run the command with the dashboard idle, then again while the dashboard shows a local worker generating code or tests. If your run has already finished, use its saved `review-evidence/metrics.json` to inspect the run without submitting another request:
 
 ```bash
 curl --fail --silent --show-error \
@@ -54,7 +54,7 @@ These measures reduce exposure to generated code. They do not establish a comple
 
 ## Record the run results
 
-Save the actual node placement, image digests, model checksum, inference settings, policy, tests, and sample timestamps with your run. The saved October 21 run completed in 130.21 seconds with no repair round. That is one observation, not a latency guarantee or comparative benchmark.
+Save the actual node placement, image digests, model checksum, inference settings, policy, tests, and sample timestamps with your run. The December 7, 2026 validation run completed in 147.89 seconds. That is one observation, not a latency guarantee or comparative benchmark.
 
 This workflow demonstrates local model execution and application validation on Arm. It does not measure a C4A-versus-N4A speedup, x86 comparison, throughput under concurrent users, or cost savings. Those claims require a separate controlled experiment with comparable quality and completion criteria.
 

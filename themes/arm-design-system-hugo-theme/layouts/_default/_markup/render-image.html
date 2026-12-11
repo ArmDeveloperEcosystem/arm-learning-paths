@@ -18,7 +18,34 @@
 {{- /* Check if  should center the image and caption*/ -}}
 {{- $center := "#center" -}}
 
-<img src="{{-  $full_img_path | safeURL  -}}" alt='Image Alt Text: {{-  replace .Text $center ""  -}}' title="{{-  .Title  -}}" class="content-uploaded-image {{if strings.HasSuffix .Text $center}} centered {{- end -}}" />
+{{- /* Resolve intrinsic dimensions for local raster images to prevent CLS */ -}}
+{{- $img_width := 0 -}}
+{{- $img_height := 0 -}}
+{{- $is_external := or (hasPrefix $full_img_path "http://") (hasPrefix $full_img_path "https://") (hasPrefix $full_img_path "//") (in $full_img_path "www.") -}}
+{{- if not $is_external -}}
+    {{- $clean_dest := strings.TrimPrefix "./" .Destination -}}
+    {{- $clean_dest = strings.TrimPrefix "/" $clean_dest -}}
+    {{- $ext := lower (path.Ext $clean_dest) -}}
+    {{- if in (slice ".png" ".jpg" ".jpeg" ".webp" ".gif") $ext -}}
+        {{- $img := .Page.Resources.GetMatch $clean_dest -}}
+        {{- if and (not $img) .Page.Parent -}}
+            {{- $img = .Page.Parent.Resources.GetMatch $clean_dest -}}
+        {{- end -}}
+        {{- if and $img (eq $img.ResourceType "image") -}}
+            {{- $img_width = $img.Width -}}
+            {{- $img_height = $img.Height -}}
+        {{- else -}}
+            {{- $static_candidate := printf "static/%s" (strings.TrimPrefix "/" $full_img_path) -}}
+            {{- if fileExists $static_candidate -}}
+                {{- $cfg := imageConfig $static_candidate -}}
+                {{- $img_width = $cfg.Width -}}
+                {{- $img_height = $cfg.Height -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+<img src="{{-  $full_img_path | safeURL  -}}" alt='Image Alt Text: {{-  replace .Text $center ""  -}}' title="{{-  .Title  -}}" class="content-uploaded-image {{if strings.HasSuffix .Text $center}} centered {{- end -}}"{{ if and (gt $img_width 0) (gt $img_height 0) }} width="{{ $img_width }}" height="{{ $img_height }}"{{ end }} decoding="async" />
 {{- if .Title -}}
     <span class="content-image-caption {{ if strings.HasSuffix .Text $center }} centered {{end}}">{{- .Title -}}</span>
 {{- end -}}

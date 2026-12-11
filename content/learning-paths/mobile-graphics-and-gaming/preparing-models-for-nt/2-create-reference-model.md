@@ -1,6 +1,6 @@
 ---
 title: Create a reference model
-weight: 3
+weight: 4
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
@@ -8,19 +8,11 @@ layout: learningpathall
 
 ## Start with a small model
 
-Before using a production NSS model, it helps to validate the toolchain with a small graph that is easy to inspect.
+In this Learning Path, you’ll use a simple PyTorch model called `AddSigmoid` to demonstrate the ahead-of-time model preparation workflow introduced earlier.
 
-In this section, you'll use a minimal `AddSigmoid` model so you can focus on the conversion flow:
+The model performs elementwise addition followed by a sigmoid activation. Its simplicity makes it easier to follow the model through the different stages of preparation and inspect the generated artifacts.
 
-1. PyTorch export
-2. VGF export with the ExecuTorch backend
-3. Artifact inspection in Model Explorer
-4. Optional TOSA inspection when you need to debug the lowering path
-5. Runtime validation with an ExecuTorch runner
-
-Neural graphics models sit between ML tooling and real-time graphics runtimes. In Arm's neural accelerator ecosystem, a trained PyTorch model usually needs to become a deployable artifact that can be consumed by ML Extensions for Vulkan. It then needs to be inspected with graphics-oriented tooling and validated before it is integrated into an engine or sample application. 
-
-This is the same workflow pattern used in other NX Learning Paths, including [Quantize neural upscaling models with ExecuTorch](/learning-paths/mobile-graphics-and-gaming/quantize-neural-upscaling-models/) and [Fine-tune neural graphics models using Model Gym](/learning-paths/mobile-graphics-and-gaming/model-training-gym/).
+You’ll begin by creating and exporting the PyTorch model.
 
 ### Create and export an AddSigmoid model
 
@@ -42,6 +34,11 @@ class AddSigmoid(torch.nn.Module):
 example_inputs = (torch.ones(1, 1, 1, 1), torch.ones(1, 1, 1, 1))
 
 model = AddSigmoid().eval()
+
+with torch.no_grad():
+    result = model(*example_inputs)
+print(f"Model output: {result.item():.4f}")
+
 exported_model = torch.export.export(model, example_inputs)
 graph_module = exported_model.module(check_guards=False)
 
@@ -51,13 +48,22 @@ torch.export.save(exported_model, "add_sigmoid.pt2")
 print("Wrote: add_sigmoid.pt2")
 ```
 
-Run the script:
+The example uses two tensors of shape `[1, 1, 1, 1]`, each initialized with ones.
+
+The script uses `torch.export.export()` to capture the model as a computational graph. The printed graph shows two operations:
+
+* `torch.ops.aten.add.Tensor` — adds the input tensors.
+* `torch.ops.aten.sigmoid.default` — applies the sigmoid activation to the result.
+
+The script also saves the exported model as `add_sigmoid.pt2`. This `.pt2` file contains the PyTorch exported program that will be used in the next step for conversion through the Arm VGF backend. It is not yet the final ExecuTorch `.pte` program.
+
+To create and export the model, run the Python script:
 
 ```bash
 python create_reference_model.py
 ```
 
-The printed graph confirms the model was exported correctly. The saved `add_sigmoid.pt2` file is the input to the backend lowering steps that follow.
+Verify that the output shows `Model output: 0.8808`, followed by the exported graph containing the `aten.add` and `aten.sigmoid` operations. The final line, `Wrote: add_sigmoid.pt2`, confirms that the exported model was saved successfully. This file is the input to the backend lowering steps that follow.
 
 ## What you've accomplished and what's next
 

@@ -1,11 +1,11 @@
 ---
-title: Develop a ROS 2 Camera Application on Arm Zena CSS
+title: Develop a ROS 2 camera application on Arm Zena CSS
 
 draft: true
 cascade:
     draft: true
 
-description: Publish virtual camera frames as ROS 2 images, develop a small application, and validate a software change on Arm Zena CSS with Siemens Innexis ANA.
+description: On Arm Zena CSS with Siemens Innexis ANA, publish virtual camera frames and verify a ROS 2 motion node before and after changing its threshold.
 
 minutes_to_complete: 60
 
@@ -15,11 +15,11 @@ learning_objectives:
     - Publish frames from the Zena CSS guest camera as a standard ROS 2 image topic.
     - Check ROS 2 topic discovery, message content, and received image rate.
     - Develop an image-processing node that publishes a motion event.
-    - Change the application threshold and verify the updated behavior in the virtual platform.
+    - Change the motion threshold, verify it in the log, and check that the updated node publishes motion results.
 
 prerequisites:
     - A running Zena CSS virtual platform in Siemens Innexis ANA with terminal or authorized SSH access to its EWAOL Linux guest.
-    - Complete the virtual camera setup and moving-traffic video steps in Build a Camera-to-VLM Pipeline on Arm Zena CSS; confirm that the guest camera can receive frames.
+    - Complete the virtual camera setup and moving-traffic video steps in [Build a Camera-to-VLM Pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/); confirm that the guest camera can receive frames.
     - Basic Linux, containers, Python, and ROS 2 topic knowledge.
     - Internet access from the guest to obtain the ROS 2 container base image and packages, with enough guest storage for the build.
 

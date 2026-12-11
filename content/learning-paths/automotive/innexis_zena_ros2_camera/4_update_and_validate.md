@@ -1,15 +1,13 @@
 ---
-title: Update the application and check its output
-description: Change one motion-detection threshold, rerun the ROS 2 node, compare the observed behavior, and stop the VP.
+title: Change and verify the ROS 2 motion threshold
+description: Change the ROS 2 motion threshold on Arm Zena CSS and compare the node logs before and after the update.
 weight: 5
 layout: learningpathall
 ---
 
-## Update the application and check its output
+## Change and verify the ROS 2 motion threshold
 
-The first run used `DEFAULT_THRESHOLD = 8.0`. Preserve its log and program before editing:
-
-In the **Zena guest**, run:
+In the **Zena guest**, save the log and program from the run with `DEFAULT_THRESHOLD = 8.0` so you can compare them after the update.
 
 ```bash
 podman logs zena-motion-detector > /root/zena-ros-camera/results/motion-before.log
@@ -50,7 +48,7 @@ ros2 topic echo /motion --once
 exit
 ```
 
-One observed response was:
+This example shows one Boolean response from the updated node.
 
 ```output
 data: true
@@ -63,7 +61,7 @@ data: true
 podman logs zena-motion-detector > /root/zena-ros-camera/results/motion-after.log
 ```
 
-Compare the saved logs to see how the lower threshold changes the motion events. The video can be at different positions during the two runs, so event counts are not an accuracy metric or a controlled performance comparison.
+Read `mean_delta` and `motion` together in each log to see how the node classified the frames it received. The video can be at a different position in each run, so use the logs to check individual decisions at each threshold.
 
 ### Stop the application and virtual platform
 
@@ -74,8 +72,10 @@ podman stop zena-motion-detector zena-camera-publisher
 systemctl stop virtualcam-bridge@1.service
 ```
 
-In ANA Lab Manager, stop the VP. This stops the virtual platform after you have saved the application source and logs.
+In ANA **Lab Manager**, stop the virtual platform after you've saved the application source and logs.
 
-## What you have learned
+## What you've accomplished
 
-You have updated a ROS 2 application in the Zena VP, checked that the new process publishes results, and preserved the before and after logs. This demonstrates an application development loop in the virtual platform; it does not predict physical-silicon performance or motion-detection accuracy.
+You've changed the ROS 2 motion threshold, verified output from the updated node, and saved logs from both runs on the Zena CSS virtual platform.
+
+For more ways to work with ROS 2 topics, see **ROS 2 Jazzy documentation** under **Next Steps**.

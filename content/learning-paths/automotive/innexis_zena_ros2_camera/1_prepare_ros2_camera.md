@@ -1,21 +1,24 @@
 ---
 title: Prepare the Zena CSS ROS 2 environment
-description: Continue from the virtual camera tutorial and build the ROS 2 image-processing environment in the Zena CSS guest.
+description: Build a ROS 2 Jazzy container image with Podman in the Arm Zena CSS guest to run the camera publisher and motion node.
 weight: 2
 layout: learningpathall
 ---
 
 ## Prepare the Zena CSS ROS 2 environment
 
-This Learning Path uses the virtual camera setup in [Build a Camera-to-VLM Pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/), including its [moving-traffic video preparation](/learning-paths/automotive/innexis_zena_camera_vlm/6_analyze_moving_scene/). You need the camera input and a checked guest frame from those steps; you do not need to run the vision-language model for this tutorial. Keep the same VP running and continue in its **EWAOL Linux guest**. This tutorial starts when `/dev/video0` is receiving that video; it does not repeat ANA installation or video preparation.
+Build a ROS 2 Jazzy container image in the Arm Zena CSS guest. You'll use it to run a camera publisher that sends frames on `/image` and a motion node that compares adjacent frames and publishes Boolean results on `/motion`. This learning path depends on having immediately completed the following two learning paths in this order:
 
-The application path is shown below. ANA supplies video to the Zena guest camera device. A ROS 2 publisher turns those frames into `/image` messages, and your application publishes the result on `/motion`.
+1. [Create an Arm Zena CSS virtual platform on Siemens Innexis ANA](/learning-paths/automotive/innexis_ana_zena/)
+2. [Build a camera-to-VLM pipeline on Arm Zena CSS](/learning-paths/automotive/innexis_zena_camera_vlm/)
+
+It is highly recommended that you create a **single Arm Zena CSS guest** that you use for **both** learning paths above. Complete **both** learning paths in the order above and leave your Arm Zenna CCS image running throughout. Do not shutdown the environment. You can then easily proceed with this learning path having your CSS guest ready and properly configured. Please check your CSS guest **Auto Shutdown** setting and disable it to keep it from shutting your CSS guest down prematurely. 
+
+This learning path switches to the ROS 2 steps as soon as you've inspected a guest frame and confirmed that `/dev/video0` is receiving the moving-traffic video. The ROS 2 publisher reads frames directly from that device.
 
 ![Flow from ANA video input through the Zena guest camera and ROS 2 image publisher to the motion application and Bool topic#center](ros2_camera_application_flow.svg "Virtual camera to ROS 2 motion application")
 
-You will build and check a standard ROS 2 application on the virtual target. The result demonstrates software functionality in this VP configuration. It does not establish behavior or performance on physical Zena hardware.
-
-The 60-minute completion time is an estimate. It has not been measured from start to finish in a fresh chamber. Check the VP's Auto Shutdown setting before beginning.
+The checks in this Learning Path show how the application behaves in this virtual platform configuration.
 
 ### Build the ROS 2 container image
 
@@ -37,7 +40,7 @@ This tutorial uses Podman because it was available and tested in the Zena EWAOL 
 podman build -t zena-ros-camera:jazzy -f /root/zena-ros-camera/Containerfile /root/zena-ros-camera
 ```
 
-The tested build ended with output similar to:
+A successful build produces output similar to this example.
 
 ```output
 COMMIT zena-ros-camera:jazzy
@@ -46,6 +49,6 @@ Successfully tagged localhost/zena-ros-camera:jazzy
 
 The reported run installed `ros-jazzy-image-tools 0.33.11-1noble.20261105.204646`. Package versions and image IDs can change when the base image or package repository changes.
 
-## What you have learned
+## What you've accomplished
 
 You have prepared a ROS 2 container in the Zena guest. Next, use it to publish frames from the existing virtual camera.

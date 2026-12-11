@@ -103,6 +103,10 @@ further_reading:
         title: Build a camera-to-VLM pipeline on Arm Zena CSS
         link: /learning-paths/automotive/innexis_zena_camera_vlm/
         type: learningpath
+    - resource:
+        title: Run industrial AI visual inspection on Siemens Innexis ANA
+        link: /learning-paths/automotive/visual-inspection-with-siemens-ana/
+        type: learningpath
 
 ### FIXED, DO NOT MODIFY
 weight: 1
