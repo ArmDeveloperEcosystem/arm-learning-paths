@@ -19,7 +19,7 @@ The Weeny Cloud CLI sends local projects to Weeny Cloud Linux servers and manage
 
 ## Before you begin
 
-The CLI requires a native Arm build of Node.js 22 or later with npm. If you already have one, skip to [Check Node.js](/install-guides/weeny-cloud-cli/#check-nodejs).
+The CLI requires a native Arm build of Node.js 22 or later with npm. If you already have a compatible build of Node.js with npm, skip to [Check Node.js](/install-guides/weeny-cloud-cli/#check-nodejs).
 
 ### Install Node.js on Ubuntu or Debian
 
@@ -63,12 +63,18 @@ arm64
 10.9.9
 ```
 
-The `node -p process.arch` command prints `arm64`.
+The `node -p process.arch` command prints `arm64`, confirming that Node.js is running as an Arm build.
 
 ## Install the Weeny Cloud CLI
 
 {{% notice Note %}}
 The example commands use Weeny Cloud CLI version `0.18.2`. To use another version, replace `0.18.2` in the commands. 
+
+To find the latest version, run the following command: 
+
+```bash
+npm view weeny-cloud versions
+```
 {{% /notice %}}
 
 Install the npm package for your user and add its executable directory to the current shell's `PATH`:
