@@ -89,7 +89,7 @@ if __name__ == '__main__':
 
 The node receives `/image` as `sensor_msgs/msg/Image`. It samples pixels from adjacent frames, calculates their average grayscale difference, and publishes `std_msgs/msg/Bool` on `/motion`. `DEFAULT_THRESHOLD = 8.0` decides when the sampled difference counts as motion.
 
-The program also saves its first received frame as a Portable Pixmap (PPM) file at `/work/results/ros-first-frame.ppm`. Use this file to inspect what the ROS 2 subscriber received. This exercise demonstrates simple motion detection on the virtual platform.
+The program also saves its first received frame as a Portable Pixmap (PPM) file at `/work/results/ros-first-frame.ppm`. Use this file to inspect what the ROS 2 subscriber received.
 
 Check the Python syntax in the Zena guest:
 

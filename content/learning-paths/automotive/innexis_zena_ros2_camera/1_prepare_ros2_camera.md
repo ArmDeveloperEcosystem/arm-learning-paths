@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## What you'll build
 
-You'll build a ROS 2 Jazzy container image in the Arm Zena CSS guest. You'll use the image to run the following components:
+You'll build a ROS 2 Jazzy container image in the Arm Zena CSS guest. You'll use the image to run the following components for motion detection on the virtual platform:
 
 - A camera publisher that sends frames on `/image`
 - A motion node that compares adjacent frames and publishes Boolean results on `/motion`
@@ -39,7 +39,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ros-jazzy-image
 EOF
 ```
 
-The `Containerfile` defines the container image for both ROS 2 nodes. It starts from the ROS 2 Jazzy base image and adds the official [`image_tools` package](https://github.com/ros2/demos/tree/jazzy/image_tools). This package supplies `cam2image`.
+The `Containerfile` defines the container image for both ROS 2 nodes. It starts from the ROS 2 Jazzy base image and adds the official [`image_tools` package](https://github.com/ros2/demos/tree/jazzy/image_tools). The package supplies `cam2image`.
 
 Keeping this setup in a file lets you rebuild the same application environment. You don't need to install ROS 2 packages into the Edge Workload Abstraction and Orchestration Layer (EWAOL) guest OS.
 
@@ -66,4 +66,4 @@ The example run installed `ros-jazzy-image-tools 0.33.11-1noble.20261105.204646`
 
 You've prepared a ROS 2 container in the Zena guest.
 
-Next, you'll use it to publish frames from the existing virtual camera.
+Next, you'll use the container to publish frames from the existing virtual camera.

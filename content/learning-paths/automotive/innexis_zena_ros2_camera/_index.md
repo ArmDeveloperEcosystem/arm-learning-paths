@@ -61,7 +61,7 @@ generated_summary_faq:
       guest. Access the same file inside the container at
       `/work/results/ros-first-frame.ppm`. Transfer it to your local computer by using the
       [file-transfer procedure](/learning-paths/automotive/innexis_ana_zena/5_share_and_verify/). Then,
-      open it to inspect the traffic scene received by your motion node.
+      open it to inspect the traffic scene that's received by your motion node.
   - question: How do I rerun the motion node after editing its Python file?
     answer: >-
       Check your changes with `diff` and `python3 -m py_compile`. Remove the old

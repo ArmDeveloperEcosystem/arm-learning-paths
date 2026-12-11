@@ -124,7 +124,7 @@ Finally, measure how frequently a subscriber receives messages:
 ros2 topic hz /image
 ```
 
-Press **Ctrl-C** to stop the query.
+Press **Ctrl+C** to stop the query.
 
 The subscriber reports an average arrival rate:
 

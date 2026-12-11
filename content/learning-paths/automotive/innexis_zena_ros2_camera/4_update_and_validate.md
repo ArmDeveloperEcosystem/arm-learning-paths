@@ -7,7 +7,9 @@ layout: learningpathall
 
 ## Change the ROS 2 motion threshold
 
-You'll compare the log and program before and after the update. In the Zena guest, save both from the run with `DEFAULT_THRESHOLD = 8.0`:
+You'll compare the log and program before and after updating the motion threshold.
+
+In the Zena guest, save both from the run with `DEFAULT_THRESHOLD = 8.0`:
 
 ```bash
 podman logs zena-motion-detector > /root/zena-ros-camera/results/motion-before.log
