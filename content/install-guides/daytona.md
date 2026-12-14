@@ -146,7 +146,7 @@ export DAYTONA_REGION="us-east-iad-1"
 
 To set a different region, replace `us-east-iad-1` in the export command. Use the ID of another region that's marked `available: true` in `regions.json`. 
 
-Check the entry of the selected region in `regions.json`. If it supplies an `api_base_url`, export `DAYTONA_V2_API_URL` with that value. The following command sets the `api_base_url` that's supplied for `us-east-iad-1`:
+Check the entry of the selected region in `regions.json` for an `api_base_url`. If the region supplies an `api_base_url`, export `DAYTONA_V2_API_URL` with that value. The following command sets the `api_base_url` that's supplied for `us-east-iad-1`:
 
 ```bash
 export DAYTONA_V2_API_URL="https://api.us-east.daytona.com"
