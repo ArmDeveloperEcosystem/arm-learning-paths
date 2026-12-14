@@ -42,7 +42,7 @@ Confirm that the context is the intended cluster. The Sandbox schema must expose
 
 `GOOGLE_CLOUD_LOCATION` selects the Vertex AI endpoint for Gemini. Use `global` for this configuration; it is separate from the cluster location and Artifact Registry region.
 
-To reproduce the validated deployment, use the machine types and **custom labels** in the table. These labels are distinct from the GKE node-pool names. Ask the administrator to configure labels on the node pools so replacements retain them.
+To reproduce the validated deployment, use the machine types and custom labels in the table. These labels are distinct from the GKE node-pool names. Ask the administrator to configure labels on the node pools so replacements retain them.
 
 | Custom `studio.axion.dev/pool` label | Validated machine type and capacity | Runtime |
 | --- | --- | --- |

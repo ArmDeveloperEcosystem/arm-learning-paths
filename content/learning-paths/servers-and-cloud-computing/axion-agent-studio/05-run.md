@@ -39,7 +39,7 @@ For this policy, the independent validator constructs these monetary checks:
 | $120.00 | $18.00 | $0.00 | $102.00 |
 | $120.01 | $18.00 | $0.00 | $102.01 |
 
-Both thresholds use the **original** subtotal. The discount calculation uses integer division: `subtotal_cents * 15 // 100`. This rounds down to whole cents. Boundary checks use synthetic catalog items, so you do not need to find a real shop basket worth exactly $79.99.
+Both thresholds use the original subtotal. The discount calculation uses integer division: `subtotal_cents * 15 // 100`. This rounds down to whole cents. Boundary checks use synthetic catalog items, so you do not need to find a real shop basket worth exactly $79.99.
 
 The protected oracle is maintained separately from generated pricing code. For the supplied prompt, the December 7, 2026 validation run reports 14 passing result groups: 12 monetary cases, one basic checkout HTML contract check, and one supplemental QA test group. That QA group contained two generated test methods in that run. Future generated tests can differ.
 

@@ -29,7 +29,7 @@ kubectl delete -f generated/full.json
 
 This manifest includes the namespace, so deletion removes everything inside it. Use this command only for the dedicated tutorial installation you checked earlier. If another team has added resources there, coordinate cleanup before deleting the namespace.
 
-Deleting Pods or a namespace does **not** stop charges for a fixed-size GKE node pool. Have the cluster owner scale down or remove dedicated tutorial pools according to your organization's procedure. Do not stop individual managed VMs in Compute Engine as a substitute for changing their GKE node pool.
+Deleting Pods or a namespace does not stop charges for a fixed-size GKE node pool. Have the cluster owner scale down or remove dedicated tutorial pools according to your organization's procedure. Do not stop individual managed VMs in Compute Engine as a substitute for changing their GKE node pool.
 
 The cluster, shared VPC, registry, and node pools were prerequisites and are not deleted by the application manifests. Remove only tutorial-specific image versions if you no longer need them. If the manager's IAM grant was created solely for this exercise, have its administrator remove that specific principal binding. Keep shared registry, node, and IAM configuration intact.
 

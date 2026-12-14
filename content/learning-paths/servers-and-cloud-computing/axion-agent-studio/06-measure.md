@@ -11,7 +11,7 @@ The dashboard presents manager, backend, frontend, and QA workload measurements.
 
 A core measurement is CPU time consumed over the sample interval. For example, 3.37 cores means the workload consumed CPU time at an average rate equivalent to 3.37 fully occupied vCPUs during that interval.
 
-The engineer percentage uses the **combined Pod CPU limit**, 6.5 CPUs:
+The engineer percentage uses the combined Pod CPU limit, 6.5 CPUs:
 
 ```text
 CPU percentage = measured workload cores / 6.5 × 100

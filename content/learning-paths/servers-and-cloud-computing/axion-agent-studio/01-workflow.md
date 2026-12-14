@@ -19,17 +19,17 @@ GKE schedules the workloads, and Agent Sandbox manages the isolated worker envir
 
 [Open the full-size architecture diagram (SVG)](../images/architecture-technical.svg) · [Open the high-resolution architecture diagram (WebP)](../images/architecture-technical.webp)
 
-1. The **manager** calls hosted Gemini through Vertex AI to extract a supported policy and a plan for three roles.
-2. The **Backend Engineer** and **Frontend Engineer** run concurrently. Each calls its own local Gemma server. The backend produces `pricing.py`. The frontend produces four constrained fragments that the worker assembles into the existing `checkout.html`.
-3. The manager combines the non-overlapping files. The **Quality Assurance (QA) Engineer** then generates `qa_tests.py` against this combined candidate.
-4. The **validator** executes protected pricing checks and the agent-written tests in a separate gVisor sandbox. The manager can request one bounded repair round if validation fails.
+1. The manager calls hosted Gemini through Vertex AI to extract a supported policy and a plan for three roles.
+2. The Backend Engineer and Frontend Engineer run concurrently. Each calls its own local Gemma server. The backend produces `pricing.py`. The frontend produces four constrained fragments that the worker assembles into the existing `checkout.html`.
+3. The manager combines the non-overlapping files. The Quality Assurance (QA) Engineer then generates `qa_tests.py` against this combined candidate.
+4. The validator executes protected pricing checks and the agent-written tests in a separate gVisor sandbox. The manager can request one bounded repair round if validation fails.
 5. After the checks pass, the manager requests a hosted Gemini summary and then enables the updated shop. If the summary is unavailable, a passed validation still permits the preview. The deterministic checks control the preview gate; the summary does not approve the code.
 
 The manager serves the dashboard and checkout HTML. For a validated basket, it forwards the quote request to the validator, which executes the accepted pricing code. Each run creates candidate files and a preview URL, not a new public application deployment.
 
 ## Separate the infrastructure layers
 
-A **virtual machine (VM)** is a GKE worker node with CPU and memory. A **Pod** is a Kubernetes workload scheduled onto a node. Here, a **Sandbox resource** manages a worker Pod's lifecycle, and the Pod selects the **gVisor runtime** to isolate execution. The sandbox uses its underlying VM's CPU; it does not obtain a separate model API compute service.
+A virtual machine (VM) is a GKE worker node with CPU and memory. A Pod is a Kubernetes workload scheduled onto a node. Here, a Sandbox resource manages a worker Pod's lifecycle, and the Pod selects the gVisor runtime to isolate execution. The sandbox uses its underlying VM's CPU; it does not obtain a separate model API compute service.
 
 Each engineer's Pod contains a worker HTTP service and a `llama-server` process. The model endpoint listens on Pod loopback. The manager calls the worker service, which sends inference requests to that local endpoint. All three roles use the same model weights with different instructions and output contracts.
 
