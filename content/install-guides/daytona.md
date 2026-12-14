@@ -12,7 +12,13 @@ tool_install: true
 multi_install: false
 multitool_install_part: false
 layout: installtoolsall
-draft: true
+additional_search_terms:
+- python
+- python sdk
+- sandbox
+- arm64
+- aarch64
+- api key
 ---
 
 [Daytona](https://www.daytona.com/docs) provides isolated cloud environments called sandboxes for running code and testing applications. You can use its Python SDK to create a sandbox, run commands in it, and delete it when you're done.
