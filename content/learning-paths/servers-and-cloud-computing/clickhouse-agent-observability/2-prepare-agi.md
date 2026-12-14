@@ -13,7 +13,7 @@ Connect to your Arm AGI system over SSH. Run this command to check the architect
 uname -m
 ```
 
-The expected output for a 64-bit Arm system is shown below.
+The expected output is:
 
 ```output
 aarch64
@@ -42,7 +42,7 @@ Capture the UTC time, kernel, CPU topology, virtualization type, memory, block d
 
 The output varies with your AGI configuration. Confirm that `lscpu` reports `aarch64` and that the intended data volume has enough free space.
 
-Install the utilities used by the installation and benchmark pages:
+Install the utilities you need to set up ClickHouse and run the benchmarks in this example:
 
 ```bash
 sudo apt-get update

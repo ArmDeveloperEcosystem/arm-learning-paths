@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Generate and load agent telemetry
 
-ClickHouse can generate this synthetic dataset without an external data generator. The first seven million rows represent prompt version `v1`; the last three million represent `v2`.
+Use SQL to generate ten million synthetic support events directly in ClickHouse, with seven million for prompt version `v1` and three million for `v2`. After loading the table, verify that split and check how much space the data uses.
 
 Create the ingestion query:
 

@@ -7,6 +7,8 @@ layout: learningpathall
 
 ## Install and inspect ClickHouse
 
+Install the official Arm64 packages on your Ubuntu system. Then verify that ClickHouse answers queries and review the default settings you'll use for the initial measurements.
+
 Add the official ClickHouse signing key and stable APT repository:
 
 ```bash
@@ -33,7 +35,7 @@ systemctl is-active clickhouse-server
 clickhouse-client --query "SELECT version()"
 ```
 
-Your output should look similar to the following.
+The expected output is:
 
 ```output
 active
@@ -74,7 +76,7 @@ ORDER BY name
 FORMAT PrettyCompact"
 ```
 
-Your output should look similar to the following.
+Your output should look similar to the following:
 
 ```output
 ┌─name─────────────┬─value─────┬─changed─┐
@@ -84,9 +86,11 @@ Your output should look similar to the following.
 └──────────────────┴───────────┴─────────┘
 ```
 
-On the test system, `lscpu` reported 136 cores per socket, which matched the `136` in `auto(136)`. ClickHouse chooses this value based on the CPU resources available to it, so it can vary by instance. `max_threads` is an upper limit on query-processing threads for a single query. A query may use fewer threads depending on how much work it can do in parallel.
+Keep `max_threads` on `auto` for the initial baseline with the default ClickHouse configuration. On the test system, ClickHouse reported `auto(136)`, which matched the 136 cores per socket reported by `lscpu`. The automatic limit depends on the CPU resources available to ClickHouse and can vary by instance.
 
-Leave `max_threads` on `auto` for the initial measurements to establish a baseline with the default configuration. Later, the agent query benchmark sets a per-query limit of one quarter of the logical CPUs reported by `nproc`, with a minimum of one thread. It holds that limit fixed across the 1, 2, 4, and 8 client runs so you can see how concurrency affects throughput and latency. Record each later settings change as a separate benchmark configuration.
+`max_threads` sets a ceiling on how many threads a single query can use for processing. ClickHouse can run queries with only a fraction of the available CPU resources. How many threads a query actually uses depends on how much work it can do in parallel.
+
+Later, the agent query benchmark overrides `max_threads` for its own queries. It uses one quarter of the logical CPUs reported by `nproc`, with a minimum of one thread. Keeping that limit fixed across the four concurrency runs lets you see how adding clients affects throughput and latency. Record any later change to the limit as a separate benchmark configuration.
 
 Run a small analytical query to check that ClickHouse can aggregate a generated dataset.
 

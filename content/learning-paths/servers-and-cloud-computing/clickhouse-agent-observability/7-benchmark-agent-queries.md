@@ -7,7 +7,9 @@ layout: learningpathall
 
 ## Benchmark agent analytics queries
 
-The `clickhouse-benchmark` utility sends SQL queries repeatedly and reports throughput and latency percentiles. Create a one-query-per-line workload file:
+Run a mix of queries on the agent telemetry with one to eight concurrent clients. Use `clickhouse-benchmark` to see how adding clients affects the number of queries ClickHouse completes per second and how long those queries take.
+
+Create a workload file with one SQL query per line.
 
 ```bash
 cat > ~/clickhouse-agent-lab/sql/agent-queries.tsv <<'EOF'

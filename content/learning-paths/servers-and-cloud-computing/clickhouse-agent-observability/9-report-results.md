@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Interpret and report the results
 
-The earlier agent benchmark showed that adding clients can raise throughput without increasing tail latency. Extend the sweep to see where that trade-off changes, then measure CPU and storage activity around that point.
+Return to the agent query workload and test a wider range of concurrency levels to find the highest throughput within your latency budget. Then profile the workload at two levels to see whether CPU activity or storage reads increase as query latency changes.
 
 ### Experiment 1: Find the best throughput within a latency budget
 
@@ -102,10 +102,9 @@ In the AGI example, throughput continued to grow and p95 rose at the higher leve
 
 If you see similar CPU pressure, try a lower `max_threads` in the benchmark at the same client count. This setting caps parallelism within a query. A lower cap can leave room for more concurrent queries, but it can also slow individual scans. Keep the query mix and cache conditions fixed, and compare QPS, p95, and per-query timings before choosing a limit. [ClickHouse concurrency tuning guidance](https://clickhouse.com/resources/engineering/high-concurrency-sizing-user-analytics#max_threads-control-per-query-parallelism)
 
-### Report what you learned
 
-Record the instance, CPU count, memory, storage, kernel, ClickHouse version, dataset size, query mix, and thread limit. State your fastest level within the p95 budget and quote the CPU and device measurements behind your bottleneck assessment. Keep this separate from the synthetic `v1` versus `v2` diagnosis and from the ClickBench baseline. For ClickBench, retain the commit, lifecycle script diff, cold and hot timings, and concurrency duration with the log.
+## What you've accomplished and learned
 
-## What you've accomplished
+You installed and verified ClickHouse on an Arm AGI system, then generated and loaded ten million synthetic support events into a `MergeTree` table. By comparing the baseline prompt with the simulated update, you used SQL to trace the slowdown to higher retrieval latency and identify where the timeouts were concentrated.
 
-You measured how the agent workload scales with concurrency and used CPU and storage measurements to decide what to investigate next on your AGI system.
+You can apply this workflow to agent observability on your Arm Linux system. Store telemetry from your own agents in ClickHouse, use SQL to investigate changes in latency and failures, and benchmark the queries you rely on as usage grows.

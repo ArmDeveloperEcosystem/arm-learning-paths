@@ -7,10 +7,10 @@ layout: learningpathall
 
 ## Run the ClickBench baseline
 
-ClickBench uses almost 100 million anonymized web analytics records and 43 analytical queries. It complements the agent workload with a standard result format and published reference results.
+Run ClickBench to see how ClickHouse handles a standard analytics workload with almost 100 million anonymized web events and 43 queries. You'll record data load time, cold and warm query timings, and concurrent throughput for comparison with other ClickBench runs.
 
 {{% notice Warning %}}
-Run this page on a dedicated AGI test system. The official automation downloads a large dataset, configures and restarts ClickHouse, creates or replaces the `default.hits` table, and drops the Linux page cache while measuring cold queries. It does not replace the `agent_observability` database, but it can affect other work running on the machine.
+The official automation downloads a large dataset, configures and restarts ClickHouse, creates or replaces the `default.hits` table, and drops the Linux page cache while measuring cold queries. It does not replace the `agent_observability` database, but it can affect other work running on the machine.
 {{% /notice %}}
 
 Confirm that the ClickHouse data volume has enough free space for both the Parquet download and the loaded table.

@@ -31,6 +31,8 @@ rerun_faqs: false
 
 ### Tags
 skilllevels: Introductory
+platforms:
+  - Arm AGI CPU
 subjects: Databases
 armips:
   - Neoverse

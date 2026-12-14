@@ -7,6 +7,8 @@ layout: learningpathall
 
 ## Investigate the agent regression
 
+Use SQL to find out how the simulated prompt rollout changed response times and reliability. Compare the two prompt versions, then break down latency by stage and see which agent and tool combinations were most affected.
+
 Start with service-level indicators for each prompt version. Calculate the success rate and the p50, p95, and p99 total latency:
 
 ```bash
@@ -35,7 +37,7 @@ Your output should look similar to:
 
 This regression is expected in the synthetic workload. The generator marks one in 500 `v1` requests as an error, yielding a 99.8% success rate. For `v2`, it marks one in 20 requests as a timeout, including all requests that would otherwise be marked as errors, yielding a 95% success rate.
 
-The generator also assigns higher retrieval latency to `v2` and adds 1,500 ms to each timeout. With 5% of `v2` requests timing out, p99 falls in that slower group. The AGI run showed p99 rising from 514 ms for `v1` to 2,385 ms for `v2`. Your percentile values may vary. Use the stage and status breakdowns below to confirm the simulated regression.
+The generator also assigns higher retrieval latency to `v2` and adds 1,500 ms to each timeout. With 5% of `v2` requests timing out, p99 falls in that slower group. This run showed p99 rising from 514 ms for `v1` to 2,385 ms for `v2`. Your percentile values may vary. Use the stage and status breakdowns below to confirm the simulated regression.
 
 Decompose total latency into its three recorded stages:
 

@@ -5,13 +5,11 @@ weight: 2
 layout: learningpathall
 ---
 
-## Understand the AI agent workload
-
-ClickHouse is an open-source database designed for analytics. It stores data by column, so a query can read just the fields it needs to calculate metrics such as latency percentiles or error rates across millions of events.
+ClickHouse is an open-source database designed for analytics and observability. It stores data by column, so a query can read just the fields it needs to calculate metrics such as latency percentiles or error rates across millions of events.
 
 ### Investigate a simulated prompt rollout
 
-Imagine a customer-support agent handling a refund question. It looks up the refund policy, may check the customer's order with a tool, and uses a model to compose a reply. The support team updates the prompt, the instructions the agent follows, to have it retrieve more context before answering. After the rollout, the team notices slower responses and more timeouts and wants to find out which stage changed.
+This workload simulates a customer-support agent answering refund questions. For each request, the agent looks up the refund policy, may use a tool to check the customer's order, and uses a model to compose a reply. The workload represents a rollout in which an updated prompt asks the agent to retrieve more context before answering. After the rollout, responses take longer and more requests time out. You'll use the telemetry to identify which stage contributed most to the slowdown.
 
 In this Learning Path, SQL in ClickHouse generates telemetry for that scenario. Each row represents one simulated request and contains measurements such as latency, token counts, and status. The generator labels 70% of requests `v1` for the baseline prompt and 30% `v2` for the updated prompt. These labels let you compare the two groups in SQL. The generated values simulate the agent's activity and outcomes.
 
