@@ -4,10 +4,6 @@ description: Build a PocketBeagle 2 Yocto image, provision AWS IoT Greengrass nu
 
 minutes_to_complete: 180
 
-draft: true
-cascade:
-    draft: true
-
 
 who_is_this_for: This is an advanced topic for embedded Linux developers connecting an Arm-based PocketBeagle 2 to AWS IoT Greengrass.
 

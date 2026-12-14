@@ -1,7 +1,7 @@
 ---
 title: "Create and publish the Hello World component"
 description: Create a Hello World component recipe and publish it as a private component version that you can deploy to PocketBeagle 2 with AWS IoT Greengrass nucleus lite.
-weight: 6
+weight: 7
 layout: "learningpathall"
 ---
 
@@ -11,7 +11,7 @@ You'll now create a Hello World component recipe and publish it for deployment t
 
 If you need to open a new terminal, [set the AWS variables on the host computer](/learning-paths/embedded-and-microcontrollers/ti-pocketbeagle2-yocto-gglite-part1/provision/#set-variables-on-the-host-computer).
 
-Start by creating a workspace directory that's separate from the folder holding your device credentials:
+On the host computer, start by creating a workspace directory that's separate from the folder holding your device credentials:
 
 ```bash
 mkdir -p "$HOME/pb2-hello-world"
