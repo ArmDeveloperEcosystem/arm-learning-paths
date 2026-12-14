@@ -1,5 +1,5 @@
 ---
-title: Set up Daytona and verify an Arm64 sandbox
+title: Daytona
 description: Install the Daytona Python SDK, configure cloud access, and verify that Python runs in an Arm64 Linux sandbox.
 minutes_to_complete: 15
 lastmod: 2026-12-04
@@ -15,20 +15,22 @@ layout: installtoolsall
 draft: true
 ---
 
-[Daytona](https://www.daytona.com/docs) provides cloud sandboxes that you can create, run commands in, and delete through its Python SDK.
+[Daytona](https://www.daytona.com/docs) provides isolated cloud environments called sandboxes for running code and testing applications. Use its Python SDK to create a sandbox, run commands in it, and delete it when you're done.
 
-You'll install the SDK locally and verify the operating system, Python version, and architecture inside an Arm64 Linux sandbox. Your development computer can use a different architecture; the example explicitly requests Arm64 for the remote sandbox.
+You'll install the SDK on your development computer and use it to request a remote Arm64 Linux sandbox. Inside the sandbox, you'll check the operating system, Python version, and CPU architecture. You can run the example from a development computer with a different CPU architecture.
 
 ## Before you begin
 
-Run the setup commands in a Bash or Zsh terminal on Ubuntu 22.04 or later, or macOS. You need:
+These steps were tested on a Mac with Apple Silicon running macOS and on an Arm Linux system (`aarch64`) running Ubuntu 24.04 LTS. Run the setup commands in Bash or Zsh on your development computer.
+
+Before continuing, check that you have the following prerequisites.
 
 - Python 3.10 or later, with `pip` and virtual environment support
 - `curl` and internet access to PyPI and Daytona
 - A [Daytona account](https://app.daytona.com) with Linux sandbox access and available credits
 - Permission to create project API keys and manage sandboxes
 
-Sandbox use consumes account credits. You can check the selected organization's balance in [Wallet](https://app.daytona.com/dashboard/billing/wallet).
+If you sign up on Daytona's Starter plan, you get a one-time $200 compute credit with no credit card required. Running a sandbox uses the selected organization's credits. Before you start, check the organization's remaining balance in the [Daytona Wallet](https://app.daytona.com/dashboard/billing/wallet). For current plan details, see [Daytona pricing](https://www.daytona.com/pricing).
 
 Check that your local Python version is 3.10 or later:
 
@@ -73,9 +75,13 @@ Next, configure cloud access from the same terminal.
 
 ## Configure a project and API key
 
-A project groups the resources its API key can access. In the [Daytona dashboard](https://app.daytona.com), select your organization and project. Alternatively, use the project switcher to **Create Project** and name it `arm64-install-check`.
+Use `app.daytona.com` for this guide. The older dashboard at `app.daytona.io` is for Daytona v0. Daytona recommends v2 for new development and continues to document v0 for existing integrations that depend on it. See the [Daytona Python SDK guidance](https://www.daytona.com/docs/python-sdk) and the [v0 migration guide](https://www.daytona.com/docs/migrate-from-v0).
 
-With that project selected, open [API Keys](https://app.daytona.com/dashboard/keys), select **Create API Key**, and name it `arm64-install-check`.
+1. Open the [Daytona v2 dashboard](https://app.daytona.com). In the header, open the organization switcher and select the organization you want to use.
+2. In the same header, click the current project name and select an existing project. Your organization's default project works for this check if you can create a project API key there.
+3. Open [API Keys](https://app.daytona.com/dashboard/keys) and confirm the intended project is still selected in the header. Select **Create API Key** and name the key `arm64-install-check`.
+
+Daytona binds each project API key to the project selected when you create it. In this guide, `DAYTONA_API_KEY` determines the project for both `curl` and the Python SDK. To switch projects in the terminal, load a key from the other project.
 
 Select **Restricted**, then enable **Sandboxes → Write** and **Delete**. Read access is included automatically. These permissions cover sandbox creation, command execution, and cleanup. Create the key and copy its value.
 
@@ -87,7 +93,17 @@ In your terminal, load `DAYTONA_API_KEY`, which the SDK reads when connecting. T
 export DAYTONA_API_KEY="$(python -c 'import getpass; print(getpass.getpass("Daytona API key: "))')"
 ```
 
-Paste the key and press Enter; its value stays out of shell history. Keep this terminal open, and exclude the key from source files and screenshots.
+Paste the full token shown when you created the key and press Enter. Its value stays out of shell history. Keep this terminal open, and exclude the key from source files and screenshots.
+
+Before listing regions, use the [current API key endpoint](https://www.daytona.com/docs/api-keys#get-current-api-key) to check which project the loaded key belongs to.
+
+```bash
+curl --fail --silent --show-error \
+  --header "Authorization: Bearer $DAYTONA_API_KEY" \
+  https://api.daytona.com/api-keys/current
+```
+
+In the JSON response, check that `context.org_name` and `context.project_name` match your dashboard selection. If they differ, load a key from the intended project and run the check again.
 
 ## Select an Arm64 region
 
@@ -103,25 +119,15 @@ curl --fail --silent --show-error \
 python -m json.tool regions.json
 ```
 
-Choose a region with `available: true`. Replace the placeholder with its ID so the Python example creates the sandbox there:
+This example uses `us-east-iad-1` (N. Virginia). Confirm that the region has `available: true` in `regions.json`, then set it for the CPU catalog check and the Python example.
 
 ```bash
-export DAYTONA_REGION="REPLACE_WITH_REGION_ID"
+export DAYTONA_REGION="us-east-iad-1"
 ```
 
-If the region entry includes `api_base_url`, configure the SDK to use that exact endpoint:
+To check a different region, replace `us-east-iad-1` in the export command with the ID of another region marked `available: true` in `regions.json`. Run the export again, then run the same CPU catalog command.
 
-```bash
-export DAYTONA_V2_API_URL="REPLACE_WITH_API_BASE_URL"
-```
-
-Otherwise, use the default endpoint:
-
-```bash
-unset DAYTONA_V2_API_URL
-```
-
-Next, check which CPU architectures are available in your selected region:
+Check which CPU architectures are available in the region you selected.
 
 ```bash
 curl --fail --silent --show-error --get \
@@ -132,17 +138,23 @@ curl --fail --silent --show-error --get \
 python -m json.tool cpu-catalog.json
 ```
 
-In `arches`, find `id: arm64` with `available: true` and your region in `region_ids`. This excerpt shows Arm64 availability in N. Virginia:
+In `arches`, find the `arm64` entry. Check that `available` is `true` and `region_ids` includes the region you selected. This excerpt from the N. Virginia response shows the relevant entry.
 
 ```json
 {
-  "id": "arm64",
-  "available": true,
-  "region_ids": ["us-east-iad-1"]
+  "arches": [
+    {
+      "id": "arm64",
+      "available": true,
+      "region_ids": ["us-east-iad-1"]
+    }
+  ]
 }
 ```
 
-Use your own response because availability can change. If Arm64 is unavailable, select another region and repeat the check. See [Daytona CPU availability](https://www.daytona.com/docs/linux-sandboxes#list-cpu-types).
+Use your own response because availability can change. If Arm64 is unavailable, try another region and repeat the check. See [Daytona CPU availability](https://www.daytona.com/docs/linux-sandboxes/cpu-types#list-cpu-types).
+
+Before running the Python example, check the selected region's entry in `regions.json`. If it supplies an `api_base_url`, export `DAYTONA_V2_API_URL` with that exact value. Otherwise, run `unset DAYTONA_V2_API_URL` to use the default endpoint.
 
 ## Create and verify an Arm64 sandbox
 
@@ -157,7 +169,7 @@ from daytona import Daytona
 
 
 region = os.environ.get("DAYTONA_REGION", "")
-if not region or region == "REPLACE_WITH_REGION_ID":
+if not region:
     raise SystemExit("Set DAYTONA_REGION to an available Arm64 region.")
 if not os.environ.get("DAYTONA_API_KEY"):
     raise SystemExit("Set DAYTONA_API_KEY before running this program.")
@@ -244,16 +256,6 @@ deactivate
 
 Revoke the API key if you created it only for this check.
 
-## Troubleshoot setup issues
+## Next steps
 
-| Problem | Action |
-| --- | --- |
-| `No module named daytona` or missing `v2` | Activate `.venv` and reinstall with `python -m pip install "daytona==2.7.0"`. Run the example with the same `python` command. |
-| Creating `.venv` fails | Confirm Python is 3.10 or later. On Ubuntu, run `sudo apt install python3-venv`, then retry `python3 -m venv .venv`. |
-| Authentication fails | Load `DAYTONA_API_KEY` again in the terminal running the example. Check that the key belongs to the selected project and hasn't expired or been revoked. |
-| A request returns `403` | Check the key's sandbox Write and Delete permissions. If the error includes `FEATURE_NOT_ENABLED`, confirm that the organization has Linux sandbox access. |
-| No Arm64 capacity or sandbox isn't ready | Refresh the region and CPU catalog responses. Try another available Arm64 region and check credits and project limits. Clean up any failed attempt before retrying. |
-| Guest reports `x86_64` | Confirm the example specifies `cpu_arch="arm64"` and your selected region offers Arm64. Delete the failed sandbox. |
-| Deletion fails | Check Delete permission and inspect the printed sandbox ID in the dashboard. Delete it there if it remains active. |
-
-For further operations, see the [Daytona Python SDK reference](https://www.daytona.com/docs/python-sdk).
+You can now use the Daytona Python SDK to run your own Python workloads in Arm64 Linux sandboxes. To configure sandbox images or manage files and processes, see the [Daytona Python SDK reference](https://www.daytona.com/docs/python-sdk).
