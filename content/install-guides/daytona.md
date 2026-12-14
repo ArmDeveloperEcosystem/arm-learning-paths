@@ -49,7 +49,7 @@ Check that your local Python version is 3.10 or later:
 python3 --version
 ```
 
-If it reports an older version, install a supported version from [Python downloads](https://www.python.org/downloads/) before continuing. If needed, replace `python3` in subsequent commands with its versioned command, such as `python3.12`. This install guide was tested with Python 3.12.
+If it reports an older version, install a supported version from [Python downloads](https://www.python.org/downloads/) before continuing. If needed, replace `python3` in commands with its versioned command, such as `python3.12`. This install guide was tested with Python 3.12.
 
 ## Install and verify the Python SDK
 
