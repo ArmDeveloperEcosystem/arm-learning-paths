@@ -49,7 +49,7 @@ Choose a p95 budget that fits your workload before comparing results. Among the 
 - **Throughput gains shrink and p95 rises.** Additional clients still add throughput, at the cost of slower responses for the queries in the tail. Test a level between those two points and check whether the change repeats across trials.
 - **Throughput levels off or falls while p95 keeps rising.** Extra concurrency is hurting response time with little or no throughput benefit. Use a lower level that meets your latency budget. If the sweep never reaches this pattern, report the best level you observed and the range you tested.
 
-The following AGI results show how to read the pattern. The table excludes the warm-up, and all measured trials completed without query errors. Use the executed query count, QPS, and latency from the time-limited run summaries. The progress percentage can exceed 100% because the benchmark repeats the four-query input.
+Summarize your output in a table like the one below. The example excludes the warm-up, and all measured trials completed without query errors. Use the executed query count, QPS, and latency from the time-limited run summaries. The progress percentage can exceed 100% because the benchmark repeats the four-query input.
 
 | Concurrent clients | Median QPS | Median client-side p95 (ms) |
 | ---: | ---: | ---: |

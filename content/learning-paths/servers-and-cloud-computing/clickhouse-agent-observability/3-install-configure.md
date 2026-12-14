@@ -33,7 +33,7 @@ systemctl is-active clickhouse-server
 clickhouse-client --query "SELECT version()"
 ```
 
-The output is similar to:
+Your output should look similar to the following.
 
 ```output
 active
@@ -74,7 +74,7 @@ ORDER BY name
 FORMAT PrettyCompact"
 ```
 
-The AGI test run returned the following settings.
+Your output should look similar to the following.
 
 ```output
 ┌─name─────────────┬─value─────┬─changed─┐
@@ -84,7 +84,7 @@ The AGI test run returned the following settings.
 └──────────────────┴───────────┴─────────┘
 ```
 
-On the tested AGI CRB, `lscpu` reported 136 cores per socket, which matched the `136` in `auto(136)`. ClickHouse chooses this value based on the CPU resources available to it, so it can vary by instance. `max_threads` is an upper limit on query-processing threads for a single query. A query may use fewer threads depending on how much work it can do in parallel.
+On the test system, `lscpu` reported 136 cores per socket, which matched the `136` in `auto(136)`. ClickHouse chooses this value based on the CPU resources available to it, so it can vary by instance. `max_threads` is an upper limit on query-processing threads for a single query. A query may use fewer threads depending on how much work it can do in parallel.
 
 Leave `max_threads` on `auto` for the initial measurements to establish a baseline with the default configuration. Later, the agent query benchmark sets a per-query limit of one quarter of the logical CPUs reported by `nproc`, with a minimum of one thread. It holds that limit fixed across the 1, 2, 4, and 8 client runs so you can see how concurrency affects throughput and latency. Record each later settings change as a separate benchmark configuration.
 
@@ -94,7 +94,7 @@ Run a small analytical query to check that ClickHouse can aggregate a generated 
 clickhouse-client --query "SELECT sum(number) FROM numbers_mt(10000000)"
 ```
 
-The expected result is the sum of the integers from 0 through 9,999,999.
+The expected output is shown below. It is the sum of the integers from 0 through 9,999,999.
 
 ```output
 49999995000000

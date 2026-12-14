@@ -7,13 +7,13 @@ layout: learningpathall
 
 ## Prepare the Arm AGI CPU system
 
-Connect to your AGI system with SSH and confirm that it runs a 64-bit Arm kernel:
+Connect to your Arm AGI system over SSH. Run this command to check the architecture reported by Ubuntu.
 
 ```bash
 uname -m
 ```
 
-The expected output is:
+The expected output for a 64-bit Arm system is shown below.
 
 ```output
 aarch64

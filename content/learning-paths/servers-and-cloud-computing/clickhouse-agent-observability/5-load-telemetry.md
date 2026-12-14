@@ -42,7 +42,7 @@ FROM numbers_mt(10000000);
 EOF
 ```
 
-Measure the insertion on your AGI system and save the client timing:
+Measure the insertion on your system and save the client timing:
 
 ```bash
 /usr/bin/time -v clickhouse-client --time \
@@ -50,7 +50,7 @@ Measure the insertion on your AGI system and save the client timing:
   2>&1 | tee ~/clickhouse-agent-lab/results/agent-ingest.txt
 ```
 
-The AGI test run produced the following output (excerpt).
+Your output should look similar to this excerpt. The timings will vary by system.
 
 ```output
 0.271
@@ -77,7 +77,7 @@ FROM agent_observability.agent_events
 FORMAT PrettyCompact"
 ```
 
-The expected counts are:
+The expected output is:
 
 ```output
 ┌───events─┬─v1_events─┬─v2_events─┐
@@ -98,7 +98,7 @@ WHERE active AND database = 'agent_observability' AND table = 'agent_events'
 FORMAT PrettyCompact"
 ```
 
-The AGI test run returned these values for the active table parts.
+Your output for the active table parts should look similar to:
 
 ```output
 ┌─compressed─┬─uncompressed─┬─compression_ratio─┐

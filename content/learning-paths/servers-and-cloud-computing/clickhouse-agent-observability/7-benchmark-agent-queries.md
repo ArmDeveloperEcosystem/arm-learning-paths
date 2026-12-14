@@ -25,7 +25,7 @@ dpkg-query -W clickhouse-client clickhouse-common-static \
   | tee ~/clickhouse-agent-lab/results/clickhouse-benchmark-version.txt
 ```
 
-The AGI test run returned the following package versions.
+Your output should look similar to the following. The version numbers depend on the installed packages.
 
 ```output
 clickhouse-client	26.11.13.2
@@ -45,7 +45,7 @@ clickhouse-client --database agent_observability \
   --query "SELECT count(), avg(total_latency_ms) FROM agent_events"
 ```
 
-The AGI test run returned 10,000,000 events with a mean recorded event latency of 536.9998 ms.
+The expected output is shown below. It contains the event count followed by the mean recorded latency in milliseconds.
 
 ```output
 10000000	536.9998
@@ -60,7 +60,7 @@ printf 'Logical CPUs: %s\nThreads per query: %s\n' "$(nproc)" "$AGENT_QUERY_THRE
   | tee ~/clickhouse-agent-lab/results/agent-benchmark-controls.txt
 ```
 
-On the tested AGI CRB, `nproc` reported 136 logical CPUs, giving a per-query thread limit of 34.
+Your output should look similar to the following. The example uses a system with 136 logical CPUs and a limit of 34 threads per query.
 
 ```output
 Logical CPUs: 136
@@ -86,7 +86,7 @@ done
 
 For each concurrency level, record QPS and client-side p50, p95, and p99 latency from the final `Queries executed: 200 (100%)` summary. Use the `Per-query statistics` section to check for errors and compare individual query types.
 
-The AGI CRB run produced the following results with a limit of 34 threads per query. All four runs completed 200 queries with zero errors.
+Summarize your output in a table like the one below. The example uses a limit of 34 threads per query. All four runs completed 200 queries with zero errors.
 
 | Concurrent clients | QPS | p50 (ms) | p95 (ms) | p99 (ms) |
 | ---: | ---: | ---: | ---: | ---: |

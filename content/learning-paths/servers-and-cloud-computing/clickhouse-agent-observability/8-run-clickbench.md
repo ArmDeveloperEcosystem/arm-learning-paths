@@ -75,7 +75,7 @@ Load and startup times are in seconds, and data size is in bytes. Each query res
 
 Check the full log for `bench: system did not stop within 60s; proceeding anyway`. If this warning appears, the affected cold timings have unverified restart conditions. Confirm that the lifecycle scripts stop and start the managed service cleanly before using cold timings for comparisons.
 
-The full AGI run with the `systemctl` scripts produced all 43 query result lines without shutdown warnings in the captured output. The summary was:
+Your summary output should look similar to the following. This example is from a full run that produced all 43 query results without shutdown warnings.
 
 ```output
 Load time: 55.663

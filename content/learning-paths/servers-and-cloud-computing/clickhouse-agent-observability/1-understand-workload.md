@@ -7,21 +7,27 @@ layout: learningpathall
 
 ## Understand the AI agent workload
 
-The example workload represents a customer-support agent that retrieves knowledge, calls business tools, and generates a response. Each completed request produces one event with dimensions and measurements that support operational questions.
+ClickHouse is an open-source database designed for analytics. It stores data by column, so a query can read just the fields it needs to calculate metrics such as latency percentiles or error rates across millions of events.
+
+### Investigate a simulated prompt rollout
+
+Imagine a customer-support agent handling a refund question. It looks up the refund policy, may check the customer's order with a tool, and uses a model to compose a reply. The support team updates the prompt, the instructions the agent follows, to have it retrieve more context before answering. After the rollout, the team notices slower responses and more timeouts and wants to find out which stage changed.
+
+In this Learning Path, SQL in ClickHouse generates telemetry for that scenario. Each row represents one simulated request and contains measurements such as latency, token counts, and status. The generator labels 70% of requests `v1` for the baseline prompt and 30% `v2` for the updated prompt. These labels let you compare the two groups in SQL. The generated values simulate the agent's activity and outcomes.
+
+### Read the telemetry fields
 
 The dataset contains these dimensions:
 
 - `agent_name` identifies the workflow that handled the request
-- `prompt_version` separates the original `v1` configuration from the changed `v2` configuration
+- `prompt_version` identifies the prompt used for the simulated request
 - `model` identifies the model selected by the workflow
 - `tool_name` identifies the external operation used by the agent
 - `status` records successful requests, timeouts, and errors
 
 It also records input and output tokens, model latency, retrieval latency, tool latency, and total latency. The values are deterministic, so another run with the same row count creates the same performance pattern.
 
-### Follow the investigation story
-
-The first 70% of events use prompt version `v1`. The remaining 30% use `v2`, which represents a deployment that retrieves more context. The generated `v2` events have higher retrieval latency and a higher timeout rate.
+### Decide what to measure
 
 Your job is to answer four questions:
 
@@ -34,10 +40,14 @@ You will use a `MergeTree` table ordered for the common filters in this investig
 
 ### Use two benchmark layers
 
-The benchmarks answer different questions. The custom agent workload measures queries that matter to the scenario, including percentile latency, failures, and tool performance. ClickBench supplies a recognized analytical baseline built from nearly 100 million web analytics events and 43 queries.
+The benchmarks answer different questions. The custom workload measures how quickly ClickHouse runs queries about agent latency, failures, and tool performance. ClickBench supplies a recognized analytical baseline built from nearly 100 million web analytics events and 43 queries.
 
 Keep these results separate. ClickBench provides comparability, while the agent workload provides relevance to the application.
 
 ## What you've learned
 
-You now understand the telemetry fields, the intentional `v2` regression, and the purpose of each benchmark. Next, you will capture the AGI system configuration so the results have reproducible context.
+The lab uses synthetic support requests to represent two prompt versions. You'll compare the baseline (`v1`) with the simulated update (`v2`) to see which stage slowed down and how failures changed.
+
+The agent query benchmark measures how quickly ClickHouse runs queries on the telemetry. ClickBench measures a separate web analytics workload that you can compare with other ClickBench runs.
+
+Next, record your Arm AGI system configuration so you can reproduce and compare your benchmark results.

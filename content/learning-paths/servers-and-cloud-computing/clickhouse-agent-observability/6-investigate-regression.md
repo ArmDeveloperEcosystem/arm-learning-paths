@@ -24,7 +24,7 @@ ORDER BY prompt_version
 FORMAT PrettyCompact"
 ```
 
-The AGI test run returned the following results.
+Your output should look similar to:
 
 ```output
 ┌─prompt_version─┬─requests─┬─success_percent─┬─p50_ms─┬─p95_ms─┬─p99_ms─┐
@@ -53,7 +53,7 @@ ORDER BY prompt_version
 FORMAT PrettyCompact"
 ```
 
-The AGI test run returned these averages in milliseconds.
+The expected output, with average latencies in milliseconds:
 
 ```output
 ┌─prompt_version─┬─model_ms─┬─retrieval_ms─┬─tool_ms─┬─total_ms─┐
@@ -79,7 +79,7 @@ ORDER BY prompt_version, status
 FORMAT PrettyCompact"
 ```
 
-The AGI test run returned the expected status counts.
+The expected output is:
 
 ```output
 ┌─prompt_version─┬─status──┬──events─┬─percent─┐
@@ -109,7 +109,7 @@ LIMIT 12
 FORMAT PrettyCompact"
 ```
 
-The AGI test run returned the following ranking.
+Your output should look similar to the following. Exact percentile values can vary.
 
 ```output
 ┌─agent_name────┬─tool_name────────┬─requests─┬─p95_ms─┐
@@ -130,9 +130,6 @@ The AGI test run returned the following ranking.
 
 All three agents using `vector-search` had p95 latencies above 2,200 ms, while the other combinations were below 1,000 ms in this run. The generator assigns a `v2` timeout when `number % 20 = 0` and assigns `vector-search` when `number % 4 = 0`. Every multiple of 20 is also a multiple of 4, so all 150,000 `v2` timeouts fall among the 750,000 `vector-search` requests. That gives `vector-search` a 20% timeout rate in the synthetic data and puts its p95 among the timed-out requests for each agent. The pattern follows the generator's rules.
 
-{{% notice Note %}}
-If you use Codex during the investigation, ask it to propose read-only `SELECT` queries and explain each query before you run it. Keep schema changes and system commands under your review.
-{{% /notice %}}
 
 ## What you've accomplished
 
