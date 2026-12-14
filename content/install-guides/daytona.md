@@ -23,7 +23,7 @@ You'll install the SDK on your development computer and use it to request a remo
 
 These steps were tested on the following systems:
 
-- A Mac with Apple Silicon running macOS
+- A Mac with Apple silicon running macOS
 - An Arm Linux system (`aarch64`) running Ubuntu 24.04 LTS
 
 Run the setup commands in Bash or Zsh on your development computer.
@@ -80,14 +80,18 @@ Next, configure cloud access from the same terminal.
 
 ## Configure a project and API key
 
-Use `app.daytona.com` for configuring a project and API key. The older dashboard at `app.daytona.io` is for Daytona v0. Daytona recommends v2 for new development and continues to document v0 for existing integrations that depend on it. For more information, see the [Daytona Python SDK guidance](https://www.daytona.com/docs/python-sdk) and the [v0 migration guide](https://www.daytona.com/docs/migrate-from-v0).
+Use `app.daytona.com` for configuring a project and API key. 
 
-To create an API key:
+{{% notice Note %}}
+The older dashboard at `app.daytona.io` is for Daytona v0. Daytona recommends v2 for new development and continues to document v0 for existing integrations that depend on it. For more information, see the [Daytona Python SDK guidance](https://www.daytona.com/docs/python-sdk) and the [v0 migration guide](https://www.daytona.com/docs/migrate-from-v0).
+{{% /notice %}}
+
+To create an API key in Daytona v2:
 
 1. Open the [Daytona v2 dashboard](https://app.daytona.com). 
 2. In the header, open the organization switcher and select the organization that you want to use.
 3. In the same header, select the current project name and select an existing project. You can use the default project for your organization if you can create a project API key there.
-4. Open [API Keys](https://app.daytona.com/dashboard/keys) and confirm that the intended project is still selected in the header
+4. Open [API Keys](https://app.daytona.com/dashboard/keys) and confirm that the intended project is still selected in the header.
 5. Select **Create API Key** and name the key `arm64-install-check`.
 6. Select **Restricted**, then enable **Write** and **Delete** permissions for **Sandboxes**. Read access is included automatically. These permissions cover sandbox creation, command execution, and cleanup. 
 7. Create the key and copy its value.
@@ -114,7 +118,7 @@ curl --fail --silent --show-error \
 
 In the JSON response, check that `context.org_name` and `context.project_name` match your dashboard selection. If they differ, load a key from the intended project and run the check again.
 
-## Select an Arm64 region
+## Select a region that supports Arm
 
 Choose a region that's available to your organization, then check its Arm64 capacity. 
 
@@ -134,9 +138,17 @@ Confirm that the region of your choice has `available: true` in `regions.json`. 
 export DAYTONA_REGION="us-east-iad-1"
 ```
 
-To set a different region, replace `us-east-iad-1` in the export command with the ID of another region marked `available: true` in `regions.json`. 
+To set a different region, replace `us-east-iad-1` in the export command with the ID of another region that's marked `available: true` in `regions.json`. 
 
-After setting a region, check which CPU architectures are available in the region:
+Check the entry of the selected region in `regions.json`. If it supplies an `api_base_url`, export `DAYTONA_V2_API_URL` with that value. The following command sets the `api_base_url` that's supplied for `us-east-iad-1`:
+
+```bash
+export DAYTONA_V2_API_URL="https://api.us-east.daytona.com"
+```
+
+If there's no `api_base_url` for your selected region, run `unset DAYTONA_V2_API_URL` to use the default endpoint.
+
+After setting a region and a URL, check which CPU architectures are available in the region:
 
 ```bash
 curl --fail --silent --show-error --get \
@@ -163,9 +175,8 @@ The following excerpt from the response for `us-east-iad-1` shows the relevant e
 }
 ```
 
-If Arm64 is unavailable, try another region and repeat the check. For more information, see [Daytona CPU availability](https://www.daytona.com/docs/linux-sandboxes/cpu-types#list-cpu-types).
+If `arm64` is unavailable, try another region and repeat the check. For more information, see [Daytona CPU availability](https://www.daytona.com/docs/linux-sandboxes/cpu-types#list-cpu-types).
 
-Check the entry of the selected region in `regions.json`. If it supplies an `api_base_url`, export `DAYTONA_V2_API_URL` with that exact value. Otherwise, run `unset DAYTONA_V2_API_URL` to use the default endpoint.
 
 ## Create and verify an Arm64 sandbox
 
