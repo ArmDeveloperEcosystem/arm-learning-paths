@@ -1,6 +1,6 @@
 ---
 title: Daytona
-description: Install the Daytona Python SDK, configure cloud access, and verify that Python runs in an Arm64 Linux sandbox.
+description: Install the Daytona Python SDK, configure cloud access, and verify that Python runs in a 64-bit Arm Linux sandbox.
 minutes_to_complete: 15
 lastmod: 2026-12-04
 official_docs: https://www.daytona.com/docs/python-sdk
@@ -23,7 +23,7 @@ additional_search_terms:
 
 [Daytona](https://www.daytona.com/docs) provides isolated cloud environments called sandboxes for running code and testing applications. You can use its Python SDK to create a sandbox, run commands in it, and delete it when you're done.
 
-You'll install the SDK on your development computer and use it to request a remote Arm64 Linux sandbox. Inside the sandbox, you'll check the operating system, Python version, and CPU architecture. You can run the example from a development computer with a different CPU architecture.
+You'll install the SDK on your development computer and use it to request a remote 64-bit Arm Linux sandbox. Inside the sandbox, you'll check the operating system, Python version, and CPU architecture. You can run the example from a development computer with a different CPU architecture.
 
 ## Before you begin
 
@@ -124,9 +124,9 @@ curl --fail --silent --show-error \
 
 In the JSON response, check that `context.org_name` and `context.project_name` match your dashboard selection. If they differ, load a key from the intended project and run the check again.
 
-## Select a region that supports Arm
+## Select a region that supports 64-bit Arm
 
-Choose a region that's available to your organization, then check its Arm64 capacity. 
+Choose a region that's available to your organization, then check its 64-bit Arm capacity.
 
 List the available regions:
 
@@ -184,7 +184,7 @@ The following excerpt from the response for `us-east-iad-1` shows the relevant e
 If `arm64` is unavailable, try another region and repeat the check. For more information, see [Daytona CPU availability](https://www.daytona.com/docs/linux-sandboxes/cpu-types#list-cpu-types).
 
 
-## Create and verify an Arm64 sandbox
+## Verify installation by creating a 64-bit Arm sandbox
 
 You'll run a Python script that requests `cpu_arch="arm64"` and uses the default Daytona image. The image includes Linux and Python. The script runs the verification commands inside the sandbox and deletes it afterwards.
 
@@ -269,7 +269,7 @@ Sandbox deleted.
 
 The sandbox ID and the Python version of the default image might vary.
 
-Confirm that both `Guest kernel architecture` and `Python architecture` show `aarch64` or `arm64`. This verifies that Python and shell commands ran in the Arm64 sandbox.
+Confirm that both `Guest kernel architecture` and `Python architecture` show `aarch64` or `arm64`. This verifies that Python and shell commands ran in the 64-bit Arm sandbox.
 
 ## Clean up
 
@@ -288,6 +288,6 @@ Revoke the API key if you created it only for verifying the installation.
 
 ## Next steps
 
-You can now use the Daytona Python SDK to run your own Python workloads in Arm64 Linux sandboxes. 
+You can now use the Daytona Python SDK to run your own Python workloads in 64-bit Arm Linux sandboxes.
 
 To configure sandbox images or manage files and processes, see the [Daytona Python SDK reference](https://www.daytona.com/docs/python-sdk).
