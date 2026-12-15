@@ -10,11 +10,12 @@ learning_objectives:
   - Verify Arm VM placement and distinguish workload CPU usage from VM capacity.
   - Compare the original and validated checkout, then remove the tutorial workloads.
 prerequisites:
-  - An existing GKE Standard cluster with Dataplane V2, Workload Identity Federation, enforced NetworkPolicy, and the compatible Agent Sandbox API described in Prepare your environment section
-  - Available C4A and N4A node capacity, Artifact Registry access, and a Google Cloud project with billing and Vertex AI model access
-  - A Linux or macOS workstation with Bash, Git, Python 3.12, Node.js 22, Google Cloud CLI, the GKE authentication plugin, and kubectl, plus Docker Buildx on a permitted workstation or build host
-  - Permission to deploy namespaced Kubernetes resources and an administrator who can configure node pools and the required IAM binding
-  - The versioned companion source linked in Prepare your environment, plus permission to use the model and application code under their respective licenses
+  - A GKE Standard cluster with Dataplane V2, Workload Identity Federation, enforced NetworkPolicy, and the compatible Agent Sandbox API described in [Prepare your environment](/learning-paths/servers-and-cloud-computing/axion-agent-studio/02-prepare/)
+  - C4A and N4A node capacity, Artifact Registry access, and a Google Cloud project with billing and Vertex AI model access
+  - A Linux or macOS workstation with Bash, Git, Python 3.12, Node.js 22, Google Cloud CLI, the GKE authentication plugin, and `kubectl`
+  - Docker Buildx on an approved workstation or build host
+  - Kubernetes deployment permissions and administrator support for node pools and IAM configuration
+  - The versioned companion source linked in [Prepare your environment](/learning-paths/servers-and-cloud-computing/axion-agent-studio/02-prepare/) and permission to use its model and application code under their respective licenses
 author: Rani Chowdary Mandepudi
 generate_summary_faq: true
 rerun_summary: false
