@@ -42,12 +42,16 @@ FROM numbers_mt(10000000);
 EOF
 ```
 
-Measure the insertion on your system and save the client timing:
+Reset the lab table, then measure the insertion and save the client timing. The reset deletes all rows in `agent_observability.agent_events`. Run this only on the synthetic table created for this lab. The reset runs before the timer so each completed run measures one ten-million-row insert.
 
 ```bash
-/usr/bin/time -v clickhouse-client --time \
-  < ~/clickhouse-agent-lab/sql/load-agent-events.sql \
-  2>&1 | tee ~/clickhouse-agent-lab/results/agent-ingest.txt
+(
+  set -o pipefail
+  clickhouse-client --query "TRUNCATE TABLE agent_observability.agent_events SYNC" &&
+    /usr/bin/time -v clickhouse-client --time \
+      < ~/clickhouse-agent-lab/sql/load-agent-events.sql \
+      2>&1 | tee ~/clickhouse-agent-lab/results/agent-ingest.txt
+)
 ```
 
 Your output should look similar to this excerpt. The timings will vary by system.

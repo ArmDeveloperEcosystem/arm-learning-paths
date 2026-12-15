@@ -69,7 +69,7 @@ Logical CPUs: 136
 Threads per query: 34
 ```
 
-Run 200 queries at concurrency levels one, two, four, and eight. Keep the dataset and per-query thread limit unchanged:
+Run 200 queries at concurrency levels one, two, four, and eight. The benchmark cycles through the file in order, scheduling each of the four queries 50 times per run. Keep the dataset and per-query thread limit unchanged:
 
 ```bash
 for AGENT_CONCURRENCY in 1 2 4 8; do
@@ -77,7 +77,7 @@ for AGENT_CONCURRENCY in 1 2 4 8; do
     --database agent_observability \
     --concurrency "$AGENT_CONCURRENCY" \
     --iterations 200 \
-    --randomize \
+    --delay 0 \
     --per-query \
     --client-side-time \
     --max_threads "$AGENT_QUERY_THREADS" \
@@ -86,18 +86,18 @@ for AGENT_CONCURRENCY in 1 2 4 8; do
 done
 ```
 
-For each concurrency level, record QPS and client-side p50, p95, and p99 latency from the final `Queries executed: 200 (100%)` summary. Use the `Per-query statistics` section to check for errors and compare individual query types.
+For each concurrency level, record QPS and client-side p50, p95, and p99 latency from the final `Queries executed: 200 (100%)` summary. Convert latency from seconds to milliseconds. Use the `Per-query statistics` section to confirm that each query completed 50 times without errors and to compare individual query types.
 
-Summarize your output in a table like the one below. The example uses a limit of 34 threads per query. All four runs completed 200 queries with zero errors.
+Summarize your output using this example from an Arm AGI run. Each concurrency level completed all 200 queries with zero errors.
 
 | Concurrent clients | QPS | p50 (ms) | p95 (ms) | p99 (ms) |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 27.189 | 35 | 59 | 73 |
-| 2 | 56.183 | 32 | 54 | 68 |
-| 4 | 116.069 | 30 | 53 | 67 |
-| 8 | 281.706 | 21 | 45 | 59 |
+| 1 | 14.084 | 65 | 93 | 98 |
+| 2 | 28.612 | 65 | 90 | 92 |
+| 4 | 59.206 | 61 | 88 | 92 |
+| 8 | 320.857 | 16 | 53 | 64 |
 
-Eight clients delivered the highest throughput of the tested levels, and p95 fell from 59 ms at one client to 45 ms at eight clients. The four query types were sampled in different proportions at each level, and each run was short. Repeat the benchmark with more iterations to check whether the pattern holds.
+In this run, eight clients had the highest throughput and lowest p95. Throughput rose about 5.4× from four to eight clients. Each level ran once, and the eight-client run finished in under a second. To check whether the jump repeats, run longer trials in multiples of four iterations and vary the order of the concurrency levels.
 
 {{% notice Important %}}
 Do not compare these warm custom-workload results with ClickBench cold-query results. They use different queries, cache controls, and reporting methods.

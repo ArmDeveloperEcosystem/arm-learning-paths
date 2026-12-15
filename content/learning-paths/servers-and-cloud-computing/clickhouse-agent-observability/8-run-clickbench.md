@@ -78,10 +78,10 @@ Check the full log for `bench: system did not stop within 60s; proceeding anyway
 Your summary output should look similar to the following. This example is from a full run that produced all 43 query results without shutdown warnings.
 
 ```output
-Load time: 55.663
-Startup time: 0.710
-Data size: 9511096737
-Concurrent QPS: 53.705
+Load time: 39.533
+Startup time: 0.661
+Data size: 9525908736
+Concurrent QPS: 53.088
 Concurrent error ratio: 0.000
 ```
 
@@ -89,4 +89,4 @@ Retain the complete log, system information, ClickHouse version, ClickBench comm
 
 ## What you've accomplished
 
-You produced a standard ClickBench baseline and preserved enough version and system information to reproduce it. Next, you will combine the benchmark evidence without mixing unlike metrics.
+You produced a standard ClickBench baseline and preserved enough version and system information to reproduce it. Next, you'll return to the agent queries and test how they scale at higher concurrency.

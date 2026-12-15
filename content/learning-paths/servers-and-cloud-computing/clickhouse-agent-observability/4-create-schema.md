@@ -49,7 +49,7 @@ Inspect the stored table definition:
 clickhouse-client --query "SHOW CREATE TABLE agent_observability.agent_events"
 ```
 
-Confirm that the table exists and currently contains no rows:
+Check that the table exists and inspect its row count:
 
 ```bash
 clickhouse-client --query "
@@ -67,7 +67,7 @@ The expected output for a newly created table is shown below.
 └─────────────────────┴──────────────┴───────────┴────────────┘
 ```
 
-The `MergeTree` engine matches the table definition. The `total_rows` value of `0` confirms the table is empty before you load events in the next step.
+The `MergeTree` engine matches the table definition. A new table has `0` rows. If you're repeating the lab, the existing table may still contain synthetic events. The next step clears that table before loading a fresh dataset.
 
 ## What you've accomplished
 
