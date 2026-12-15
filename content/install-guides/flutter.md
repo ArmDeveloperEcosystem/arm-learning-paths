@@ -11,7 +11,7 @@ additional_search_terms:
 - gtk
 
 minutes_to_complete: 15
-official_docs: https://docs.flutter.dev/get-started/install/linux/desktop
+official_docs: https://docs.flutter.dev/platform-integration/linux/setup
 author: Jason Andrews
 
 weight: 1
@@ -23,7 +23,7 @@ layout: installtoolsall
 
 [Flutter](https://flutter.dev/) is an open-source software development kit (SDK) for building multi-platform applications from a single Dart codebase. Flutter officially supports Arm (`aarch64`) Linux as both a development host and a build target on Debian 10 through 13 and Ubuntu 20.04 through 24.04 Long Term Support (LTS). You can also use the same steps in this install guide on Ubuntu 26.04 LTS.
 
-Flutter doesn't provide a prebuilt binary archive for Arm Linux. The `tar.xz` bundles on the [Flutter manual installation page](https://docs.flutter.dev/install/manual) are not compiled for Arm. On Arm Linux, you install Flutter from source by cloning the official Git repository. The first time you run `flutter` or `flutter doctor`, the command-line interface (CLI) detects the host architecture and downloads the `linux-arm64` Dart SDK and engine artifacts automatically.
+Flutter doesn't provide a prebuilt binary archive for Arm Linux. The `tar.xz` bundles on the [Flutter manual installation page](https://docs.flutter.dev/install/manual) aren't compiled for Arm. On Arm Linux, you install Flutter from source by cloning the official Git repository. The first time you run `flutter` or `flutter doctor`, the command-line interface (CLI) detects the host architecture and downloads the `linux-arm64` Dart SDK and engine artifacts automatically.
 
 ## Before you begin
 
@@ -57,17 +57,15 @@ sudo apt-get update -y && sudo apt-get install -y \
   libgtk-3-dev
 ```
 
-These packages cover the core CLI, SDK utilities, and Linux build tools. 
-
 ## Install Flutter from Git
 
-You'll install Flutter by cloning the `stable` branch of the official repository and adding its `bin` directory to your `PATH`.
+Install Flutter by cloning the `stable` branch of the official repository and adding its `bin` directory to your `PATH`.
 
 {{% notice Note %}}
 The following commands clone the `stable` branch, which installs the latest stable Flutter release. To check available releases or switch to a specific version tag, see the [Flutter SDK archive](https://docs.flutter.dev/install/archive) or [Flutter tags on GitHub](https://github.com/flutter/flutter/tags).
 {{% /notice %}}
 
-Create an installation directory and clone the Flutter repository:
+Clone the Flutter repository into `~/flutter`:
 
 ```bash
 git clone https://github.com/flutter/flutter.git -b stable ~/flutter
@@ -125,7 +123,7 @@ Doctor summary (to see all details, run flutter doctor -v):
 ! Doctor found issues in 2 categories.
 ```
 
-Confirm that both `Flutter` and `Linux toolchain - develop for Linux desktop` show a checkmark. The `Android toolchain` and `Chrome` entries are only needed if you target Android or web applications. 
+Confirm that both `Flutter` and `Linux toolchain - develop for Linux desktop` show a check mark. The `Android toolchain` and `Chrome` entries are only needed if you target Android or web applications.
 
 Check the installed Flutter and Dart versions:
 
@@ -146,7 +144,7 @@ Dart SDK version: 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "linux_arm6
 
 Confirm that the Dart SDK line reports `on "linux_arm64"`.
 
-Confirm that the Linux build toolchain works end to end by creating and compiling Flutter's starter application. 
+To confirm that the Linux build toolchain works end to end, create and compile Flutter's starter application:
 
 ```bash
 flutter create hello_arm64
@@ -181,7 +179,7 @@ Building Linux application...
 ✓ Built build/linux/arm64/release/bundle/hello_arm64
 ```
 
-The compiled executable is created at `build/linux/arm64/release/bundle/hello_arm64`. Check the binary format with `file` to confirm it targets 64-bit Arm Linux:
+The build creates the executable at `build/linux/arm64/release/bundle/hello_arm64`. Check the binary format with `file` to confirm it targets 64-bit Arm Linux:
 
 ```bash
 file build/linux/arm64/release/bundle/hello_arm64
@@ -205,10 +203,16 @@ The starter application opens a **Flutter Demo Home Page** window with a counter
 
 ## Uninstall Flutter
 
-To remove Flutter from your system, delete the cloned repository and any sample project you created:
+To remove Flutter from your system, delete the cloned repository:
 
 ```bash
 rm -rf ~/flutter
+```
+
+If you also want to remove the sample project, delete the `hello_arm64` directory:
+
+```bash
+rm -rf ~/hello_arm64
 ```
 
 Edit `~/.bashrc` and remove the `export PATH="$HOME/flutter/bin:$PATH"` line.
@@ -217,4 +221,4 @@ Edit `~/.bashrc` and remove the `export PATH="$HOME/flutter/bin:$PATH"` line.
 
 Because you installed Flutter from Git, you can update to newer stable releases at any time by running `flutter upgrade`.
 
-For more information about developing Linux desktop apps with Flutter, see the [Flutter Linux desktop documentation](https://docs.flutter.dev/get-started/install/linux/desktop).
+To build a multi-platform starter app on your Arm Linux system, try the [Your first Flutter app codelab](https://docs.flutter.dev/get-started/codelab).
