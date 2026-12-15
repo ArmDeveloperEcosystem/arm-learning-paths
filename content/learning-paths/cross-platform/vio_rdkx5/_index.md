@@ -77,16 +77,3 @@ weight: 1                       # _index.md always has weight of 1 to order corr
 layout: "learningpathall"       # All files under learning paths have this same wrapper
 learning_path_main_page: "yes"  # This should be surfaced when looking for related content. Only set for _index.md of learning path content.
 ---
-
-<!--
-DRAFT (2026-10-30). Not reviewed.
-- Title and objectives cover the dataset main line (pages 1-6) only. When the GS130WI pages (7-8) are verified,
-  add an objective such as "Run VIO with an RDK Stereo Camera GS130WI and build a 3D map", and use the title rule in
-  LP2_HYBRID_OUTLINE.md section 1. The mapping title requires the mapping gate.
-- 2026-10-31: page 6 (tuning) added: +30 min, objective 6, description "profile and tune".
-- minutes_to_complete: estimate (install about 60 min, data about 20 min, VIO about 20 min, profiling about 30 min,
-  overview and reading). Re-measure when page 2 is run as written.
-- skilllevels Advanced: installs kernel packages and profiles a workload; confirm with the Learning Path reviewers.
-- VIMS 0.0.6 is a validation release. D-Robotics reply v2 (2026-11-04): pin 0.0.6, no release date, keep the trial
-  limit note; drobotics_vio source isn't public, so don't label tros_vims_doc as source. Update if that changes.
--->
