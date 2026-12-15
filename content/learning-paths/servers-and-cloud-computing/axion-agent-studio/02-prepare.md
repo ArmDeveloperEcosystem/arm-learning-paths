@@ -17,7 +17,7 @@ The [Agent Sandbox v1.0.9 resource definition](https://github.com/kubernetes-sig
 
 Use Bash and keep this terminal open as your deployment terminal.
 
-Set environment variables, replacing the five placeholder values that start with `your-`: 
+Set environment variables, replacing the five placeholder values that start with `your-`. Use the region of your Artifact Registry repository for `REGION`. Use the region or zone of your GKE cluster for `CLUSTER_LOCATION`. Choose an unused `TAG` for your build. Keep `GOOGLE_CLOUD_LOCATION` set to `global` and `NAMESPACE` set to `axion-agent-studio`, which the companion renderer expects:
 
 ```bash
 export PROJECT_ID="your-project-id"
@@ -30,7 +30,6 @@ export REGISTRY="$REGION-docker.pkg.dev/$PROJECT_ID/$REPOSITORY"
 export TAG="lp-review-1"
 export NAMESPACE="axion-agent-studio"
 ```
-Use the region of your Artifact Registry repository for `REGION`. Use the region or zone of your GKE cluster for `CLUSTER_LOCATION`. Choose an unused `TAG` for your build. Keep `GOOGLE_CLOUD_LOCATION` set to `global` and `NAMESPACE` set to `axion-agent-studio`, which the companion renderer expects.
 
 Connect to your cluster and check its context, runtime, Sandbox API, and node labels:
 
@@ -43,7 +42,7 @@ kubectl explain sandbox.spec --api-version=agents.x-k8s.io/v1beta1
 kubectl get nodes -L kubernetes.io/arch,node.kubernetes.io/instance-type,studio.axion.dev/pool
 ```
 
-Confirm that the context is the intended cluster. The Sandbox schema needs to expose `operatingMode` and `podTemplate`. The `gvisor` RuntimeClass needs to exist.
+Confirm that the context is the intended cluster and the Sandbox schema exposes `operatingMode` and `podTemplate`. Also confirm that the `gvisor` RuntimeClass exists.
 
 `GOOGLE_CLOUD_LOCATION` selects the Vertex AI endpoint for Gemini. Use `global` for this configuration. This value is separate from the cluster location and Artifact Registry region.
 
@@ -58,7 +57,7 @@ To reproduce the validated deployment, use the machine types and custom labels t
 
 These labels are distinct from the GKE node-pool names. Ask the administrator to configure labels on the node pools so that replacements retain them.
 
-All four pools in the validated deployment use `kubernetes.io/arch=arm64`. Ensure that the three application pools use 64-bit Arm nodes. Confirm that the two Sandbox pools report `sandbox.gke.io/runtime=gvisor`. Keep the system workloads on separate regular capacity.
+All four pools in the validated deployment use `kubernetes.io/arch=arm64`. Ensure that the three application pools use 64-bit Arm nodes. Confirm that the two sandbox pools report `sandbox.gke.io/runtime=gvisor`. Keep the system workloads on separate regular capacity.
 
 Use 100 GiB Hyperdisk Balanced boot disks for the nodes in this setup. For GKE node-pool creation, these settings are `--disk-type=hyperdisk-balanced --disk-size=100`. The disk holds container images, writable layers, logs, and temporary model copies. Its full capacity isn't available as Pod ephemeral storage.
 
@@ -132,19 +131,19 @@ Your deployment identity also needs read access to the following resources:
 
 Readiness waits require `watch` access to Deployments, Sandboxes, and Pods. Reading Pod logs requires `get` on `pods/log`. Dashboard access requires `create` on `pods/portforward`. If you run the optional checkpoint that's listed in the companion README, arrange `create` on `pods/exec` for the manager as well. Have the administrator confirm these permissions before deployment.
 
-For dashboard node details, an administrator also needs to apply the generated cluster-scoped observer role and binding. These permissions are limited to the named Learning Path nodes.
+For dashboard node details, an administrator also needs to apply the generated observer ClusterRole and ClusterRoleBinding. These permissions are limited to the named Learning Path nodes.
 
 Your image builder needs Artifact Registry write access. The node service account needs read access to the image repository and the GKE node permissions required by your organization.
 
-The manager uses Workload Identity Federation for GKE to call Vertex AI without a downloaded service-account key. The cluster and regular node pool need to have it enabled. Ask an Identity and Access Management (IAM) administrator to grant the manager's Kubernetes service account the appropriate model access.
+The manager uses Workload Identity Federation for GKE to call Vertex AI without a downloaded service-account key. The cluster and regular node pool need to have it enabled. Ask an Identity and Access Management (IAM) administrator to grant the Kubernetes ServiceAccount of the manager the appropriate model access.
 
-The recorded setup uses `roles/aiplatform.user` with this principal shape:
+The recorded setup uses `roles/aiplatform.user` with the following principal shape:
 
 ```text
 principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/PROJECT_ID.svc.id.goog/subject/ns/axion-agent-studio/sa/studio-manager
 ```
 
-Use your numeric Google Cloud project number for `PROJECT_NUMBER` and the project ID that you exported earlier for `PROJECT_ID`. The workers and validator don't need this hosted-model permission. Follow the [Google workload authentication guide](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity) for the IAM configuration. Confirm that the Vertex AI and IAM Credentials APIs and the selected Gemini model are available to your project.
+Use your numeric Google Cloud project number for `PROJECT_NUMBER` and the project ID that you exported earlier for `PROJECT_ID`. The workers and validator don't need this hosted-model permission. Follow the [Google workload authentication guide](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity) for the IAM configuration. Confirm that your project has access to the Vertex AI API, IAM Credentials API, and the selected Gemini model.
 
 The manifests assume enforced NetworkPolicy and the GKE Dataplane V2 metadata route. They permit the trusted manager to reach its worker services, the validator, and DNS. They also permit access to the verified Kubernetes API endpoint, metadata endpoint, and public HTTPS.
 
@@ -180,8 +179,6 @@ python -m pytest tests infra/test_manifests.py -q
 node --check web/app.js
 node --test tests/frontend_live_console.test.cjs
 ```
-
-Local tests exercise contracts, validation logic, and application behavior by using controlled inputs. They don't prove live Gemini access, model quality, or GKE isolation. Review the source release license and notices before using the application.
 
 ## What you've accomplished and what's next
 

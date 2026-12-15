@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Validate the manifests before applying them
 
-Continue in the same terminal and source directory. 
+Continue manifest validation in the same terminal and source directory as earlier. 
 
 Recheck controller readiness before deployment. Record its configured image and Pod image IDs with your run evidence:
 
@@ -23,9 +23,9 @@ kubectl -n "$SANDBOX_CONTROLLER_NAMESPACE" get pods \
   -o custom-columns='POD:.metadata.name,OWNER:.metadata.ownerReferences[*].name,IMAGE_IDS:.status.containerStatuses[*].imageID'
 ```
 
-These names match the Google manifest-based installation. Use the controller namespace and Deployment name that's supplied by your administrator if they differ. Keep the controller version and image IDs with your run evidence. 
+These names match the Google manifest-based installation. Use the controller Namespace and Deployment name that's supplied by your administrator if they differ. Keep the controller version and image IDs with your run evidence.
 
-Check that the namespace is unused before a new installation:
+Check that the Namespace is unused before a new installation:
 
 ```bash
 cd "$LP_WORKDIR"
@@ -33,7 +33,7 @@ kubectl get namespace "$NAMESPACE"
 ```
 If it already contains another deployment, use another existing compatible cluster or coordinate with its owner. Don't overwrite it.
 
-For a fresh environment, continue only if the namespace lookup reports `NotFound`. Have the authorized operator create the namespace before dry-running the manifest. Use an identity that's authorized to apply every resource in the manifest for the dry-run as well. This includes the cluster-scoped observer resources if you enabled node stats.
+For a fresh environment, continue only if the Namespace lookup reports `NotFound`. Have the authorized operator create the Namespace before dry-running the manifest. Use an identity that's authorized to apply every resource in the manifest for the dry-run as well. This includes the cluster-scoped observer resources if you enabled node stats.
 
 Start the dry-run:
 
@@ -42,7 +42,7 @@ kubectl create namespace "$NAMESPACE"
 kubectl apply --dry-run=server -f generated/full.json
 ```
 
-If server-side dry-run fails, resolve the reported error before applying the workloads. If you retry, reuse the namespace that you already created and rerun the dry-run command. Server-side dry-run checks admission against the live API. Check Pod scheduling and readiness after you apply the manifests and the controller creates the Pods.
+If server-side dry-run fails, resolve the reported error before applying the workloads. If you retry, reuse the Namespace that you already created and rerun the dry-run command. Server-side dry-run checks admission against the live API. Check Pod scheduling and readiness after you apply the manifests and the controller creates the Pods.
 
 After dry-run succeeds, use the same authorized identity to apply the workload set and check the manager rollout:
 
@@ -70,7 +70,7 @@ kubectl get nodes \
   -L kubernetes.io/arch,node.kubernetes.io/instance-type,studio.axion.dev/pool
 ```
 
-Confirm three `Ready` worker Sandboxes and a separate `Ready` validator Sandbox. Ensure that each execution Pod uses `gvisor` and runs on a node whose architecture is `arm64`. Match the node names and machine types. The backend, frontend, and QA workers share the single eligible C4A node in this setup. The manager and validator use their respective N4A nodes. If a wait times out, inspect the Sandbox conditions, Pod events, and logs before proceeding.
+Confirm three `Ready` worker Sandboxes and a separate `Ready` validator Sandbox. Ensure that each execution Pod uses `gvisor` and runs on a node whose architecture is `arm64`. Match the node names and machine types. The backend, frontend, and quality assurance (QA) workers share the single eligible C4A node. The manager and validator use their respective N4A nodes. If a wait times out, inspect the Sandbox conditions, Pod events, and logs before proceeding.
 
 Save the workload identities, placement, configured images, resolved image IDs, and init-container results before starting a run:
 
@@ -112,7 +112,7 @@ Leave the port-forward running. In a browser, open [Axion Agent Studio](http://1
 curl --fail --silent --show-error http://127.0.0.1:8090/api/config | python3 -m json.tool
 ```
 
-Ensure that the response contains `live_available: true` before you submit work. This check confirms service health and the presence of hosted-model configuration. It does not make a Gemini request or prove that credentials and model access work; the planning stage of your first live run checks that access. The separate `/health` endpoint only confirms that the manager process is responding.
+Ensure that the response contains `live_available: true` before you submit work. This check confirms service health and the presence of hosted-model configuration. The separate `/health` endpoint only confirms that the manager process is responding.
 
 Resolve missing workers, missing hosted-model configuration, or an unreachable validator before continuing.
 
@@ -124,10 +124,10 @@ Perform the following checks if you face issues with your deployment:
 | --- | --- |
 | Sandbox admission fails | Installed API version and fields, controller availability, server-side dry-run details |
 | Pod remains Pending | Arm labels, gVisor runtime and taints, allocatable CPU, memory and ephemeral storage, image disk space, ResourceQuota |
-| Image pull fails | Registry path, architecture, node identity's repository access |
+| Image pull fails | Registry path, architecture, whether the node identity has repository access |
 | Worker never becomes ready | Init-container events, model checksum and size, llama container logs |
-| Hosted planning returns 403 | Manager's Workload Identity principal, model permission, project and location |
-| CPU metrics are unavailable | Metrics API and observer permissions; absence of a sample is not zero CPU |
+| Hosted planning returns 403 | The Workload Identity principal of the manager, model permission, project and location |
+| CPU metrics are unavailable | Metrics API and observer permissions |
 | Browser connection is refused | Port-forward process, local port, manager Pod and Service endpoints |
 
 ## What you've accomplished and what's next

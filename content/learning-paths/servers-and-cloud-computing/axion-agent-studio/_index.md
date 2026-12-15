@@ -67,7 +67,7 @@ generated_summary_faq:
   - question: Can charges continue after I delete the workloads?
     answer: >-
       Yes, you can still incur fixed-size node-pool charges after deleting Pods or the
-      namespace. Have your cluster owner scale down or remove dedicated Learning Path
+      Namespace. Have your cluster owner scale down or remove dedicated Learning Path
       pools when you no longer need them. Preserve shared infrastructure, and don't
       stop individual managed VMs as a substitute for changing the GKE node pool.
 # END generated_summary_faq

@@ -24,16 +24,16 @@ GKE schedules the workloads, and Agent Sandbox manages the isolated worker envir
 
 ![Technical deployment diagram showing hosted Gemini outside GKE, an N4A manager, three separate Gemma sandbox Pods sharing one C4A VM, and an N4A validator. The manager coordinates all service calls and enables the shop only after validation passes.#center](images/architecture-technical.svg "Deployment boundaries and numbered workflow stages. VM capacity is distinct from Pod requests and limits.")
 
-To view the diagram in greater detail, you can select one of the following links:
+To view the diagram in greater detail in a new tab, you can select one of the following links:
 
-- [Full-size architecture diagram (SVG)](../images/architecture-technical.svg)
-- [High-resolution architecture diagram (WebP)](../images/architecture-technical.webp)
+- <a href="../images/architecture-technical.svg" target="_blank" rel="noopener">Full-size architecture diagram (SVG)</a>
+- <a href="../images/architecture-technical.webp" target="_blank" rel="noopener">High-resolution architecture diagram (WebP)</a>
 
 The workflow steps occur in the following order:
 
 1. The agent manager calls hosted Gemini through Vertex AI to extract a supported policy and a plan for three roles.
-2. The Backend Engineer and Frontend Engineer workers run concurrently. Each worker calls its own local Gemma server. The backend produces `pricing.py`. The frontend produces four constrained fragments that the worker assembles into the existing `checkout.html`.
-3. The manager combines the non-overlapping files. The Quality Assurance (QA) Engineer worker then generates `qa_tests.py` against this combined candidate.
+2. The backend engineer and frontend engineer workers run concurrently. Each worker calls its own local Gemma server. The backend produces `pricing.py`. The frontend produces four constrained fragments that the worker assembles into the existing `checkout.html`.
+3. The manager combines the non-overlapping files. The quality assurance (QA) engineer worker then generates `qa_tests.py` against this combined candidate.
 4. The validator runs protected pricing checks and the agent-written tests in a separate gVisor sandbox. The manager can request one bounded repair round if validation fails.
 5. After the checks pass, the manager agent requests a hosted Gemini summary. It then enables the updated shop. If the summary is unavailable, a passed validation still permits the preview. The deterministic checks control the preview gate.
 
@@ -41,7 +41,7 @@ The agent manager serves the dashboard and checkout HTML. For a validated basket
 
 ## Separate the infrastructure layers
 
-A virtual machine (VM) is a GKE worker node with CPU and memory. A Pod is a Kubernetes workload that's scheduled onto a node. Here, a sandbox resource manages the lifecycle of a worker Pod. The Pod selects the gVisor runtime to isolate execution. The sandbox uses its underlying VM CPU.
+A virtual machine (VM) is a GKE worker node with CPU and memory. A Pod is a Kubernetes workload that's scheduled onto a node. Here, a Sandbox resource manages the lifecycle of a worker Pod. The Pod selects the gVisor runtime to isolate execution. The sandbox uses its underlying VM CPU.
 
 Each engineer worker Pod contains a worker HTTP service and a `llama-server` process. The model endpoint listens on Pod loopback. The agent manager calls the worker service, which sends inference requests to that local endpoint. All three roles use the same model weights with different instructions and output contracts:
 
@@ -58,7 +58,7 @@ C4A hosts the generation work in this arrangement. N4A hosts coordination and va
 
 ## Identify what the Arm CPUs do
 
-Axion CPUs run local model inference, coordination, file assembly, tests, and shop serving. Hosted Gemini inference runs outside these VMs. The app uses no GPU for the local Gemma workers. Their llama.cpp arguments include `--n-gpu-layers 0`.
+The VMs that are powered by Axion CPUs run local model inference, coordination, file assembly, tests, and shop serving. Hosted Gemini inference runs outside these VMs. The app uses no GPU for the local Gemma workers. Their llama.cpp arguments include `--n-gpu-layers 0`.
 
 The application restricts the task to percentage discounts, subtotal thresholds, shipping charges, and the existing checkout display. Login, payments, database migrations, new quote fields, and arbitrary UI redesigns are outside this contract. That boundary makes the generated result practical to verify.
 

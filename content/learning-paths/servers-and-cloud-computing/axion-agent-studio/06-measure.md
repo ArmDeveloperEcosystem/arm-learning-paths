@@ -7,7 +7,9 @@ layout: learningpathall
 
 ## Read workload CPU usage
 
-The dashboard presents manager, backend, frontend, and QA workload measurements. These aren't four separate virtual machine (VM) measurements. The three engineer workloads share one C4A VM, while the manager runs on N4A.
+After verifying changes to the storefront, review CPU usage statistics and isolation boundaries.
+
+The dashboard presents manager, backend, frontend, and quality assurance (QA) workload measurements. These aren't four separate virtual machine (VM) measurements. The three engineer workloads share one C4A VM, while the manager runs on N4A.
 
 A core measurement is CPU time consumed over the sample interval. A measurement of 3.37 cores means the workload consumed CPU time at an average rate equivalent to 3.37 fully occupied vCPUs during that interval.
 
@@ -50,7 +52,7 @@ Run-specific history remains a record of that run after it finishes. Refreshing 
 
 ## Identify the isolation and test boundaries
 
-Workers and validation run under gVisor, as non-root users, with dropped capabilities and a read-only container root filesystem. Writable temporary volumes are limited. Worker sandboxes don't receive Kubernetes service-account tokens, and NetworkPolicies restrict their network access.
+Workers and validation run under gVisor, as non-root users, with dropped capabilities and a read-only container root filesystem. Writable temporary volumes are limited. Worker sandboxes don't receive Kubernetes ServiceAccount tokens, and NetworkPolicies restrict their network access.
 
 The manager handles generated source as data. The separate validator runs it with bounded subprocess and test controls. Protected acceptance checks aren't supplied by the model, so a worker can't pass by rewriting those expected results.
 

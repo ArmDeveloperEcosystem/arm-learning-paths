@@ -7,6 +7,8 @@ layout: learningpathall
 
 ## Select the recorded model configuration
 
+After preparing the application source, set up the local model.
+
 Use Gemma 4 E4B IT in GGUF `Q4_0` format for all three roles first:
 
 | Setting | Recorded value |
@@ -78,15 +80,15 @@ ghcr.io/ggml-org/llama.cpp@sha256:21397f7329ff6fd5705b0bcedcb7e2ce10b5ce97cc12e6
 
 The digest pins the runtime image, while the model checksum pins the weights. Keep build output and image digests with your run evidence. If you use a separate build host, copy its successful `.build/worker.json`, `.build/studio.json`, and `.build/model.json` files. Move them into the same `.build` directory in your deployment checkout before rendering manifests.
 
-## Describe your own network
+## Configure cluster network settings
 
-Run the remaining steps in your deployment terminal, from the pinned checkout with its Python environment active. Obtain the primary node, Pod, and Service ranges from the cluster administrator. You'll use one private IPv4 range per category. Each range needs to meet the following criteria:
+Run the remaining steps in your deployment terminal from the pinned checkout with its Python environment active. Obtain the primary node, Pod, and Service ranges from the cluster administrator. You'll use one private IPv4 range per category. Each range needs to meet the following criteria:
 
 - Be within RFC 1918 address space (`10.0.0.0/8`, `172.16.0.0/12`, or `192.168.0.0/16`)
 - Use a prefix length from `/8` to `/30`
 - Be separate from the other ranges
 
-Use the actual ranges that your cluster uses.
+Use the ranges that your cluster uses.
 
 For the API rule, use the destination behind the in-cluster `default/kubernetes` Service after address translation, expressed as one IPv4 `/32`. This can differ from the external address in your kubeconfig. Don't use the virtual Service IP.
 
@@ -99,9 +101,14 @@ kubectl -n default get endpointslice \
 
 Have the administrator confirm which address applies to the data plane of your cluster.
 
-If your cluster exposes that backend only through a legacy Endpoints object, inspect `kubectl -n default get endpoints kubernetes -o yaml`. The renderer accepts one verified backend address for this recorded network arrangement. A cluster requiring several API backend addresses needs a reviewed manifest change before deployment. The manifest renderer checks this distinction to avoid opening its API rule to a whole network.
+If your cluster exposes that backend only through a legacy Endpoints object, inspect with the following command:
 
-The following collection is optional and requires administrator approval for node-stat access. Without approval, follow the skip instructions after this block. To populate the verified VM labels and node statistics of the dashboard, capture only the Learning Path nodes:
+```bash
+kubectl -n default get endpoints kubernetes -o yaml
+```
+The renderer accepts one verified backend address for this recorded network arrangement. A cluster requiring several API backend addresses needs a reviewed manifest change before deployment. The manifest renderer checks this distinction to avoid opening its API rule to a whole network.
+
+To populate the verified virtual machine (VM) labels and node statistics of the dashboard, capture only the Learning Path nodes. This capture is optional and requires administrator approval for node-stat access:
 
 ```bash
 kubectl get nodes \
@@ -186,6 +193,6 @@ Kubernetes schedules using requests. The three Pods need 12.75 CPUs, 25.5 GiB of
 
 ## What you've accomplished and what's next
 
-You've selected the recorded model settings and built and pinned your own arm64 images. You've generated manifests using your cluster network. 
+You've selected the recorded model settings and built and pinned your own arm64 images. You've generated manifests by using your cluster network. 
 
 Next, you'll check those manifests against the live API before deployment.
