@@ -33,7 +33,7 @@ The workflow steps occur in the following order:
 
 1. The agent manager calls hosted Gemini through Vertex AI to extract a supported policy and a plan for three roles.
 2. The Backend Engineer and Frontend Engineer workers run concurrently. Each worker calls its own local Gemma server. The backend produces `pricing.py`. The frontend produces four constrained fragments that the worker assembles into the existing `checkout.html`.
-3. The manager combines the non-overlapping files. The QA Engineer worker then generates `qa_tests.py` against this combined candidate.
+3. The manager combines the non-overlapping files. The Quality Assurance (QA) Engineer worker then generates `qa_tests.py` against this combined candidate.
 4. The validator runs protected pricing checks and the agent-written tests in a separate gVisor sandbox. The manager can request one bounded repair round if validation fails.
 5. After the checks pass, the manager agent requests a hosted Gemini summary. It then enables the updated shop. If the summary is unavailable, a passed validation still permits the preview. The deterministic checks control the preview gate.
 

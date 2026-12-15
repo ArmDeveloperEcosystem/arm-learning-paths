@@ -99,9 +99,9 @@ kubectl -n default get endpointslice \
 
 Have the administrator confirm which address applies to the data plane of your cluster.
 
-If your cluster exposes that backend only through a legacy Endpoints object, inspect `kubectl -n default get endpoints kubernetes -o yaml`. The renderer accepts one verified backend address for this recorded network arrangement. A cluster requiring several API backend addresses needs a reviewed manifest change before deployment. The review renderer checks this distinction to avoid opening its API rule to a whole network.
+If your cluster exposes that backend only through a legacy Endpoints object, inspect `kubectl -n default get endpoints kubernetes -o yaml`. The renderer accepts one verified backend address for this recorded network arrangement. A cluster requiring several API backend addresses needs a reviewed manifest change before deployment. The manifest renderer checks this distinction to avoid opening its API rule to a whole network.
 
-To populate the verified VM labels and node statistics of the dashboard, capture only the Learning Path nodes:
+The following collection is optional and requires administrator approval for node-stat access. Without approval, follow the skip instructions after this block. To populate the verified VM labels and node statistics of the dashboard, capture only the Learning Path nodes:
 
 ```bash
 kubectl get nodes \

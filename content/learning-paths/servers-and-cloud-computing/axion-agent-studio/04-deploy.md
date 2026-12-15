@@ -9,7 +9,7 @@ layout: learningpathall
 
 Continue in the same terminal and source directory. 
 
-Verify that the installed Agent Sandbox controller is running. Record its configured image and the image IDs of its Pods:
+Recheck controller readiness before deployment. Record its configured image and Pod image IDs with your run evidence:
 
 ```bash
 export SANDBOX_CONTROLLER_NAMESPACE="agent-sandbox-system"

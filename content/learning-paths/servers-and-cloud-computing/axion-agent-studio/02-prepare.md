@@ -58,7 +58,7 @@ To reproduce the validated deployment, use the machine types and custom labels t
 
 These labels are distinct from the GKE node-pool names. Ask the administrator to configure labels on the node pools so that replacements retain them.
 
-All four pools in the validated deployment use `kubernetes.io/arch=arm64`. Ensure that the three application pools use Arm64 nodes. Confirm that the two Sandbox pools report `sandbox.gke.io/runtime=gvisor`. Keep the system workloads on separate regular capacity.
+All four pools in the validated deployment use `kubernetes.io/arch=arm64`. Ensure that the three application pools use 64-bit Arm nodes. Confirm that the two Sandbox pools report `sandbox.gke.io/runtime=gvisor`. Keep the system workloads on separate regular capacity.
 
 Use 100 GiB Hyperdisk Balanced boot disks for the nodes in this setup. For GKE node-pool creation, these settings are `--disk-type=hyperdisk-balanced --disk-size=100`. The disk holds container images, writable layers, logs, and temporary model copies. Its full capacity isn't available as Pod ephemeral storage.
 
@@ -72,7 +72,7 @@ Use Agent Sandbox v1.0.9 with the following verified image index digest:
 registry.k8s.io/agent-sandbox/agent-sandbox-controller@sha256:ef1a1a3076afc996e711c44b388fbb7ffb7cd6858953d7e685166b299d77bd38
 ```
 
-This index includes a Linux Arm64 image. Have the administrator use this controller version and digest when reproducing the checked deployment.
+This index includes a 64-bit Arm Linux image. Have the administrator use this controller version and digest when reproducing the checked deployment.
 
 GKE applies an architecture taint to Arm nodes, as described in the [Google Arm workload preparation guide](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/prepare-arm-workloads-for-deployment). The Agent Sandbox v1.0.9 release Deployment has no Arm node selector or architecture-taint toleration. On an all-Arm cluster, have the administrator select `kubernetes.io/arch=arm64` and `studio.axion.dev/pool=system` for the controller. Have them add a toleration with key `kubernetes.io/arch`, operator `Equal`, value `arm64`, and effect `NoSchedule`. Keep the controller `runtimeClassName` unset so that it runs on the regular system pool. The application execution Pods use `gvisor`.
 
@@ -103,7 +103,7 @@ kubectl version --client
 docker buildx version
 ```
 
-Run the image-build commands on a workstation or build host where your organization permits Docker. Ensure that its Buildx builder supports `linux/arm64` images. The model download and staging step retain two copies of the approximately 4.6 GB GGUF file. Allow additional space for Docker images and its build cache.
+Run the image-build commands on a workstation or build host where your organization permits Docker. Ensure that its Buildx builder supports `linux/arm64` images. The model download and staging steps retain two copies of the approximately 4.6 GB GGUF file. Allow additional space for Docker images and build cache.
 
 Python also needs to have a working trusted certificate store for the model download. If it reports `CERTIFICATE_VERIFY_FAILED`, repair the certificate authority (CA) configuration of the installation before continuing. On macOS, when `/etc/ssl/cert.pem` is your approved system CA bundle, `export SSL_CERT_FILE=/etc/ssl/cert.pem` selects it for this terminal. Keep certificate verification enabled. For more information, see [Python certificate lookup configuration](https://docs.python.org/3.12/library/ssl.html#ssl.get_default_verify_paths).
 
@@ -120,7 +120,7 @@ An administrator needs to allow creation and deletion of a dedicated Namespace, 
 - NetworkPolicies
 - ResourceQuota
 
-The identity also requires access to reading the following components:
+Your deployment identity also needs read access to the following resources:
 
 - Nodes
 - RuntimeClasses
@@ -136,7 +136,7 @@ For dashboard node details, an administrator also needs to apply the generated c
 
 Your image builder needs Artifact Registry write access. The node service account needs read access to the image repository and the GKE node permissions required by your organization.
 
-The manager uses Workload Identity Federation for GKE to call Vertex AI without a downloaded service-account key. The cluster and regular node pool need to have it enabled. Ask an Identity and Access Management (IAM) administrator to grant the manager Kubernetes service account the appropriate model access. 
+The manager uses Workload Identity Federation for GKE to call Vertex AI without a downloaded service-account key. The cluster and regular node pool need to have it enabled. Ask an Identity and Access Management (IAM) administrator to grant the manager's Kubernetes service account the appropriate model access.
 
 The recorded setup uses `roles/aiplatform.user` with this principal shape:
 

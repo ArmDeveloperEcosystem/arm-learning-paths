@@ -9,7 +9,7 @@ layout: learningpathall
 
 Export the run, artifacts, and metrics by using the commands in [Inspect the run evidence](/learning-paths/servers-and-cloud-computing/axion-agent-studio/05-run/#inspect-the-run-evidence) before deleting workloads. Record any manual checkout checks alongside them. Review evidence for project identifiers, endpoint addresses, account names, and private code before sharing it publicly.
 
-The manager stores run data in an `emptyDir` volume. The validator keeps accepted candidates in process memory. The model init container copies weights into another temporary volume. A Pod replacement can lose this state. Sn old dashboard record doesn't guarantee that its candidate quote service is still available. Rerun the workflow if the validated candidate has disappeared.
+The manager stores run data in an `emptyDir` volume. The validator keeps accepted candidates in process memory. The model init container copies weights into another temporary volume. A Pod replacement can lose this state. An old dashboard record doesn't guarantee that its candidate quote service is still available. Rerun the workflow if the validated candidate has disappeared.
 
 ## Remove the tutorial workloads
 
@@ -37,6 +37,6 @@ The cluster, shared VPC, registry, and node pools aren't deleted by the applicat
 
 ## What you've accomplished
 
-You've deployed a bounded coding-agent workflow and used local Gemma inference on C4A for three roles. You've validated generated behavior on N4A, and served the accepted shop through an N4A manager. You also separated VM capacity from Pod quotas and measured usage.
+You've deployed a bounded coding-agent workflow and used local Gemma inference on C4A for three roles. You've validated generated behavior on N4A and served the accepted shop through an N4A manager. You also separated VM capacity from Pod quotas and measured usage.
 
 Keep your run evidence with the configuration and image digests that you used. Record any failed or skipped checks so that another developer can understand what your run verified.

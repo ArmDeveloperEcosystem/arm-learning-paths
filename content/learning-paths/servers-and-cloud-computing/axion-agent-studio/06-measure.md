@@ -9,7 +9,7 @@ layout: learningpathall
 
 The dashboard presents manager, backend, frontend, and QA workload measurements. These aren't four separate virtual machine (VM) measurements. The three engineer workloads share one C4A VM, while the manager runs on N4A.
 
-A core measurement is CPU time consumed over the sample interval. For example, consider a workload with a measurement of 3.37 cores. In this scenario, the workload consumed CPU time at the same average rate as 3.37 fully occupied vCPUs during that interval.
+A core measurement is CPU time consumed over the sample interval. A measurement of 3.37 cores means the workload consumed CPU time at an average rate equivalent to 3.37 fully occupied vCPUs during that interval.
 
 The engineer percentage uses the combined Pod CPU limit, 6.5 CPUs:
 
@@ -24,7 +24,7 @@ The inference server is configured with four threads. Four busy inference thread
 
 A lower frontend percentage doesn't imply that its model is remote or absent. Its constrained fragment task can finish sooner, while model loading, prompt processing, token generation, and waiting create different CPU patterns. Memory bandwidth, sampling windows, and contention also affect utilization. Inspect the stage and timestamps with the measurement.
 
-For example, 3.9 sampled cores against a 6.5-CPU limit produces 60%. That is 60% of the configured agent limit, not 60% of the shared 16-vCPU VM. A CPU limit is a ceiling, not a reservation. The three 6.5-CPU limits don't create 19.5 vCPUs on the 16-vCPU node.
+A CPU limit is a ceiling, not a reservation. The three 6.5-CPU limits don't create 19.5 vCPUs on the 16-vCPU node.
 
 The following table includes the different reported values and their significance:
 
