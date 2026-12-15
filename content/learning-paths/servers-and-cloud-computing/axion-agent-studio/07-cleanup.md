@@ -33,7 +33,7 @@ This manifest includes the namespace, so deletion removes everything inside it. 
 
 Deleting Pods or a namespace doesn't stop charges for a fixed-size GKE node pool. Have the cluster owner scale down or remove dedicated tutorial pools. Don't stop individual managed VMs in Compute Engine as a substitute for changing their GKE node pool.
 
-The cluster, shared VPC, registry, and node pools aren't deleted by the application manifests. Remove only Learning Path-specific image versions if you no longer need them. If the manager worker IAM grant was created solely for this Learning Path, have its administrator remove that specific principal binding. Keep shared registry, node, and IAM configuration intact.
+The cluster, shared VPC, registry, and node pools aren't deleted by the application manifests. Remove only Learning Path-specific image versions if you no longer need them. If the manager IAM grant was created solely for this Learning Path, have its administrator remove that specific principal binding. Keep shared registry, node, and IAM configuration intact.
 
 ## What you've accomplished
 

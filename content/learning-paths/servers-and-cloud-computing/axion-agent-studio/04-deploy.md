@@ -99,7 +99,7 @@ Check the model name, four inference threads, context size, and zero GPU layers.
 
 ## Open the dashboard through the manager
 
-Keep your deployment terminal open. On the machine where you'll open the browser, open a second terminal for port-forwarding. Confirm that `kubectl config current-context` shows the same cluster as in your deployment terminal. Forward the internal manager service to your local port `8090`:
+Keep your deployment terminal open. Open a second terminal for port-forwarding. Confirm that `kubectl config current-context` shows the same cluster as in your deployment terminal. Forward the internal manager service to your local port `8090`:
 
 ```bash
 export NAMESPACE="axion-agent-studio"

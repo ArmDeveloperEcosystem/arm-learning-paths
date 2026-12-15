@@ -9,7 +9,7 @@ layout: learningpathall
 
 Allow approximately two hours for the exercises, plus time for cluster provisioning and large image downloads.
 
-Use a dedicated learning environment. Running VM nodes, disks, Artifact Registry storage, and hosted Gemini requests can incur charges even when the dashboard is idle. Namespace CPU quotas don't cap your cloud bill.
+Use a dedicated learning environment. Running virtual machine (VM) nodes, disks, Artifact Registry storage, and hosted Gemini requests can incur charges even when the dashboard is idle. Namespace CPU quotas don't cap your cloud bill.
 
 The supplied manifests target the Google Kubernetes Engine (GKE) Agent Sandbox API `agents.x-k8s.io/v1beta1`, with `spec.operatingMode` and `spec.podTemplate`. The Learning Path was validated with GKE `1.36.4-gke.2377003`, Container-Optimized OS on `arm64`, and containerd `2.2.7`.
 
