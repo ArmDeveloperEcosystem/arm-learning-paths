@@ -1,6 +1,6 @@
 ---
-title: Tune the VIO workload for the CPU budget of the RDK X5
-description: Change the input frame rate and the number of tracked features of the VIMS visual-inertial odometry node, one at a time, and measure how each change affects the processing time per frame, the CPU use, the dropped frames, and the trajectory error on the RDK X5.
+title: Tune VIO for real-time replay on the RDK X5
+description: Change the stereo input rate and feature count one at a time, then compare VIO frame time, CPU use, dropped frames, and trajectory error on the RDK X5.
 weight: 7
 
 layout: "learningpathall"
@@ -17,137 +17,100 @@ On this page, you change the workload so that it fits the CPU, without changes t
 
 For each setting, you run the node in offline bag mode, which gives the cost per frame and an error that you can reproduce, and in real-time replay, which shows whether the node keeps up.
 
-All numbers on this page are from one run per setting, with the VIMS 0.0.6 test package, the TUM-VI `room1` sequence, and the configuration from the earlier pages. They describe this dataset and this configuration, not the GS130WI camera.
+Use one of your previous runs at **20 fps and 200 features per camera** as the baseline. You will test two changes to see whether VIO can process every frame in real time:
 
-## Why the frame rate comes from the input
+- Lower the replay rate from 20 fps to 6.7 fps.
+- Keep the replay rate at 6.7 fps and reduce the tracked feature limit to 100 per camera.
 
-The configuration file has a `track_frequency` parameter, set to 20 for TUM-VI. With the input in this Learning Path, changing it doesn't change how many frames the node processes. With values of 20, 10, 8, and 6, the node printed the new value at startup, but the number of poses, the CPU use, and the time per frame stayed the same in real-time replay. In offline bag mode with a value of 6, the node produced exactly the same 2,799 poses as with 20. According to D-Robotics, only the monocular input and the input with separate left and right topics apply this limit. The combined stereo image doesn't, and offline bag mode uses the same code path.
+## Download the 6.7 fps bag
 
-The input frequency of the VIO node depends on the effective frequency of the image stream that it subscribes to. With a camera, you set it with `mipi_image_framerate`, or with a separate image stream for VIO. If depth estimation and VIO use different image streams, configure each one separately. The parameter reference in the [VIMS user manual](https://d-robotics.github.io/tros_vims_doc/) recommends a camera frame rate of 6 frames per second on the RDK X5 to balance the compute load, and says that a higher frame rate needs a lower resolution. To emulate a camera at a lower frame rate with the dataset, you keep only every second, third, or fourth stereo pair when you convert it.
-
-## Convert the dataset at lower frame rates
-
-On your **workstation**, make a copy of the conversion script from the earlier page:
+On the **RDK X5**, download a prepared ROS bag offering a rate of 6.7 fps, and verify its checksum.
 
 ```bash
-cd ~/tumvi
-cp tumvi_to_ros2bag.py tumvi_to_ros2bag_step.py
+cd ~/lp2-tumvi
+release_url="https://github.com/arm-education/visual-inertial-odometry-on-rdk-x5/releases/download/v1.0.0"
+archive=rdkx5-vio-room1-6.7fps-v1.0.0.tar.gz
+curl -fLO "$release_url/$archive"
+curl -fLO "$release_url/$archive.sha256"
+sha256sum -c "$archive.sha256" && tar -xzf "$archive"
 ```
 
-Open `tumvi_to_ros2bag_step.py` in an editor and make two changes. After the line that adds the `out` argument, add a `--frame-step` argument:
-
-```python
-    ap.add_argument('out', type=Path)
-    ap.add_argument('--frame-step', type=int, default=1, help='keep every Nth image pair (default 1 = all)')
-```
-
-Then keep only every Nth stereo pair. Change the line that builds the list of image time stamps to:
-
-```python
-    stamps = sorted(set(cam0) & set(cam1))[::args.frame_step]
-```
-
-The IMU samples stay unchanged. With `--frame-step 1`, the script writes exactly the same bag as before.
-
-Convert the sequence at 10, 6.7, and 5 frames per second:
+Check the stereo image and IMU message counts in the extracted bag.
 
 ```bash
-for n in 2 3 4; do
-  venv/bin/python tumvi_to_ros2bag_step.py dataset-room1_512_16/mav0 room1_512_vertical_s$n --frame-step $n
-done
+source "$HOME/vims-replay/setup.bash"
+ros2 bag info "$HOME/lp2-tumvi/room1_512_vertical_s3"
 ```
 
 ```output
-images: 1411 (512x1024 mono8), IMU samples: 28122, span: 141.0 s
-images: 941 (512x1024 mono8), IMU samples: 28122, span: 141.0 s
-images: 706 (512x1024 mono8), IMU samples: 28122, span: 141.0 s
+Duration:          141.050428000s
+...
+Messages:          29063
+Topic information: Topic: /sub_image_combine_raw | Type: sensor_msgs/msg/Image | Count: 941 | Serialization Format: cdr
+                   Topic: /drobotics_imu/bmi08x_imu | Type: sensor_msgs/msg/Imu | Count: 28122 | Serialization Format: cdr
 ```
 
-Copy the three bags to the RDK X5. Together they are about 1.5 GB:
+The `room1_512_vertical_s3` bag contains 941 stereo pairs and 28,122 IMU samples.
+
+## Measure the effect of a lower frame rate
+
+Select the `performance` governor again to match the setup for the baseline recordings.
 
 ```bash
-scp -r ~/tumvi/room1_512_vertical_s2 ~/tumvi/room1_512_vertical_s3 ~/tumvi/room1_512_vertical_s4 sunrise@<x5-address>:lp2-tumvi/
+echo performance | sudo tee /sys/devices/system/cpu/cpufreq/policy0/scaling_governor
 ```
 
-## Create configurations with fewer or more features
+Rerun the measurement script once. Allow about three minutes for the run to complete.
 
-The TUM-VI configuration sets `num_pts` to 200. On the **RDK X5**, make one copy of the configuration folder for each value you want to test, and change only that line:
+```bash
+BAG="$HOME/lp2-tumvi/room1_512_vertical_s3" \
+  CFG="$HOME/lp2-tumvi/config/tumvi_512/estimator_config.yaml" \
+  ~/vio_measure.sh ~/vio_runs/rt_s3_np200
+```
+
+## Measure the effect of tracking fewer features
+
+On the **RDK X5**, copy the configuration and set `num_pts` to 100. Copy the whole folder so the new configuration can still find the camera and IMU calibration files.
 
 ```bash
 cd ~/lp2-tumvi/config
-for n in 100 150 250 300; do
-  cp -r tumvi_512 np$n
-  sed -i "s/^num_pts: 200 /num_pts: $n /" np$n/estimator_config.yaml
-done
-grep -H "^num_pts" */estimator_config.yaml
+mkdir -p np100
+cp -r tumvi_512/. np100/
+sed -i 's/^num_pts: 200 /num_pts: 100 /' np100/estimator_config.yaml
+grep -H '^num_pts:' tumvi_512/estimator_config.yaml np100/estimator_config.yaml
 ```
 
-```output
-np100/estimator_config.yaml:num_pts: 100 # number of points (per camera) we will extract and try to track
-np150/estimator_config.yaml:num_pts: 150 # number of points (per camera) we will extract and try to track
-np250/estimator_config.yaml:num_pts: 250 # number of points (per camera) we will extract and try to track
-np300/estimator_config.yaml:num_pts: 300 # number of points (per camera) we will extract and try to track
-tumvi_512/estimator_config.yaml:num_pts: 200 # number of points (per camera) we will extract and try to track
-```
-
-The copied folders keep the camera chain and IMU files, which the estimator settings refer to by name.
-
-## Measure each setting
-
-Use the same environment as on the earlier pages in every terminal on the **RDK X5**.
-
-### Offline bag mode
-
-Offline bag mode processes every frame, so the wall-clock time divided by the number of frames gives the average processing time per frame. Record the output as on the VIO page, and run the node with `time`. For example, for the 6.7 Hz bag with 100 features:
+Check that the original still shows 200 and the copy shows 100. Run the measurement again using the same 6.7 fps bag.
 
 ```bash
-ros2 bag record -o ~/lp2-vio/off_s3_np100 /drobotics_vio/poseimu
-```
-
-```bash
-time ros2 launch drobotics_vio subscribe.launch.py \
-  config_path:=$HOME/lp2-tumvi/config/np100/estimator_config.yaml \
-  auto_gen_config:=False downsample_cameras_already:=False \
-  base_to_imu_tf_required:=False use_sim_time:=True \
-  offline_bag_path:=$HOME/lp2-tumvi/room1_512_vertical_s3
-```
-
-When the node exits, stop the recorder with **Ctrl+C**. The replay summary shows that all 941 frames reached the estimator, and `time` prints the wall-clock time:
-
-```output
-real	1m10.568s
-```
-
-Divide the `real` time by the number of frames in the bag, for example 71 seconds for 941 frames is about 75 milliseconds per frame. Then copy the recorded bag to your workstation and compute the error with the comparison script from the VIO page:
-
-```bash
-scp -r sunrise@<x5-address>:lp2-vio/off_s3_np100 ~/tumvi/
-~/tumvi/venv/bin/python ~/tumvi/eval_vio_vs_mocap.py ~/tumvi/off_s3_np100 ~/tumvi/dataset-room1_512_16/mav0
-```
-
-```output
-poses: 934, matched to ground truth: 913
-ATE: rmse=0.304 m  median=0.215 m  max=0.903 m
-path length: estimate=146.9 m  ground truth=145.3 m
-```
-
-### Real-time replay
-
-Use the measurement script from the profiling page, with the CPU governor fixed at `performance` as on that page. The script reads the bag and the configuration from `BAG` and `CFG`, so set them for each run:
-
-```bash
-BAG=~/lp2-tumvi/room1_512_vertical_s3 CFG=~/lp2-tumvi/config/np100/estimator_config.yaml \
+BAG="$HOME/lp2-tumvi/room1_512_vertical_s3" \
+  CFG="$HOME/lp2-tumvi/config/np100/estimator_config.yaml" \
   ~/vio_measure.sh ~/vio_runs/rt_s3_np100
-grep -c "drop image" ~/vio_runs/rt_s3_np100/vio.log
 ```
 
-```output
-== performance, 1500000 kHz
-VIO CPU=93.2% RSS=80.2 MB
-VIO PSS=67.6 MB
-BPU=0.0%
-frame time: mean=74.8 ms p50=87.0 ms p95=134.9 ms
-0
+## Check dropped frames and trajectory error
+
+Record CPU use and mean frame time from the script output. Count `drop image` lines in each run's `vio.log` to see whether the node kept up. The commands here use `r1` from page 5 as the baseline.
+
+```bash
+for run in r1 rt_s3_np200 rt_s3_np100; do
+  printf "%s: " "$run"
+  grep -c "drop image" "$HOME/vio_runs/$run/vio.log"
+done
+```
+
+On the **RDK X5**, restore the governor you saved on page 5.
+
+```bash
+cat ~/vio_governor.txt | sudo tee /sys/devices/system/cpu/cpufreq/policy0/scaling_governor
+```
+
+On your **workstation**, copy the three pose bags to new folders. Replace `<x5-user>` and `<x5-address>` with your RDK X5 username and IP address. If you use different destination names, use those names in the evaluation command.
+
+```bash
+scp -r "<x5-user>@<x5-address>:vio_runs/r1/vio_out" "$HOME/tumvi/rt20_np200"
+scp -r "<x5-user>@<x5-address>:vio_runs/rt_s3_np200/vio_out" "$HOME/tumvi/rt_s3_np200"
+scp -r "<x5-user>@<x5-address>:vio_runs/rt_s3_np100/vio_out" "$HOME/tumvi/rt_s3_np100"
 ```
 
 The last command counts the frames that the node dropped from its image queue. Each dropped frame logs a line such as `drop image: ..., que size: 3`. Compute the error of the recorded `vio_out` bag on your workstation as before.
@@ -195,22 +158,21 @@ With 100 or 150 features, each frame takes less than the 150-millisecond interva
 
 With 100 features at 6.7 Hz, the VIO node uses less than one of the eight Cortex-A55 cores. That is about half the CPU of the 200-feature setting, and it leaves the other cores for other work. This Learning Path doesn't measure how much of that the rest of VIMS needs. For this sequence, images at 6.7 Hz, the IMU at 200 Hz, and 100 features are the verified lightweight configuration.
 
-## Interpret the results
+## Compare the results
 
-Two rules explain the measurements:
+Compare your runs in order. The first comparison shows the effect of giving VIO more time between stereo pairs. The second shows the effect of reducing the work VIO does per pair.
 
-- **The node keeps up when its time per frame is shorter than the frame interval.** Otherwise frames pile up in its queue and it drops them, and the result changes from run to run.
-- **Its CPU use is roughly its time per frame multiplied by the frame rate.** You can reduce the time per frame with fewer features, and the frame interval sets how much time each frame may take.
+| Input rate | Features per camera | VIO CPU | Dropped stereo pairs | Position RMSE |
+| --- | --- | --- | --- | --- |
+| 20 fps | 200 | 190% | About 1,530 of 2,821 | 0.35 to 0.57 m |
+| 6.7 fps | 200 | 178% | 3 of 941 | 0.732 m |
+| 6.7 fps | 100 | 94% | 0 of 941 | 0.304 m |
 
-The error needs more care. On this sequence, fewer features and a higher frame rate both gave a lower error in offline bag mode. That doesn't mean fewer features are better in general. The estimator settings come from the VIMS configuration for its SC132GS stereo camera, including the feature grid and the minimum distance between features, and weren't tuned for the TUM-VI images. On another sequence or with another camera, the best number can be different. Each setting was run once, and offline bag mode gives the same result in every run.
+Lowering the input rate cut the number of dropped pairs while VIO still used about 1.8 cores. At the same 6.7 fps, tracking 100 features cut the mean frame time from 143 ms to 77 ms.
 
-To choose an operating point for your own application, use the same method: start from a baseline that you have measured, change one parameter at a time, and record the time per frame, the CPU use, the dropped frames, and the error. Other parameters that the VIMS documentation names, such as the image resolution, weren't measured here.
+## Summary
 
-## What you have learned
+You ran a stereo VIO workload on the RDK X5 and measured its performance on the Arm CPU. At 20 fps, frames arrived faster than the node could process, causing some frames to be dropped. Profiling showed that stereo feature tracking was the largest CPU cost.
 
-You have:
+At 6.7 fps, with the node configured for 100 features per camera, the reference run logged 0 dropped frames and averaged less than one full core’s worth of CPU use.
 
-- Found that with a combined stereo image, the frequency of the input stream, not `track_frequency`, sets how many frames the VIMS 0.0.6 VIO node processes.
-- Converted the dataset at lower frame rates to emulate a camera configuration, and found the frame rate at which the node keeps up on the RDK X5.
-- Changed the number of features and seen that the processing time per frame, and so the CPU use, follows it almost in proportion.
-- Measured a setting in which the VIO node keeps up in real time with less than one Cortex-A55 core, and stated the limits of that result.
