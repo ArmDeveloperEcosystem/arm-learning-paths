@@ -75,7 +75,7 @@ This index includes a 64-bit Arm Linux image. Have the administrator use this co
 
 GKE applies an architecture taint to Arm nodes, as described in the [Google Arm workload preparation guide](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/prepare-arm-workloads-for-deployment). The Agent Sandbox v1.0.9 release Deployment has no Arm node selector or architecture-taint toleration. On an all-Arm cluster, have the administrator select `kubernetes.io/arch=arm64` and `studio.axion.dev/pool=system` for the controller. Have them add a toleration with key `kubernetes.io/arch`, operator `Equal`, value `arm64`, and effect `NoSchedule`. Keep the controller `runtimeClassName` unset so that it runs on the regular system pool. The application execution Pods use `gvisor`.
 
-Check that the controller is available before building the images. These names match the v1.0.9 release. Use names provided by your administrator if they differ:
+Check that the controller is available before building the images. These names match the v1.0.9 release. Use names that are provided by your administrator if they differ:
 
 ```bash
 kubectl -n agent-sandbox-system rollout status \
