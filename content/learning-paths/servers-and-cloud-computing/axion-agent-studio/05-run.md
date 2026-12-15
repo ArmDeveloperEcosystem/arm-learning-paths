@@ -14,15 +14,15 @@ After deploying the workers, inspect the storefront app:
 3. Return to **Overview** to submit a change to the prepared shop.
 4. Paste the following request into the request field and select **Run live agents**:
 
-  ```text
-  Apply a 15% discount when the original cart subtotal is $80 or more. Give free shipping when the original subtotal is $120 or more; otherwise charge $7.99 for nonempty carts. Keep empty-cart totals zero. Calculate monetary values in integer cents, rounding the discount down.
+   ```text
+   Apply a 15% discount when the original cart subtotal is $80 or more. Give free shipping when the original subtotal is $120 or more; otherwise charge $7.99 for nonempty carts. Keep empty-cart totals zero. Calculate monetary values in integer cents, rounding the discount down.
 
-  Show the original subtotal, Savings, promotion status, delivery charge and final total using the backend quote. Update these values when basket quantities change, preserving the existing checkout interface and quote integration.
+   Show the original subtotal, Savings, promotion status, delivery charge and final total using the backend quote. Update these values when basket quantities change, preserving the existing checkout interface and quote integration.
 
-  Verify one cent below, exactly at and one cent above both thresholds, empty carts, multiple products and quantities, and rounding.
-  ```
+   Verify one cent below, exactly at and one cent above both thresholds, empty carts, multiple products and quantities, and rounding.
+   ```
 
-Watch the architecture highlight the active stages. The backend and frontend run together. Quality assurance (QA) starts after both builds because it needs their combined result. Validation follows QA. The manager remains responsible for dispatch and status throughout the run.
+Watch the architecture highlight the active stages. The backend and frontend run together. Quality assurance (QA) starts after frontend and backend builds because it needs their combined result. Validation follows QA. The manager remains responsible for dispatch and status throughout the run.
 
 Only one workflow runs at a time. A busy service rejects another submission rather than creating an unbounded queue.
 
@@ -44,7 +44,7 @@ For this policy, the independent validator constructs the following monetary che
 
 Both thresholds use the original subtotal. The discount calculation uses integer division: `subtotal_cents * 15 // 100`. This rounds down to whole cents. Boundary checks use synthetic catalog items, so you don't need to find a real shop basket worth exactly $79.99.
 
-The protected acceptance checks are maintained separately from generated pricing code. When the prompt was validated, it reported 14 passing result groups. The groups included 12 monetary cases, one checkout HTML contract check, and one supplemental QA test group. The QA group contained two generated test methods.
+The protected acceptance checks are maintained separately from generated pricing code. The validation run for the prompt reported 14 passing result groups. The groups included 12 monetary cases, one checkout HTML contract check, and one supplemental QA test group. The QA group contained two generated test methods.
 
 ## Compare the updated shop
 

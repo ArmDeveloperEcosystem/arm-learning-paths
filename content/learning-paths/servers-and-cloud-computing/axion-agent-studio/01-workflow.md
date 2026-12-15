@@ -20,7 +20,7 @@ This workflow builds on [Run agent-generated Python in GKE Agent Sandbox on Goog
 
 ## Follow the request from plan to preview
 
-GKE schedules the workloads, and Agent Sandbox manages the isolated worker environments. The manager agent provides each worker with the relevant source files and instructions for its role.
+GKE schedules the workloads, and Agent Sandbox manages the isolated worker environments. The agent manager provides each worker with the relevant source files and instructions for its role.
 
 ![Technical deployment diagram showing hosted Gemini outside GKE, an N4A manager, three separate Gemma sandbox Pods sharing one C4A VM, and an N4A validator. The manager coordinates all service calls and enables the shop only after validation passes.#center](images/architecture-technical.svg "Deployment boundaries and numbered workflow stages. VM capacity is distinct from Pod requests and limits.")
 
@@ -37,7 +37,7 @@ The workflow steps occur in the following order:
 4. The validator runs protected pricing checks and the agent-written tests in a separate gVisor sandbox. The manager can request one bounded repair round if validation fails.
 5. After the checks pass, the manager agent requests a hosted Gemini summary. It then enables the updated shop. If the summary is unavailable, a passed validation still permits the preview. The deterministic checks control the preview gate.
 
-The agent manager serves the dashboard and checkout HTML. For a validated basket, it forwards the quote request to the validator. The validator runs the accepted pricing code. Each run creates candidate files and a preview URL.
+The manager serves the dashboard and checkout HTML. For a validated basket, it forwards the quote request to the validator. The validator runs the accepted pricing code. Each run creates candidate files and a preview URL.
 
 ## Separate the infrastructure layers
 

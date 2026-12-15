@@ -119,7 +119,7 @@ import json
 from pathlib import Path
 nodes = json.loads(Path("nodes.local.json").read_text())["items"]
 if not 1 <= len(nodes) <= 8:
-    raise SystemExit("Expected one to eight explicitly selected tutorial nodes")
+    raise SystemExit("Expected one to eight explicitly selected Learning Path nodes")
 addresses = {}
 for node in nodes:
     name = node["metadata"]["name"]

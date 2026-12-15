@@ -11,7 +11,7 @@ Export the run, artifacts, and metrics by using the commands in [Inspect the run
 
 The manager stores run data in an `emptyDir` volume. The validator keeps accepted candidates in process memory. The model init container copies weights into another temporary volume. A Pod replacement can lose this state. An old dashboard record doesn't guarantee that its candidate quote service is still available. Rerun the workflow if the validated candidate has disappeared.
 
-## Remove the tutorial workloads
+## Remove the Learning Path workloads
 
 Return to the terminal holding the port-forward and press **Ctrl+C**. 
 
@@ -31,7 +31,7 @@ kubectl delete -f generated/full.json
 
 This manifest includes the Namespace, so deletion removes everything inside it. Use this command only for the dedicated Learning Path installation. If there are other resources in the Namespace, coordinate cleanup before deleting the Namespace.
 
-Deleting Pods or a Namespace doesn't stop charges for a fixed-size GKE node pool. Have the cluster owner scale down or remove dedicated tutorial pools. Don't stop individual managed virtual machines (VMs) in Compute Engine as a substitute for changing their GKE node pool.
+Deleting Pods or a Namespace doesn't stop charges for a fixed-size GKE node pool. Have the cluster owner scale down or remove dedicated Learning Path pools. Don't stop individual managed virtual machines (VMs) in Compute Engine as a substitute for changing their GKE node pool.
 
 The cluster, shared VPC, registry, and node pools aren't deleted by the application manifests. Remove only Learning Path-specific image versions if you no longer need them.   
 
