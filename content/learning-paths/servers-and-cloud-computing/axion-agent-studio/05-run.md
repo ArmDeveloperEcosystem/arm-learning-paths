@@ -44,7 +44,7 @@ For this policy, the independent validator constructs the following monetary che
 
 Both thresholds use the original subtotal. The discount calculation uses integer division: `subtotal_cents * 15 // 100`. This rounds down to whole cents. Boundary checks use synthetic catalog items, so you don't need to find a real shop basket worth exactly $79.99.
 
-The protected acceptance checks are maintained separately from generated pricing code. The validation run for this prompt reported 14 passing result groups. The groups included 12 monetary cases, one checkout HTML contract check, and one supplemental QA test group. The QA group contained two generated test methods.
+The protected acceptance checks are maintained separately from generated pricing code. When the prompt was validated, it reported 14 passing result groups. The groups included 12 monetary cases, one checkout HTML contract check, and one supplemental QA test group. The QA group contained two generated test methods.
 
 ## Compare the updated shop
 
