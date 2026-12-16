@@ -32,6 +32,10 @@ operatingsystems:
   - macOS
 further_reading:
   - resource:
+      title: Arm NX Lab Android example on GitHub
+      link: https://github.com/varunchariArm/arm-nx-lab/tree/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android
+      type: documentation
+  - resource:
       title: ExecuTorch shared Vulkan and VGF example
       link: https://github.com/pytorch/executorch/tree/7deb8293656234110e9a499ffcf370016e00452e/examples/arm/vgf_vulkan_shared
       type: documentation

@@ -14,7 +14,7 @@ The three-frame correctness replay includes output readbacks. For timing, reuse 
 
 For a quick check, use the three frames already on the device. To compare with the sample results below, use 100 consecutive frames. The longer sequence resets temporal history once every 100 frames and requires about 726 MB of additional device storage plus memory for the resident inputs.
 
-To use the longer sequence, run this optional block from the lab root. It creates a separate capture and verifies the transferred bytes. Run it once and keep the same terminal open.
+To use the longer sequence, run this optional block from `examples/nss-android`. It creates a separate capture and verifies the transferred bytes. Run it once and keep the same terminal open.
 
 ```bash
 T=artifacts/timing-100
@@ -45,7 +45,7 @@ time_nss 0 continuous-1
 time_nss 60 paced-1
 ```
 
-The script prints the measured frame count, median (p50) and 95th percentile (p95) in milliseconds. It discards the first ten seconds. It also compares active time with a clock that includes Android suspend. If they differ by more than 250 ms, keep the device awake and repeat the run with a new result name.
+The [timing script](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/measure.py) prints the measured frame count, median (p50) and 95th percentile (p95) in milliseconds. It discards the first ten seconds. It also compares active time with a clock that includes Android suspend. If they differ by more than 250 ms, keep the device awake and repeat the run with a new result name.
 
 Repeat the pair in reverse order with fresh names. Compare the same cadence across repetitions before interpreting differences between cadences.
 
@@ -94,31 +94,3 @@ You can now trace the checkpoint through AoT export and Android execution, verif
 ## Inspect the timing calculation
 
 The script filters the warm-up interval and calculates percentiles from completed frames. Compare the two clocks before interpreting a run.
-
-<details>
-<summary><code>measure.py</code></summary>
-
-```python
-"""Report completed frame times from a sustained resident replay."""
-import json
-from pathlib import Path
-import statistics
-import sys
-
-for folder in map(Path, sys.argv[1:]):
-    report = json.loads((folder / "pipeline.json").read_text())
-    frames = report["frames"]
-    if not report["shared_device_verified"] or report["boundary_host_copy_bytes_per_frame"]:
-        raise SystemExit(f"{folder}: check the GPU sharing configuration")
-    active = report["loop_elapsed_ms"] / 1000
-    elapsed = (frames[-1]["frame_boot_end_ns"] - frames[0]["frame_boot_start_ns"]) / 1e9
-    if active < 30 or abs(active - elapsed) > 0.25:
-        raise SystemExit(f"{folder}: repeat this run, active={active:.2f}s elapsed={elapsed:.2f}s")
-    values = [f["processing_ms"] for f in frames if f["loop_elapsed_ms"] >= 10000]
-    if len(values) < 2:
-        raise SystemExit(f"{folder}: insufficient samples")
-    p95 = statistics.quantiles(values, n=100, method="inclusive")[94]
-    print(f"{folder}  frames={len(values)}  p50={statistics.median(values):.3f} ms  p95={p95:.3f} ms")
-```
-
-</details>
