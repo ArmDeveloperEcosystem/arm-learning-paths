@@ -12,7 +12,7 @@ After benchmarking queries at increasing concurrency, run ClickBench for a stand
 Run ClickBench to see how ClickHouse handles a standard analytics workload with almost 100 million anonymized web events and 43 queries. You'll record data load time, cold and warm query timings, and concurrent throughput for comparison with other ClickBench runs.
 
 {{% notice Warning %}}
-The official automation downloads a large dataset, configures ClickHouse, and restarts ClickHouse. It creates or replaces the `default.hits` table, and drops the Linux page cache while measuring cold queries. The automation doesn't replace the `agent_observability` database, but it can affect other work running on the machine.
+The official automation downloads a large dataset, configures ClickHouse, and restarts ClickHouse. It creates or replaces the `default.hits` table and drops the Linux page cache while measuring cold queries. The automation doesn't replace the `agent_observability` database, but it can affect other work running on the machine.
 {{% /notice %}}
 
 Confirm that the ClickHouse data volume has enough free space for both the Parquet download and the loaded table:
@@ -32,7 +32,7 @@ sudo git -C "$CLICKBENCH_WORKDIR/ClickBench" rev-parse HEAD \
 ```
 The ClickBench loader creates symlinks in `user_files` to the Parquet files that it downloads into the checkout. Keeping the checkout under `user_files` makes those targets visible to the ClickHouse service when filesystem isolation is enabled.
 
-Use `systemctl` in the `start` and `stop` scripts of the checkout so that ClickBench controls the same service that you started when installing ClickHouse. This lets the benchmark stop the managed server before dropping caches for each cold query.
+Use `systemctl` in the checkout’s `start` and `stop` scripts so ClickBench controls the service you started during ClickHouse installation. This lets the benchmark stop the managed server before dropping caches for each cold query.
 
 Record the script diff alongside the ClickBench commit so that you can reproduce the cold-query setup:
 

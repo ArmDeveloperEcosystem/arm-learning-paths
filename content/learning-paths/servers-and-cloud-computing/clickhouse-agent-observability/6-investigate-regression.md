@@ -1,6 +1,6 @@
 ---
 title: Investigate the agent regression
-description: Compare prompt versions and isolate the latency stage, tools, and failures responsible for degraded behavior.
+description: Use ClickHouse SQL to compare prompt versions and investigate latency, tools, and failures in a simulated agent regression.
 weight: 7
 layout: learningpathall
 ---
@@ -136,7 +136,9 @@ The output is similar to:
 
 Exact percentile values might vary.
 
-All three agents using `vector-search` had p95 latencies above 2,200 ms. The other combinations were less than 1,000 ms in this run. The generator assigns a `v2` timeout when `number % 20 = 0` and assigns `vector-search` when `number % 4 = 0`. Every multiple of 20 is also a multiple of four, so all 150,000 `v2` timeouts fall among the 750,000 `vector-search` requests. That gives `vector-search` a 20% timeout rate in the synthetic data and puts its p95 among the timed-out requests for each agent. The pattern follows the rules of the generator.
+In this run, all three agents using `vector-search` had p95 latency above 2,200 ms. Other combinations stayed below 1,000 ms.
+
+The generator assigns `v2` timeouts when `number % 20 = 0` and `vector-search` when `number % 4 = 0`. Every multiple of 20 is a multiple of four. All 150,000 `v2` timeouts therefore fall within the 750,000 `vector-search` requests. This gives `vector-search` a 20% timeout rate and puts each agent’s p95 among its timed-out requests.
 
 
 ## What you've accomplished and what's next

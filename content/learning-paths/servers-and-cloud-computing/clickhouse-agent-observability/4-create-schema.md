@@ -69,7 +69,7 @@ The expected output for a newly created table is:
 └─────────────────────┴──────────────┴───────────┴────────────┘
 ```
 
-The `MergeTree` engine matches the table definition. A new table has `0` rows. If you're repeating the Learning Path, the existing table might still contain synthetic events. Clear the table before before loading a fresh dataset.
+The `MergeTree` engine matches the table definition. A new table has `0` rows. If you're repeating the Learning Path, the existing table might still contain synthetic events. Clear the table before loading a fresh dataset.
 
 ## What you've accomplished and what's next
 

@@ -32,7 +32,7 @@ cd ~/clickhouse-agent-lab
 
 ## Capture system configuration 
 
-Capture the UTC time, kernel, CPU topology, and virtualization type, as well as memory, block devices, and available storage:
+Capture the UTC time, kernel, CPU topology, and virtualization type. Also record memory, block devices, and available storage:
 
 ```bash
 {

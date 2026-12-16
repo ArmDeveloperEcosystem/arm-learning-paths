@@ -1,13 +1,13 @@
 ---
 title: Install and inspect ClickHouse
-description: Install the official Arm64 ClickHouse packages and inspect the server configuration used for the workload.
+description: Install the official 64-bit Arm ClickHouse packages and inspect the server configuration used for the workload.
 weight: 4
 layout: learningpathall
 ---
 
 ## Install ClickHouse
 
-After preparing your system and capturing its configuration, install the official Arm64 packages on your Ubuntu system. Then, verify that ClickHouse answers queries. Review the default settings that you'll use for the initial measurements.
+After preparing your system and capturing its configuration, install the official 64-bit Arm packages on your Ubuntu system. Then, verify that ClickHouse answers queries. Review the default settings that you'll use for the initial measurements.
 
 Add the official ClickHouse signing key and stable APT repository:
 
@@ -92,7 +92,7 @@ Keep `max_threads` on `auto` for the initial baseline with the default ClickHous
 
 Later, the agent query benchmark overrides `max_threads` for its own queries. It uses one quarter of the logical CPUs reported by `nproc`, with a minimum of one thread. Keeping that limit fixed across the four concurrency runs lets you see how adding clients affects throughput and latency. Record any later change to the limit as a separate benchmark configuration.
 
-Run a small analytical query to check that ClickHouse can aggregate a generated dataset.
+Run a small analytical query to check that ClickHouse can aggregate a generated dataset:
 
 ```bash
 clickhouse-client --query "SELECT sum(number) FROM numbers_mt(10000000)"
@@ -108,6 +108,6 @@ It's the sum of the integers from 0 through 9,999,999.
 
 ## What you've accomplished and what's next
 
-You've installed the official Arm64 packages and started ClickHouse. You've recorded its version and reviewed its configuration locations and resource settings. 
+You've installed the official 64-bit Arm packages and started ClickHouse. You've recorded its version and reviewed its configuration locations and resource settings.
 
 Next, you'll create a schema for agent telemetry.

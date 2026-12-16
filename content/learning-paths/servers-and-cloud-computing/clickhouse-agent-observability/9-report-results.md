@@ -1,6 +1,6 @@
 ---
 title: Find the right concurrency for agent queries
-description: Use throughput and p95 latency to choose a concurrency level, then check for CPU or storage pressure.
+description: Choose a concurrency level for ClickHouse agent queries using throughput and p95 latency, then check for CPU or storage pressure.
 weight: 10
 layout: learningpathall
 ---
@@ -49,7 +49,7 @@ For each level, find the median queries per second (QPS) and median client-side 
 
 Choose a p95 budget that fits your workload before comparing results. Among the tested levels that meet the budget in every trial and complete without errors, pick the one with the highest median QPS. 
 
-Compare adjacent concurrency levels to see how much extra throughput each step buys and what happens to p95:
+Compare adjacent concurrency levels to see how much throughput increases and what happens to p95:
 
 - Throughput rises and p95 stays stable or falls: More clients are getting useful work done within the same latency budget.
 - Throughput gains shrink and p95 rises: Additional clients still add throughput at the cost of slower responses for the queries in the tail. Test a level between those two points and check whether the change repeats across trials.
@@ -74,7 +74,7 @@ Going from 16 to 32 clients increased median throughput by about 30% and median 
 
 ### Check for CPU or storage pressure
 
-Profile the two concurrency levels on either side of the change that you saw while finding the best throughput. If p95 starts rising as the gains in throughput shrink, compare the last level before that change with the first level after it. If your sweep shows no clear change, compare a low level with the highest level that you tested. Doing so will help you see how CPU and storage activity change across that range.
+Profile the concurrency levels on either side of the change you observed. If p95 rises as throughput gains shrink, compare the last level before that change with the first level after it. If there’s no clear change, compare a low level with your highest tested level. Use the profiles to compare CPU and storage activity.
 
 Keep the dataset warm and hold the query mix and thread limit fixed. Install `sysstat` for `mpstat` and `iostat`, and identify the filesystem that holds the ClickHouse data:
 

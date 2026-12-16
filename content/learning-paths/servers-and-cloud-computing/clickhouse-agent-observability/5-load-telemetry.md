@@ -9,7 +9,7 @@ layout: learningpathall
 
 After creating the schema, generate and load agent telemetry. 
 
-Use SQL to generate ten million synthetic support events directly in ClickHouse, with seven million for prompt version `v1` and three million for `v2`. After loading the table, verify that split and check how much space the data uses.
+Use SQL to generate ten million synthetic support events directly in ClickHouse. Generate seven million for prompt version `v1` and three million for `v2`. After loading the table, verify that split and check how much space the data uses.
 
 Create the ingestion query:
 

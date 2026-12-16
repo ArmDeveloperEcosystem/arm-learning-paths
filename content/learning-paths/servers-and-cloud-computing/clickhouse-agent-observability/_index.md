@@ -70,9 +70,9 @@ layout: "learningpathall"
 learning_path_main_page: "yes"
 ---
 
-AI agents produce traces with model calls, retrieval operations, tool calls, token counts, errors, and latency measurements. These event streams are a good match for ClickHouse because they combine continuous ingestion with analytical queries over high-cardinality data.
+AI agents produce traces with model calls, retrieval operations, and tool calls. These traces also record token counts, errors, and latency measurements. These event streams are a good match for ClickHouse because they combine continuous ingestion with analytical queries over high-cardinality data.
 
-You will deploy ClickHouse on an Arm AGI CPU system and load a deterministic dataset that represents a customer-support agent. A simulated prompt update introduces slower retrieval and more timeouts. You will find the regression with SQL, then measure the database with two complementary benchmarks.
+You'll deploy ClickHouse on an Arm AGI CPU system and load a deterministic dataset that represents a customer-support agent. A simulated prompt update introduces slower retrieval and more timeouts. You'll find the regression with SQL, then measure the database with two complementary benchmarks:
 
 - An agent-specific workload driven by `clickhouse-benchmark`
 - The standard ClickBench web analytics workload
