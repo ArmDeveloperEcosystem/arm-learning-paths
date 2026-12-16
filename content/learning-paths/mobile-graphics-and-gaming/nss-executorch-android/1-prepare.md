@@ -54,7 +54,7 @@ for page in pages:
         if path.is_absolute() or ".." in path.parts or path in files:
             raise ValueError(name)
         files[path] = source
-if len(pages) != 6 or len(files) != 36:
+if len(pages) != 6 or len(files) != 37:
     raise SystemExit("Check the Learning Path directory and revision")
 for path, source in files.items():
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -64,7 +64,7 @@ print(f"Created {len(files)} files")
 PY
 ```
 
-Expect `Created 36 files`. Review `prepare.sh` and the patch below before running the setup script. The original lab code uses Apache-2.0. The patch modifies BSD-licensed ExecuTorch code. See the included license files for the terms of each dependency.
+Expect `Created 37 files`. Review `prepare.sh` and the patch below before running the setup script. The original lab code uses Apache-2.0. The patch modifies BSD-licensed ExecuTorch code. See the included license files for the terms of each dependency.
 
 ```bash
 cat prepare.sh

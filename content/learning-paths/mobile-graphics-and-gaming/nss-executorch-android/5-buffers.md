@@ -21,7 +21,7 @@ PY
 
 Expect a verified device, zero CPU boundary bytes and 2,088,960 bytes copied on the GPU per frame. The allocation counts should show three application bindings and zero VGF-owned boundary allocations.
 
-![Vulkan preprocessing writes one shared input. The VGF graph produces two outputs for reconstruction, which carries temporal history into the next frame.](frame.svg#center "NSS frame processing on one shared Vulkan device")
+![Vulkan preprocessing writes one shared input. The VGF graph produces two outputs for reconstruction, which carries temporal history into the next frame.#center](frame.svg "NSS frame processing on one shared Vulkan device")
 
 | Stage | Resource exchange |
 |---|---|

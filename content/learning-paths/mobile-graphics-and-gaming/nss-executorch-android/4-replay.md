@@ -68,6 +68,101 @@ The checker hashes the packed HDR files on your Mac and compares them with `expe
 
 Exact hashes establish agreement with this reference on the tested setup. A mismatch on another driver needs investigation. Keep the output and first check the model, shader hashes, frame order and history reset. These three frames don't measure perceptual quality or sustained throughput.
 
+## Compare the original render with the NSS output
+
+**Left** shows the original 960 × 540 color input enlarged with nearest-neighbor sampling. **Right** shows the 1920 × 1080 NSS reconstruction. Both use the same exposure, tone mapping and sRGB conversion. These are display previews of linear HDR data. The left side is the render that the model receives, not a high-resolution ground truth.
+
+![The same restaurant facade appears on both sides with the low-resolution input on the left and the NSS reconstruction on the right#center](frame-002-pair.webp "Frame 2 after two frames of history")
+
+The full-frame previews are reduced for the page. Use the lossless crop below to inspect the thin green window bars and the small curls below the balcony rail. Look for stair steps, broken lines and doubled edges. The curves change visibly between the two views. A smoother contour alone doesn't establish that the model recovered the correct detail.
+
+![Matching crops show blocky curls under the railing on the left and more continuous curved edges on the right#center](frame-002-detail.png "Frame 2 at twice the output pixel size, input on the left and NSS on the right")
+
+<details>
+<summary>Compare the reset frame and the first frame with history</summary>
+
+![The first view of the restaurant compares the original input with NSS immediately after the history reset#center](frame-000-pair.webp "Frame 0 with empty history")
+
+![The second view compares the original input with NSS using the previous frame for reconstruction#center](frame-001-pair.webp "Frame 1 with one frame of history")
+
+</details>
+
+The [Arm Neural Graphics Dataset](https://huggingface.co/datasets/Arm/neural-graphics-dataset) provides the scene. The previews combine tone-mapped, resized or cropped inputs and reconstructed outputs. Use and distribution of the dataset and these previews are subject to the [Arm AI Model Community License](../arm-ai-model-community-license.pdf), including the acceptable use provisions in clause 4. The underlying [Amazon Lumberyard Bistro](http://developer.nvidia.com/orca/amazon-lumberyard-bistro) scene ([asset download](https://casual-effects.com/g3d/data10/research/model/bistro/Exterior.zip)) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Copyright 2017 Amazon Lumberyard.
+
+### Inspect your own frames
+
+Run the preview script on the Mac using the staged capture and the packed HDR files pulled from Android. This step runs after inference and adds no work to the benchmark.
+
+```bash
+.aot/bin/python preview.py "$BUNDLE/assets" first-deferred
+open first-deferred/previews/frame-002-pair.png
+open first-deferred/previews/frame-002-detail.png
+```
+
+The script writes four PNGs per frame in `first-deferred/previews`. Open `frame-002-input.png` and `frame-002-nss.png` at native resolution, or inspect the side-by-side pair at 100% zoom. Step through frames 0, 1 and 2 and look for shifted colors or trails along the railing. If both sides look too bright or dark, check the exposure override first. For an exact comparison, use the original `.bin` hashes above.
+
+<details>
+<summary><code>preview.py</code></summary>
+
+```python
+from pathlib import Path
+import json
+import math
+import sys
+import numpy as np
+from PIL import Image
+
+assets, results = map(Path, sys.argv[1:])
+frames = json.loads((assets / "smoke-sequence.json").read_text())["frames"]
+out = results / "previews"
+out.mkdir(exist_ok=True)
+
+def display(bits, exposure):
+    # The channels share the FP16 exponent bias. Restore the missing low bits.
+    rgb = np.stack([((bits >> pos) & mask) << shift
+                    for pos, mask, shift in [(0, 2047, 4), (11, 2047, 4), (22, 1023, 5)]], -1)
+    linear = rgb.astype("<u2").view("<f2").astype(float)
+    if not np.isfinite(linear).all():
+        raise ValueError("Non-finite HDR value")
+    x = linear * float(exposure)
+    y = x / (1 + x)
+    srgb = np.where(y <= 0.0031308, 12.92*y, 1.055*y**(1/2.4)-0.055)
+    return Image.fromarray(np.rint(srgb.clip(0, 1)*255).astype("uint8"))
+
+def original(frame):
+    # Match the runner's round-to-nearest-even conversion from planar FP16.
+    data = np.fromfile(assets / "capture.bin", "<u2", 3*540*960, offset=frame["offset"])
+    packed = np.zeros((540, 960), dtype=np.uint32)
+    for plane, shift, pos in zip(data.reshape(3, 540, 960), (4, 4, 5), (0, 11, 22)):
+        v = plane.astype(np.uint32) & 32767
+        rounded = (v + (1 << (shift-1)) - 1 + ((v >> shift) & 1)) >> shift
+        packed |= np.minimum(rounded, (31 << (10-shift))-1) << pos
+    return packed
+
+for i, frame in enumerate(frames):
+    name = f"frame-{i:03d}"
+    exposure = np.float32(math.exp(frame["exposure_override_log"]))
+    hdr = np.fromfile(results / f"{name}-linear-r11g11b10.bin", "<u4").reshape(1080, 1920)
+    low = display(original(frame), exposure)
+    high = display(hdr, exposure)
+    low.save(out / f"{name}-input.png")
+    high.save(out / f"{name}-nss.png")
+    pair = Image.new("RGB", (3840, 1080))
+    pair.paste(low.resize(high.size, Image.Resampling.NEAREST))
+    pair.paste(high, (1920, 0))
+    pair.save(out / f"{name}-pair.png")
+    # Keep the same window in both halves. Show each output pixel twice.
+    detail = Image.new("RGB", (544, 176))
+    for col in (0, 1):
+        x = 1232 + col * 1920
+        detail.paste(pair.crop((x, 498, x+272, 674)), (272*col, 0))
+    detail.resize((1088, 352), Image.Resampling.NEAREST).save(out / f"{name}-detail.png")
+    print(name, "reset" if frame["reset"] else "history", out)
+```
+
+</details>
+
+
 ## Diagnose startup failures
 
 | Symptom | Check |
