@@ -115,6 +115,6 @@ If you see similar CPU pressure, try a lower `max_threads` in the benchmark at t
 
 ## What you've accomplished 
 
-You've applied a p95 budget to the results and used host measurements to check for CPU or storage pressure. You've successfully investigated an AI agent latency regression and measured query performance.
+You've applied a p95 budget to the results and used host measurements to check for CPU or storage pressure. You've successfully investigated an AI agent latency regression and measured query performance with ClickHouse on Arm.
 
 You can apply the Learning Path workflow to agent observability on your Arm Linux system. Store telemetry from your own agents in ClickHouse. Use SQL to investigate changes in latency and failures. As usage grows, benchmark the queries that you rely on.
