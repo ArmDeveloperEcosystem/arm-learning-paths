@@ -7,16 +7,19 @@ layout: learningpathall
 
 ## Check the server and install base packages
 
-Log in to your Ubuntu 24.04 Arm server and confirm the host architecture before installing anything. Redis and Ollama run as system services. The agent commands run in a Python virtual environment.
+Log in to your Ubuntu 24.04 Arm server. The kernel page size determines which Redis installation steps to follow.
 
-Check the architecture reported by the Linux kernel and by the package manager:
+Check the kernel architecture, package architecture, and page size in bytes.
 
 ```bash
 uname -m
 dpkg --print-architecture
+getconf PAGESIZE
 ```
 
 Confirm that `uname -m` prints `aarch64` and `dpkg --print-architecture` prints `arm64`.
+
+If `getconf PAGESIZE` prints `65536` (64 KB), use the source build below. For `4096` (4 KB), use the packaged Redis service. Both options use the same Redis repository for the Search and JSON modules.
 
 Install the tools for adding the Redis repository and creating a Python virtual environment:
 
@@ -35,15 +38,60 @@ Download and convert the Redis signing key, make it readable by APT, and add the
 curl -fsSL https://packages.redis.io/gpg | sudo gpg --dearmor --yes -o /usr/share/keyrings/redis-archive-keyring.gpg
 sudo chmod 644 /usr/share/keyrings/redis-archive-keyring.gpg
 echo "deb [arch=arm64 signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb noble main" | sudo tee /etc/apt/sources.list.d/redis.list
+sudo apt-get update
 ```
 
-Refresh the package lists to include the Redis repository, install Redis and its command-line tools, and start the Redis service:
+Follow only the section for your page size, then continue to [Verify Redis](#verify-redis).
+
+### Install the Redis service on systems with 4 KB pages
+
+Install Redis and its command-line tools, then start the service.
 
 ```bash
-sudo apt-get update
 sudo apt-get install -y redis-server redis-tools
 sudo systemctl start redis-server
 ```
+
+### Build Redis from source on systems with 64 KB pages
+
+Build Redis with `MALLOC=libc` to use the system memory allocator with 64 KB pages. This option runs Redis as a background process under your account. It uses the same version of Redis for the server and the prebuilt Search and JSON modules.
+
+Install the build tools. Download and unpack the Redis 8.12.2 package in a dedicated directory to get the modules without installing the system service.
+
+```bash
+sudo apt-get install -y build-essential
+mkdir -p ~/redis-build
+cd ~/redis-build
+apt download redis-server=6:8.12.2-1rl1~noble1
+dpkg-deb -x redis-server_*.deb package
+```
+
+Download the matching source release and build only the server and command-line client. This local setup uses loopback connections with TLS disabled.
+
+```bash
+curl -fLO https://download.redis.io/releases/redis-8.12.2.tar.gz
+tar -xzf redis-8.12.2.tar.gz
+make -C redis-8.12.2/src -j "$(nproc)" MALLOC=libc BUILD_TLS=no \
+    redis-server redis-cli
+redis-8.12.2/src/redis-server --version
+```
+
+Confirm that the output includes `v=8.12.2` and `malloc=libc`.
+
+Add the new binaries to your shell's `PATH` and start Redis with both modules. Use this block again to restart Redis after you stop it.
+
+```bash
+cd ~/redis-build
+export PATH="$HOME/redis-build/redis-8.12.2/src:$PATH"
+modules="$PWD/package/usr/lib/redis/modules"
+redis-server --bind 127.0.0.1 --port 6379 --daemonize yes \
+    --dir "$PWD" --logfile "$PWD/redis.log" --pidfile "$PWD/redis.pid" \
+    --loadmodule "$modules/rejson.so" --loadmodule "$modules/redisearch.so"
+```
+
+Redis writes its log and process ID to `~/redis-build/redis.log` and `~/redis-build/redis.pid`. If you open a new shell, repeat the `export PATH` command so that `redis-cli` is available.
+
+### Verify Redis
 
 Query the running Redis server for its version. Check that it responds to `PING` and inspect its loaded modules and listening addresses:
 

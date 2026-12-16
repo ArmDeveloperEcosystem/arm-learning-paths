@@ -129,11 +129,23 @@ The handoff expires 15 seconds after the replay saves it. The full run also incl
 
 If you want to explore performance, skip cleanup and complete the [optional benchmark](/learning-paths/servers-and-cloud-computing/redis-agent-memory/6-benchmark/). The benchmark measures how long Ollama takes to create embeddings and how quickly Redis searches them on your Arm server.
 
-When you're finished with the Learning Path, leave the Python virtual environment. Stop the Redis and Ollama background services:
+When you're finished with the Learning Path, leave the Python virtual environment and stop Ollama.
 
 ```bash
 deactivate
-sudo systemctl stop redis-server ollama
+sudo systemctl stop ollama
+```
+
+If you installed the packaged Redis service, stop it with `systemctl`.
+
+```bash
+sudo systemctl stop redis-server
+```
+
+If you built Redis from source on a system with 64 KB pages, save the database and stop the standalone server.
+
+```bash
+~/redis-build/redis-8.12.2/src/redis-cli shutdown save
 ```
 
 The installed packages, downloaded `all-minilm:22m` model, and Python scripts stay on disk. You can reuse them if you want to restart the services and repeat any step later. If you created a cloud virtual machine for the Learning Path, stop or delete it when finished to avoid ongoing charges.
