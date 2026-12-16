@@ -1,9 +1,5 @@
 ---
-title: Analyze AI agent telemetry with ClickHouse on Arm AGI
-
-draft: true
-cascade:
-  draft: true
+title: Analyze AI agent telemetry with ClickHouse on Arm AGI CPU
 
 description: Deploy ClickHouse on an Arm AGI CPU, investigate an AI agent latency regression, and measure analytical performance.
 
@@ -12,10 +8,10 @@ minutes_to_complete: 90
 who_is_this_for: This Learning Path is for developers who want to use ClickHouse for AI agent observability and evaluate its performance on an Arm AGI CPU system.
 
 learning_objectives:
-  - Install and validate ClickHouse on an Arm AGI CPU running Ubuntu
-  - Model and ingest high-volume AI agent telemetry with a MergeTree table
-  - Diagnose an agent latency regression with analytical SQL queries
-  - Measure ClickHouse with an agent workload and ClickBench
+  - Install and validate ClickHouse on an Arm AGI CPU running Ubuntu.
+  - Model and ingest high-volume AI agent telemetry with a MergeTree table.
+  - Diagnose an agent latency regression with analytical SQL queries.
+  - Measure ClickHouse with an agent workload and ClickBench.
 
 prerequisites:
   - An Arm AGI CPU system running Ubuntu 24.04 with sudo access and internet connectivity

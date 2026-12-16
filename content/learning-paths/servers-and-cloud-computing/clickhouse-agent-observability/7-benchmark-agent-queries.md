@@ -5,11 +5,13 @@ weight: 8
 layout: learningpathall
 ---
 
-## Benchmark agent analytics queries
+## Set up queries for the benchmark
+
+After investigating regression and latency between prompt versions, benchmark agent queries at increasing concurrency.
 
 Run a mix of queries on the agent telemetry with one to eight concurrent clients. Use `clickhouse-benchmark` to see how adding clients affects the number of queries ClickHouse completes per second and how long those queries take.
 
-Create a workload file with one SQL query per line.
+Create a workload file with one SQL query per line:
 
 ```bash
 cat > ~/clickhouse-agent-lab/sql/agent-queries.tsv <<'EOF'
@@ -20,21 +22,25 @@ SELECT toStartOfHour(event_time), avg(total_latency_ms), countIf(status = 'timeo
 EOF
 ```
 
-Record the installed ClickHouse package versions.
+## Set up the benchmark
+
+Record the installed ClickHouse package versions:
 
 ```bash
 dpkg-query -W clickhouse-client clickhouse-common-static \
   | tee ~/clickhouse-agent-lab/results/clickhouse-benchmark-version.txt
 ```
 
-Your output should look similar to the following. The version numbers depend on the installed packages.
+The output is similar to: 
 
 ```output
 clickhouse-client	26.11.13.2
 clickhouse-common-static	26.11.13.2
 ```
+The version numbers depend on the installed packages.
 
-Review the benchmark utility's available options.
+
+Review the available options of the benchmark utility:
 
 ```bash
 clickhouse-benchmark --help
@@ -47,11 +53,13 @@ clickhouse-client --database agent_observability \
   --query "SELECT count(), avg(total_latency_ms) FROM agent_events"
 ```
 
-The expected output is shown below. It contains the event count followed by the mean recorded latency in milliseconds.
+The expected output is: 
 
 ```output
 10000000	536.9998
 ```
+
+It contains the event count, followed by the mean recorded latency in milliseconds.
 
 Choose a per-query thread limit equal to one quarter of the available logical CPUs, with a minimum of one:
 
@@ -62,14 +70,19 @@ printf 'Logical CPUs: %s\nThreads per query: %s\n' "$(nproc)" "$AGENT_QUERY_THRE
   | tee ~/clickhouse-agent-lab/results/agent-benchmark-controls.txt
 ```
 
-Your output should look similar to the following. The example uses a system with 136 logical CPUs and a limit of 34 threads per query.
+The output is similar to: 
 
 ```output
 Logical CPUs: 136
 Threads per query: 34
 ```
+The example uses a system with 136 logical CPUs and a limit of 34 threads per query.
 
-Run 200 queries at concurrency levels one, two, four, and eight. The benchmark cycles through the file in order, scheduling each of the four queries 50 times per run. Keep the dataset and per-query thread limit unchanged:
+## Run the benchmark
+
+Run 200 queries at concurrency levels one, two, four, and eight. The benchmark cycles through the file in order, scheduling each of the four queries 50 times per run. 
+
+Keep the dataset and per-query thread limit unchanged:
 
 ```bash
 for AGENT_CONCURRENCY in 1 2 4 8; do
@@ -86,9 +99,9 @@ for AGENT_CONCURRENCY in 1 2 4 8; do
 done
 ```
 
-For each concurrency level, record QPS and client-side p50, p95, and p99 latency from the final `Queries executed: 200 (100%)` summary. Convert latency from seconds to milliseconds. Use the `Per-query statistics` section to confirm that each query completed 50 times without errors and to compare individual query types.
+For each concurrency level, record queries per second (QPS) and client-side p50, p95, and p99 latency from the final `Queries executed: 200 (100%)` summary. Convert latency from seconds to milliseconds. Use `Per-query statistics` to confirm that each query completed 50 times without errors and compare individual query types.
 
-Summarize your output using this example from an Arm AGI run. Each concurrency level completed all 200 queries with zero errors.
+The following example output is from an Arm AGI run. Each concurrency level completed all 200 queries with zero errors:
 
 | Concurrent clients | QPS | p50 (ms) | p95 (ms) | p99 (ms) |
 | ---: | ---: | ---: | ---: | ---: |
@@ -97,12 +110,14 @@ Summarize your output using this example from an Arm AGI run. Each concurrency l
 | 4 | 59.206 | 61 | 88 | 92 |
 | 8 | 320.857 | 16 | 53 | 64 |
 
-In this run, eight clients had the highest throughput and lowest p95. Throughput rose about 5.4× from four to eight clients. Each level ran once, and the eight-client run finished in under a second. To check whether the jump repeats, run longer trials in multiples of four iterations and vary the order of the concurrency levels.
+In this run, eight clients had the highest throughput and lowest p95. Throughput rose about 5.4× from four to eight clients. Each level ran once, and the eight-client run finished in under a second. To check whether the jump repeats, run longer trials in multiples of four iterations. Vary the order of the concurrency levels.
 
 {{% notice Important %}}
-Do not compare these warm custom-workload results with ClickBench cold-query results. They use different queries, cache controls, and reporting methods.
+Don't compare these warm custom-workload results with ClickBench cold-query results. They use different queries, cache controls, and reporting methods.
 {{% /notice %}}
 
-## What you've accomplished
+## What you've accomplished and what's next
 
-You measured a controlled agent analytics workload while changing only query concurrency. Next, you will run ClickBench as a standardized platform baseline.
+You've measured a controlled agent analytics workload while changing only query concurrency.
+
+Next, you'll run ClickBench as a standardized platform baseline.

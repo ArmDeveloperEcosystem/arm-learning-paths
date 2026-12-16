@@ -5,9 +5,9 @@ weight: 5
 layout: learningpathall
 ---
 
-## Create the agent telemetry schema
+## Create the table definition
 
-You'll store one row per simulated support request in a ClickHouse `MergeTree` table. The schema gives you the fields needed to compare prompt versions and investigate which stages, agents, and tools contributed to the slowdown.
+You'll store one row per simulated support request in a ClickHouse `MergeTree` table. The schema gives you the fields that are needed to compare prompt versions. You'll also use the fields to investigate which stages, agents, and tools contribute to the slowdown.
 
 Create a SQL file for the database and event table:
 
@@ -39,9 +39,11 @@ EOF
 clickhouse-client --multiquery < ~/clickhouse-agent-lab/sql/create-agent-schema.sql
 ```
 
-The sorting key starts with fields used frequently in filters and comparisons. Time and trace ID make records within those groups efficient to scan. Monthly partitions support time-based data management without creating many small partitions.
+The sorting key starts with fields that are used frequently in filters and comparisons. Time and trace ID make records within those groups efficient to scan. Monthly partitions support time-based data management without creating many small partitions.
 
-The bounded string dimensions use dictionary encoding through `LowCardinality(String)`. The `status` field uses an `Enum8`, and non-negative measurements use compact unsigned types.
+The bounded string dimensions use dictionary encoding through `LowCardinality(String)`. The `status` field uses an `Enum8`. Non-negative measurements use compact unsigned types.
+
+## Verify schema creation
 
 Inspect the stored table definition:
 
@@ -59,7 +61,7 @@ WHERE database = 'agent_observability'
 FORMAT PrettyCompact"
 ```
 
-The expected output for a newly created table is shown below.
+The expected output for a newly created table is:
 
 ```output
 ┌─database────────────┬─name─────────┬─engine────┬─total_rows─┐
@@ -67,8 +69,10 @@ The expected output for a newly created table is shown below.
 └─────────────────────┴──────────────┴───────────┴────────────┘
 ```
 
-The `MergeTree` engine matches the table definition. A new table has `0` rows. If you're repeating the lab, the existing table may still contain synthetic events. The next step clears that table before loading a fresh dataset.
+The `MergeTree` engine matches the table definition. A new table has `0` rows. If you're repeating the Learning Path, the existing table might still contain synthetic events. Clear the table before before loading a fresh dataset.
 
-## What you've accomplished
+## What you've accomplished and what's next
 
-You created a column-oriented schema aligned with the investigation queries. Next, you will generate ten million deterministic agent events directly inside ClickHouse.
+You've created a column-oriented schema that's aligned with the investigation queries. 
+
+Next, you'll generate ten million deterministic agent events directly inside ClickHouse.
