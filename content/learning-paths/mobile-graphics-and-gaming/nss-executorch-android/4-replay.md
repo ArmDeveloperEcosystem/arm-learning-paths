@@ -56,7 +56,7 @@ run_nss combined first-combined
 run_nss deferred first-deferred
 ```
 
-Among the runner logs, look for these three lines.
+On the reference Android device, all nine packed HDR images matched their reference hashes. The separate path used three submissions and three waits per frame. Combined and deferred execution each used one submission and one wait. Compare your checker output with the results from that run.
 
 ```output
 PASS separate | 3/3 HDR matches | 3 submissions/frame | 0 CPU boundary bytes
