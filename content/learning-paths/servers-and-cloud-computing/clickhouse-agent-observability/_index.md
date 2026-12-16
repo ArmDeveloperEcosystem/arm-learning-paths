@@ -98,6 +98,10 @@ test_maintenance: false
 
 further_reading:
   - resource:
+      title: Measure performance of ClickHouse on Arm servers
+      link: /learning-paths/servers-and-cloud-computing/clickhouse/
+      type: learningpath
+  - resource:
       title: Install ClickHouse
       link: https://clickhouse.com/docs/install
       type: documentation
