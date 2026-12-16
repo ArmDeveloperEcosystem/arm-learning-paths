@@ -22,7 +22,7 @@ The dataset contains the following dimensions:
 - `agent_name` identifies the workflow that handled the request.
 - `prompt_version` identifies the prompt used for the simulated request.
 - `model` identifies the model that's selected by the workflow.
-- `tool_name` identifies the external operation used by the agent.
+- `tool_name` identifies the external operation that's used by the agent.
 - `status` records successful requests, timeouts, and errors.
 
 It also records input and output tokens, as well as model, retrieval, tool, and total latency. The values are deterministic, so another run with the same row count creates the same performance pattern.
@@ -40,8 +40,8 @@ You'll use a `MergeTree` table that's ordered for the common filters in this inv
 
 You'll also use the following two benchmarks that answer different questions:
 
-- Custom agent workload
-- ClickBench
+- A custom agent-specific workload that's driven by `clickhouse-benchmark`
+- A standard ClickBench web analytics workload
 
 The custom workload benchmark measures how quickly ClickHouse runs queries about agent latency, failures, and tool performance. ClickBench supplies a recognized analytical baseline that's built from nearly 100 million web analytics events and 43 queries.
 

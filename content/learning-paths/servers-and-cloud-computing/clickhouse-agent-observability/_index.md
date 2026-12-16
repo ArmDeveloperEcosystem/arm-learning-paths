@@ -51,7 +51,7 @@ generated_summary_faq:
     answer: >-
       You calculate agent latency percentiles from the synthetic values stored in
       `total_latency_ms`. With `clickhouse-benchmark`, you measure the client-side round-trip
-      time of SQL queries over those events. You convert benchmark latency from seconds to
+      time of SQL queries over those events. Convert benchmark latency from seconds to
       milliseconds before recording your results.
   - question: Why keep the agent benchmark and ClickBench results separate?
     answer: >-
@@ -128,12 +128,3 @@ weight: 1
 layout: "learningpathall"
 learning_path_main_page: "yes"
 ---
-
-AI agents produce traces with model calls, retrieval operations, and tool calls. These traces also record token counts, errors, and latency measurements. These event streams are a good match for ClickHouse because they combine continuous ingestion with analytical queries over high-cardinality data.
-
-You'll deploy ClickHouse on an Arm AGI CPU system and load a deterministic dataset that represents a customer-support agent. A simulated prompt update introduces slower retrieval and more timeouts. You'll find the regression with SQL, then measure the database with two complementary benchmarks:
-
-- An agent-specific workload driven by `clickhouse-benchmark`
-- The standard ClickBench web analytics workload
-
-The benchmark pages ask you to record the AGI hardware, software version, thread settings, and workload size. This context keeps results reproducible and prevents conclusions based on unlike systems.

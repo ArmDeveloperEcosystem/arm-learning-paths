@@ -86,9 +86,9 @@ The output is similar to:
 └──────────────────┴───────────┴─────────┘
 ```
 
-Keep `max_threads` on `auto` for the initial baseline with the default ClickHouse configuration. On the test system, ClickHouse reported `auto(136)`, which matched the 136 cores per socket reported by `lscpu`. The automatic limit depends on the CPU resources available to ClickHouse and can vary by instance.
+Keep `max_threads` on `auto` for the initial baseline with the default ClickHouse configuration. On the test system, ClickHouse reported `auto(136)`, which matched the 136 cores per socket reported by `lscpu`. The automatic limit depends on the CPU resources that are available to ClickHouse and can vary by instance.
 
-`max_threads` sets a ceiling on how many threads a single query can use for processing. ClickHouse can run queries with only a fraction of the available CPU resources. How many threads a query actually uses depends on how much work it can do in parallel.
+`max_threads` sets a ceiling on how many threads a single query can use for processing. ClickHouse can run queries with only a fraction of the available CPU resources. How many threads a query uses depends on how much work it can do in parallel.
 
 Later, the agent query benchmark overrides `max_threads` for its own queries. It uses one quarter of the logical CPUs reported by `nproc`, with a minimum of one thread. Keeping that limit fixed across the four concurrency runs lets you see how adding clients affects throughput and latency. Record any later change to the limit as a separate benchmark configuration.
 

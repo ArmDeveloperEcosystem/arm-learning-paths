@@ -7,6 +7,8 @@ layout: learningpathall
 
 ## Create the table definition
 
+After setting up ClickHouse, set up the schema for agent telemetry.
+
 You'll store one row per simulated support request in a ClickHouse `MergeTree` table. The schema gives you the fields that are needed to compare prompt versions. You'll also use the fields to investigate which stages, agents, and tools contribute to the slowdown.
 
 Create a SQL file for the database and event table:
