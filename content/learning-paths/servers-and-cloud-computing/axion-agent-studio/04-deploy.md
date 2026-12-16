@@ -7,7 +7,9 @@ layout: learningpathall
 
 ## Validate the manifests before applying them
 
-Continue in the same terminal and source directory. Verify that the installed Agent Sandbox controller is running, and record its configured image and the image IDs of its Pods. The following names match Google's manifest-based installation; use the actual controller namespace and Deployment name supplied by your administrator if they differ:
+Continue manifest validation in the same terminal and source directory as earlier. 
+
+Recheck controller readiness before deployment. Record its configured image and Pod image IDs with your run evidence:
 
 ```bash
 export SANDBOX_CONTROLLER_NAMESPACE="agent-sandbox-system"
@@ -21,23 +23,26 @@ kubectl -n "$SANDBOX_CONTROLLER_NAMESPACE" get pods \
   -o custom-columns='POD:.metadata.name,OWNER:.metadata.ownerReferences[*].name,IMAGE_IDS:.status.containerStatuses[*].imageID'
 ```
 
-Keep the controller version and image IDs with your run evidence. An installed CRD alone does not prove that a controller is running or that it can create the worker Pods.
+These names match the Google manifest-based installation. Use the controller Namespace and Deployment name that's supplied by your administrator if they differ. Keep the controller version and image IDs with your run evidence.
 
-Check that the namespace is unused before a new installation. If it already contains another deployment, use another existing compatible learning cluster or coordinate with its owner; do not overwrite it.
+Check that the Namespace is unused before a new installation:
 
 ```bash
 cd "$LP_WORKDIR"
 kubectl get namespace "$NAMESPACE"
 ```
+If it already contains another deployment, use another existing compatible cluster or coordinate with its owner. Don't overwrite it.
 
-For a fresh environment, continue only if the namespace lookup reports `NotFound`. Have the authorized operator create the namespace before dry-running the manifest. Use an identity authorized to apply every resource in the manifest for the dry-run as well, including the cluster-scoped observer resources if you enabled node stats:
+For a fresh environment, continue only if the Namespace lookup reports `NotFound`. Have the authorized operator create the Namespace before dry-running the manifest. Use an identity that's authorized to apply every resource in the manifest for the dry-run as well. This includes the cluster-scoped observer resources if you enabled node stats.
+
+Start the dry-run:
 
 ```bash
 kubectl create namespace "$NAMESPACE"
 kubectl apply --dry-run=server -f generated/full.json
 ```
 
-If server-side dry-run fails, resolve the reported error before applying the workloads. If you retry, reuse the namespace you already created and rerun the dry-run command. If you abandon the setup at this point, ask the authorized operator to remove the empty tutorial namespace. Server-side dry-run checks admission against the live API. Check Pod scheduling and readiness after you apply the manifests and the controller creates the Pods.
+If server-side dry-run fails, resolve the reported error before applying the workloads. If you retry, reuse the Namespace that you already created and rerun the dry-run command. Server-side dry-run checks admission against the live API. Check Pod scheduling and readiness after you apply the manifests and the controller creates the Pods.
 
 After dry-run succeeds, use the same authorized identity to apply the workload set and check the manager rollout:
 
@@ -48,7 +53,7 @@ kubectl -n "$NAMESPACE" get pods -o wide
 kubectl -n "$NAMESPACE" rollout status deployment/studio-manager --timeout=300s
 ```
 
-Model images are large. Follow the Pod events while the init container copies model weights into its temporary volume. Allow time for image pulls and model loading; do not interpret an initializing worker as an inference failure.
+Model images are large. Follow the Pod events while the init container copies model weights into its temporary volume. Allow time for image pulls and model loading:
 
 ```bash
 kubectl -n "$NAMESPACE" get events --sort-by=.metadata.creationTimestamp
@@ -65,7 +70,7 @@ kubectl get nodes \
   -L kubernetes.io/arch,node.kubernetes.io/instance-type,studio.axion.dev/pool
 ```
 
-Confirm three Ready worker Sandboxes and a separate Ready validator Sandbox. Each execution Pod must use `gvisor` and run on a node whose architecture is `arm64`. Match the actual node names and machine types: backend, frontend, and QA share the single eligible C4A node in this setup; the manager and validator use their respective N4A nodes. If a wait times out, inspect the Sandbox conditions, Pod events, and logs before proceeding.
+Confirm three `Ready` worker Sandboxes and a separate `Ready` validator Sandbox. Ensure that each execution Pod uses `gvisor` and runs on a node whose architecture is `arm64`. Match the node names and machine types. The backend, frontend, and quality assurance (QA) workers share the single eligible C4A node. The manager and validator use their respective N4A nodes. If a wait times out, inspect the Sandbox conditions, Pod events, and logs before proceeding.
 
 Save the workload identities, placement, configured images, resolved image IDs, and init-container results before starting a run:
 
@@ -79,9 +84,9 @@ kubectl get nodes \
   -o json > review-evidence/nodes.json
 ```
 
-Review these files for private infrastructure details before sharing them. Node labels and resolved image IDs provide placement and artifact evidence independently of the application's health response.
+Review these files for private infrastructure details before sharing them. Node labels and resolved image IDs provide placement and artifact evidence independent of the application health response.
 
-Inspect an actual worker rather than relying only on diagram labels:
+Inspect the backend worker:
 
 ```bash
 export BACKEND_POD="$(kubectl -n "$NAMESPACE" get pod -l component=worker,role=backend -o jsonpath='{.items[0].metadata.name}')"
@@ -90,11 +95,11 @@ kubectl -n "$NAMESPACE" get pod "$BACKEND_POD" \
 kubectl -n "$NAMESPACE" logs "$BACKEND_POD" -c llama --tail=50
 ```
 
-Check the model name, four inference threads, context size, and zero GPU layers. Do not paste access tokens or private endpoint details into public logs.
+Check the model name, four inference threads, context size, and zero GPU layers. 
 
 ## Open the dashboard through the manager
 
-Keep your deployment terminal open. On the machine where you'll open the browser, open a second terminal for port-forwarding. Confirm that `kubectl config current-context` shows the same cluster as in your deployment terminal. Forward the internal manager service to your local port `8090`:
+Keep your deployment terminal open. Open a second terminal for port-forwarding. Confirm that `kubectl config current-context` shows the same cluster as in your deployment terminal. Forward the internal manager service to your local port `8090`:
 
 ```bash
 export NAMESPACE="axion-agent-studio"
@@ -107,20 +112,26 @@ Leave the port-forward running. In a browser, open [Axion Agent Studio](http://1
 curl --fail --silent --show-error http://127.0.0.1:8090/api/config | python3 -m json.tool
 ```
 
-The response must contain `live_available: true` before you submit work. This preflight check confirms service health and the presence of hosted-model configuration. It does not make a Gemini request or prove that credentials and model access work; the planning stage of your first live run checks that access. The separate `/health` endpoint only confirms that the manager process is responding.
+Ensure that the response contains `live_available: true` before you submit work. This check confirms service health and the presence of hosted-model configuration. The separate `/health` endpoint only confirms that the manager process is responding.
 
 Resolve missing workers, missing hosted-model configuration, or an unreachable validator before continuing.
 
 ## Troubleshoot deployment issues
 
+Perform the following checks if you face issues with your deployment:
+
 | Symptom | Check |
 | --- | --- |
 | Sandbox admission fails | Installed API version and fields, controller availability, server-side dry-run details |
 | Pod remains Pending | Arm labels, gVisor runtime and taints, allocatable CPU, memory and ephemeral storage, image disk space, ResourceQuota |
-| Image pull fails | Registry path, architecture, node identity's repository access |
+| Image pull fails | Registry path, architecture, whether the node identity has repository access |
 | Worker never becomes ready | Init-container events, model checksum and size, llama container logs |
-| Hosted planning returns 403 | Manager's Workload Identity principal, model permission, project and location |
-| CPU metrics are unavailable | Metrics API and observer permissions; absence of a sample is not zero CPU |
+| Hosted planning returns 403 | The Workload Identity principal of the manager, model permission, project and location |
+| CPU metrics are unavailable | Metrics API and observer permissions |
 | Browser connection is refused | Port-forward process, local port, manager Pod and Service endpoints |
 
-After `/api/config` reports `live_available: true`, submit your first request to verify that Gemini planning works in your deployment.
+## What you've accomplished and what's next
+
+You've deployed the workers and inspected the backend worker. Wait for `/api/config` to report `live_available: true`.
+
+Next, you'll submit your first request to verify that Gemini planning works in your deployment.
