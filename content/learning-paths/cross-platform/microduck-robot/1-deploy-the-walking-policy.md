@@ -130,13 +130,11 @@ Active policy: walk
 Estimated forward displacement: 0.40 m
 ```
 
-Open `runs/walk-0.29.mp4` on your host to watch the replay.
+Open `runs/robotd/walk/walk-0.29.mp4` in the project folder on your host computer to watch the replay.
 
 {{% notice Note %}}
 The example saves a copy of the robot’s position, orientation and joint positions at each update. After the walk, `replay.py` uses MuJoCo to render those poses and FFmpeg to encode the MP4.
 {{% /notice %}}
-
-## Send a velocity command and read the result
 
 Open `walk.py`. After 60 updates at zero speed to let MicroDuck settle, the program records the starting position and sends a forward command for 150 updates.
 

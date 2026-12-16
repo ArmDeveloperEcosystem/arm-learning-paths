@@ -135,28 +135,6 @@ robot.walk_to(x, AISLE, "Follow aisle")
 
 If the bag still blocks the return path, `continue` keeps MicroDuck on the bypass for another section. Once the path clears, it rejoins the aisle and checks the approach to the second chair. These checks happen between movements, so an obstacle that appears mid-step could go undetected.
 
-### (Optional) Try moving the box and compare the routes
-
-For an optional experiment, run these three scenes from `/lp` inside the container. Each places the same box in a different position. All three runs use the same controller and walking policy.
-
-```bash
-python mission.py box-early box off-path --no-video
-```
-
-In the terminal output, the first `ahead True` marks the section where MicroDuck detects the box. The next `rejoin False` means the path back to the aisle is clear. Neither message appears in the `off-path` scene because the box is outside the walking corridor.
-
-![Recorded paths for three box placements. MicroDuck leaves the aisle at section 1 for box-early and section 3 for box. It stays in the aisle when the box is off the path.#center](assets/box-routes.png)
-
-Compare your results with this run. The section numbers refer to the four 45 cm sections between inspection points.
-
-| Scene | First blocked section | First clear return to the aisle | Route to the second chair |
-| --- | --- | --- | --- |
-| `box-early` | 1 | 2 | `bypass` |
-| `box` | 3 | 4 | `bypass` |
-| `off-path` | None | No detour needed | `direct` |
-
-These scenes have two chairs and target seat 12. Check `routes["Second chair"]` in each result. The separate `route` field describes the trip to the third chair and shows `unused` here.
-
 ## Sit to read the second plaque
 
 At the second chair, `inspect` repeats the standing check. The spectator’s shoes block the camera’s view of the digits.
