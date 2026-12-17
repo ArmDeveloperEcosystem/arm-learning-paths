@@ -50,6 +50,8 @@ url="http://127.0.0.1:$port/"
 requests=1000000
 ```
 
+Use this shell for the rest of the Learning Path. If you're forced to start a new shell, run `cd "$HOME/work"` and set the variables again.
+
 Write the NGINX configuration. The server uses one worker process, listens on the loopback interface, and returns a fixed plain-text response:
 
 ```bash
