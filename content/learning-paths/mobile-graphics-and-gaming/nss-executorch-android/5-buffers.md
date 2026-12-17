@@ -1,5 +1,6 @@
 ---
 title: "Trace a frame through the shared Vulkan device"
+description: Inspect the shared Vulkan resources, external tensor bindings and prepared execution path used by one NSS frame.
 weight: 6
 layout: learningpathall
 ---
@@ -63,3 +64,9 @@ The upstream mapped host I/O option alone doesn't provide these shader-to-graph 
 ## Follow the resource lifetime in C++
 
 Start in [the frame pipeline](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/experiments/nss-async/frame_pipeline.cpp) to see when the application binds the tensors and waits for completion. Inspect [the Vulkan helpers](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/experiments/nss-async/vulkan.h) for allocation, barriers and shader commands.
+
+## What you've learned and what's next
+
+You now know which resources cross the shader-to-graph boundaries, why zero-copy refers specifically to the CPU tensor boundary and how prepared execution combines the work for one frame into one submission.
+
+Next, you'll measure the latency of the complete preprocessing, inference and reconstruction pipeline.

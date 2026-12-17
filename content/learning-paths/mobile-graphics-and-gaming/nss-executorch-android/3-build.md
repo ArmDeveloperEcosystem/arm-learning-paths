@@ -1,5 +1,6 @@
 ---
 title: "Build and inspect the Android application"
+description: Build the host tests and Android arm64 runner, then package and inspect the model, shaders and replay assets.
 weight: 4
 layout: learningpathall
 ---
@@ -54,3 +55,9 @@ direct_static_vgf=true inputs=1 outputs=2 instructions=1
 ```
 
 The `runtime` directory contains the runner and its shared libraries. The `assets` directory contains your PTE, compiled shaders, capture, sequence description and reference hashes. The script also creates `nss-android-arm64.tar.gz` for moving the replay to another host. You can use the directories directly in the next step.
+
+## What you've accomplished and what's next
+
+You've passed the simulated resource and submission tests, built the Android arm64 runner and packaged a replay whose model contains one VGF instruction.
+
+Next, you'll run the package on the Android device and verify all three reconstructed frames.

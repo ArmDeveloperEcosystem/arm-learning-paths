@@ -1,5 +1,6 @@
 ---
 title: "Measure completed frame latency"
+description: Measure continuous and 60 Hz NSS replay, check for Android suspend and interpret completed-frame latency without overclaiming game performance.
 weight: 7
 layout: learningpathall
 ---
@@ -89,8 +90,10 @@ case "$REMOTE" in
 esac
 ```
 
-You can now trace the checkpoint through AoT export and Android execution, verify the shared allocations and frame hashes, and use completed-frame measurements to evaluate changes to your pipeline.
-
 ## Inspect the timing calculation
 
 The script filters the warm-up interval and calculates percentiles from completed frames. Compare the two clocks before interpreting a run.
+
+## What you've accomplished
+
+You can now trace the checkpoint through AoT export and Android execution, verify the shared allocations and frame hashes, and use completed-frame measurements to evaluate changes to your pipeline.
