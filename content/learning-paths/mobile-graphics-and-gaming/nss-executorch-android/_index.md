@@ -1,6 +1,9 @@
 ---
 title: Run Neural Super Sampling on Android with ExecuTorch and Arm Mali
 description: Export an INT8 Neural Super Sampling model, build an ExecuTorch Android runner and verify shared GPU buffers between Vulkan shaders and a VGF graph on Arm Mali.
+draft: true
+cascade:
+    draft: true
 minutes_to_complete: 90
 who_is_this_for: Android graphics and machine learning developers who want to integrate a neural upscaler into a Vulkan frame pipeline.
 learning_objectives:
