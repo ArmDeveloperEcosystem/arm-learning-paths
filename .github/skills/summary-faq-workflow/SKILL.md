@@ -50,6 +50,10 @@ tools/generate-summary-faq \
   --write
 ```
 
+Use the shared generator default (`gpt-6.2-sol`) unless the user requests another
+model. Both `--model` and `OPENAI_MODEL` can override it. If the selected model is
+unavailable, report the error rather than silently switching to an older model.
+
 Pass generator options after the scope, such as `--run-name`, `--timeout`, or
 `--retries`. For a dry run, use `--dry-run` on both commands and add
 `--allow-unflagged` to the generator command.

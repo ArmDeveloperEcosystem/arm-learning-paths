@@ -2,7 +2,7 @@
 set -euo pipefail
 
 DEFAULT_BASE_URL="https://openai-api-proxy.geo.arm.com/api/providers/openai/v1/responses/"
-DEFAULT_MODEL="gpt-5"
+DEFAULT_MODEL="gpt-6.2-sol"
 DEFAULT_TIMEOUT="180"
 DEFAULT_RETRIES="3"
 DEFAULT_STEP_LIMIT="5"
@@ -38,7 +38,7 @@ Run mode:
 
 LLM endpoint:
   --model MODEL        Model exposed by the configured endpoint.
-                       Default: gpt-5, or $OPENAI_MODEL
+                       Default: gpt-6.2-sol, or $OPENAI_MODEL
   --base-url URL       OpenAI-compatible Responses endpoint.
                        Default: Arm OpenAI proxy, or $OPENAI_BASE_URL
   --timeout SECONDS    Seconds to wait for each AI response before retrying.
