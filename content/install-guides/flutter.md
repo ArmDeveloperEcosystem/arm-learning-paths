@@ -58,7 +58,7 @@ sudo apt-get update -y && sudo apt-get install -y \
 
 ## Install Flutter from Git
 
-Install Flutter by cloning the `stable` branch of the official repository and adding its `bin` directory to your `PATH`.
+Install Flutter by cloning the `stable` branch of the official repository and adding its `bin` directory to your `PATH` in Bash.
 
 {{% notice Note %}}
 The following commands clone the `stable` branch, which installs the latest stable Flutter release. To check available releases or switch to a specific version tag, see the [Flutter SDK archive](https://docs.flutter.dev/install/archive) or [Flutter tags on GitHub](https://github.com/flutter/flutter/tags).
@@ -145,7 +145,7 @@ Dart SDK version: 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "linux_arm6
 
 Confirm that the Dart SDK line reports `on "linux_arm64"`.
 
-To confirm that the Linux build toolchain works end to end, create and compile the Flutter starter application:
+To confirm that the Linux build toolchain works end to end, create and compile the Flutter starter application in the home directory:
 
 ```bash
 flutter create hello_arm64
