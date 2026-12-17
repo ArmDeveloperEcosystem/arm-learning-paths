@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="422" viewBox="0 0 760 422" role="img" aria-labelledby="t d">
+<title id="t">One NSS frame on a shared Vulkan device</title>
+<desc id="d">The application writes one input. VGF writes two outputs. Reconstruction consumes both and carries temporal history to the next frame.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#126574"/></marker></defs>
+<rect width="760" height="422" rx="18" fill="#eff5f6"/>
+<g font-family="Arial, sans-serif" fill="#12384c" font-size="18">
+<text x="32" y="38" font-weight="bold" font-size="21">Shared Vulkan device</text>
+<text x="728" y="38" text-anchor="end" font-size="16">One combined queue submission</text>
+<g fill="#fff" stroke="#b0cbd2"><rect x="32" y="62" width="460" height="76" rx="10"/><rect x="32" y="302" width="460" height="76" rx="10"/></g>
+<rect x="32" y="182" width="460" height="76" rx="10" fill="#12384c"/>
+<g text-anchor="middle"><text x="262" y="91" font-weight="bold">Vulkan preprocessing</text><text x="262" y="117">Color, depth and motion • 960 × 540</text>
+<g fill="white"><text x="262" y="211" font-weight="bold">ExecuTorch • VGF on Arm Mali</text><text x="262" y="237">INT8 neural graph</text></g>
+<text x="262" y="332" font-weight="bold">Vulkan reconstruction</text><text x="262" y="358">HDR output • 1920 × 1080</text></g>
+<g fill="none" stroke="#126574" stroke-width="2.5" marker-end="url(#arrow)"><path d="M66 138V180"/><path d="M66 258V300"/><path d="M492 340H536V101H494"/></g>
+<g fill="#126574" font-size="17"><text x="91" y="166">One shared input buffer</text><text x="91" y="286">Two shared outputs • kernel and temporal</text>
+<text x="558" y="186" font-weight="bold">Next frame</text><text x="558" y="213">Temporal history</text><text x="558" y="240">GPU copy into</text><text x="558" y="263">an image</text></g>
+</g></svg>
