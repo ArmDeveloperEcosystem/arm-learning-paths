@@ -123,12 +123,27 @@ The supervised adapter repeated **29/32** on the untouched confirmation set, ver
 
 These codes are synthetic. Text perplexity rose **3.06%** for the strongest OCR adapter, and we have not tested real photographs, documents, or the application's image path. The confirmation run supports an OCR gain on new codes; it does not license a general model swap.
 
+## Keep text quality with replay
+
+We restored the pinned 8-bit checkpoint and checked its answers before using it as a teacher. It read **29/64** training codes and **12/32** model-selection codes exactly. We trained the 3-bit student with correct image answers, adding 8-bit image probabilities only for teacher-correct pairs, and replayed training-set text on every update. A matched control used the same images and text without teacher probabilities.
+
+| 3-bit adapter | OCR selection | OCR confirmation | Held-out text perplexity ↓ |
+| --- | ---: | ---: | ---: |
+| Previous text adapter | 10/32 | 14/32 | 15.469 |
+| Image-only supervised | 29/32 | 29/32 | 15.943 |
+| 8-bit teacher + text replay | 29/32 | 28/32 | 14.869 |
+| **Correct image answers + text replay** | **29/32** | **29/32** | **14.664** |
+
+The no-teacher control also did better on a separate reference-text corpus, scoring **9.784** perplexity versus **9.968** with the teacher and **10.299** before this follow-up. Both replay adapters failed all 32 OCR questions when given white images and passed the original eight-image content check. The 8-bit teacher was used, but its logits **did not improve this task** over verified answers and text replay. [The follow-up record](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VISION_REPLAY.md) retains the exact replies and hashes.
+
+The confirmation images were held out from training but had been evaluated in the previous pilot. This is a useful repeat check, not a fresh blind benchmark. The text corpora also come from one project. Keep the application model unchanged until representative photographs, documents, and the actual image-input path pass separate gates.
+
 ## Decide what to keep
 
-The text-only candidate passed its text gate but did not close the original image gap. The later image-supervised candidate improved synthetic OCR, with a small text regression. Keep the 4-bit model for general visual tasks and retain the original checkpoints and previous adapters. Each 3-bit adapter is about 19 MiB and its base remains 1.474 GiB; neither training run shrank the base weights. A complete application test and task-representative images are still needed before a runtime switch.
+The text-only candidate passed its text gate but did not close the original image gap. Image supervision improved synthetic OCR; adding text replay restored text quality. The checked 8-bit teacher did not beat the no-teacher replay control. Keep the 4-bit model for general visual tasks and retain the original checkpoints and previous adapters. Each 3-bit adapter is about 19 MiB and its base remains 1.474 GiB; training did not shrink the base weights. A complete application test and task-representative images are still needed before a runtime switch.
 
 An isolated 8-bit teacher cache used for the earlier step was removed only after the adapted 4-bit student reproduced its score offline, reclaiming 2.4896 GiB. Keep the model revisions, run manifest, and rollback adapter so you can repeat the comparison or restore the previous choice. The [workflow](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/WORKFLOW.md) shows how to plan a new generation before training.
 
 ## What you've learned and what's next
 
-You established a text control, trained bounded text and image adapters, and checked image input through a vision-capable loader. A lower perplexity score alone did not improve OCR; image-conditioned training did, with a measurable text tradeoff. Next, test representative photographs and the complete application path with the same uncut control before changing the default model.
+You established text and image controls, trained bounded adapters, and checked whether an 8-bit teacher actually helped. Text-only tuning did not improve OCR; correct image answers plus text replay improved both local measures. Next, test representative photographs and the complete application path with the same uncut control before changing the default model.
