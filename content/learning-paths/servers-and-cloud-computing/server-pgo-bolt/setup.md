@@ -8,7 +8,7 @@ layout: learningpathall
 
 ## Set up tools to build and profile NGINX
 
-Before building NGINX, install and verify the LLVM toolchain and Linux Perf. Then, confirm that Branch Record Buffer Extension (BRBE) branch sampling works on your Arm Linux system. You'll also install the build dependencies and `hey` load generator, and download the NGINX source into a working directory.
+Before building NGINX, install and verify the LLVM toolchain and Linux Perf. Then, confirm that Branch Record Buffer Extension (BRBE) branch sampling works on your Arm Linux system. You'll also install the build dependencies and `hey` load generator and download the NGINX source into a working directory.
 
 ## Install and verify the LLVM toolchain and Perf
 
@@ -38,7 +38,7 @@ curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/keyrin
 echo 'deb [signed-by=/etc/apt/keyrings/llvm.asc] https://apt.llvm.org/resolute/ llvm-toolchain-resolute-23 main' | sudo tee /etc/apt/sources.list.d/llvm-23.list
 ```
 
-Install Clang, LLD, the LLVM tools, the profiling runtime, and BOLT.
+Install Clang, LLD, the LLVM tools, the profiling runtime, and BOLT:
 
 ```bash
 sudo apt-get update

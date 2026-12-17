@@ -11,7 +11,7 @@ layout: learningpathall
 
 After setting up tools to build and profile NGINX, build a ThinLTO baseline. 
 
-Start by running `configure` from the NGINX source directory. Use Clang and LLD with ThinLTO enabled.:
+Start by running `configure` from the NGINX source directory. Use Clang and LLD with ThinLTO enabled:
 
 ```bash
 cd "$HOME/work/nginx"
@@ -24,7 +24,7 @@ cd "$HOME/work"
 ```
 The `--emit-relocs` linker flag preserves relocations so that BOLT can rewrite the binary later. The `--build-id` flag embeds a build identifier that BOLT uses to match profile data to the binary.
 
-The configure step runs once. It writes the NGINX Makefile with the base compiler and linker flags baked in. Later builds override the `CC` variable to inject profile flags without reconfiguring.
+The `configure` step runs once. It writes the NGINX `Makefile` with the base compiler and linker flags baked in. Later builds override the `CC` variable to inject profile flags without reconfiguring.
 
 The final `cd "$HOME/work"` returns you to the working directory. You'll run the rest of this Learning Path from `$HOME/work` and use paths relative to it, such as `nginx`, `out`, `prof`, and `run`. If you open a new terminal, run `cd "$HOME/work"` first.
 

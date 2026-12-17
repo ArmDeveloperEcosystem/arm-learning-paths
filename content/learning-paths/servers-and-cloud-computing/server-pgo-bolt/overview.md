@@ -29,7 +29,7 @@ Finally, LLVM BOLT optimizes the linked binary after Clang finishes. Using hardw
 
 You'll primarily use NGINX with a fixed plain-text HTTP response and the `hey` load generator. Serving a fixed response from memory over the loopback interface reduces the impact of disk I/O and external network traffic. This makes it easier to compare the four builds.
 
-After comparing all four NGINX builds, you can optionally apply the same four-stage workflow to PostgreSQL using `pgbench`. This highlights the small build and profiling adjustments that are needed for multi-process servers that fork a backend per client connection.
+After comparing all four NGINX builds, you can optionally apply the same four-stage workflow to PostgreSQL using `pgbench`. You'll adapt the build and profiling steps for a multi-process server that forks a backend per client connection.
 
 ## What you've learned and what's next
 

@@ -1,6 +1,6 @@
 ---
 title: Use a branch profile to optimize the linked binary
-description: Collect BRBE samples from the CSIR-PGO binary with perf, verify the recording, and use perf2bolt and LLVM BOLT to produce an optimized binary.
+description: Collect BRBE samples from the NGINX CSIR-PGO binary with perf, verify the recording, and use perf2bolt and LLVM BOLT to optimize it.
 weight: 6
 
 ### FIXED, DO NOT MODIFY
@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## How BOLT uses branch data to rearrange NGINX code
 
-BOLT reorders the functions and basic blocks of a linked binary to match runtime control flow. Collect a Branch Record Buffer Extension (BRBE) branch profile from the Context-Sensitive Intermediate Representation Profile-Guided Optimization (CSIR-PGO)  binary with `perf`. Then, convert it with `perf2bolt` and run `llvm-bolt` to produce the optimized server binary.
+BOLT reorders the functions and basic blocks of a linked binary to match runtime control flow. Use the context-sensitive Intermediate Representation Profile-Guided Optimization (CSIR-PGO) binary from the previous step. Collect a Branch Record Buffer Extension (BRBE) profile with `perf`. Then, convert it with `perf2bolt` and run `llvm-bolt` to produce the optimized server binary.
 
 ## Collect a BRBE branch profile
 

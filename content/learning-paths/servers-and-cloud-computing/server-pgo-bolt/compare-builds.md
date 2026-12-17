@@ -1,6 +1,6 @@
 ---
 title: Measure what each optimization stage contributes
-description: Benchmark the ThinLTO, IR-PGO, CSIR-PGO, and BOLT builds under identical conditions and compare throughput at each optimization stage.
+description: Benchmark NGINX builds with ThinLTO, IR-PGO, CSIR-PGO, and BOLT under identical conditions to compare throughput at each stage.
 weight: 7
 
 ### FIXED, DO NOT MODIFY
@@ -69,7 +69,7 @@ Compare the values across the four builds:
 - Context-sensitive IR-PGO (CSIR-PGO) measured slightly below IR-PGO (+3.67% compared with +3.96%). This workload serves one fixed response, so there's little variation in calling context for CSIR-PGO to exploit. CSIR-PGO doesn't always outperform IR-PGO.
 - BOLT reorders the hot functions and basic blocks of the binary to match the runtime control flow, reducing instruction-cache pressure. It operates after the compiler and gave the highest throughput here, about 0.7% above CSIR-PGO and 4.41% above ThinLTO.
 
-Differences of less than about 1% between builds can fall within run-to-run variation, so treat the ordering of IR-PGO, CSIR-PGO, and BOLT as indicative rather than definitive. The magnitude of each improvement depends on the hardware, the LLVM version, and how well the training workload represents production traffic. For representatuve results on Arm Neoverse hardware, see the blog post [AArch64 Performance Left on the Table](https://community.arm.com/arm-community-blogs/b/tools-software-ides-blog/posts/aarch64-performance-left-on-the-table).
+Differences of less than about 1% between builds can fall within run-to-run variation. Treat the ordering of IR-PGO, CSIR-PGO, and BOLT as indicative rather than definitive. The magnitude of each improvement depends on the hardware, the LLVM version, and how well the training workload represents production traffic. For representative results on Arm Neoverse hardware, see the blog post [AArch64 Performance Left on the Table](https://community.arm.com/arm-community-blogs/b/tools-software-ides-blog/posts/aarch64-performance-left-on-the-table).
 
 ## Try other combinations
 

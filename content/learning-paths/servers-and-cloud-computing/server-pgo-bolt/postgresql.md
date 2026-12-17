@@ -15,9 +15,9 @@ The optimization stages are the same as the NGINX workflow. Three build mechanic
 
 - PostgreSQL uses `configure` and `make install`. It places the server binary at `$HOME/pg-work/out/bin/postgres`. Profile flags go through the `COPT` make variable, not `CC`.
 - The server forks a new backend for each client connection. The profiling runtime writes one file per process, so `LLVM_PROFILE_FILE` needs to include a `%p` pattern. For instrumented builds, `enable_coverage=yes` lets the runtime pass the libpq exit check.
-- pgbench is the training and benchmark workload. Run `pgbench -i -q` to reinitialize the benchmark tables before each training or benchmark run.
+- `pgbench` is the training and benchmark workload. Run `pgbench -i -q` to reinitialize the benchmark tables before each training or benchmark run.
 
-For more information about pgbench and baseline PostgreSQL tuning on Arm, see [Benchmark PostgreSQL with pgbench](/learning-paths/servers-and-cloud-computing/postgresql-cobalt/benchmark-and-tuning/).
+For more information about `pgbench` and baseline PostgreSQL tuning on Arm, see [Benchmark PostgreSQL with pgbench](/learning-paths/servers-and-cloud-computing/postgresql-cobalt/benchmark-and-tuning/).
 
 ## Download and build PostgreSQL with ThinLTO
 
@@ -235,5 +235,5 @@ Compare your results with NGINX to see how the two workloads respond to the same
 
 ## What you've accomplished
 
-You've applied the full workflow — ThinLTO, IR-PGO, CSIR-PGO, and BOLT — to PostgreSQL, using pgbench to train and benchmark each build.
+You've applied the full workflow — ThinLTO, IR-PGO, CSIR-PGO, and BOLT — to PostgreSQL, using `pgbench` to train and benchmark each build.
 

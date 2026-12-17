@@ -33,7 +33,7 @@ hey -n "$requests" -c 10 "$url"
 kill -QUIT "$nginx_pid"
 wait "$nginx_pid"
 ```
-The QUIT signal lets NGINX finish in-flight requests before the profiling runtime flushes the raw profile data.
+The `QUIT` signal lets NGINX finish in-flight requests before the profiling runtime flushes the raw profile data.
 
 Merge the raw profiles and display the block counts for `ngx_http_process_request`:
 
