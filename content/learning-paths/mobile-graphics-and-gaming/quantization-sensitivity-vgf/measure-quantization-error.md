@@ -7,7 +7,9 @@ layout: "learningpathall"
 
 ## Run the two-layer example
 
-ExecuTorch includes a self-contained script, `examples/arm/vgf_quantization_sensitivity_toy_example.py`, that runs the quantization analysis workflow on a small two-layer PyTorch model. It exports an FP32 reference model, creates an INT8 quantized version with the Arm VGF quantizer, and compares both models on identical synthetic inputs to measure how much each layer's output differs from the reference. It then tests keeping each layer in FP32 independently and prints the per-layer and final-output metrics as JSON.
+ExecuTorch includes a self-contained script, [vgf_quantization_sensitivity_toy_example.py](https://github.com/pytorch/executorch/blob/main/examples/arm/vgf_quantization_sensitivity_toy_example.py), that runs the quantization analysis workflow on a small two-layer PyTorch model. It exports an FP32 reference model, creates an INT8 PT2E graph with the Arm VGF quantizer, and compares both models on identical synthetic inputs to measure how much each layer's output differs from the reference. It then tests keeping each layer in FP32 independently and prints the per-layer and final-output metrics as JSON.
+
+The script doesn't lower the model to TOSA, create a VGF binary, or run inference through the VGF runtime. Its purpose is to test quantization choices quickly on the host before you export and benchmark a deployment model.
 
 Run the script from the ExecuTorch repository root and redirect the output to `baseline.json` so you can inspect the metrics and compare them with later runs:
 

@@ -1,25 +1,25 @@
 ---
-title: Reduce quantization error with ExecuTorch and Arm VGF
+title: Analyze quantization error with ExecuTorch and Arm VGF
 
 draft: true
 cascade:
     draft: true
 
-description: Use ExecuTorch, Google Model Explorer, and the Arm VGF quantizer to find layers where keeping FP32 precision reduces INT8 output error.
+description: Use ExecuTorch, Google Model Explorer, and the Arm VGF quantizer to locate INT8 error, test FP32 fallbacks, and validate mixed-precision choices.
 
 minutes_to_complete: 90
 
-who_is_this_for: This is an advanced topic for machine learning developers who want to investigate accuracy loss after quantizing a PyTorch model with the Arm Vulkan Graph Format (VGF) backend for Arm Mali GPUs.
+who_is_this_for: This is an advanced topic for machine learning developers familiar with Python and PyTorch who want to investigate accuracy loss after quantizing a model for the VGF backend on a Mali GPU with dedicated neural accelerators (NX), such as Arm Mali G2-Ultra NX.
 
 learning_objectives:
+    - Distinguish local quantization error from its effect on a model's final output.
     - Measure per-layer INT8 quantization error against an FP32 reference with the Arm VGF quantizer.
     - Locate layers with high quantization error in Google Model Explorer.
     - Measure how keeping each layer in FP32 changes the model's output.
     - Evaluate a mixed-precision configuration on new inputs.
 
 prerequisites:
-    - A Linux machine running Ubuntu 24.04 (no Arm GPU is required)
-    - Experience with Python and PyTorch models
+    - A computer running Ubuntu 24.04 with at least 5 GB of free storage
 
 author: Elena Zhelezina
 
@@ -37,6 +37,7 @@ tools_software_languages:
     - Python
     - VGF
     - Google Model Explorer
+    - NX
 operatingsystems:
     - Linux
 

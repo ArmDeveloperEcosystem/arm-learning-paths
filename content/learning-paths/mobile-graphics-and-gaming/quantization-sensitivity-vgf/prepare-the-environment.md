@@ -18,6 +18,17 @@ sudo apt-get update
 sudo apt-get install -y git python3.12-venv
 ```
 
+Confirm that both commands are available, that Python can create virtual environments, and that the host has at least 5 GB of free storage:
+
+```bash
+git --version
+python3.12 --version
+python3.12 -m venv --help >/dev/null && echo "Python venv support is available"
+df -h "$HOME"
+```
+
+Look for a Git version, Python `3.12.x`, the virtual environment confirmation, and at least 5 GB in the `Avail` column for the filesystem that contains your home directory. Fix any failed check before continuing.
+
 Clone the ExecuTorch `v1.6.0` release so the two-layer example matches the Python package you'll install. The [optional DeiT-Tiny exercise](../investigate-deit-tiny/) includes a separate step to fetch its scripts.
 
 ```bash
@@ -50,17 +61,31 @@ export PYTHONPATH="$PWD/examples/arm/arm-scratch/model-explorer:${PYTHONPATH:-}"
 
 The Model Explorer adapters and the Arm export tools use different versions of FlatBuffers. Installing the adapters in a separate directory keeps their dependencies out of your virtual environment. If you open a new shell, set the `PYTHONPATH` environment variable again so Python can locate the Model Explorer packages.
 
+{{% notice Note %}}
+
+During the second installation, `pip` can report that the Model Explorer copy of FlatBuffers conflicts with the version required by `tosa-tools`. This warning is expected because `--target` installs the Model Explorer packages in a separate directory. It doesn't replace the FlatBuffers package in `.venv`; commands see the Model Explorer copy only when this `PYTHONPATH` is set.
+
+{{% /notice %}}
+
+
 ## Check the Python imports
 
 Verify that Python can load the tools you'll use:
 
 ```bash
 python - <<'PY'
+from importlib.metadata import version
+
 import model_explorer
 from executorch.backends.arm.quantizer import VgfQuantizer
 from executorch.backends.arm.vgf.quantization_assessment import assess_vgf_quantization_across_graph
 from executorch.backends.arm.vgf.quantization_sensitivity import analyze_vgf_quantization_sensitivity
 from executorch.backends.arm.vgf.quantization_visualization import visualize_vgf_quantization_assessment
+
+assert version("executorch") == "1.6.0"
+assert version("ai-edge-model-explorer") == "0.1.28"
+print("ExecuTorch", version("executorch"))
+print("Model Explorer", version("ai-edge-model-explorer"))
 print("Quantization analysis tools are available")
 PY
 ```
@@ -68,6 +93,8 @@ PY
 The expected output is:
 
 ```output
+ExecuTorch 1.6.0
+Model Explorer 0.1.28
 Quantization analysis tools are available
 ```
 

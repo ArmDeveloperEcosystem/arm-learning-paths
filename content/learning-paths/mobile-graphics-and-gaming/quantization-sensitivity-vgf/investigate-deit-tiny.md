@@ -41,6 +41,28 @@ python -m pip install timm datasets pillow
 python -m pip install --no-deps --index-url https://download.pytorch.org/whl/cpu 'torchvision==0.29.2+cpu'
 ```
 
+Check the optional environment before downloading ImageNet files:
+
+```bash
+python - <<'PY'
+import datasets
+import timm
+import torch
+import torchvision
+
+assert torch.__version__.startswith("2.15.0")
+assert torchvision.__version__.startswith("0.29.2")
+print("PyTorch", torch.__version__)
+print("TorchVision", torchvision.__version__)
+print("timm", timm.__version__)
+print("datasets", datasets.__version__)
+PY
+hf --version
+df -h "$HOME"
+```
+
+Confirm that every import succeeds, the PyTorch and TorchVision versions match the pinned ExecuTorch release, the Hugging Face CLI prints a version, and the home filesystem has enough free space for the three ImageNet tar files. The optional exercise requires substantially more storage than the 5 GB core workflow.
+
 ## Download the ImageNet samples
 
 After accepting the dataset terms on Hugging Face, sign in with the Hugging Face CLI so you can download files from the repository:
@@ -173,4 +195,4 @@ Keeping all LayerNorm modules in FP32 improved accuracy by 2.686 percentage poin
 
 You've applied the quantization analysis workflow to DeiT-Tiny and seen why improving numerical agreement (SNR) doesn't guarantee higher classification accuracy without a held-out evaluation.
 
-For your own models, reserve a labeled evaluation set before ranking candidate layers, and verify accuracy and latency on your target Arm Mali GPU before deploying.
+For your own models, reserve a labeled evaluation set before ranking candidate layers, and verify accuracy and latency on a Mali GPU with dedicated neural accelerators (NX), such as Arm Mali G2-Ultra NX, before deploying.
