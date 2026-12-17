@@ -12,13 +12,13 @@ Use this skill when a Learning Path needs a structural review. Focus on whether 
 1. Identify the Learning Path directory and read the relevant Markdown files together.
 2. Summarize the developer task owned by LP in one sentence. If the task is unclear, too broad, or split across unrelated goals, flag it.
 3. Check the required file shape:
-   - The Learning Path has an `_index.md` file.
+   - The Learning Path has an `_index.md` file containing front matter only. Don't add body content after its closing `---` or flag an empty index body as a missing introduction.
    - The Learning Path has an `_next-steps.md` file.
    - Additional resources and next steps live in `_index.md` `further_reading`, not in `_next-steps.md`.
    - `_next-steps.md` remains minimal and respects `FIXED, DO NOT MODIFY` template comments.
 4. Review the instructional shape:
    - The title and opening of the Learning Path frame one developer task/job-to-be-done. 
-   - The introduction gives context, user goal, and practical value.
+   - The introduction on the first lesson page gives context, user goal, and practical value. The landing page uses `_index.md` metadata, including the generated summary when present.
    - Prerequisites are explicit and linked when useful.
    - Learning objectives are measurable, action-oriented, and limited to three or four bullets.
    - Sections progress logically through prepare, configure, use, and validate phases, with each section ideally focusing on one job-to-be-done. Flag nebulous sections with titles such as "working with x" or "managing y" that include multiple tasks that shouldn't be grouped together (e.g. creating and deleting a VM, or creating a VM and security group rules in the same section). 
