@@ -121,5 +121,3 @@ weight: 1                       # _index.md always has weight of 1 to order corr
 layout: "learningpathall"       # All files under learning paths have this same wrapper
 learning_path_main_page: "yes"  # This should be surfaced when looking for related content. Only set for _index.md of learning path content.
 ---
-
-You'll build and benchmark NGINX on Arm AGI CPU to measure the impact of compiler and post-link optimizations. You'll start with a ThinLTO baseline, apply IR-PGO and CSIR-PGO profiles, and optimize the linked binary with LLVM BOLT using BRBE branch data. You can then apply the same workflow to PostgreSQL in the optional extension.
