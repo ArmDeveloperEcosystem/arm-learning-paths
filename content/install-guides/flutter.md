@@ -222,4 +222,4 @@ Edit `~/.bashrc` and remove the `export PATH="$HOME/flutter/bin:$PATH"` line.
 
 Because you installed Flutter from Git, you can update to newer stable releases at any time by running `flutter upgrade`.
 
-To build a multi-platform starter app on your Arm Linux system, try the [Your first Flutter app codelab](https://docs.flutter.dev/get-started/codelab).
+To build a multi-platform starter app on your Arm Linux system, try the [Your first Flutter app tutorial](https://docs.flutter.dev/get-started/codelab).
