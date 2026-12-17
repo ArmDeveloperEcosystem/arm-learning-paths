@@ -1,10 +1,6 @@
 ---
 title: Optimize server workloads with LLVM PGO and BOLT on Arm AGI CPU
 
-draft: true
-cascade:
-    draft: true
-
 description: Build and optimize NGINX (and optionally PostgreSQL) on Arm AGI CPU with ThinLTO, PGO, and LLVM BOLT using BRBE, then benchmark each stage.
 
 minutes_to_complete: 90
@@ -13,7 +9,7 @@ who_is_this_for: This is an advanced topic for developers and performance engine
 
 learning_objectives:
     - Build a ThinLTO baseline and measure its throughput with a repeatable workload.
-    - Collect and inspect IR-PGO and context-sensitive IR-PGO (CSIR-PGO) profiles, then use them to rebuild the application.
+    - Collect and inspect Intermediate Representation Profile-Guided Optimization (IR-PGO) and context-sensitive IR-PGO (CSIR-PGO) profiles, then use them to rebuild the application.
     - Record a branch profile with Linux Perf and use LLVM BOLT to optimize the linked binary.
     - Verify that each build serves the workload correctly and compare throughput across the optimization stages.
 

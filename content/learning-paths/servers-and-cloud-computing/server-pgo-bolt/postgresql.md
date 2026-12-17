@@ -1,5 +1,5 @@
 ---
-title: Optimize PostgreSQL with PGO and BOLT (optional)
+title: (Optional) Optimize PostgreSQL with PGO and BOLT 
 description: Use the same ThinLTO, IR-PGO, CSIR-PGO, and BOLT stages with a source-built PostgreSQL server, using pgbench as the training and benchmark workload.
 weight: 8
 
@@ -9,15 +9,15 @@ layout: learningpathall
 
 ## What changes when you switch from NGINX to PostgreSQL
 
-Apply the same four-stage ThinLTO, IR-PGO, CSIR-PGO, and LLVM BOLT workflow to a source-built PostgreSQL server, using `pgbench` to train and benchmark each build.
+Apply the same four-stage ThinLTO, Intermediate Representation Profile-Guided Optimization (IR-PGO), context-sensitive IR-PGO (CSIR-PGO), and LLVM BOLT workflow to a source-built PostgreSQL server. Use `pgbench` to train and benchmark each build.
 
 The optimization stages are the same as the NGINX workflow. Three build mechanics differ:
 
-- PostgreSQL uses `configure` + `make install` and places the server binary at `$HOME/pg-work/out/bin/postgres`. Profile flags go through the `COPT` make variable, not `CC`.
-- The server forks a new backend for each client connection. The profiling runtime writes one file per process, so `LLVM_PROFILE_FILE` must include a `%p` pattern. For instrumented builds, `enable_coverage=yes` lets the runtime pass the libpq exit check.
+- PostgreSQL uses `configure` and `make install`. It places the server binary at `$HOME/pg-work/out/bin/postgres`. Profile flags go through the `COPT` make variable, not `CC`.
+- The server forks a new backend for each client connection. The profiling runtime writes one file per process, so `LLVM_PROFILE_FILE` needs to include a `%p` pattern. For instrumented builds, `enable_coverage=yes` lets the runtime pass the libpq exit check.
 - pgbench is the training and benchmark workload. Run `pgbench -i -q` to reinitialize the benchmark tables before each training or benchmark run.
 
-For background on pgbench and baseline PostgreSQL tuning on Arm, see [Benchmark PostgreSQL with pgbench](/learning-paths/servers-and-cloud-computing/postgresql-cobalt/benchmark-and-tuning/).
+For more information about pgbench and baseline PostgreSQL tuning on Arm, see [Benchmark PostgreSQL with pgbench](/learning-paths/servers-and-cloud-computing/postgresql-cobalt/benchmark-and-tuning/).
 
 ## Download and build PostgreSQL with ThinLTO
 
@@ -78,7 +78,7 @@ make -C build -j "$(nproc)" COPT="-fprofile-generate" enable_coverage=yes
 cp build/src/backend/postgres out/bin/postgres.ir-instr
 ```
 
-The `-T 120` option runs each `pgbench` workload for two minutes. The `-P 10` option shows elapsed time and throughput every 10 seconds. The shell runs `pg_ctl` to stop the server only after `pgbench` finishes.
+Run the `pgbench` workload:
 
 ```bash
 LLVM_PROFILE_FILE="$HOME/pg-work/prof/ir/%p-%2m.profraw" \
@@ -87,6 +87,8 @@ pgbench -i -q
 pgbench -P 10 -T 120
 pg_ctl -m smart -w stop
 ```
+
+The `-T 120` option runs each `pgbench` workload for two minutes. The `-P 10` option shows elapsed time and throughput every 10 seconds. The shell runs `pg_ctl` to stop the server only after `pgbench` finishes.
 
 Merge the raw profiles and display the block counts for `PostgresMain`:
 
@@ -128,7 +130,7 @@ pgbench -P 10 -T 120
 pg_ctl -m smart -w stop
 ```
 
-Merge the profiles from both instrumentation passes and display the context-sensitive block counts for `PostgresMain`:
+Merge the profiles from both instrumentation passes and view the context-sensitive block counts for `PostgresMain`:
 
 ```bash
 llvm-profdata merge prof/ir.profdata prof/csir -o prof/csir.profdata
@@ -148,15 +150,16 @@ cp build/src/backend/postgres out/bin/postgres.csir-opt
 
 ## Optimize with BOLT and BRBE
 
-Start the CSIR-PGO server under `perf record`. The command runs in the background and writes its output to `brbe.log`. When the shell prompt returns, continue to the next step.
+Start the CSIR-PGO server under `perf record`:
 
 ```bash
 perf record -e cycles:u -j any,u -o prof/brbe.data -- \
     out/bin/postgres.csir-opt > brbe.log 2>&1 &
 recorder=$!
 ```
+The command runs in the background and writes its output to `brbe.log`. Continue with the next command when the shell prompt returns.
 
-Because `perf` starts PostgreSQL directly, use `pg_isready` to wait for the server to accept connections before running `pgbench`.
+Because `perf` starts PostgreSQL directly, use `pg_isready` to wait for the server to accept connections before running `pgbench`:
 
 ```bash
 until pg_isready -q; do sleep 1; done
@@ -171,7 +174,7 @@ pg_ctl -m smart -w stop
 wait "$recorder"
 ```
 
-Display the first branch entry from the PostgreSQL recording and check for two addresses separated by a slash:
+View the first branch entry from the PostgreSQL recording. Check for two addresses that are separated by a slash:
 
 ```bash
 perf script -i prof/brbe.data -F brstack | awk 'NF {print $1; exit}'
@@ -196,7 +199,7 @@ Confirm the version of the optimized binary:
 out/bin/postgres.csir-opt.bolt --version
 ```
 
-Expected output:
+The expected output is:
 
 ```output
 postgres (PostgreSQL) 17.11
@@ -204,7 +207,7 @@ postgres (PostgreSQL) 17.11
 
 ## Compare the builds
 
-Run `pgbench` three times per build. The loop reinitializes the tables before each run and saves each report to `out/compare.<binary>.<run>.txt`.
+Run `pgbench` three times per build. The loop reinitializes the tables before each run and saves each report to `out/compare.<binary>.<run>.txt`:
 
 ```bash
 for binary in postgres postgres.ir-opt postgres.csir-opt postgres.csir-opt.bolt; do
@@ -217,7 +220,7 @@ for binary in postgres postgres.ir-opt postgres.csir-opt postgres.csir-opt.bolt;
 done
 ```
 
-For each build, print the median transactions per second (`tps`) across the three runs, excluding the initial connection time.
+For each build, print the median transactions per second (`tps`) across the three runs, excluding the initial connection time:
 
 ```bash
 for binary in postgres postgres.ir-opt postgres.csir-opt postgres.csir-opt.bolt; do
@@ -228,8 +231,9 @@ for binary in postgres postgres.ir-opt postgres.csir-opt postgres.csir-opt.bolt;
 done
 ```
 
-Which optimization stage gives you the largest improvement? Compare your results with NGINX to see how the two workloads respond to the same optimizations.
+Compare your results with NGINX to see how the two workloads respond to the same optimizations. Identify the optimization stage that gives you the largest improvement.
 
 ## What you've accomplished
 
-You've applied the full ThinLTO → IR-PGO → CSIR-PGO → BOLT workflow to PostgreSQL, using pgbench to train and benchmark each build.
+You've applied the full workflow — ThinLTO, IR-PGO, CSIR-PGO, and BOLT — to PostgreSQL, using pgbench to train and benchmark each build.
+

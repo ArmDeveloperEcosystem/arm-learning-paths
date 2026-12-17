@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## How BOLT uses branch data to rearrange NGINX code
 
-BOLT reorders a linked binary's functions and basic blocks to match runtime control flow. Collect a BRBE branch profile from the CSIR-PGO binary with `perf`, convert it with `perf2bolt`, and run `llvm-bolt` to produce the optimized server binary.
+BOLT reorders the functions and basic blocks of a linked binary to match runtime control flow. Collect a Branch Record Buffer Extension (BRBE) branch profile from the Context-Sensitive Intermediate Representation Profile-Guided Optimization (CSIR-PGO)  binary with `perf`. Then, convert it with `perf2bolt` and run `llvm-bolt` to produce the optimized server binary.
 
 ## Collect a BRBE branch profile
 
@@ -21,7 +21,7 @@ perf record -e cycles:u -j any,u -o prof/brbe.data -- \
 recorder=$!
 ```
 
-Because NGINX runs as a child of `perf`, the shell PID stored in `$recorder` belongs to `perf`, not NGINX. Use the PID file that NGINX writes to stop the server.
+Because NGINX runs as a child of `perf`, the shell PID that's stored in `$recorder` belongs to `perf`, not NGINX. Use the PID file that NGINX writes to stop the server.
 
 Wait for the server to accept connections, then run the workload:
 
@@ -45,7 +45,7 @@ Display the first branch entry from the NGINX recording:
 perf script -i prof/brbe.data -F brstack | awk 'NF {print $1; exit}'
 ```
 
-Look for two addresses separated by a slash, as in the BRBE test during setup.
+Look for two addresses that are separated by a slash, as in the BRBE test during setup.
 
 The output is similar to:
 
@@ -55,13 +55,13 @@ The output is similar to:
 
 ## Optimize with LLVM BOLT
 
-Convert the recording to BOLT's format with `perf2bolt`. Pass the same binary you profiled:
+Convert the recording to the BOLT format with `perf2bolt`. Pass the same binary that you profiled:
 
 ```bash
 perf2bolt -p prof/brbe.data -o prof/brbe.fdata out/nginx.csir-opt
 ```
 
-Run `llvm-bolt` to produce the optimized binary. The `--dyno-stats` flag reports the layout changes BOLT made:
+Run `llvm-bolt` to produce the optimized binary. The `--dyno-stats` flag reports the layout changes that BOLT made:
 
 ```bash
 llvm-bolt out/nginx.csir-opt -o out/nginx.bolt --data prof/brbe.fdata \
@@ -79,7 +79,7 @@ Confirm that the optimized binary reports the expected NGINX version:
 out/nginx.bolt -v
 ```
 
-Expected output:
+The expected output is:
 
 ```output
 nginx version: nginx/1.30.5
