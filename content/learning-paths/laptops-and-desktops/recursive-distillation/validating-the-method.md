@@ -93,9 +93,10 @@ The command prints every expected answer, actual reply, image hash, and two scor
 | Original 3-bit | 6/8 | 4/8 |
 | Previous 3-bit adapter | 6/8 | 4/8 |
 | New 3-bit adapter | **6/8** | 5/8 |
+| Original 4-bit | 7/8 | 7/8 |
 | Improved 4-bit teacher | 8/8 | 8/8 |
 
-The new 3-bit adapter answered image-conditioned questions, but **did not improve image correctness** over its uncut control. Its extra exact-format point was a shorter location reply. The image check was added after the text experiment, so it must not be presented as a predeclared acceptance gate. This small synthetic check does not measure performance on photographs or the full application.
+The new 3-bit adapter answered image-conditioned questions, but **did not improve image correctness** over its uncut control. Its extra exact-format point was a shorter location reply. The original 4-bit checkpoint read one code correctly; its adapted version read both. Both checkpoints have byte-identical vision-tower weights, so the observed difference is downstream of those unchanged weights, but this small test does not identify a single cause. The image check was added after the text experiment, so it must not be presented as a predeclared acceptance gate. It does not measure performance on photographs or the full application.
 
 ## Decide what to keep
 
