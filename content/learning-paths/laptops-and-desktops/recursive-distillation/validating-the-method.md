@@ -98,6 +98,14 @@ The command prints every expected answer, actual reply, image hash, and two scor
 
 The new 3-bit adapter answered image-conditioned questions, but **did not improve image correctness** over its uncut control. Its extra exact-format point was a shorter location reply. The original 4-bit checkpoint read one code correctly; its adapted version read both. Both checkpoints have byte-identical vision-tower weights, so the observed difference is downstream of those unchanged weights, but this small test does not identify a single cause. The image check was added after the text experiment, so it must not be presented as a predeclared acceptance gate. It does not measure performance on photographs or the full application.
 
+### Avoid this footgun!
+
+The tempting mistake was to treat the 3-bit adapter's **6.16% lower text perplexity** as proof that the vision-language model could replace 4-bit. The trainer read Markdown text, called the language model on token IDs, and saved 224 LoRA tensors in language layers 12–27. Neither the teacher nor the student saw an image during training. The 3-bit image score remained **6/8**, with the same `M4` → `N4` and `A7` → `AT` errors as its previous adapter.
+
+The 3-bit and 4-bit checkpoints contain the same 315 vision-tower tensors, byte for byte. This is **not evidence that the ViT was damaged**. The quantized language path still has to turn visual features into answer tokens; a text-only loss does not directly test or optimize that step. The 4-bit text-trained adapter did change one image answer (7/8 → 8/8), so text tuning can affect visual output indirectly, but that change is not a reliable vision-training method. [Qwen3-VL's technical report](https://arxiv.org/abs/2511.21631) describes how ViT features feed the language model.
+
+For the next run, set separate text and image acceptance thresholds **before** training. Send the same image and question to teacher, uncut student, and candidate through a vision-capable path; train on image-conditioned answers if visual quality is the goal. Keep the 4-bit model until held-out OCR, representative photographs, and the complete application path meet those thresholds.
+
 ## Decide what to keep
 
 The text gate passed; the image check did not close the gap with 4-bit. Keep the 4-bit model for visual tasks and retain the original checkpoints and previous adapters. The winning 3-bit adapter is 19 MiB and its base remains 1.474 GiB; distillation improved text quality, not the size of the base weights. A complete application test and task-representative images are still needed before a runtime switch.
