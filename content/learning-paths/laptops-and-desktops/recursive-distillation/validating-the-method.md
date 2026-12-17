@@ -1,36 +1,37 @@
 ---
 title: Validating the Method
-description: Compare quantized Qwen3-VL-2B students on held-out text, train bounded MLX LoRA successors, and check the winning adapter in a local application.
+description: Measure held-out text loss and image-conditioned answers before replacing a quantized Qwen3-VL-2B model.
 weight: 2
 layout: "learningpathall"
 ---
 
-## Establish the control
+## Set a gate before changing the model
 
-Choose a stronger teacher and a quantized student with compatible tokenizers. This example used the public `mlx-community/Qwen3-VL-2B-Instruct` 8-bit, 4-bit, and 3-bit MLX checkpoints. Pin each revision before training. Keep the base weights read-only and write LoRA adapters to new directories outside your source repository.
+The original 3-bit Qwen3-VL-2B checkpoint uses about 205 MiB less cache space than the 4-bit checkpoint, but its held-out text perplexity was 30.386 instead of 13.468. A smaller file is useful only if the model still performs the tasks you need. In this example, check text and image input separately before changing the application model.
 
-Split the text **before** training. The example trained on 11 `arm-bricks/docs/howto` Markdown files and evaluated on 14 `arm-bricks/docs/design` files. The concatenated training text had SHA-256 `465029fca671da37a153e6dc504fe2345be43f26504af5609643e9b422a33816`. Use the same 64 × 512-token held-out windows for every candidate, and report perplexity as `exp(total_negative_log_likelihood / token_count)`. Lower is better.
+The recorded run used 11 `arm-bricks/docs/howto` Markdown files for training and held out 14 `arm-bricks/docs/design` files. Every text score used the same 64 windows of 512 tokens. The model revisions, training-source hash, and raw image answers are in the [validation record](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VALIDATION.md).
 
-The pinned base caches and the unmodified models compare as follows:
+| Check | Uncut control | Required result |
+| --- | --- | --- |
+| Text | Previous 3-bit adapter: 16.485 perplexity | At most 15.55, set before training |
+| Image | Same 3-bit adapter on eight paired images | Compare with the control and 4-bit teacher; no image gate was predeclared |
+| Application | Existing model selection | Adapter loads and completes a text reply |
 
-| Base checkpoint | Cache size (`du -sk`) | Held-out text perplexity | Generation speed | Peak inference memory |
-| --- | ---: | ---: | ---: | ---: |
-| 4-bit | 1,755,920 KiB (1.675 GiB) | 13.468 | 236 tokens/s | 1.07 GB |
-| 3-bit | 1,545,920 KiB (1.474 GiB) | 30.386 | 273 tokens/s | 0.86 GB |
+Perplexity measures text prediction; lower is better. It cannot tell you whether the vision tower reads an image correctly.
 
-The 3-bit base cache occupies about 205 MiB less. The perplexities were scored on `arm-bricks/apps/latency_lab/evals/llm_perplexity.py` using the held-out text. The generation speed and inference memory come from a separately reported benchmark whose raw log and workload settings were not retained; treat them as indicative, not reproduced results or measurements of the trained adapters. The perplexity evaluator does not measure generation speed or inference memory. The 3.99 GB figure below is training memory.
+## Prepare the checkpoints
 
-Clone the [recursive-distillation example repository](https://github.com/inspiredlabs/recursive-distillation) and create a Python environment with `mlx` and `mlx-lm`. Prepare two different directories of Markdown files. For example, put task instructions in `train/` and design explanations in `heldout/`. Keep the held-out directory untouched during training.
+Clone the [example repository](https://github.com/inspiredlabs/recursive-distillation), create a Python environment, and install the text and vision inference packages:
 
 ```sh
 git clone https://github.com/inspiredlabs/recursive-distillation.git
 cd recursive-distillation
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install mlx mlx-lm huggingface_hub
+python -m pip install mlx mlx-lm 'mlx-vlm==0.8.5' huggingface_hub
 ```
 
-Download the two pinned checkpoints into the Hugging Face cache. Their base weights stay outside Git. You need network access for this step; subsequent evaluations can run offline.
+Download the pinned 4-bit and 3-bit checkpoints once. Their weights stay in the Hugging Face cache, outside Git. After this step, the example evaluations can run offline.
 
 ```sh
 python - <<'PY'
@@ -40,16 +41,22 @@ snapshot_download("mlx-community/Qwen3-VL-2B-Instruct-3bit", revision="8446e78c2
 PY
 ```
 
-Before training, run the portable evaluator on the cached 4-bit and 3-bit checkpoints. Adjust the corpus path to your held-out directory. The command reports both perplexities on exactly the same windows.
+The pinned base caches occupied 1,755,920 KiB (1.675 GiB) and 1,545,920 KiB (1.474 GiB) on the test Mac. An earlier, separately reported generation benchmark gave 236 versus 273 tokens/s and peak inference memory of 1.07 versus 0.86 GB. Its raw log and workload settings were not retained, so those speed and memory figures are indicative; they are not measurements of the trained adapters.
+
+## Measure text quality on a holdout
+
+Put training and evaluation Markdown files in **different** directories. Keep the evaluation files untouched while you train. Run the same scorer on both cached bases:
 
 ```sh
 HF_HUB_OFFLINE=1 python scripts/eval_perplexity.py \
   --heldout-dir /path/to/heldout --windows 64 --seq 512
 ```
 
-The first control measured 8-bit teacher **11.958** and unmodified 4-bit student **13.468**. A rank-8 LoRA on the last 16 transformer layers used 64 training iterations with sequence length 128 and Adam learning rate `1e-5`. The second generation initialized from the first and targeted a 50:50 mix of 8-bit teacher and frozen first-generation student token probabilities. Perplexity fell to **12.841** after generation 1 and **12.703** after generation 2, a **5.68%** improvement over the unmodified 4-bit checkpoint.
+On the recorded 14-file holdout, the unmodified 4-bit model scored **13.468** and the unmodified 3-bit model **30.386**. Your files may give different scores; retain your own control before training.
 
-To start a bounded 4-bit to 3-bit run with your own text, train a new adapter under `.cache`. The trainer checks tokenizer compatibility, refuses to overwrite an output directory, and records the training-source hash. It does not modify either base checkpoint.
+The recorded 8-bit-to-4-bit step used an 8-bit teacher with 11.958 perplexity. Two bounded LoRA generations lowered the 4-bit student's score from 13.468 to **12.703**, a **5.68%** reduction. The next step used that improved 4-bit adapter as teacher. A previous 3-bit adapter scored **16.485**; the new 3-bit adapter scored **15.469**, a **6.16%** reduction that passed the predeclared 15.55 gate.
+
+To start your own first 4-bit-to-3-bit generation, write a new adapter under `.cache`. This command does not recreate the recorded final result, which also used prior 4-bit and 3-bit adapters. It checks tokenizer compatibility and refuses to overwrite an output directory.
 
 ```sh
 python scripts/train_kd.py --train-dir /path/to/train \
@@ -57,7 +64,7 @@ python scripts/train_kd.py --train-dir /path/to/train \
   --output "$HOME/.cache/recursive-distillation/3bit-generation-1"
 ```
 
-Score the adapter on the **same** held-out windows. Compare it with the unmodified 3-bit result, then set a numerical gate before trying a successor.
+Score that adapter against your unchanged control with the same held-out files and window settings:
 
 ```sh
 HF_HUB_OFFLINE=1 python scripts/eval_perplexity.py \
@@ -65,21 +72,37 @@ HF_HUB_OFFLINE=1 python scripts/eval_perplexity.py \
   --adapter-path "$HOME/.cache/recursive-distillation/3bit-generation-1"
 ```
 
-## Test the next quantization step
+## Ask the model about images
 
-Use the existing 3-bit second-generation student (**16.485**) as the uncut control. Before training, set a matching-gain gate: another 5.68% relative reduction requires perplexity **≤15.55**. The teacher is now the improved 4-bit checkpoint with its generation-2 adapter (**12.703**); the 3-bit base and prior adapter remain unchanged.
+The text evaluator and the application's current `mlx_lm` backend do not send images through the vision tower. Use `mlx-vlm` for this separate check. The example script creates eight images in matched pairs: red versus blue, a red square on the left versus right, two printed codes, and two versus four circles. Each pair keeps the prompt fixed while changing the pixels.
 
-| New candidate | Teacher : previous-student probabilities | Iterations | Held-out perplexity | Relative gain |
-| --- | ---: | ---: | ---: | ---: |
-| First follow-up | 50:50 | 64 | 15.732 | 4.57% |
-| Stronger-anchor retry | 75:25 | 88 | **15.469** | **6.16%** |
+Run the image check on your candidate. Replace the adapter path with the directory you trained; omit `--adapter-path` to test the base checkpoint.
 
-The first follow-up improved quality but missed the predeclared gate. One bounded retry passed. The winning 19 MiB adapter also loaded through the application's MLX backend and returned `READY` on a simple chat prompt. Its training peak was 3.99 GB of MLX memory. This is evidence for the text gate only: the 3-bit result still scores worse than the improved 4-bit teacher, and image input was not tested.
+```sh
+HF_HUB_OFFLINE=1 python scripts/eval_vision.py \
+  --model mlx-community/Qwen3-VL-2B-Instruct-3bit \
+  --revision 8446e78c2ba4b453491e7507ea1cafd5cd678707 \
+  --adapter-path "$HOME/.cache/recursive-distillation/3bit-generation-1" \
+  --label 3bit-generation-1
+```
 
-To attempt an anchored successor after you have validated a previous adapter, use `--previous-adapter`. Add `--teacher-adapter` when the teacher itself has a validated adapter. The mixing coefficient `--alpha 0.75` assigns 75% of the target probability to the teacher and 25% to the frozen previous student; it does not mix model weights. The [example workflow](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/WORKFLOW.md) records the exact command structure.
+The command prints every expected answer, actual reply, image hash, and two scores. **Content** accepts the sole correct choice in a longer sentence; **exact format** requires only the requested word or code. In the recorded run, all variants handled the color, position, and counting pairs, but the 3-bit variants misread `M4` as `N4` and `A7` as `AT`:
 
-## Check storage and rollback
+| Model | Correct image answers | Exact format |
+| --- | ---: | ---: |
+| Original 3-bit | 6/8 | 4/8 |
+| Previous 3-bit adapter | 6/8 | 4/8 |
+| New 3-bit adapter | **6/8** | 5/8 |
+| Improved 4-bit teacher | 8/8 | 8/8 |
 
-Keep the previous adapter, original checkpoints, pinned model revisions, and run manifest. Re-evaluate the chosen adapter **offline** before removing a temporary teacher cache. In the 8-bit to 4-bit run, that offline check still scored 12.703 after the isolated 8-bit cache was deleted, reclaiming 2.4896 GiB. The 4-bit base remained available; the quality improvement itself did not shrink its weights. Do not delete a better-quality model until all tasks that rely on it have passed their own gates.
+The new 3-bit adapter answered image-conditioned questions, but **did not improve image correctness** over its uncut control. Its extra exact-format point was a shorter location reply. The image check was added after the text experiment, so it must not be presented as a predeclared acceptance gate. This small synthetic check does not measure performance on photographs or the full application.
 
-The [validation record](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VALIDATION.md) provides the pinned revisions, original measurements, and limits. Your own corpus may produce different perplexities. Keep your uncut control and acceptance threshold in the run manifest so a later candidate can be judged without moving the goalposts.
+## Decide what to keep
+
+The text gate passed; the image check did not close the gap with 4-bit. Keep the 4-bit model for visual tasks and retain the original checkpoints and previous adapters. The winning 3-bit adapter is 19 MiB and its base remains 1.474 GiB; distillation improved text quality, not the size of the base weights. A complete application test and task-representative images are still needed before a runtime switch.
+
+An isolated 8-bit teacher cache used for the earlier step was removed only after the adapted 4-bit student reproduced its score offline, reclaiming 2.4896 GiB. Keep the model revisions, run manifest, and rollback adapter so you can repeat the comparison or restore the previous choice. The [workflow](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/WORKFLOW.md) shows how to plan a new generation before training.
+
+## What you've learned and what's next
+
+You established a text control, trained a bounded adapter, and checked image input through a vision-capable loader. The result shows why a lower perplexity score alone is not enough to replace a vision-language model. Next, test representative photographs and the complete application path with the same uncut control before changing the default model.
