@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## How BOLT uses branch data to rearrange NGINX code
 
-BOLT reorders the functions and basic blocks of a linked binary to match runtime control flow. Use the context-sensitive Intermediate Representation Profile-Guided Optimization (CSIR-PGO) binary from the previous step. Collect a Branch Record Buffer Extension (BRBE) profile with `perf`. Then, convert it with `perf2bolt` and run `llvm-bolt` to produce the optimized server binary.
+BOLT reorders the functions and basic blocks of a linked binary to match runtime control flow. Use the context-sensitive intermediate representation profile-guided optimization (CSIR-PGO) binary from earlier. Collect a Branch Record Buffer Extension (BRBE) profile with `perf`. Then, convert it with `perf2bolt` and run `llvm-bolt` to produce the optimized server binary.
 
 ## Collect a BRBE branch profile
 

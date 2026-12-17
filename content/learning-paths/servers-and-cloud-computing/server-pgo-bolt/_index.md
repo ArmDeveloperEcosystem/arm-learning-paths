@@ -9,7 +9,7 @@ who_is_this_for: This is an advanced topic for developers and performance engine
 
 learning_objectives:
     - Build a ThinLTO baseline and measure its throughput with a repeatable workload.
-    - Collect and inspect Intermediate Representation Profile-Guided Optimization (IR-PGO) and context-sensitive IR-PGO (CSIR-PGO) profiles, then use them to rebuild the application.
+    - Collect and inspect intermediate representation profile-guided optimization (IR-PGO) and context-sensitive IR-PGO (CSIR-PGO) profiles, then use them to rebuild the application.
     - Record a branch profile with Linux Perf and use LLVM BOLT to optimize the linked binary.
     - Verify that each build serves the workload correctly and compare throughput across the optimization stages.
 

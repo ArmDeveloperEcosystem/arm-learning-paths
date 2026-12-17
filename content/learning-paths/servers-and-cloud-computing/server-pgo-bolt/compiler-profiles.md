@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## IR-PGO and CSIR-PGO
 
-Intermediate Representation Profile-Guided Optimization (IR-PGO) adds instrumentation counters to LLVM IR before the optimization passes run. The counters record execution frequencies during a training run. Clang uses those frequencies in the optimized build to make better inlining, code layout, and branch-prediction decisions.
+Intermediate representation profile-guided optimization (IR-PGO) adds instrumentation counters to LLVM IR before the optimization passes run. The counters record execution frequencies during a training run. Clang uses those frequencies in the optimized build to make better inlining, code layout, and branch-prediction decisions.
 
 Context-sensitive IR-PGO (CSIR-PGO) adds a second instrumentation pass after inlining. The result is a profile that distinguishes execution counts from different calling contexts. That extra detail can improve optimization when the behavior of a function varies by call site. However, it doesn't guarantee better performance for every program.
 

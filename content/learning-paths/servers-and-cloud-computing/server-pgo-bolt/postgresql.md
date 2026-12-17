@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## What changes when you switch from NGINX to PostgreSQL
 
-Apply the same four-stage ThinLTO, Intermediate Representation Profile-Guided Optimization (IR-PGO), context-sensitive IR-PGO (CSIR-PGO), and LLVM BOLT workflow to a source-built PostgreSQL server. Use `pgbench` to train and benchmark each build.
+Apply the same four-stage ThinLTO, intermediate representation profile-guided optimization (IR-PGO), context-sensitive IR-PGO (CSIR-PGO), and LLVM BOLT workflow to a source-built PostgreSQL server. Use `pgbench` to train and benchmark each build.
 
 The optimization stages are the same as the NGINX workflow. Three build mechanics differ:
 

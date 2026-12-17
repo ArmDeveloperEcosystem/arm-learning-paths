@@ -56,16 +56,16 @@ The following results were measured on an Arm AGI CPU system:
 | Build | Median requests per second | Change from ThinLTO |
 | --- | ---: | ---: |
 | ThinLTO | 219,057.8058 | 0% |
-| ThinLTO + IR-PGO | 227,734.2113 | +3.96% |
-| ThinLTO + CSIR-PGO | 227,103.8366 | +3.67% |
-| ThinLTO + CSIR-PGO + BOLT | 228,723.3427 | +4.41% |
+| ThinLTO and IR-PGO | 227,734.2113 | +3.96% |
+| ThinLTO and CSIR-PGO | 227,103.8366 | +3.67% |
+| ThinLTO, CSIR-PGO, and BOLT | 228,723.3427 | +4.41% |
 
 Your numbers will differ.
 
 Compare the values across the four builds:
 
 - ThinLTO is the starting point. It applies cross-module inlining and optimization at link time but has no profile data.
-- Intermediate Representation Profile-Guided Optimization (IR-PGO) gave the largest single improvement in this run, about 4% over ThinLTO. It uses execution-count data to guide inlining decisions and arrange frequently executed code together.
+- Intermediate representation profile-guided optimization (IR-PGO) gave the largest single improvement in this run, about 4% over ThinLTO. It uses execution-count data to guide inlining decisions and arrange frequently executed code together.
 - Context-sensitive IR-PGO (CSIR-PGO) measured slightly below IR-PGO (+3.67% compared with +3.96%). This workload serves one fixed response, so there's little variation in calling context for CSIR-PGO to exploit. CSIR-PGO doesn't always outperform IR-PGO.
 - BOLT reorders the hot functions and basic blocks of the binary to match the runtime control flow, reducing instruction-cache pressure. It operates after the compiler and gave the highest throughput here, about 0.7% above CSIR-PGO and 4.41% above ThinLTO.
 

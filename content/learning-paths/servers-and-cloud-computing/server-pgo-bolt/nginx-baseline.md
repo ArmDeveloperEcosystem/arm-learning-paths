@@ -96,7 +96,7 @@ Run the load test with `hey`. The `tee` command saves the full report to `out/he
 hey -n "$requests" -c 10 "$url" | tee out/hey.thinlto.txt
 ```
 
-The `hey` option `-c 10` opens 10 concurrent connections, and `hey` reuses them with HTTP keep-alive by default. This keeps the benchmark focused on NGINX request processing instead of TCP connection setup.
+The `hey` option `-c 10` opens 10 concurrent connections. `hey` reuses them with HTTP keep-alive by default. This keeps the benchmark focused on NGINX request processing instead of TCP connection setup.
 
 Stop the server. The `kill -QUIT` command stops NGINX gracefully, and `wait` returns after it exits:
 
@@ -117,8 +117,7 @@ The output is similar to:
   Requests/sec:	219057.8058
 ```
 
-
-This is your baseline throughput. In the final comparison, you'll measure the ThinLTO, Intermediate Representation Profile-Guided Optimization (IR-PGO), context-sensitive IR-PGO (CSIR-PGO), and BOLT builds against it. All builds use the same `$requests` and `-c 10` options, so the numbers are directly comparable. Your baseline value depends on your system. 
+This is your baseline throughput. In the final comparison, you'll measure the ThinLTO, intermediate representation profile-guided optimization (IR-PGO), context-sensitive IR-PGO (CSIR-PGO), and BOLT builds against it. All builds use the same `$requests` and `-c 10` options, so the numbers are directly comparable. Your baseline value depends on your system.
 
 The expected status code distribution in the saved report is:
 

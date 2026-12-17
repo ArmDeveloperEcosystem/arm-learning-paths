@@ -5,12 +5,9 @@ weight: 3
 
 layout: learningpathall
 ---
-
-## Set up tools to build and profile NGINX
-
-Before building NGINX, install and verify the LLVM toolchain and Linux Perf. Then, confirm that Branch Record Buffer Extension (BRBE) branch sampling works on your Arm Linux system. You'll also install the build dependencies and `hey` load generator and download the NGINX source into a working directory.
-
 ## Install and verify the LLVM toolchain and Perf
+
+Before building NGINX, install and verify the LLVM toolchain and Linux Perf.
 
 Confirm that your machine uses the Arm architecture:
 
@@ -73,6 +70,8 @@ perf version
 
 ## Confirm BRBE support
 
+After installing and verifying the LLVM toolchain and Perf, confirm that Branch Record Buffer Extension (BRBE) branch sampling works on your system. 
+
 BRBE is an optional Arm hardware feature that records taken branches in a hardware buffer with minimal runtime overhead. BOLT uses these branch stack samples to reorganize the code layout of the binary.
 
 BRBE requires support from the CPU, the Linux kernel, and the hypervisor if you're using a virtual machine. To test it, record user-space branches with `-j any,u` while `awk` runs a loop:
@@ -106,7 +105,7 @@ The first two addresses show where the branch started and where it went. If you 
 
 ## Install build dependencies
 
-Install the NGINX build dependencies and the `hey` HTTP load generator:
+After confirming BRBE support, install the NGINX build dependencies and the `hey` HTTP load generator:
 
 ```bash
 sudo apt-get install libpcre2-dev zlib1g-dev hey -y
@@ -114,7 +113,9 @@ sudo apt-get install libpcre2-dev zlib1g-dev hey -y
 
 ## Set up the working directory
 
-Use a Bash shell as a regular user. Create a working directory, download the NGINX 1.30.5 source, and create the directories that you'll use for future steps:
+Use a Bash shell as a regular user. 
+
+Create a working directory, download the NGINX 1.30.5 source, and create the directories that you'll use for future steps:
 
 ```bash
 cd $HOME && mkdir -p work && cd work
