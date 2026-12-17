@@ -5,9 +5,11 @@ weight: 6
 layout: learningpathall
 ---
 
-## Generate and load agent telemetry
+## Generate synthetic support events
 
-Use SQL to generate ten million synthetic support events directly in ClickHouse, with seven million for prompt version `v1` and three million for `v2`. After loading the table, verify that split and check how much space the data uses.
+After creating the schema, generate and load agent telemetry. 
+
+Use SQL to generate ten million synthetic support events directly in ClickHouse. Generate seven million for prompt version `v1` and three million for `v2`. After loading the table, verify that split and check how much space the data uses.
 
 Create the ingestion query:
 
@@ -42,7 +44,7 @@ FROM numbers_mt(10000000);
 EOF
 ```
 
-Reset the lab table, then measure the insertion and save the client timing. The reset deletes all rows in `agent_observability.agent_events`. Run this only on the synthetic table created for this lab. The reset runs before the timer so each completed run measures one ten-million-row insert.
+Reset the lab table, then measure the insertion and save the client timing:
 
 ```bash
 (
@@ -54,7 +56,9 @@ Reset the lab table, then measure the insertion and save the client timing. The 
 )
 ```
 
-Your output should look similar to this excerpt. The timings will vary by system.
+The reset deletes all rows in `agent_observability.agent_events`. It runs before the timer so that each completed run measures one ten-million-row insert.
+
+The output is similar to: 
 
 ```output
 0.271
@@ -67,9 +71,13 @@ Your output should look similar to this excerpt. The timings will vary by system
     Exit status: 0
 ```
 
-ClickHouse Client reported a query time of 0.271 seconds. GNU `time` measured 0.35 seconds of wall-clock time for the entire client invocation, including startup and connection setup. Its peak memory figure applies to the client process. The server generates and inserts the rows, so the client memory figure does not capture server memory use. Insertion time varies with hardware and ClickHouse version.
+In this example run, ClickHouse Client reported a query time of 0.271 seconds. GNU `time` measured 0.35 seconds of wall-clock time for the entire client invocation, including startup and connection setup. Its peak memory figure applies to the client process. The server generates and inserts the rows, so the client memory figure doesn't capture server memory use. 
 
-Validate the row count and the intended 70/30 prompt-version split:
+Insertion time varies with hardware and ClickHouse version.
+
+## Validate insertion of synthetic support events
+
+Validate the row count and the intended 70 to 30 prompt-version split:
 
 ```bash
 clickhouse-client --query "
@@ -102,7 +110,7 @@ WHERE active AND database = 'agent_observability' AND table = 'agent_events'
 FORMAT PrettyCompact"
 ```
 
-Your output for the active table parts should look similar to:
+The output for the active table parts is similar to:
 
 ```output
 ┌─compressed─┬─uncompressed─┬─compression_ratio─┐
@@ -110,8 +118,10 @@ Your output for the active table parts should look similar to:
 └────────────┴──────────────┴───────────────────┘
 ```
 
-The compression ratio of `5.28` means the uncompressed data was 5.28 times the size of the compressed data. Record the values from your own run, since the reported sizes can vary across ClickHouse versions.
+In this example run, the compression ratio was `5.28`. This means that the uncompressed data was 5.28 times the size of the compressed data. Record the values from your own run. The reported sizes can vary across ClickHouse versions.
 
-## What you've accomplished
+## What you've accomplished and what's next
 
-You loaded ten million reproducible events and verified their distribution and storage footprint. Next, you will query the data to locate the simulated regression.
+You've loaded ten million reproducible events and verified their distribution and storage footprint.
+
+Next, you'll query the data to locate the simulated regression.

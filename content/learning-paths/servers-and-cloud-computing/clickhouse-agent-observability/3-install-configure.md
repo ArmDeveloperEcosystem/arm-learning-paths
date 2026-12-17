@@ -1,13 +1,13 @@
 ---
 title: Install and inspect ClickHouse
-description: Install the official Arm64 ClickHouse packages and inspect the server configuration used for the workload.
+description: Install the official 64-bit Arm ClickHouse packages and inspect the server configuration used for the workload.
 weight: 4
 layout: learningpathall
 ---
 
-## Install and inspect ClickHouse
+## Install ClickHouse
 
-Install the official Arm64 packages on your Ubuntu system. Then verify that ClickHouse answers queries and review the default settings you'll use for the initial measurements.
+After preparing your system and capturing its configuration, install the official 64-bit Arm packages on your Ubuntu system. Then, verify that ClickHouse answers queries. Review the default settings that you'll use for the initial measurements.
 
 Add the official ClickHouse signing key and stable APT repository:
 
@@ -53,7 +53,7 @@ Save the exact package and server versions with your benchmark results:
 } | tee ~/clickhouse-agent-lab/results/clickhouse-version.txt
 ```
 
-### Inspect the default configuration
+## Inspect the default configuration
 
 The package stores the main server configuration in `/etc/clickhouse-server/config.xml`. Add server overrides under `config.d` and user or profile overrides under `users.d` rather than editing the main files.
 
@@ -65,7 +65,7 @@ sudo du -sh /var/lib/clickhouse
 sudo ls -ld /var/log/clickhouse-server
 ```
 
-Inspect the query-level thread and memory settings selected for the current session:
+Inspect the query-level thread and memory settings that are selected for the current session:
 
 ```bash
 clickhouse-client --query "
@@ -76,7 +76,7 @@ ORDER BY name
 FORMAT PrettyCompact"
 ```
 
-Your output should look similar to the following:
+The output is similar to:
 
 ```output
 ┌─name─────────────┬─value─────┬─changed─┐
@@ -86,24 +86,28 @@ Your output should look similar to the following:
 └──────────────────┴───────────┴─────────┘
 ```
 
-Keep `max_threads` on `auto` for the initial baseline with the default ClickHouse configuration. On the test system, ClickHouse reported `auto(136)`, which matched the 136 cores per socket reported by `lscpu`. The automatic limit depends on the CPU resources available to ClickHouse and can vary by instance.
+Keep `max_threads` on `auto` for the initial baseline with the default ClickHouse configuration. On the test system, ClickHouse reported `auto(136)`, which matched the 136 cores per socket reported by `lscpu`. The automatic limit depends on the CPU resources that are available to ClickHouse and can vary by instance.
 
-`max_threads` sets a ceiling on how many threads a single query can use for processing. ClickHouse can run queries with only a fraction of the available CPU resources. How many threads a query actually uses depends on how much work it can do in parallel.
+`max_threads` sets a ceiling on how many threads a single query can use for processing. ClickHouse can run queries with only a fraction of the available CPU resources. How many threads a query uses depends on how much work it can do in parallel.
 
 Later, the agent query benchmark overrides `max_threads` for its own queries. It uses one quarter of the logical CPUs reported by `nproc`, with a minimum of one thread. Keeping that limit fixed across the four concurrency runs lets you see how adding clients affects throughput and latency. Record any later change to the limit as a separate benchmark configuration.
 
-Run a small analytical query to check that ClickHouse can aggregate a generated dataset.
+Run a small analytical query to check that ClickHouse can aggregate a generated dataset:
 
 ```bash
 clickhouse-client --query "SELECT sum(number) FROM numbers_mt(10000000)"
 ```
 
-The expected output is shown below. It is the sum of the integers from 0 through 9,999,999.
+The expected output is: 
 
 ```output
 49999995000000
 ```
 
-## What you've accomplished
+It's the sum of the integers from 0 through 9,999,999.
 
-You installed the official Arm64 packages, started ClickHouse, recorded its version, and reviewed its configuration locations and resource settings. Next, you will create a schema for agent telemetry.
+## What you've accomplished and what's next
+
+You've installed the official 64-bit Arm packages and started ClickHouse. You've recorded its version and reviewed its configuration locations and resource settings.
+
+Next, you'll create a schema for agent telemetry.
