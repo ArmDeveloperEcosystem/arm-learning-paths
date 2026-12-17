@@ -43,7 +43,7 @@ The TOSA artifact will be examined in the next step of this Learning Path.
 
 Click **View selected models** to inspect the generated artifacts.
 
-![Screenshot of the Model Explorer home screen with adapter support enabled for model artifact inspection#center](images/model-explorer-home.png "Model Explorer home screen")
+![Screenshot of the Model Explorer home screen with adapter support enabled for model artifact inspection#center](images/model-explorer-home.webp "Model Explorer home screen")
 
 ## Inspect the exported graph
 
@@ -53,7 +53,7 @@ Use the graph selector in the top toolbar to select `output_tag0.tosa.vgf` → `
 
 Expand `graph_segment_0` to display the `ADD` and `SIGMOID` operations between the two input tensors and the output tensor.
 
-![VGF graph showing ADD and SIGMOID operations inside graph_segment_0#center](images/model-explorer-vgf.png "VGF graph in Model Explorer")
+![VGF graph showing ADD and SIGMOID operations inside graph_segment_0#center](images/model-explorer-vgf.webp "VGF graph in Model Explorer")
 
 ### Optional: Inspect VGF from the command line
 
@@ -83,7 +83,7 @@ The graph shows `Graph Inputs → VgfBackend → Graph Outputs`, indicating that
 
 To inspect the VGF graph embedded in the `.pte` program, select `as-vgf.pte (delegates)` → `as-vgf.pte::forward_0_0`. This view shows the delegated VGF graph, including the `ADD` and `SIGMOID` operations. The screenshot below shows the top-level `forward` graph rather than the embedded delegate view.
 
-![ExecuTorch program showing the VgfBackend delegate#center](images/model-explorer-pte.png "ExecuTorch PTE graph in Model Explorer")
+![ExecuTorch program showing the VgfBackend delegate#center](images/model-explorer-pte.webp "ExecuTorch PTE graph in Model Explorer")
 
 ## What you've accomplished and what's next
 
