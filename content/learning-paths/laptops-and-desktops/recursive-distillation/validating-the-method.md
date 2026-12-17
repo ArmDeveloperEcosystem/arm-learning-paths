@@ -104,14 +104,31 @@ The tempting mistake was to treat the 3-bit adapter's **6.16% lower text perplex
 
 The 3-bit and 4-bit checkpoints contain the same 315 vision-tower tensors, byte for byte. This is **not evidence that the ViT was damaged**. The quantized language path still has to turn visual features into answer tokens; a text-only loss does not directly test or optimize that step. The 4-bit text-trained adapter did change one image answer (7/8 → 8/8), so text tuning can affect visual output indirectly, but that change is not a reliable vision-training method. [Qwen3-VL's technical report](https://arxiv.org/abs/2511.21631) describes how ViT features feed the language model.
 
-For the next run, set separate text and image acceptance thresholds **before** training. Send the same image and question to teacher, uncut student, and candidate through a vision-capable path; train on image-conditioned answers if visual quality is the goal. Keep the 4-bit model until held-out OCR, representative photographs, and the complete application path meet those thresholds.
+For a production decision, set separate text and image acceptance thresholds **before** training. Send the same image and question to teacher, uncut student, and candidate through a vision-capable path; train on image-conditioned answers if visual quality is the goal. Keep the 4-bit model until held-out OCR, representative photographs, and the complete application path meet those thresholds.
+
+## Train on image answers
+
+The [Switch-KD paper](https://arxiv.org/html/2604.14629v1) first compares a standard image-conditioned teacher–student path with its proposed visual switch. Here, the 3-bit and 4-bit vision towers have identical weights, so we tested the cheaper language-side path before attempting a trainable vision switch. This is **not** an implementation of Switch-KD or its DBiLD loss.
+
+We generated 64 printed-code images for training and 32 different code combinations for model selection. All questions used the same words; only the image could supply the answer. Starting from the previous 3-bit adapter, we compared 32 steps of gold-answer supervision with 32 steps of image-conditioned teacher distillation. Then we generated a new 32-image confirmation split that had not influenced training or candidate selection.
+
+| Candidate | Model-selection OCR | Text perplexity ↓ |
+| --- | ---: | ---: |
+| Previous 3-bit adapter | 10/32 | 15.469 |
+| Adapted 4-bit teacher | 14/32 | 12.703 from the earlier text run |
+| 3-bit image-conditioned KD | 25/32 | 15.506 |
+| **3-bit image-supervised adapter** | **29/32** | **15.943** |
+
+The supervised adapter repeated **29/32** on the untouched confirmation set, versus **14/32** for the previous 3-bit adapter. Replacing its images with white frames gave **0/32**. It also read both `M4` and `A7` in the earlier eight-image check, where the text-only 3-bit adapter missed both. The adapted 4-bit teacher's weak 14/32 on the harder OCR set is one reason to compare KD against verified answers rather than assume that teacher probabilities are enough. [The script and raw replies](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VISION_PILOT.md) document this bounded pilot.
+
+These codes are synthetic. Text perplexity rose **3.06%** for the strongest OCR adapter, and we have not tested real photographs, documents, or the application's image path. The confirmation run supports an OCR gain on new codes; it does not license a general model swap.
 
 ## Decide what to keep
 
-The text gate passed; the image check did not close the gap with 4-bit. Keep the 4-bit model for visual tasks and retain the original checkpoints and previous adapters. The winning 3-bit adapter is 19 MiB and its base remains 1.474 GiB; distillation improved text quality, not the size of the base weights. A complete application test and task-representative images are still needed before a runtime switch.
+The text-only candidate passed its text gate but did not close the original image gap. The later image-supervised candidate improved synthetic OCR, with a small text regression. Keep the 4-bit model for general visual tasks and retain the original checkpoints and previous adapters. Each 3-bit adapter is about 19 MiB and its base remains 1.474 GiB; neither training run shrank the base weights. A complete application test and task-representative images are still needed before a runtime switch.
 
 An isolated 8-bit teacher cache used for the earlier step was removed only after the adapted 4-bit student reproduced its score offline, reclaiming 2.4896 GiB. Keep the model revisions, run manifest, and rollback adapter so you can repeat the comparison or restore the previous choice. The [workflow](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/WORKFLOW.md) shows how to plan a new generation before training.
 
 ## What you've learned and what's next
 
-You established a text control, trained a bounded adapter, and checked image input through a vision-capable loader. The result shows why a lower perplexity score alone is not enough to replace a vision-language model. Next, test representative photographs and the complete application path with the same uncut control before changing the default model.
+You established a text control, trained bounded text and image adapters, and checked image input through a vision-capable loader. A lower perplexity score alone did not improve OCR; image-conditioned training did, with a measurable text tradeoff. Next, test representative photographs and the complete application path with the same uncut control before changing the default model.
