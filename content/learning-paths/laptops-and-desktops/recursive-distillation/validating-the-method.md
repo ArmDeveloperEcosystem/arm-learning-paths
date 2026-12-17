@@ -11,6 +11,8 @@ Choose a stronger teacher and a quantized student with compatible tokenizers. Th
 
 Split the text **before** training. The example trained on 11 `arm-bricks/docs/howto` Markdown files and evaluated on 14 `arm-bricks/docs/design` files. The concatenated training text had SHA-256 `465029fca671da37a153e6dc504fe2345be43f26504af5609643e9b422a33816`. Use the same 64 × 512-token held-out windows for every candidate, and report perplexity as `exp(total_negative_log_likelihood / token_count)`. Lower is better.
 
+The pinned 4-bit and 3-bit base caches occupied 1,755,920 KiB (1.675 GiB) and 1,545,920 KiB (1.474 GiB) on the test Mac, respectively: about 205 MiB less for 3-bit. The unmodified bases scored 13.468 and 30.386 on the held-out text. A separately reported generation benchmark gave 236 versus 273 tokens/s and peak inference memory of 1.07 versus 0.86 GB. Its raw log and workload settings were not retained, so treat the speed and memory figures as indicative, not reproduced results or measurements of the trained adapters. The perplexity evaluator does not measure generation speed or inference memory; the 3.99 GB figure below is training memory.
+
 Clone the [recursive-distillation example repository](https://github.com/inspiredlabs/recursive-distillation) and create a Python environment with `mlx` and `mlx-lm`. Prepare two different directories of Markdown files. For example, put task instructions in `train/` and design explanations in `heldout/`. Keep the held-out directory untouched during training.
 
 ```sh
