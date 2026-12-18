@@ -64,6 +64,8 @@ For the baseline, `dram_cycles` is `94,396`, compared with `34,976` compute cycl
 
 Use `results[].breakdowns` and their `entity_id` links to `results[].entities` to inspect individual chains and cascades. These are compiler scheduling groups. They're not necessarily one framework layer each. Source-operator provenance helps you relate those groups to the original graph. Some metrics overlap or use non-additive aggregation policies, so don't sum every breakdown to recreate the model total.
 
+Review `results[].advice` for model structure and estimated DRAM traffic findings. Use the [Arm GPUs with a Neural Accelerator Best Practices Developer Guide](https://support.arm.com/documentation/112431/latest) to investigate the model design choices behind those findings. Validate the accuracy of any proposed graph change and compare its estimates using the same target profile.
+
 ## (Optional) Explore results in Model Explorer
 
 After installing the compatible Model Explorer plugin in [Set up your MLIA environment](/learning-paths/mobile-graphics-and-gaming/mlia-nx-performance-estimator/2-devenv/#optional-prepare-model-explorer-visualizations), rerun the check into a separate directory with visualization enabled:
