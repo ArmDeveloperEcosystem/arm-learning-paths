@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## Perform an environment check
 
-Use an x86-64 Ubuntu 24.04 LTS development host with CPython 3.12. The `mlia-neural-technology` version `0.3.0` wheel is published for CPython 3.12 on x86-64 Linux with glibc version 2.39 or later. Ubuntu 22.04, other Python versions, native macOS, and native Linux on Arm aren't supported by this wheel.
+Use an x86-64 Ubuntu 24.04 LTS development host with CPython 3.12. The `mlia-neural-technology` wheel used in this Learning Path requires CPython 3.12 on x86-64 Linux with glibc version 2.39 or later. Ubuntu 22.04, other Python versions, native macOS, and native Linux on Arm aren't supported by this wheel.
 
 Check your architecture, Python version, and glibc version:
 
@@ -40,7 +40,7 @@ cd mlia-demo
 python3.12 -m venv mlia-venv
 source mlia-venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install mlia==0.13.0 mlia-neural-technology==0.3.0 mlia-converters-litert==0.1.3
+python -m pip install mlia==0.14.2 mlia-neural-technology==0.4.2 mlia-converters-litert==0.2.1
 python -m pip check
 ```
 
@@ -52,7 +52,7 @@ These are public PyPI packages. The Neural Technology plugin installs the follow
 
 The LiteRT converter plugin lets MLIA analyze `.tflite` files directly. You don't need TensorFlow, a GPU driver, or a separate model-training environment for this example.
 
-Neural Technology `0.3.0` requires MLIA core `0.13.x`. LiteRT converter `0.1.3` supports this core version. Upgrade these packages together when reusing an existing environment.
+Use MLIA core `0.14.2` with Neural Technology `0.4.2` and LiteRT converter `0.2.1`. This MLIA version is required for the advice inspection step in this Learning Path. Upgrade these packages together when reusing an existing environment.
 
 The expected output is:
 
