@@ -11,18 +11,18 @@ pinned_learning_paths:
 - dgx_spark_isaac_robotics
 - learning-paths/cross-platform/multiplying-matrices-with-sme2
 operatingsystems_filter:
-- Android: 4
+- Android: 3
 - ChromeOS: 2
-- Linux: 59
-- macOS: 22
-- Windows: 52
+- Linux: 58
+- macOS: 21
+- Windows: 51
 subjects_filter:
 - Agentic AI: 6
-- AI/ML: 16
+- AI/ML: 15
 - CI-CD: 7
 - Containers and Virtualization: 8
-- Migration to Arm: 30
-- Performance and Architecture: 34
+- Migration to Arm: 29
+- Performance and Architecture: 35
 subtitle: Build native Windows on Arm applications that are fast and efficient.
 title: Laptops and Desktops
 tools_software_languages_filter:
@@ -39,7 +39,6 @@ tools_software_languages_filter:
 - CCA: 1
 - Clang: 14
 - CMake: 8
-- Compute Flow: 1
 - CPP: 13
 - csharp: 6
 - CSS: 1
@@ -73,7 +72,6 @@ tools_software_languages_filter:
 - Kubernetes: 1
 - KVM: 1
 - LeRobot: 2
-- Linux: 1
 - LiteRT-LM: 1
 - llama-roofline: 1
 - llama.cpp: 8
@@ -98,7 +96,7 @@ tools_software_languages_filter:
 - PGO: 1
 - PowerShell: 1
 - Pytest: 1
-- Python: 30
+- Python: 28
 - PyTorch: 3
 - QEMU: 1
 - Qt: 2
@@ -122,9 +120,8 @@ tools_software_languages_filter:
 - TorchAO: 1
 - Trusted Firmware: 1
 - Ubuntu: 1
-- uv: 1
 - Visual Studio: 14
-- Visual Studio Code: 14
+- Visual Studio Code: 13
 - vLLM: 1
 - Windows Forms: 1
 - Windows Performance Analyzer: 1
