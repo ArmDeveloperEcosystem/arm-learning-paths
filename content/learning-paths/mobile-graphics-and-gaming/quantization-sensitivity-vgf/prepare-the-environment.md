@@ -5,11 +5,9 @@ weight: 3
 layout: "learningpathall"
 ---
 
-## Overview
-
-You'll install ExecuTorch 1.6.0 with the Arm VGF quantizer and install the Google Model Explorer visualization adapters in a separate directory. You'll then verify that Python can import all of the quantization analysis tools.
-
 ## Prepare a Python environment
+
+You'll install ExecuTorch 1.6.0 with the Arm VGF quantizer and the Google Model Explorer visualization adapters in a separate directory. You'll then verify that Python can import all of the quantization analysis tools.
 
 On Ubuntu 24.04, install Git and Python 3.12 virtual environment support:
 
@@ -18,7 +16,7 @@ sudo apt-get update
 sudo apt-get install -y git python3.12-venv
 ```
 
-Confirm that both commands are available, that Python can create virtual environments, and that the host has at least 5 GB of free storage:
+Confirm that both commands are available and that Python can create virtual environments. Also confirm that the host has at least 5 GB of free storage:
 
 ```bash
 git --version
@@ -27,9 +25,9 @@ python3.12 -m venv --help >/dev/null && echo "Python venv support is available"
 df -h "$HOME"
 ```
 
-Look for a Git version, Python `3.12.x`, the virtual environment confirmation, and at least 5 GB in the `Avail` column for the filesystem that contains your home directory. Fix any failed check before continuing.
+Look for a Git version, Python `3.12.x`, and the virtual environment confirmation. Confirm at least 5 GB in the `Avail` column for the filesystem that contains your home directory. Fix any failed check before continuing.
 
-Clone the ExecuTorch `v1.6.0` release so the two-layer example matches the Python package you'll install. The [optional DeiT-Tiny exercise](../investigate-deit-tiny/) includes a separate step to fetch its scripts.
+Clone the ExecuTorch `v1.6.0` release so that the two-layer example matches the Python package that you'll install:
 
 ```bash
 cd $HOME
@@ -49,7 +47,7 @@ Keep the virtual environment active and run all remaining commands from the Exec
 
 ## Install the VGF and visualization dependencies
 
-Install the prebuilt ExecuTorch `1.6.0` package with the Arm VGF dependencies, then install the Model Explorer adapters from the matching checkout:
+Install the prebuilt ExecuTorch `1.6.0` package with the Arm VGF dependencies. Then, install the Model Explorer adapters from the matching checkout:
 
 ```bash
 python -m pip install 'executorch[vgf]==1.6.0' \
@@ -59,18 +57,18 @@ python -m pip install --target examples/arm/arm-scratch/model-explorer \
 export PYTHONPATH="$PWD/examples/arm/arm-scratch/model-explorer:${PYTHONPATH:-}"
 ```
 
-The Model Explorer adapters and the Arm export tools use different versions of FlatBuffers. Installing the adapters in a separate directory keeps their dependencies out of your virtual environment. If you open a new shell, set the `PYTHONPATH` environment variable again so Python can locate the Model Explorer packages.
+The Model Explorer adapters and the Arm export tools use different versions of FlatBuffers. Installing the adapters in a separate directory keeps their dependencies out of your virtual environment. If you open a new shell, set the `PYTHONPATH` environment variable again so that Python can locate the Model Explorer packages.
 
 {{% notice Note %}}
 
-During the second installation, `pip` can report that the Model Explorer copy of FlatBuffers conflicts with the version required by `tosa-tools`. This warning is expected because `--target` installs the Model Explorer packages in a separate directory. It doesn't replace the FlatBuffers package in `.venv`; commands see the Model Explorer copy only when this `PYTHONPATH` is set.
+During the second installation, `pip` can report that the Model Explorer copy of FlatBuffers conflicts with the version required by `tosa-tools`. This warning is expected because `--target` installs the Model Explorer packages in a separate directory. It doesn't replace the FlatBuffers package in `.venv`. Commands see the Model Explorer copy only when this `PYTHONPATH` is set.
 
 {{% /notice %}}
 
 
 ## Check the Python imports
 
-Verify that Python can load the tools you'll use:
+Verify that Python can load the tools that you'll use:
 
 ```bash
 python - <<'PY'
@@ -102,4 +100,6 @@ If an import fails, check that `.venv` is active and `PYTHONPATH` includes `exam
 
 ## What you've accomplished and what's next
 
-You've checked that you can import the VGF quantizer and the quantization analysis tools. Next, you'll generate a report for a two-layer model.
+You've checked that you can import the VGF quantizer and the quantization analysis tools. 
+
+Next, you'll generate a report for a two-layer model.
