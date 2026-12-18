@@ -7,6 +7,8 @@ layout: "learningpathall"
 
 ## Keep one layer in FP32
 
+After visualizing quantization metrics for the two-layer PyTorch model, evaluate which layer benefits most from FP32. 
+
 When you pass multiple modules to `analyze_vgf_quantization_sensitivity()`, the tool tests each module in its own isolated experiment. It doesn't combine them into one model. Run `fc1` and `fc2` one at a time to see how the quantizer excludes a single layer. Verify that each result matches `baseline.json`.
 
 In `inspect_layers.py`, find `candidate_module_fqns=("fc1", "fc2"),` in the call to `analyze_vgf_quantization_sensitivity()`. 
@@ -23,7 +25,7 @@ The comma after `"fc1"` makes this a tuple with one entry. Save the file and run
 python inspect_layers.py > fc1.json
 ```
 
-Find `_build_quantized()` in the script. The following line tells the Arm VGF quantizer to leave the named module in floating point:
+Find `_build_quantized()` in the script. The following line tells the Arm Vulkan Graph Format (VGF) quantizer to leave the named module in floating point:
 
 ```python
 quantizer.set_module_name(module_fqn, None)

@@ -70,4 +70,4 @@ You've completed the core quantization analysis workflow on the two-layer model.
 
 When applying this workflow to your own model, reserve evaluation inputs before you start ranking layers. Verify both accuracy and latency on an NX-capable Mali GPU. Exported graph measurements don't include compiler or hardware effects.
 
-You can now optionally apply the same workflow to a real image classifier. For more information, see the [optional DeiT-Tiny workflow](/learning-paths/mobile-graphics-and-gaming/quantization-sensitivity-vgf/investigate-deit-tiny/). By completing the workflow, you'll see how numerical agreement compares with Top-1 classification accuracy on labeled ImageNet images.
+You can now apply the same workflow to a real image classifier. For more information, see the [optional DeiT-Tiny workflow](/learning-paths/mobile-graphics-and-gaming/quantization-sensitivity-vgf/investigate-deit-tiny/). By completing the optional workflow, you'll see how numerical agreement compares with Top-1 classification accuracy on labeled ImageNet images.

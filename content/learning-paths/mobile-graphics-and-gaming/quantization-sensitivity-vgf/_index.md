@@ -49,11 +49,11 @@ generated_summary_faq:
     answer: >-
       Copy the original example to `inspect_layers.py` and add the visualization call to your
       copy. You can then investigate the graph without editing the original example.
-  - question: Why does Model Explorer show the FP32 graph when I'm investigating INT8 error?
+  - question: Can quantization error at one layer come from an earlier operation?
     answer: >-
-      You see FP32 operations because your quantization measurements are overlaid on the
-      reference graph. Follow the connections between layers to trace differences between FP32
-      and INT8 outputs.
+      Yes. Follow the connections in Model Explorer to trace how error can carry through your
+      model. For example, you can see error at `fc2` that includes differences carried forward
+      from `fc1`. Test each candidate layer in FP32 to measure its effect on your final output.
   - question: Does selecting multiple candidates keep them all in FP32 together?
     answer: >-
       When you select multiple candidates, you run a separate experiment for each one. You

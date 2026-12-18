@@ -8,7 +8,7 @@ layout: "learningpathall"
 ## Prepare DeiT-Tiny and ImageNet-1K
 
 {{% notice Note %}}
-This optional workflow involves completing the same steps with a real image classifier using `.tar` files from the [ImageNet-1K WebDataset on Hugging Face](https://huggingface.co/datasets/timm/imagenet-1k-wds). If you don't want to download the files, you can review the screenshots and held-out accuracy results without running the commands.
+This optional workflow involves completing the same steps with a real image classifier. This involves using `.tar` files from the [ImageNet-1K WebDataset on Hugging Face](https://huggingface.co/datasets/timm/imagenet-1k-wds). If you don't want to download the files, you can review the screenshots and held-out accuracy results without running the commands.
 {{% /notice %}}
 
 DeiT-Tiny is an image classifier that uses a sequence of transformer blocks. Each block contains two layer normalization (LayerNorm) modules, `norm1` and `norm2`. You'll test four of these modules.
@@ -61,11 +61,11 @@ hf --version
 df -h "$HOME"
 ```
 
-Confirm that every import succeeds and the PyTorch and TorchVision versions match the pinned ExecuTorch release. Check that the Hugging Face command-line interface (CLI) prints a version. Confirm that the home filesystem has enough free space for the three ImageNet `.tar` files. The optional exercise requires substantially more storage than the 5 GB core workflow.
+Confirm that every import succeeds and the PyTorch and TorchVision versions match the pinned ExecuTorch release. Check that the Hugging Face command-line interface (CLI) prints a version. Confirm that the home filesystem has enough free space for the three ImageNet `.tar` files. This exercise requires substantially more storage than the 5 GB core Learning Path workflow.
 
 ### Download the ImageNet samples
 
-After accepting the dataset terms on Hugging Face, sign in with the Hugging Face CLI so you can download files from the repository:
+After accepting the dataset terms on Hugging Face, sign in with the Hugging Face CLI to download files from the repository:
 
 ```bash
 hf auth login
@@ -168,7 +168,7 @@ In this run, `blocks.6.norm1` had the lowest local SNR at 3.721 dB. Keeping it i
 
 ## Check accuracy on held-out images
 
-Consider two mixed-precision choices for DeiT-Tiny. Keep only the two most promising modules in FP32, or keep every LayerNorm module in FP32.
+Consider two mixed-precision choices for DeiT-Tiny. You can either keep only the two most promising modules in FP32, or keep every LayerNorm module in FP32.
 
 To identify all the LayerNorm modules in a PyTorch model, use `named_modules()`. The following example shows where to apply the exclusions after setting the global INT8 configuration and before preparing the graph for calibration:
 
@@ -185,11 +185,11 @@ The following results come from a separate evaluation of 2,048 ImageNet validati
 | FP32 reference | Reference | 71.729% |
 | INT8 baseline | 4.916 dB | 68.701% |
 | Keep `blocks.3.norm1` and `blocks.6.norm1` in FP32 | 5.448 dB | 68.408% |
-| Keep all LayerNorm modules in FP32 | 10.798 dB | 71.387% |
-
-The earlier sensitivity command tests individual modules. It doesn't generate this table. 
+| Keep all LayerNorm modules in FP32 | 10.798 dB | 71.387% | 
 
 ![Accuracy differences relative to INT8. The confidence interval crosses zero for two modules and stays positive when all LayerNorm modules use FP32.#center](images/accuracy.webp "Top-1 accuracy on 2,048 held-out images")
+
+The earlier sensitivity command tests individual modules. It doesn't generate this table.
 
 Keeping two modules in FP32 improved logit SNR, but the accuracy difference was too small to establish a gain or loss. Even when scores move closer to the reference, the two highest scores can change order.
 

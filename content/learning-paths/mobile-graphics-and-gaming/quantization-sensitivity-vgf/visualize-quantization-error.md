@@ -9,7 +9,7 @@ layout: "learningpathall"
 
 Reading JSON metrics works for two layers. However, it becomes hard to follow in larger models with hundreds of operations. Google Model Explorer overlays those same quantization metrics directly onto the exported FP32 graph. This helps you see how errors flow between connected layers.
 
-Make a working copy of the example so that you can add the visualization call without editing the original:
+Make a working copy of the example from earlier so that you can add the visualization call without editing the original:
 
 ```bash
 cp examples/arm/vgf_quantization_sensitivity_toy_example.py inspect_layers.py
