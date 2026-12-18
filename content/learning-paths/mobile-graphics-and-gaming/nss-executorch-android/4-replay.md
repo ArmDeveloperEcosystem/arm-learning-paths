@@ -1,12 +1,13 @@
 ---
 title: "Run three frames and verify the output"
+description: Run separate, combined and deferred submissions on Android, verify the HDR frame hashes and inspect the reconstructed images.
 weight: 5
 layout: learningpathall
 ---
 
 ## Select your device
 
-Use the shell runner over Android Debug Bridge (ADB). You don't need to install an APK or interact with the display. Authorize USB or network debugging, then replace the example serial with the value from the first column of the device list.
+Connect the NX-capable Android device to your Mac over USB and authorize Android Debug Bridge (ADB). You'll run the shell runner directly on this device. Replace the example serial with the value from the first column of the device list.
 
 ```bash
 adb devices -l
@@ -14,9 +15,11 @@ export SERIAL='YOUR_DEVICE_SERIAL'
 adb -s "$SERIAL" get-state
 adb -s "$SERIAL" shell getprop ro.product.cpu.abilist
 adb -s "$SERIAL" shell df -h /data/local/tmp
+adb -s "$SERIAL" shell cmd gpu vkjson |
+  grep -E '"extensionName".*"VK_(ARM_(tensors|data_graph)|EXT_custom_border_color)"'
 ```
 
-Expect `device`, `arm64-v8a` in the ABI list and at least 200 MB free. The runner checks Vulkan capabilities when it starts.
+Expect `device`, `arm64-v8a` in the ABI list, at least 200 MB free and all three extension names. These commands provide an initial compatibility check. The runner also checks the required Vulkan features, queue support and tensor limits when it starts.
 
 ## Stage your build
 
@@ -110,4 +113,8 @@ The script writes four PNGs per frame in `first-deferred/previews`. Open `frame-
 | Missing vkDestroyInstance | Check that the prepared API returns the Vulkan instance associated with the loaded graph. |
 | The runner requests a new output directory | Choose a fresh result name on both the device and the Mac. |
 
-Keep the staged files for the timing exercise. If you stop here, use the cleanup command at the end of the measurement step.
+## What you've accomplished and what's next
+
+You've verified that the separate, combined and deferred submission modes reproduce all three reference HDR frames. You've also inspected how temporal history changes the reconstruction.
+
+Keep the staged files for the timing exercise. Next, you'll confirm which buffers are shared at the model boundary. If you stop here, use the cleanup command at the end of the measurement step.
