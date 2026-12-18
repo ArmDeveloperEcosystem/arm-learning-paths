@@ -65,6 +65,6 @@ The generated inputs have no class labels. To find out whether a classifier make
 
 You've completed the core quantization analysis workflow on the two-layer model. You measured per-layer error, located it in Google Model Explorer, tested individual FP32 candidates, and validated your mixed-precision configuration on fresh inputs.
 
-When applying this workflow to your own model, reserve evaluation inputs before you start ranking layers, and verify both accuracy and latency on your target Arm Mali GPU. Exported graph measurements don't include compiler or hardware effects.
+When applying this workflow to your own model, reserve evaluation inputs before you start ranking layers, and verify both accuracy and latency on a NX-capable Mali GPU. Exported graph measurements don't include compiler or hardware effects.
 
 Next, you can apply the same workflow to a real image classifier in the optional DeiT-Tiny exercise, which shows how numerical agreement compares with Top-1 classification accuracy on labeled ImageNet images.
