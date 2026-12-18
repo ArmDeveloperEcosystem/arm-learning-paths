@@ -83,14 +83,14 @@ Switch between the other overlays to investigate the same operation:
 
 | Overlay | What to look for |
 | --- | --- |
-| Error (MSE) | A large mean squared error (MSE) indicates a large absolute difference between tensors on average. |
-| Saturation (%) | A high percentage means many values reach the ends of the quantization range. Check the calibration inputs before concluding that values were clipped. |
+| **Error (MSE)** | A large mean squared error (MSE) indicates a large absolute difference between tensors on average. |
+| **Saturation (%)** | A high percentage means many values reach the ends of the quantization range. Check the calibration inputs before concluding that values were clipped. |
 
 Return to **SNR (dB)** and choose a layer to test first.
 
 ## Stop Model Explorer and clean up the script
 
-Stop the Model Explorer server with **Ctrl+C**. Then, open `inspect_layers.py` and remove the `visualize_vgf_quantization_assessment(fp32, assessment)` call and its import. By removing the call, subsequent runs of the script will finish without starting the server or opening the browser.
+Stop the Model Explorer server with **Ctrl+C**. Then, open `inspect_layers.py` and remove the `visualize_vgf_quantization_assessment(fp32, assessment)` call and its import. After you remove the call, subsequent runs finish without starting the server or opening the browser.
 
 ## What you've accomplished and what's next
 

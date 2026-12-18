@@ -7,7 +7,7 @@ layout: "learningpathall"
 
 ## Prepare a Python environment
 
-You'll install ExecuTorch 1.6.0 with the Arm Vulkan Graph Format (VGF) quantizer and the Google Model Explorer visualization adapters in a separate directory. You'll then verify that Python can import all of the quantization analysis tools.
+You'll install ExecuTorch 1.6.0 with the Arm VGF quantizer and the Google Model Explorer visualization adapters in a separate directory. You'll then verify that Python can import all of the quantization analysis tools.
 
 On Ubuntu 24.04, install Git and Python 3.12 virtual environment support:
 

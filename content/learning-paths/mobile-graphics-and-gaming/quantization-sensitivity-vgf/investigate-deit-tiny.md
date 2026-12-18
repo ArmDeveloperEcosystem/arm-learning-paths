@@ -15,7 +15,7 @@ DeiT-Tiny is an image classifier that uses a sequence of transformer blocks. Eac
 
 ### Add the DeiT-Tiny examples
 
-ExecuTorch `v1.6.0` includes the two-layer example but omits the DeiT-Tiny scripts. From the ExecuTorch repository root, fetch the two scripts and their shared Python modules from a specific upstream commit (these commands leave your checkout on `v1.6.0` and preserve existing files):
+ExecuTorch `v1.6.0` includes the two-layer example but omits the DeiT-Tiny scripts. The following commands leave your checkout on `v1.6.0` and preserve existing files. From the ExecuTorch repository root, fetch the two scripts and their shared Python modules from a specific upstream commit:
 
 ```bash
 git fetch --depth 1 origin 7cd0becb676ed945ad65ed5ae567383ad94a2862
@@ -25,7 +25,7 @@ git archive FETCH_HEAD \
   examples/arm/deit_tiny_quantization | tar -x --skip-old-files
 ```
 
-The DeiT-Tiny scripts need a newer sensitivity analyzer to assess the graph on a small sample and measure classification accuracy on a larger set. Copy the analyzer from the same commit and update the DeiT-Tiny example to import it locally (the two-layer example continues to use the analyzer from ExecuTorch `v1.6.0`):
+The DeiT-Tiny scripts need a newer sensitivity analyzer. It assesses the graph on a small sample and measures classification accuracy on a larger set. The two-layer example continues to use the analyzer from ExecuTorch `v1.6.0`. Copy the newer analyzer from the same commit and update the DeiT-Tiny example to import it locally:
 
 ```bash
 git show 7cd0becb676ed945ad65ed5ae567383ad94a2862:backends/arm/vgf/quantization_sensitivity.py \
@@ -61,7 +61,7 @@ hf --version
 df -h "$HOME"
 ```
 
-Confirm that every import succeeds, the PyTorch and TorchVision versions match the pinned ExecuTorch release, the Hugging Face CLI prints a version, and the home filesystem has enough free space for the three ImageNet tar files. The optional exercise requires substantially more storage than the 5 GB core workflow.
+Confirm that every import succeeds and the PyTorch and TorchVision versions match the pinned ExecuTorch release. Check that the Hugging Face command-line interface (CLI) prints a version. Confirm that the home filesystem has enough free space for the three ImageNet tar files. The optional exercise requires substantially more storage than the 5 GB core workflow.
 
 ### Download the ImageNet samples
 
@@ -71,7 +71,7 @@ After accepting the dataset terms on Hugging Face, sign in with the Hugging Face
 hf auth login
 ```
 
-Download one training file for the 256 calibration images and two validation files for the 1,024-image sensitivity comparison (the training filename uses four digits and the validation filenames use two):
+The training filename uses four digits, and the validation filenames use two. Download one training file for the 256 calibration images and two validation files for the 1,024-image sensitivity comparison:
 
 ```bash
 export IMAGENET_DIR="$HOME/datasets/imagenet-small"

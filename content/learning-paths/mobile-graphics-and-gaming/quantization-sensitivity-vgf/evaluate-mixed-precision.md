@@ -60,7 +60,7 @@ INT8 mean squared error: 6.986317171708833e-05
 mixed mean squared error: 7.079600688086884e-05
 ```
 
-Compare the two printed values. Mean squared error (MSE) measures the average squared difference between the quantized outputs and the FP32 reference, so a lower value means closer agreement. This is the opposite of signal-to-noise ratio (SNR), where higher is better. Here, the mixed model has a slightly higher MSE (`7.08e-05` versus `6.99e-05`). This shows that the small `+0.19 dB` gain on the four assessment batches doesn't hold up on fresh inputs. Keep INT8 instead of paying for FP32 without a proven benefit.
+Compare the two printed values. Mean squared error (MSE) measures the average squared difference between the quantized outputs and the FP32 reference. A lower MSE means closer agreement. This is the opposite of signal-to-noise ratio (SNR), where higher is better. Here, the mixed model has a slightly higher MSE (`7.08e-05` versus `6.99e-05`). This shows that the small `+0.19 dB` gain on the four assessment batches doesn't hold up on fresh inputs. Keep INT8 instead of paying for FP32 without a proven benefit.
 
 The generated inputs have no class labels. To find out whether a classifier makes better predictions, repeat the comparison with labeled data.
 
@@ -68,6 +68,6 @@ The generated inputs have no class labels. To find out whether a classifier make
 
 You've completed the core quantization analysis workflow on the two-layer model. You measured per-layer error and located it in Google Model Explorer. You tested individual FP32 candidates and validated your mixed-precision configuration on fresh inputs.
 
-When applying this workflow to your own model, reserve evaluation inputs before you start ranking layers. Verify both accuracy and latency on a NX-capable Mali GPU. Exported graph measurements don't include compiler or hardware effects.
+When applying this workflow to your own model, reserve evaluation inputs before you start ranking layers. Verify both accuracy and latency on an NX-capable Mali GPU. Exported graph measurements don't include compiler or hardware effects.
 
 You can now optionally apply the same workflow to a real image classifier. For more information, see the [optional DeiT-Tiny workflow](/learning-paths/mobile-graphics-and-gaming/quantization-sensitivity-vgf/investigate-deit-tiny/). By completing the workflow, you'll see how numerical agreement compares with Top-1 classification accuracy on labeled ImageNet images.

@@ -21,7 +21,7 @@ Vulkan Graph Format (VGF) packages a compiled graph and its metadata for executi
 
 The Learning Path workflow works one step earlier. The `VgfQuantizer` applies the quantization configuration that's used for the VGF `TOSA-1.0+INT` target. The analysis tools compare the resulting PyTorch 2 Export (PT2E) graph with an FP32 reference. You can investigate quantization choices without compiling a VGF binary or running a model on a GPU.
 
-The host-side results help you choose candidates. They don't prove that a mixed-precision model will be faster or more accurate on a target device. After selecting a configuration, export it with the VGF backend. Measure accuracy and latency on a Mali GPU with dedicated neural accelerators (NX), such as Arm Mali G2-Ultra NX.
+The host-side results help you choose candidates. They don't prove that a mixed-precision model will be faster or more accurate on a target device. After selecting a configuration, export it with the VGF backend. Measure accuracy and latency on a Mali GPU with NX, such as Arm Mali G2-Ultra NX.
 
 ## Compare two versions of a model
 
