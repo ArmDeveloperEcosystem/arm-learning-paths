@@ -16,7 +16,8 @@ learning_objectives:
 prerequisites:
     - A computer running Ubuntu 24.04 with at least 5 GB of free storage
     - Ability to read Python, follow data through PyTorch modules, and interpret numerical model outputs
-    - (Optional) Access to a Hugging Face account and acceptance of the ImageNet Terms of Access (non-commercial research and educational use) for the optional DeiT-Tiny investigation
+    - (Optional) Access to additional storage and a Hugging Face account for the optional DeiT-Tiny investigation
+    - (Optional) Acceptance of the ImageNet Terms of Access (non-commercial research and educational use) for the optional DeiT-Tiny investigation
 
 author: Elena Zhelezina
 

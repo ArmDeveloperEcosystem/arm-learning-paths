@@ -61,7 +61,7 @@ hf --version
 df -h "$HOME"
 ```
 
-Confirm that every import succeeds and the PyTorch and TorchVision versions match the pinned ExecuTorch release. Check that the Hugging Face command-line interface (CLI) prints a version. Confirm that the home filesystem has enough free space for the three ImageNet tar files. The optional exercise requires substantially more storage than the 5 GB core workflow.
+Confirm that every import succeeds and the PyTorch and TorchVision versions match the pinned ExecuTorch release. Check that the Hugging Face command-line interface (CLI) prints a version. Confirm that the home filesystem has enough free space for the three ImageNet `.tar` files. The optional exercise requires substantially more storage than the 5 GB core workflow.
 
 ### Download the ImageNet samples
 
@@ -83,7 +83,7 @@ hf download timm/imagenet-1k-wds \
   --local-dir "$IMAGENET_DIR"
 ```
 
-Keep the tar files intact. The scripts read images directly from the archives. Check that all three files are present:
+Keep the `.tar` files intact. The scripts read images directly from the archives. Check that all three files are present:
 
 ```bash
 ls -lh "$IMAGENET_DIR"/imagenet1k-train-0000.tar \
@@ -93,7 +93,7 @@ ls -lh "$IMAGENET_DIR"/imagenet1k-train-0000.tar \
 
 ## Inspect a transformer block
 
-The first run downloads the pretrained weights. Start with 8 validation images to limit the memory needed to capture intermediate tensors:
+The first run downloads the pretrained weights. Start with eight validation images to limit the memory that's needed to capture intermediate tensors:
 
 ```bash
 python -m examples.arm.vgf_quantization_sensitivity_deit_tiny_visualize \
@@ -125,9 +125,9 @@ http://localhost:8080/?data=...
 Press Ctrl+C to stop.
 ```
 
-If you run the script on a remote machine, use the [Model Explorer port forwarding instructions](../visualize-quantization-error/#open-the-assessment-in-model-explorer) and open the full URL printed by this run.
+If you run the script on a remote machine, use the [Model Explorer port forwarding instructions](/learning-paths/mobile-graphics-and-gaming/quantization-sensitivity-vgf/visualize-quantization-error/#open-the-assessment-in-model-explorer). Open the full URL that's printed by this run.
 
-Select **SNR (dB)** in Model Explorer. Expand the transformer blocks to locate regions with low SNR.
+Locate regions with low signal-to-noise ratio (SNR) by selecting **SNR (dB)** in Model Explorer and expanding the transformer blocks.
 
 ![DeiT-Tiny graph with the SNR overlay enabled. Red groups show where the INT8 activations differ most relative to the FP32 signal.#center](images/deit-graph.webp "DeiT-Tiny in Model Explorer")
 
@@ -139,7 +139,7 @@ Stop the visualization server with **Ctrl+C** before running the sensitivity ana
 
 ## Test four LayerNorm modules independently
 
-Keep the graph assessment at 8 images. Use 1,024 validation images to measure changes in the final class scores, or *logits*, and classification accuracy:
+Keep the graph assessment at eight images. Use 1,024 validation images to measure changes in the final class scores, or logits, and classification accuracy:
 
 ```bash
 python -m examples.arm.vgf_quantization_sensitivity_deit_tiny \
@@ -158,15 +158,17 @@ Open `deit-sensitivity.json` and compare the changes in logit SNR and Top-1 accu
 
 ## Compare your ranking with the example
 
-The following results come from one ImageNet subset. Your ranking can change with the images you use.
+The following results come from one ImageNet subset:
 
 ![Of four LayerNorm modules, blocks.6.norm1 has the lowest local SNR, but keeping blocks.3.norm1 in FP32 improves output SNR and accuracy the most.#center](images/sensitivity.webp "Local error and the effect of keeping one module in FP32")
 
-In this run, `blocks.6.norm1` had the lowest local SNR at 3.721 dB. Keeping it in FP32 improved Top-1 accuracy by 0.98 percentage points. Keeping `blocks.3.norm1` in FP32 gave the largest improvement, 1.27 percentage points, even though its local SNR was the highest of the four.
+Your ranking can change with the images that you use.
+
+In this run, `blocks.6.norm1` had the lowest local SNR at 3.721 dB. Keeping it in FP32 improved Top-1 accuracy by 0.98 percentage points. Keeping `blocks.3.norm1` in FP32 gave the largest improvement, 1.27 percentage points. This is despite its local SNR being the highest of the four.
 
 ## Check accuracy on held-out images
 
-Consider two mixed-precision choices for DeiT-Tiny: keep only the two most promising modules in FP32, or keep every LayerNorm module in FP32.
+Consider two mixed-precision choices for DeiT-Tiny. Keep only the two most promising modules in FP32, or keep every LayerNorm module in FP32.
 
 To identify all the LayerNorm modules in a PyTorch model, use `named_modules()`. The following example shows where to apply the exclusions after setting the global INT8 configuration and before preparing the graph for calibration:
 
@@ -176,7 +178,7 @@ for name, module in model.named_modules():
         quantizer.set_module_name(name, None)
 ```
 
-The following results come from a separate evaluation of 2,048 ImageNet validation images reserved before selecting candidates. The earlier sensitivity command tests individual modules and doesn't generate this table.
+The following results come from a separate evaluation of 2,048 ImageNet validation images reserved before selecting candidates:
 
 | DeiT-Tiny configuration | Final-logit SNR | Top-1 accuracy |
 | --- | ---: | ---: |
@@ -185,11 +187,13 @@ The following results come from a separate evaluation of 2,048 ImageNet validati
 | Keep `blocks.3.norm1` and `blocks.6.norm1` in FP32 | 5.448 dB | 68.408% |
 | Keep all LayerNorm modules in FP32 | 10.798 dB | 71.387% |
 
+The earlier sensitivity command tests individual modules. It doesn't generate this table. 
+
 ![Accuracy differences relative to INT8. The confidence interval crosses zero for two modules and stays positive when all LayerNorm modules use FP32.#center](images/accuracy.webp "Top-1 accuracy on 2,048 held-out images")
 
 Keeping two modules in FP32 improved logit SNR, but the accuracy difference was too small to establish a gain or loss. Even when scores move closer to the reference, the two highest scores can change order.
 
-Keeping all LayerNorm modules in FP32 improved accuracy by 2.686 percentage points. That recovered about 89% of the 3.028 percentage points lost to INT8 quantization on this subset.
+Keeping all LayerNorm modules in FP32 improved accuracy by 2.686 percentage points. That recovered about 89% of the 3.028 percentage points that were lost to INT8 quantization on this subset.
 
 ## What you've accomplished 
 
