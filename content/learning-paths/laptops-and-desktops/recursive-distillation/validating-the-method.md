@@ -1,149 +1,162 @@
 ---
 title: Validating the Method
-description: Measure held-out text loss and image-conditioned answers before replacing a quantized Qwen3-VL-2B model.
+description: Train a 3-bit successor on Apple silicon and compare its text and image answers with a 4-bit baseline.
 weight: 2
 layout: "learningpathall"
 ---
 
-## Set a gate before changing the model
+## Find the error that a text score misses
 
-The original 3-bit Qwen3-VL-2B checkpoint uses about 205 MiB less cache space than the 4-bit checkpoint, but its held-out text perplexity was 30.386 instead of 13.468. A smaller file is useful only if the model still performs the tasks you need. In this example, check text and image input separately before changing the application model.
+Open the first page of the [2023 Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2023.pdf). Find *Adjusted gross income* and check the line number. Now compare the replies to this question.
 
-The recorded run used 11 `arm-bricks/docs/howto` Markdown files for training and held out 14 `arm-bricks/docs/design` files. Every text score used the same 64 windows of 512 tokens. The model revisions, training-source hash, and raw image answers are in the [validation record](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VALIDATION.md).
+> What number labels the Adjusted gross income line? Reply with the answer only, no explanation.
 
-| Check | Uncut control | Required result |
-| --- | --- | --- |
-| Text | Previous 3-bit adapter: 16.485 perplexity | At most 15.55, set before training |
-| Image | Same 3-bit adapter on eight paired images | Compare with the control and 4-bit teacher; no image gate was predeclared |
-| Application | Existing model selection | Adapter loads and completes a text reply |
+The adapted 3-bit model answered **10**. The adapted 4-bit model answered **11**. Both read the year and form number correctly. A question about the year would have hidden the difference.
 
-Perplexity measures text prediction; lower is better. It cannot tell you whether the vision tower reads an image correctly.
+On an Apple M4 Mac, the 3-bit base occupied 1.474 GiB and the 4-bit base occupied 1.675 GiB. Before you trade accuracy for about 205 MiB of storage, find out how often the smaller model makes this kind of error.
 
-## Prepare the checkpoints
+## Score the saved replies
 
-Clone the [example repository](https://github.com/inspiredlabs/recursive-distillation), create a Python environment, and install the text and vision inference packages:
+Clone the [example repository](https://github.com/inspiredlabs/recursive-distillation). You can check the answers with Python alone, even if you don't have the trained adapters.
 
 ```sh
 git clone https://github.com/inspiredlabs/recursive-distillation.git
 cd recursive-distillation
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install mlx mlx-lm 'mlx-vlm==0.8.5' huggingface_hub
-```
+python3 - <<'PY'
+import json, re
+from pathlib import Path
 
-Download the pinned 4-bit and 3-bit checkpoints once. Their weights stay in the Hugging Face cache, outside Git. After this step, the example evaluations can run offline.
+record = json.loads(Path("evidence/vision-real-2026-12-18/summary.json").read_text())
+rows = record["rows"]
+def words(text):
+    return re.findall(r"[a-z0-9]+", text.lower())
 
-```sh
-python - <<'PY'
-from huggingface_hub import snapshot_download
-snapshot_download("mlx-community/Qwen3-VL-2B-Instruct-4bit", revision="9c4f5209e57b31f4b9dfba735de3fb983739c9cc")
-snapshot_download("mlx-community/Qwen3-VL-2B-Instruct-3bit", revision="8446e78c2ba4b453491e7507ea1cafd5cd678707")
+for model in ("3bit", "4bit"):
+    counts = {"photo": 0, "document": 0, "white": 0}
+    for row in rows:
+        allowed = [words(answer) for answer in row["expected"].split("|")]
+        counts[row["category"]] += words(row[model]["reply"]) in allowed
+        counts["white"] += words(row[model]["blank_reply"]) in allowed
+    print(model, counts)
 PY
 ```
 
-The pinned base caches occupied 1,755,920 KiB (1.675 GiB) and 1,545,920 KiB (1.474 GiB) on the test Mac. An earlier, separately reported generation benchmark gave 236 versus 273 tokens/s and peak inference memory of 1.07 versus 0.86 GB. Its raw log and workload settings were not retained, so those speed and memory figures are indicative; they are not measurements of the trained adapters.
+You should see these counts.
 
-## Measure text quality on a holdout
-
-Put training and evaluation Markdown files in **different** directories. Keep the evaluation files untouched while you train. Run the same scorer on both cached bases:
-
-```sh
-HF_HUB_OFFLINE=1 python scripts/eval_perplexity.py \
-  --heldout-dir /path/to/heldout --windows 64 --seq 512
+```output
+3bit {'photo': 15, 'document': 10, 'white': 8}
+4bit {'photo': 16, 'document': 16, 'white': 9}
 ```
 
-On the recorded 14-file holdout, the unmodified 4-bit model scored **13.468** and the unmodified 3-bit model **30.386**. Your files may give different scores; retain your own control before training.
+The test asks two questions about each of ten photographs and three questions about each of six document pages. The scorer ignores punctuation and case. It accepts only the listed answers. The [recorded replies](https://github.com/inspiredlabs/recursive-distillation/blob/main/evidence/vision-real-2026-12-18/summary.json) also include a control for each question. The control replaces the image with a white frame of the same size.
 
-The recorded 8-bit-to-4-bit step used an 8-bit teacher with 11.958 perplexity. Two bounded LoRA generations lowered the 4-bit student's score from 13.468 to **12.703**, a **5.68%** reduction. The next step used that improved 4-bit adapter as teacher. A previous 3-bit adapter scored **16.485**; the new 3-bit adapter scored **15.469**, a **6.16%** reduction that passed the predeclared 15.55 gate.
+The 4-bit model answered 32 of 38 questions correctly. The 3-bit model answered 25. Six of the seven additional correct answers came from documents. The white frames produced nine and eight correct answers respectively. A plausible answer can come from the question alone.
 
-To start your own first 4-bit-to-3-bit generation, write a new adapter under `.cache`. This command does not recreate the recorded final result, which also used prior 4-bit and 3-bit adapters. It checks tokenizer compatibility and refuses to overwrite an output directory.
+These numbers compare two specific adapters. To understand how training changed the smaller model, start with a text baseline and change one thing at a time.
 
-```sh
-python scripts/train_kd.py --train-dir /path/to/train \
-  --heldout-dir /path/to/heldout --layers 16 --iters 64 --seq 128 \
-  --output "$HOME/.cache/recursive-distillation/3bit-generation-1"
-```
+## Prepare two checkpoints on Apple silicon
 
-Score that adapter against your unchanged control with the same held-out files and window settings:
+Check that `uname -m` prints `arm64`. Use a Python virtual environment and download the two pinned revisions. Save the snapshot paths so training and evaluation use the same files.
 
 ```sh
-HF_HUB_OFFLINE=1 python scripts/eval_perplexity.py \
-  --heldout-dir /path/to/heldout --windows 64 --seq 512 \
-  --adapter-path "$HOME/.cache/recursive-distillation/3bit-generation-1"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install mlx mlx-lm 'mlx-vlm==0.8.5' huggingface_hub
+python - <<'PY'
+from pathlib import Path
+from huggingface_hub import snapshot_download
+
+for bits, revision in [(4, "9c4f5209e57b31f4b9dfba735de3fb983739c9cc"),
+                       (3, "8446e78c2ba4b453491e7507ea1cafd5cd678707")]:
+    path = snapshot_download(f"mlx-community/Qwen3-VL-2B-Instruct-{bits}bit",
+                             revision=revision)
+    Path(f".venv/{bits}bit.path").write_text(path)
+PY
+teacher=$(cat .venv/4bit.path)
+student=$(cat .venv/3bit.path)
+export HF_HUB_OFFLINE=1
 ```
 
-## Ask the model about images
-
-The text evaluator and the application's current `mlx_lm` backend do not send images through the vision tower. Use `mlx-vlm` for this separate check. The example script creates eight images in matched pairs: red versus blue, a red square on the left versus right, two printed codes, and two versus four circles. Each pair keeps the prompt fixed while changing the pixels.
-
-Run the image check on your candidate. Replace the adapter path with the directory you trained; omit `--adapter-path` to test the base checkpoint.
+Use two directories of Markdown files. Put at least 8,193 training tokens in one directory and 32,769 held-out tokens in the other. Keep the files directly in each directory. Replace the two paths with your own.
 
 ```sh
-HF_HUB_OFFLINE=1 python scripts/eval_vision.py \
-  --model mlx-community/Qwen3-VL-2B-Instruct-3bit \
-  --revision 8446e78c2ba4b453491e7507ea1cafd5cd678707 \
-  --adapter-path "$HOME/.cache/recursive-distillation/3bit-generation-1" \
-  --label 3bit-generation-1
+train=/path/to/training
+heldout=/path/to/heldout
+python scripts/eval_perplexity.py --heldout-dir "$heldout" \
+  --models "$teacher" "$student" --windows 64 --seq 512
 ```
 
-The command prints every expected answer, actual reply, image hash, and two scores. **Content** accepts the sole correct choice in a longer sentence; **exact format** requires only the requested word or code. In the recorded run, all variants handled the color, position, and counting pairs, but the 3-bit variants misread `M4` as `N4` and `A7` as `AT`:
+Record both scores. Lower perplexity means the model assigned more probability to the actual next tokens. On 14 held-out design documents, the original 4-bit model scored 13.468 and the 3-bit model scored 30.386. Expect different values on your own files.
 
-| Model | Correct image answers | Exact format |
+## Train a successor and keep its predecessor
+
+Low-rank adaptation (LoRA) lets you train a small set of parameters while keeping the base checkpoint fixed. In the first generation, train the student to match the 4-bit teacher's next-token probabilities. Choose a new output directory for each run.
+
+```sh
+mkdir -p "$HOME/.cache"
+run=$(mktemp -d "$HOME/.cache/recursive-distillation.XXXXXX")
+python scripts/train_kd.py --train-dir "$train" --heldout-dir "$heldout" \
+  --teacher-path "$teacher" --student-path "$student" \
+  --layers 16 --iters 64 --seq 128 --output "$run/first"
+```
+
+For the second generation, start from the first adapter and freeze a separate copy of it. At each token, give the teacher 75% of the target probability distribution and the previous student 25%. This is the recursive step. The previous student's predictions help define what its successor learns.
+
+```sh
+python scripts/train_kd.py --train-dir "$train" --heldout-dir "$heldout" \
+  --teacher-path "$teacher" --student-path "$student" \
+  --previous-adapter "$run/first" --alpha 0.75 \
+  --layers 16 --iters 64 --seq 128 --output "$run/second"
+
+for adapter in first second; do
+  python scripts/eval_perplexity.py --heldout-dir "$heldout" \
+    --models "$student" --adapter-path "$run/$adapter" --windows 64 --seq 512
+done
+```
+
+Compare the two scores on the same 32,768 target tokens. The exercise uses the public base teacher. The [recorded experiment](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VALIDATION.md) used a 4-bit teacher that had already learned from an 8-bit model. Its 3-bit successor moved from 16.485 to 15.469 in 88 steps, a 6.16% reduction. That met the target of 15.55 set before training.
+
+## Avoid this footgun!
+
+Neither text command sends an image through the vision transformer. Check both adapters with the same eight images. For each pair, the question stays fixed and the pixels change.
+
+```sh
+for adapter in first second; do
+  python scripts/eval_vision.py --model "$student" \
+    --adapter-path "$run/$adapter" --label "$adapter" \
+    --out "$run/$adapter.json"
+done
+python scripts/eval_vision.py --model "$teacher" --label teacher \
+  --out "$run/teacher.json"
+```
+
+Inspect the replies for `M4` and `A7`. In the recorded experiment, both 3-bit text adapters read them as `N4` and `AT`. One reply elsewhere became shorter, so the formatting score improved. The number of correct answers stayed at six out of eight.
+
+All 315 vision-encoder tensors matched byte for byte in the two base checkpoints. The language layers still have to turn visual features into the right answer. The text exercise gives those layers no examples of reading a printed character.
+
+## Check whether the teacher helps
+
+The next experiment used images of printed codes with known answers. Adding a short passage of training text to every image update is called *text replay*. It gives the student practice at its earlier task while it learns the new one.
+
+| 3-bit training method | Correct codes out of 32 | Held-out text perplexity |
 | --- | ---: | ---: |
-| Original 3-bit | 6/8 | 4/8 |
-| Previous 3-bit adapter | 6/8 | 4/8 |
-| New 3-bit adapter | **6/8** | 5/8 |
-| Original 4-bit | 7/8 | 7/8 |
-| Improved 4-bit teacher | 8/8 | 8/8 |
+| Text distillation | 14 | 15.469 |
+| Known image answers | 29 | 15.943 |
+| Image answers and text replay with 8-bit teacher probabilities | 28 | 14.869 |
+| Image answers and text replay alone | **29** | **14.664** |
 
-The new 3-bit adapter answered image-conditioned questions, but **did not improve image correctness** over its uncut control. Its extra exact-format point was a shorter location reply. The original 4-bit checkpoint read one code correctly; its adapted version read both. Both checkpoints have byte-identical vision-tower weights, so the observed difference is downstream of those unchanged weights, but this small test does not identify a single cause. The image check was added after the text experiment, so it must not be presented as a predeclared acceptance gate. It does not measure performance on photographs or the full application.
+The last two runs used the same starting adapter, images, text windows and 32 updates. Both reused a previously evaluated set of codes. The [matched comparison](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VISION_REPLAY.md) gives you a reason to keep the cheaper replay model. Adding the teacher raised peak training allocation from 3.340 to 6.316 GB without improving either score.
 
-### Avoid this footgun!
+Consider what happens when the correct label is `T8`. The teacher returned `t8`. The scorer accepted it, yet the teacher assigned uppercase `T` only about 0.0041 probability. A [token-level check](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VISION_GATE.md) helped on one of 112 new codes. The rule called for two gains and no losses.
 
-The tempting mistake was to treat the 3-bit adapter's **6.16% lower text perplexity** as proof that the vision-language model could replace 4-bit. The trainer read Markdown text, called the language model on token IDs, and saved 224 LoRA tensors in language layers 12–27. Neither the teacher nor the student saw an image during training. The 3-bit image score remained **6/8**, with the same `M4` → `N4` and `A7` → `AT` errors as its previous adapter.
+A separate reader that examined the letter and digit independently improved 94 correct answers to 98 on 112 new renderings. It assumes one letter and one digit. The application left it off for every photograph and document question.
 
-The 3-bit and 4-bit checkpoints contain the same 315 vision-tower tensors, byte for byte. This is **not evidence that the ViT was damaged**. The quantized language path still has to turn visual features into answer tokens; a text-only loss does not directly test or optimize that step. The 4-bit text-trained adapter did change one image answer (7/8 → 8/8), so text tuning can affect visual output indirectly, but that change is not a reliable vision-training method. [Qwen3-VL's technical report](https://arxiv.org/abs/2511.21631) describes how ViT features feed the language model.
+## Decide which model to keep
 
-For a production decision, set separate text and image acceptance thresholds **before** training. Send the same image and question to teacher, uncut student, and candidate through a vision-capable path; train on image-conditioned answers if visual quality is the goal. Keep the 4-bit model until held-out OCR, representative photographs, and the complete application path meet those thresholds.
+Return to the tax form. The local arm-bricks application sent the page and question through its image worker. Switching **On-device LLM** while keeping the page attached reproduced the answers 11 and 10. Test the rest of the application separately. A greeting exercises speech synthesis even if the microphone is blocked. In the local lab, a synthetic voice asked about the weather. The Needle router selected `get_weather` and the assistant handled denied location access. **Mic test** previewed the same route without running the tool. Returning to **Chat** preserved the thread. The [application record](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VISION_REAL.md) distinguishes these checks from a physical microphone test.
 
-## Train on image answers
+Keep the adapted 4-bit model for this document workload. If your application mostly processes photographs, the difference was one question in 20. Try more photographs before deciding. Choose your acceptance criteria before you train again, keep entire document families out of training, and save the previous adapter for rollback.
 
-The [Switch-KD paper](https://arxiv.org/html/2604.14629v1) first compares a standard image-conditioned teacher–student path with its proposed visual switch. Here, the 3-bit and 4-bit vision towers have identical weights, so we tested the cheaper language-side path before attempting a trainable vision switch. This is **not** an implementation of Switch-KD or its DBiLD loss.
+## What you've accomplished
 
-We generated 64 printed-code images for training and 32 different code combinations for model selection. All questions used the same words; only the image could supply the answer. Starting from the previous 3-bit adapter, we compared 32 steps of gold-answer supervision with 32 steps of image-conditioned teacher distillation. Then we generated a new 32-image confirmation split that had not influenced training or candidate selection.
-
-| Candidate | Model-selection OCR | Text perplexity ↓ |
-| --- | ---: | ---: |
-| Previous 3-bit adapter | 10/32 | 15.469 |
-| Adapted 4-bit teacher | 14/32 | 12.703 from the earlier text run |
-| 3-bit image-conditioned KD | 25/32 | 15.506 |
-| **3-bit image-supervised adapter** | **29/32** | **15.943** |
-
-The supervised adapter repeated **29/32** on the untouched confirmation set, versus **14/32** for the previous 3-bit adapter. Replacing its images with white frames gave **0/32**. It also read both `M4` and `A7` in the earlier eight-image check, where the text-only 3-bit adapter missed both. The adapted 4-bit teacher's weak 14/32 on the harder OCR set is one reason to compare KD against verified answers rather than assume that teacher probabilities are enough. [The script and raw replies](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VISION_PILOT.md) document this bounded pilot.
-
-These codes are synthetic. Text perplexity rose **3.06%** for the strongest OCR adapter, and we have not tested real photographs, documents, or the application's image path. The confirmation run supports an OCR gain on new codes; it does not license a general model swap.
-
-## Keep text quality with replay
-
-We restored the pinned 8-bit checkpoint and checked its answers before using it as a teacher. It read **29/64** training codes and **12/32** model-selection codes exactly. We trained the 3-bit student with correct image answers, adding 8-bit image probabilities only for teacher-correct pairs, and replayed training-set text on every update. A matched control used the same images and text without teacher probabilities.
-
-| 3-bit adapter | OCR selection | OCR confirmation | Held-out text perplexity ↓ |
-| --- | ---: | ---: | ---: |
-| Previous text adapter | 10/32 | 14/32 | 15.469 |
-| Image-only supervised | 29/32 | 29/32 | 15.943 |
-| 8-bit teacher + text replay | 29/32 | 28/32 | 14.869 |
-| **Correct image answers + text replay** | **29/32** | **29/32** | **14.664** |
-
-The no-teacher control also did better on a separate reference-text corpus, scoring **9.784** perplexity versus **9.968** with the teacher and **10.299** before this follow-up. Both replay adapters failed all 32 OCR questions when given white images and passed the original eight-image content check. The 8-bit teacher was used, but its logits **did not improve this task** over verified answers and text replay. [The follow-up record](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/VISION_REPLAY.md) retains the exact replies and hashes.
-
-The confirmation images were held out from training but had been evaluated in the previous pilot. This is a useful repeat check, not a fresh blind benchmark. The text corpora also come from one project. Keep the application model unchanged until representative photographs, documents, and the actual image-input path pass separate gates.
-
-## Decide what to keep
-
-The text-only candidate passed its text gate but did not close the original image gap. Image supervision improved synthetic OCR; adding text replay restored text quality. The checked 8-bit teacher did not beat the no-teacher replay control. Keep the 4-bit model for general visual tasks and retain the original checkpoints and previous adapters. Each 3-bit adapter is about 19 MiB and its base remains 1.474 GiB; training did not shrink the base weights. A complete application test and task-representative images are still needed before a runtime switch.
-
-An isolated 8-bit teacher cache used for the earlier step was removed only after the adapted 4-bit student reproduced its score offline, reclaiming 2.4896 GiB. Keep the model revisions, run manifest, and rollback adapter so you can repeat the comparison or restore the previous choice. The [workflow](https://github.com/inspiredlabs/recursive-distillation/blob/main/docs/WORKFLOW.md) shows how to plan a new generation before training.
-
-## What you've learned and what's next
-
-You established text and image controls, trained bounded adapters, and checked whether an 8-bit teacher actually helped. Text-only tuning did not improve OCR; correct image answers plus text replay improved both local measures. Next, test representative photographs and the complete application path with the same uncut control before changing the default model.
+You've trained a successor, compared it with its predecessor and checked which errors survived the improvement in text quality. You can now repeat the comparison on a task that matters to your application.

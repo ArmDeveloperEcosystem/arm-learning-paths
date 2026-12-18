@@ -1,17 +1,17 @@
 ---
 title: Recursive Distillation
-description: Test whether a smaller Qwen3-VL-2B model retains text and image quality after recursive distillation on an Arm-based Mac.
+description: Compare 3-bit and 4-bit Qwen3-VL models on Apple silicon using held-out text, photographs and documents. Decide which model to deploy.
 minutes_to_complete: 90
-who_is_this_for: Developers testing whether knowledge transfer improves a smaller quantized model on an Arm-based Mac.
+who_is_this_for: Developers evaluating quantized vision-language models on Apple silicon.
 learning_objectives:
-  - Establish an unmodified quantized-student baseline on held-out text.
-  - Train a bounded LoRA successor from a stronger teacher and a previous student.
-  - Compare image-conditioned answers from the student, uncut control, and teacher.
-  - Apply predeclared quality gates before replacing an application model.
+  - Score the same image questions for two quantized models.
+  - Train a successor using a teacher and a frozen copy of the previous student.
+  - Check whether a text improvement carries over to image answers.
+  - Decide which model to keep for your workload.
 prerequisites:
-  - An Apple silicon Mac with at least 16 GB of unified memory and 8 GB of free disk space for the example checkpoints.
-  - Python with MLX, MLX LM, MLX-VLM, and access to Hugging Face models.
-  - Separate training and held-out text corpora.
+  - Git and Python 3.11 or later to inspect the recorded answers.
+  - An Apple silicon Mac with 16 GB of unified memory and 8 GB of free disk space for the training exercise.
+  - Two separate collections of Markdown files for training and evaluation.
 author: Scott Phillips
 generate_summary_faq: false
 rerun_summary: false
@@ -25,6 +25,7 @@ tools_software_languages:
   - Python
   - MLX
   - MLX LM
+  - MLX-VLM
   - Hugging Face
 further_reading:
   - resource:
@@ -48,4 +49,6 @@ layout: "learningpathall"
 learning_path_main_page: "yes"
 ---
 
-Can a 3-bit vision-language model recover text quality without giving up its ability to read an image? On an M4 Mac, a small LoRA adapter reduced held-out text perplexity by 6.16% from the prior 3-bit student. It did not improve an eight-image check: both 3-bit versions missed the same two printed codes that the 4-bit teacher read. In this Learning Path, you will measure the text and image paths separately, then use both results to decide which model to keep.
+You want to save 205 MiB by switching from a 4-bit model to a 3-bit model. Both can read the year on a tax form. Can they also find the line for adjusted gross income?
+
+Start with the recorded answers, then train a small adapter on an Apple silicon Mac. You'll see why a lower text perplexity can leave a document-reading error untouched and how to test for it before you switch models.
