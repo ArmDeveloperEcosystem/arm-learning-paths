@@ -1,5 +1,5 @@
 ---
-title: Investigate LayerNorm sensitivity in DeiT-Tiny (optional)
+title: (Optional) Investigate LayerNorm sensitivity in DeiT-Tiny
 description: Apply the quantization analysis workflow to DeiT-Tiny on ImageNet-1K and compare local SNR with held-out Top-1 classification accuracy.
 weight: 8
 layout: "learningpathall"
@@ -8,12 +8,12 @@ layout: "learningpathall"
 ## Prepare DeiT-Tiny and ImageNet-1K
 
 {{% notice Note %}}
-This optional exercise applies the same workflow to a real image classifier using tar files from the [ImageNet-1K WebDataset on Hugging Face](https://huggingface.co/datasets/timm/imagenet-1k-wds), which requires a Hugging Face account and accepting the ImageNet Terms of Access (non-commercial research and educational use). If you don't want to download the files, you can review the screenshots and held-out accuracy results on this page without running the commands.
+This optional workflow involves completing the same steps with a real image classifier using `.tar` files from the [ImageNet-1K WebDataset on Hugging Face](https://huggingface.co/datasets/timm/imagenet-1k-wds). If you don't want to download the files, you can review the screenshots and held-out accuracy results without running the commands.
 {{% /notice %}}
 
 DeiT-Tiny is an image classifier that uses a sequence of transformer blocks. Each block contains two layer normalization (LayerNorm) modules, `norm1` and `norm2`. You'll test four of these modules.
 
-## Add the DeiT-Tiny examples
+### Add the DeiT-Tiny examples
 
 ExecuTorch `v1.6.0` includes the two-layer example but omits the DeiT-Tiny scripts. From the ExecuTorch repository root, fetch the two scripts and their shared Python modules from a specific upstream commit (these commands leave your checkout on `v1.6.0` and preserve existing files):
 
@@ -63,7 +63,7 @@ df -h "$HOME"
 
 Confirm that every import succeeds, the PyTorch and TorchVision versions match the pinned ExecuTorch release, the Hugging Face CLI prints a version, and the home filesystem has enough free space for the three ImageNet tar files. The optional exercise requires substantially more storage than the 5 GB core workflow.
 
-## Download the ImageNet samples
+### Download the ImageNet samples
 
 After accepting the dataset terms on Hugging Face, sign in with the Hugging Face CLI so you can download files from the repository:
 
@@ -191,8 +191,6 @@ Keeping two modules in FP32 improved logit SNR, but the accuracy difference was 
 
 Keeping all LayerNorm modules in FP32 improved accuracy by 2.686 percentage points. That recovered about 89% of the 3.028 percentage points lost to INT8 quantization on this subset.
 
-## What you've accomplished and what's next
+## What you've accomplished 
 
-You've applied the quantization analysis workflow to DeiT-Tiny and seen why improving numerical agreement (SNR) doesn't guarantee higher classification accuracy without a held-out evaluation.
-
-For your own models, reserve a labeled evaluation set before ranking candidate layers, and verify accuracy and latency on a Mali GPU with dedicated neural accelerators (NX), such as Arm Mali G2-Ultra NX, before deploying.
+You've applied the quantization analysis workflow to DeiT-Tiny. You've seen why improving numerical agreement (SNR) doesn't guarantee higher classification accuracy without a held-out evaluation.

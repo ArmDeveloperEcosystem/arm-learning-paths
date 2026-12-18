@@ -7,9 +7,9 @@ layout: "learningpathall"
 
 ## Open the assessment in Model Explorer
 
-Reading JSON metrics works for two layers, but becomes hard to follow in larger models with hundreds of operations. Google Model Explorer overlays those same quantization metrics directly onto the exported FP32 graph so you can see how errors flow between connected layers.
+Reading JSON metrics works for two layers. However, it becomes hard to follow in larger models with hundreds of operations. Google Model Explorer overlays those same quantization metrics directly onto the exported FP32 graph. This helps you see how errors flow between connected layers.
 
-Make a working copy of the example so you can add the visualization call without editing the original:
+Make a working copy of the example so that you can add the visualization call without editing the original:
 
 ```bash
 cp examples/arm/vgf_quantization_sensitivity_toy_example.py inspect_layers.py
@@ -55,7 +55,7 @@ http://localhost:8080/?data=%7B%22models%22%3A%20%5B%7B%22url%22%3A%20%22graphs%
 Press Ctrl+C to stop.
 ```
 
-Model Explorer starts a local web server on port `8080` and opens in your browser. If the browser doesn't open automatically, paste the full `http://localhost:8080/?data=...` URL printed in the terminal into your browser so the graph and error overlays load automatically.
+Model Explorer starts a local web server on port `8080` and opens in your browser. If the browser doesn't open automatically, paste the full `http://localhost:8080/?data=...` URL that's printed in the terminal into your browser. The graph and error overlays then load automatically.
 
 If you're running on a remote machine, forward port `8080` from your local computer over SSH:
 
@@ -63,7 +63,7 @@ If you're running on a remote machine, forward port `8080` from your local compu
 ssh -L 8080:localhost:8080 <user>@<remote-host>
 ```
 
-Then open the `http://localhost:8080/?data=...` URL printed in the terminal in your local browser.
+Then, open the `http://localhost:8080/?data=...` URL in your local browser.
 
 When Model Explorer opens, look for the `vgf_quantization` graph on the left and **Node data providers** on the right.
 
@@ -71,11 +71,15 @@ When Model Explorer opens, look for the `vgf_quantization` graph on the left and
 
 ## Inspect the output of each linear layer
 
-Select **SNR (dB)** under **Node data providers**. Expand `fc1` and `fc2` if they're grouped. Select the linear operation in each layer and compare its SNR with the values you recorded.
+To inspect the output:
+
+1. Select **SNR (dB)** under **Node data providers**. 
+2. Expand `fc1` and `fc2` if they're grouped. 
+3. Select the linear operation in each layer and compare its SNR with the values that you recorded.
 
 The graph shows the FP32 operations. The colors show how their outputs differ from the corresponding INT8 results. Follow the connection from `fc1` through `relu` to `fc2`. An error at `fc2` can include error carried forward from `fc1`.
 
-Switch between the other overlays to investigate the same operation.
+Switch between the other overlays to investigate the same operation:
 
 | Overlay | What to look for |
 | --- | --- |
@@ -86,8 +90,10 @@ Return to **SNR (dB)** and choose a layer to test first.
 
 ## Stop Model Explorer and clean up the script
 
-Before moving to the next section, stop the Model Explorer server with **Ctrl+C**. Then open `inspect_layers.py` and remove the `visualize_vgf_quantization_assessment(fp32, assessment)` call (and its import) so subsequent runs finish without starting the server or opening the browser.
+Stop the Model Explorer server with **Ctrl+C**. Then, open `inspect_layers.py` and remove the `visualize_vgf_quantization_assessment(fp32, assessment)` call and its import. By removing the call, subsequent runs of the script will finish without starting the server or opening the browser.
 
 ## What you've accomplished and what's next
 
-You've traced a possible source of error through the graph. Next, you'll test your prediction by changing the precision of one layer at a time.
+You've traced a possible source of error through the graph.
+
+Next, you'll test your prediction by changing the precision of one layer at a time.
