@@ -34,7 +34,7 @@ The pipeline uses the following components:
 
 ## Check the hardware
 
-Use a Mac with Apple silicon running macOS 14 or later and an arm64 Android device with an NX-capable Arm Mali GPU. This example was validated on Arm Mali G2-Ultra NX. The driver must expose Vulkan 1.3, `VK_ARM_data_graph`, `VK_ARM_tensors`, a queue that supports graphics, compute and data graphs, and the shader features used by NSS, including custom border colors.
+Use a Mac with Apple silicon, macOS 14 or later, and an Android device with the Arm Mali G2-Ultra NX GPU. The driver must expose Vulkan 1.3, `VK_ARM_data_graph`, `VK_ARM_tensors`, a queue that supports graphics, compute and data graphs, and the shader features used by NSS, including custom border colors.
 
 ## Check the host software
 

@@ -13,7 +13,7 @@ learning_objectives:
   - Measure completed frame latency on Android and detect suspended runs.
 prerequisites:
   - A Mac with Apple silicon, macOS 14 or later and enough free storage for the 2.8 GB capture, dependencies and build artifacts
-  - An arm64 Android device with an NX-capable Arm Mali GPU; the example was validated on Arm Mali G2-Ultra NX
+  - An Android device with a Mali G2-Ultra NX GPU
 author:
   - Varun Chari
   - Elena Zhelezina
