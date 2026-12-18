@@ -14,7 +14,7 @@ pinned_learning_paths:
 - introduction-to-tinyml-on-arm
 operatingsystems_filter:
 - Android: 1
-- Baremetal: 28
+- Baremetal: 27
 - Linux: 68
 - macOS: 27
 - RTOS: 13
@@ -22,7 +22,7 @@ operatingsystems_filter:
 subjects_filter:
 - Agentic AI: 2
 - AI/ML: 30
-- CI-CD: 5
+- CI-CD: 4
 - Containers and Virtualization: 11
 - Embedded Linux: 7
 - Libraries: 5
@@ -48,7 +48,7 @@ tools_software_languages_filter:
 - Arm Performance Studio: 1
 - Arm Runtime for YOLO26 on Raspberry Pi 5: 1
 - Arm Streamline: 1
-- Arm Virtual Hardware: 10
+- Arm Virtual Hardware: 9
 - Assembly: 1
 - AWS IoT Greengrass: 4
 - Azure: 1
@@ -90,7 +90,7 @@ tools_software_languages_filter:
 - Gazebo: 1
 - GCC: 16
 - Generative AI: 4
-- GitHub: 2
+- GitHub: 1
 - GitLab: 2
 - GStreamer: 1
 - Himax SDK: 1
