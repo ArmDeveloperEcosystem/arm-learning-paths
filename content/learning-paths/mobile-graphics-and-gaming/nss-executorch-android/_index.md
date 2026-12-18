@@ -1,6 +1,6 @@
 ---
 title: Run Neural Super Sampling on Android with ExecuTorch and NX
-description: Export an INT8 Neural Super Sampling model, build an ExecuTorch Android runner and verify shared GPU buffers between Vulkan shaders and a VGF graph on Arm Mali.
+description: Export an INT8 Neural Super Sampling model, build an ExecuTorch Android runner and verify shared GPU buffers on an NX-capable Arm Mali GPU.
 draft: true
 cascade:
     draft: true
@@ -13,8 +13,10 @@ learning_objectives:
   - Measure completed frame latency on Android and detect suspended runs.
 prerequisites:
   - A Mac with Apple silicon, macOS 14 or later and enough free storage for the 2.8 GB capture, dependencies and build artifacts
-  - An Android device with a Mali G2-Ultra NX GPU
-author: Varun Chari
+  - An arm64 Android device with an NX-capable Arm Mali GPU; the example was validated on Arm Mali G2-Ultra NX
+author:
+  - Varun Chari
+  - Elena Zhelezina
 generate_summary_faq: true
 rerun_summary: false
 rerun_faqs: false

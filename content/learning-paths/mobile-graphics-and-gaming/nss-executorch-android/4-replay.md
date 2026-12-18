@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Select your device
 
-Use the shell runner over Android Debug Bridge (ADB). You don't need to install an APK or interact with the display. Authorize USB or network debugging, then replace the example serial with the value from the first column of the device list.
+Connect the NX-capable Android device to your Mac over USB and authorize Android Debug Bridge (ADB). You'll run the shell runner directly on this device. Replace the example serial with the value from the first column of the device list.
 
 ```bash
 adb devices -l

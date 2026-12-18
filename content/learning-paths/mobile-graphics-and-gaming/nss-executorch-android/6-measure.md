@@ -58,7 +58,7 @@ python3.12 measure.py continuous-1 continuous-2 paced-1 paced-2
 
 ## Compare with a sample Android run
 
-On one arm64 Android device with an Arm Mali GPU, the 100-frame INT8 replay took **4.62–5.27 ms per frame at the median** when run continuously. At a target cadence of 60 Hz, the median rose to **12.69–14.80 ms**. The runtime used three application buffers registered at Method load, deferred completion and one queue submission per frame.
+On one arm64 Android device with Arm Mali G2-Ultra NX, the 100-frame INT8 replay took **4.62–5.27 ms per frame at the median** when run continuously. At a target cadence of 60 Hz, the median rose to **12.69–14.80 ms**. The runtime used three application buffers registered at Method load, deferred completion and one queue submission per frame.
 
 These results come from a previously built PTE with the same VGF graph and shaders as the fresh export. Each row summarizes one run of at least 30 seconds. We applied the lesson's `measure.py` to the saved frame records, including all frames after the first ten seconds. We excluded the first pair because Android suspended during the continuous run.
 

@@ -13,7 +13,7 @@ In this workflow, Vulkan shaders prepare the model input and reconstruct the fin
 
 You'll use one Vulkan device and application-owned boundary buffers for all three stages. You'll then verify that this design preserves the reference images, removes CPU copies at the model boundary and reduces three queue submissions to one. The timing exercise measures the complete frame pipeline; it doesn't compare NSS with rendering natively at 1920 × 1080.
 
-A compatible Mali driver can map graph operations to available execution resources, including neural accelerator (NX) hardware or shader cores. A successful graph run doesn't establish which resource ran each operation. To identify that mapping, use a profiling workflow such as [Profile neural workloads on Arm GPUs with Streamline](/learning-paths/mobile-graphics-and-gaming/streamline-nx/).
+On an NX-capable Arm Mali GPU, the driver can map graph operations to neural accelerator (NX) hardware or shader cores. A successful graph run doesn't establish which resource ran each operation. To identify that mapping, use a profiling workflow such as [Profile neural workloads on Arm GPUs with Streamline](/learning-paths/mobile-graphics-and-gaming/streamline-nx/).
 
 ## What you'll build
 
@@ -23,17 +23,18 @@ You'll compile the INT8 neural network ahead of time (AoT), run it between Vulka
 
 The pipeline uses the following components:
 
-| Component | Role in this workflow |
+| Component | Purpose |
 |---|---|
-| Quantization-aware trained NSS checkpoint | Supplies the INT8 weights and quantization parameters for the neural upscaler. |
-| ExecuTorch Arm VGF backend | Lowers the exported PyTorch graph through Tensor Operator Set Architecture (TOSA) and compiles it ahead of time. |
-| VGF file format | Packages the compiled graph and tensor metadata that ExecuTorch embeds in the serialized `.pte` deployment program. |
-| Vulkan preprocessing and reconstruction shaders | Convert captured frame data into the model input and turn the model outputs into the HDR frame and temporal history. |
-| Shared-device runtime extension | Lets the application bind its buffers when ExecuTorch loads the model's callable Method and submit shader and graph work on one Vulkan device. |
+| Quantization-aware trained NSS checkpoint | Provides the INT8 weights and quantization parameters. |
+| ExecuTorch Arm VGF backend | Lowers the PyTorch graph to TOSA and compiles it ahead of time. |
+| VGF file format | Packages the compiled graph and tensor metadata inside the `.pte` program. |
+| Vulkan shaders | Prepare the model input and reconstruct the HDR output and temporal history. |
+| ExecuTorch shared-device support | Shares one Vulkan device between the shaders and VGF delegate. |
+| Experimental VGF companion extensions | Bind application-owned GPU buffers and combine all three stages in one prepared submission. |
 
 ## Check the hardware
 
-Use a Mac with Apple silicon, macOS 14 or later, and an Android device with the Arm Mali G2-Ultra NX GPU. The driver must expose Vulkan 1.3, `VK_ARM_data_graph`, `VK_ARM_tensors`, a queue that supports graphics, compute and data graphs, and the shader features used by NSS, including custom border colors.
+Use a Mac with Apple silicon running macOS 14 or later and an arm64 Android device with an NX-capable Arm Mali GPU. This example was validated on Arm Mali G2-Ultra NX. The driver must expose Vulkan 1.3, `VK_ARM_data_graph`, `VK_ARM_tensors`, a queue that supports graphics, compute and data graphs, and the shader features used by NSS, including custom border colors.
 
 ## Check the host software
 
