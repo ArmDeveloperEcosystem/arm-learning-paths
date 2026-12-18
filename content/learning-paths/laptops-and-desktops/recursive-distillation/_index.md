@@ -4,6 +4,7 @@ description: Compare 3-bit and 4-bit Qwen3-VL models on Apple silicon using held
 minutes_to_complete: 90
 who_is_this_for: Developers evaluating quantized vision-language models on Apple silicon.
 learning_objectives:
+  - Shrink language and vision models with recursive distillation. Compare next-token perplexity at 3 and 4 bits, then check frame time and distance error for Apple’s Depth Pro 2 S.
   - Score the same image questions for two quantized models.
   - Train a successor using a teacher and a frozen copy of the previous student.
   - Check whether a text improvement carries over to image answers.
@@ -48,9 +49,3 @@ weight: 1
 layout: "learningpathall"
 learning_path_main_page: "yes"
 ---
-
-**Recursive Distillation — for smaller, faster edge inference.**
-
-Two folders in a model cache differ by 205 MiB. Both models can answer questions about a photograph. How would you know if you deleted the wrong one?
-
-Start with the saved answers and a white image. You can check the results with Python alone. Then, on an Apple silicon Mac, train two generations of a smaller model and measure how quickly each one gives you an answer you can use.
