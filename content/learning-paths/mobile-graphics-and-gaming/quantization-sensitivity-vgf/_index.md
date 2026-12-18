@@ -5,7 +5,7 @@ description: Use ExecuTorch, Google Model Explorer, and the Arm VGF quantizer to
 
 minutes_to_complete: 90
 
-who_is_this_for: This is an advanced topic for machine learning developers familiar with Python and PyTorch who want to investigate accuracy loss after quantizing a model for the VGF backend on a Mali GPU with dedicated neural accelerators (NX), such as Arm Mali G2-Ultra NX.
+who_is_this_for: This is an advanced topic for machine learning developers who want to investigate accuracy loss after quantizing a model for the VGF backend on a Mali GPU with dedicated neural accelerators (NX), such as Arm Mali G2-Ultra NX.
 
 learning_objectives:
     - Measure per-layer INT8 quantization error against an FP32 reference with the Arm Vulkan Graph Format (VGF) quantizer.
