@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="540" viewBox="0 0 1080 540" role="img" aria-labelledby="t d">
+<title id="t">Where the 32,768 predictions came from</title>
+<desc id="d">The 14 documents were concatenated in filename order. The first seven and part of the eighth supplied 64 windows of 512 target tokens. No predictions used documents 9 to 14.</desc>
+<rect x="0" y="0" width="1080" height="540" rx="16" fill="#FBFCFD" />
+<text x="42" y="58" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" fill="#092849" text-anchor="start" >Which documents reached the test?</text>
+<text x="43" y="96" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="400" fill="#425972" text-anchor="start" >14 design documents joined in filename order  ·  56,401 tokens in all</text>
+<rect x="622" y="128" width="420" height="271" rx="9" fill="#EEF2F5" />
+<rect x="56" y="323.0306744069376" width="46" height="31.969325593062425" rx="4" fill="#006F59" />
+<text x="79" y="311.0306744069376" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" fill="#092849" text-anchor="middle" >2,506</text>
+<text x="79" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#006F59" text-anchor="middle" >1</text>
+<rect x="127" y="331.4503690962517" width="46" height="23.549630903748298" rx="4" fill="#006F59" />
+<text x="150" y="319.4503690962517" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" fill="#092849" text-anchor="middle" >1,846</text>
+<text x="150" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#006F59" text-anchor="middle" >2</text>
+<rect x="198" y="340.9161470651473" width="46" height="14.08385293485272" rx="4" fill="#006F59" />
+<text x="221" y="328.9161470651473" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" fill="#092849" text-anchor="middle" >1,104</text>
+<text x="221" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#006F59" text-anchor="middle" >3</text>
+<rect x="269" y="177" width="46" height="178" rx="4" fill="#006F59" />
+<text x="292" y="165" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" fill="#092849" text-anchor="middle" >13,953</text>
+<text x="292" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#006F59" text-anchor="middle" >4</text>
+<rect x="340" y="292.2605174514441" width="46" height="62.73948254855587" rx="4" fill="#006F59" />
+<text x="363" y="280.2605174514441" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" fill="#092849" text-anchor="middle" >4,918</text>
+<text x="363" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#006F59" text-anchor="middle" >5</text>
+<rect x="411" y="307.913495305669" width="46" height="47.08650469433096" rx="4" fill="#006F59" />
+<text x="434" y="295.913495305669" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" fill="#092849" text-anchor="middle" >3,691</text>
+<text x="434" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#006F59" text-anchor="middle" >6</text>
+<rect x="482" y="336.1705009675339" width="46" height="18.82949903246614" rx="4" fill="#006F59" />
+<text x="505" y="324.1705009675339" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" fill="#092849" text-anchor="middle" >1,476</text>
+<text x="505" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#006F59" text-anchor="middle" >7</text>
+<rect x="553" y="313.2332114957357" width="46" height="41.76678850426432" rx="4" fill="#007c86" />
+<text x="576" y="301.2332114957357" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" fill="#092849" text-anchor="middle" >3,274</text>
+<text x="576" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#006F59" text-anchor="middle" >8</text>
+<rect x="625" y="352" width="44" height="3" rx="0" fill="#abbac8" />
+<text x="647" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#425972" text-anchor="middle" >9</text>
+<rect x="696" y="352" width="44" height="3" rx="0" fill="#abbac8" />
+<text x="718" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#425972" text-anchor="middle" >10</text>
+<rect x="767" y="352" width="44" height="3" rx="0" fill="#abbac8" />
+<text x="789" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#425972" text-anchor="middle" >11</text>
+<rect x="838" y="352" width="44" height="3" rx="0" fill="#abbac8" />
+<text x="860" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#425972" text-anchor="middle" >12</text>
+<rect x="909" y="352" width="44" height="3" rx="0" fill="#abbac8" />
+<text x="931" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#425972" text-anchor="middle" >13</text>
+<rect x="980" y="352" width="44" height="3" rx="0" fill="#abbac8" />
+<text x="1002" y="385" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#425972" text-anchor="middle" >14</text>
+<path d="M43 355 H1037" stroke="#D5DEE5" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="832" y="226" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="700" fill="#425972" text-anchor="middle" >Documents 9–14</text>
+<text x="832" y="260" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#425972" text-anchor="middle" >Outside the scored range</text>
+<path d="M610 131 V402" stroke="#092849" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/>
+<text x="599" y="151" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="600" fill="#092849" text-anchor="end" >Cutoff in document 8</text>
+<rect x="41" y="428" width="998" height="82" rx="9" fill="#092849" />
+<text x="66" y="479" font-family="Helvetica Neue, Arial, sans-serif" font-size="27" font-weight="600" fill="white" text-anchor="start" >64 windows</text>
+<text x="245" y="479" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="400" fill="#A9C9D6" text-anchor="start" >×</text>
+<text x="289" y="479" font-family="Helvetica Neue, Arial, sans-serif" font-size="27" font-weight="600" fill="white" text-anchor="start" >512 predictions</text>
+<text x="516" y="479" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="400" fill="#A9C9D6" text-anchor="start" >=</text>
+<text x="570" y="480" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" fill="#9DF5D2" text-anchor="start" >32,768</text>
+<text x="711" y="479" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="500" fill="white" text-anchor="start" >next-token predictions</text>
+</svg>

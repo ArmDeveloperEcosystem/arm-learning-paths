@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="310" viewBox="0 0 1080 310" role="img" aria-labelledby="t d">
+<title id="t">Activity Monitor simulation — Disk Inventory X</title>
+<desc id="d">Illustrative process row with a simulated 15 GB memory footprint. The original observation concerned swap. No other processes are shown.</desc>
+<rect x="0" y="0" width="1080" height="310" rx="16" fill="#FBFCFD" />
+<defs><linearGradient id="toolbar" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fafafa"/><stop offset="1" stop-color="#e9e9eb"/></linearGradient><linearGradient id="drive" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f2f4f7"/><stop offset="1" stop-color="#a1acb7"/></linearGradient></defs>
+<rect x="0" y="0" width="1080" height="310" rx="14" fill="#e5ebf0" />
+<rect x="31" y="25" width="1018" height="213" rx="16" fill="#ffffff" stroke="#abb4bf" stroke-width="1.5"/>
+<rect x="32" y="26" width="1016" height="87" rx="15" fill="url(#toolbar)" />
+<rect x="32" y="85" width="1016" height="28" rx="0" fill="#eaeaec" />
+<circle cx="61" cy="68" r="9" fill="#ff5f57"/>
+<circle cx="88" cy="68" r="9" fill="#febc2e"/>
+<circle cx="115" cy="68" r="9" fill="#28c840"/>
+<text x="151" y="76" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#292a2c" text-anchor="start" >Activity Monitor</text>
+<rect x="355" y="47" width="415" height="42" rx="10" fill="#dedfe1" />
+<rect x="422" y="49" width="102" height="38" rx="8" fill="white" stroke="#c4c5c7"/>
+<text x="389" y="75" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="400" fill="#22242a" text-anchor="middle" >CPU</text>
+<text x="473" y="75" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" fill="#22242a" text-anchor="middle" >Memory</text>
+<text x="569" y="75" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="400" fill="#22242a" text-anchor="middle" >Energy</text>
+<text x="642" y="75" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="400" fill="#22242a" text-anchor="middle" >Disk</text>
+<text x="719" y="75" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="400" fill="#303338" text-anchor="middle" >Network</text>
+<rect x="785" y="47" width="240" height="42" rx="10" fill="#f8f9fa" stroke="#c8c9ce"/>
+<circle cx="808" cy="66" r="9" fill="#727780"/>
+<circle cx="808" cy="66" r="6.5" fill="#f8f9fa"/>
+<path d="M815 73 l6 6" stroke="#727780" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="831" y="75" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="400" fill="#34383b" text-anchor="start" >Disk Inventory X</text>
+<path d="M32 113 H1048 M32 162 H1048" stroke="#c1c5c9" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="61" y="145" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#595b61" text-anchor="start" >Process Name</text>
+<text x="991" y="145" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" fill="#303338" text-anchor="end" >Memory</text>
+<path d="M1003 135 l6 6 6 -6" stroke="#545760" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M750 123 v29" stroke="#ceced1" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="42" y="170" width="996" height="56" rx="7" fill="#e3effe" />
+<rect x="61" y="180" width="39" height="36" rx="7" fill="url(#drive)" stroke="#86919e"/>
+<rect x="66" y="185" width="14" height="20" rx="1" fill="#1f7969" />
+<rect x="82" y="185" width="13" height="10" rx="1" fill="#b16c42" />
+<rect x="82" y="197" width="13" height="8" rx="1" fill="#805799" />
+<rect x="64" y="209" width="33" height="4" rx="2" fill="#536074" />
+<text x="116" y="207" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="500" fill="#1d2634" text-anchor="start" >Disk Inventory X</text>
+<text x="1013" y="207" font-family="Helvetica Neue, Arial, sans-serif" font-size="27" font-weight="700" fill="#1d2634" text-anchor="end" >15 GB</text>
+<text x="37" y="281" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="700" fill="#092849" text-anchor="start" letter-spacing="1.7">SIMULATION</text>
+<text x="201" y="281" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#425972" text-anchor="start" >Illustrative memory footprint  ·  Original report concerned swap</text>
+</svg>

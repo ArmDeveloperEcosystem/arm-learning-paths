@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="386" viewBox="0 0 1080 386" role="img" aria-labelledby="t d">
+<title id="t">Peak MLX training memory fell by 47.1%</title>
+<desc id="d">With the 8-bit teacher the run peaked at 6.316 GB. Without the teacher the run peaked at 3.340 GB. Both used image answers and text replay for 32 updates.</desc>
+<rect x="0" y="0" width="1080" height="386" rx="16" fill="#FBFCFD" />
+<text x="42" y="58" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" fill="#092849" text-anchor="start" >Peak training memory fell by 47.1%</text>
+<text x="43" y="96" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="400" fill="#425972" text-anchor="start" >Both runs used the same image answers and text replay for 32 updates.</text>
+<path d="M300 134 V289" stroke="#D5DEE5" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="300" y="315" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="400" fill="#425972" text-anchor="middle" >0</text>
+<path d="M403 134 V289" stroke="#D5DEE5" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="403" y="315" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="400" fill="#425972" text-anchor="middle" >1</text>
+<path d="M506 134 V289" stroke="#D5DEE5" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="506" y="315" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="400" fill="#425972" text-anchor="middle" >2</text>
+<path d="M609 134 V289" stroke="#D5DEE5" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="609" y="315" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="400" fill="#425972" text-anchor="middle" >3</text>
+<path d="M712 134 V289" stroke="#D5DEE5" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="712" y="315" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="400" fill="#425972" text-anchor="middle" >4</text>
+<path d="M815 134 V289" stroke="#D5DEE5" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="815" y="315" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="400" fill="#425972" text-anchor="middle" >5</text>
+<path d="M918 134 V289" stroke="#D5DEE5" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="918" y="315" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="400" fill="#425972" text-anchor="middle" >6 GB</text>
+<text x="43" y="180" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="500" fill="#092849" text-anchor="start" >With 8-bit teacher</text>
+<rect x="300" y="146" width="650.548" height="51" rx="3" fill="#092849" />
+<text x="933.548" y="180" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="white" text-anchor="end" >6.316 GB</text>
+<text x="43" y="262" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="500" fill="#092849" text-anchor="start" >Without teacher</text>
+<rect x="300" y="228" width="344.02" height="51" rx="3" fill="#006F59" />
+<text x="627.02" y="262" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="white" text-anchor="end" >3.340 GB</text>
+<text x="42" y="361" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="700" fill="#006F59" text-anchor="start" >Peak MLX allocation was 2.976 GB lower without the teacher.</text>
+</svg>

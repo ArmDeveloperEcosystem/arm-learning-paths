@@ -49,6 +49,8 @@ layout: "learningpathall"
 learning_path_main_page: "yes"
 ---
 
-You want to save 205 MiB by switching from a 4-bit model to a 3-bit model. Both can read the year on a tax form. Can they also find the line for adjusted gross income?
+**Recursive Distillation — for smaller, faster edge inference.**
 
-Start with the recorded answers, then train a small adapter on an Apple silicon Mac. You'll see why a lower text perplexity can leave a document-reading error untouched and how to test for it before you switch models.
+Two folders in a model cache differ by 205 MiB. Both models can answer questions about a photograph. How would you know if you deleted the wrong one?
+
+Start with the saved answers and a white image. You can check the results with Python alone. Then, on an Apple silicon Mac, train two generations of a smaller model and measure how quickly each one gives you an answer you can use.
