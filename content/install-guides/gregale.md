@@ -1,5 +1,6 @@
 ---
 title: Gregale CLI
+draft: true
 description: Install the Gregale command-line interface on macOS with Apple silicon and verify that npm selected the native Arm64 executable.
 minutes_to_complete: 5
 author: Poyraz Küçükarslan
