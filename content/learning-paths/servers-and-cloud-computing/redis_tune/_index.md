@@ -12,7 +12,7 @@ learning_objectives:
 
 prerequisites:
     - Cloud or bare-metal installation of a Redis server on Arm
-    - Completion of [Learn how to deploy Redis](/learning-paths/servers-and-cloud-computing/redis/) if you don't already have Redis set up
+    - Completion of [Deploy and secure Redis on an Arm server](/learning-paths/servers-and-cloud-computing/redis/) if you don't already have Redis set up
 
 # START generated_summary_faq
 generated_summary_faq:
