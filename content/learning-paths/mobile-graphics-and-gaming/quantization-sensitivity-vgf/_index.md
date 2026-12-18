@@ -8,7 +8,7 @@ minutes_to_complete: 90
 who_is_this_for: This is an advanced topic for machine learning developers familiar with Python and PyTorch who want to investigate accuracy loss after quantizing a model for the VGF backend on a Mali GPU with dedicated neural accelerators (NX), such as Arm Mali G2-Ultra NX.
 
 learning_objectives:
-    - Measure per-layer INT8 quantization error against an FP32 reference with the Arm VGF quantizer.
+    - Measure per-layer INT8 quantization error against an FP32 reference with the Arm Vulkan Graph Format (VGF) quantizer.
     - Locate layers with high quantization error in Google Model Explorer.
     - Measure how individual FP32 layers change model output and validate mixed precision on new inputs.
     - (Optional) Apply the workflow to DeiT-Tiny and compare numerical agreement with classification accuracy.
@@ -19,9 +19,56 @@ prerequisites:
     - (Optional) Access to additional storage and a Hugging Face account for the optional DeiT-Tiny investigation
     - (Optional) Acceptance of the ImageNet Terms of Access (non-commercial research and educational use) for the optional DeiT-Tiny investigation
 
+# START generated_summary_faq
+generated_summary_faq:
+  template_version: summary-faq-v3
+  generated_at: '2026-12-18T20:36:35Z'
+  generator: ai
+  ai_assisted: true
+  ai_review_required: true
+  model: gpt-6.2-sol
+  prompt_template: summary-faq-v3
+  source_hash: 2596c6ecd5c4356cbceee705a727b6d66e06e43000a8aea9d650c0c9385de029
+  summary_generated_at: '2026-12-18T20:36:35Z'
+  summary_source_hash: 2596c6ecd5c4356cbceee705a727b6d66e06e43000a8aea9d650c0c9385de029
+  faq_generated_at: '2026-12-18T20:36:35Z'
+  faq_source_hash: 2596c6ecd5c4356cbceee705a727b6d66e06e43000a8aea9d650c0c9385de029
+  summary: >-
+    You'll analyze INT8 quantization error with ExecuTorch and Arm VGF tools to evaluate
+    mixed-precision choices. After setting up your environment, you'll measure per-layer error
+    and inspect it in Google Model Explorer. You'll test one FP32 layer at a time, then
+    validate your selection on fresh inputs. Optionally, you'll investigate DeiT-Tiny and
+    compare numerical agreement with classification accuracy.
+  faqs:
+  - question: What should I look for in the JSON from the two-layer example?
+    answer: >-
+      Use the per-layer metrics to locate differences between INT8 outputs and the FP32
+      reference. Compare the final-output metrics to assess the effect of keeping each layer
+      in FP32.
+  - question: Which script should I edit to add the Model Explorer visualization?
+    answer: >-
+      Copy the original example to `inspect_layers.py` and add the visualization call to your
+      copy. You can then investigate the graph without editing the original example.
+  - question: Why does Model Explorer show the FP32 graph when I'm investigating INT8 error?
+    answer: >-
+      You see FP32 operations because your quantization measurements are overlaid on the
+      reference graph. Follow the connections between layers to trace differences between FP32
+      and INT8 outputs.
+  - question: Does selecting multiple candidates keep them all in FP32 together?
+    answer: >-
+      When you select multiple candidates, you run a separate experiment for each one. You
+      keep only that candidate in FP32 while leaving the other layers quantized.
+  - question: Why should I validate my precision choice on fresh inputs?
+    answer: >-
+      Validate your choice with inputs that you reserved before ranking layers. You can see a small
+      gain on the assessment batches that doesn't hold on fresh inputs, as the [two-layer example shows](/learning-paths/mobile-graphics-and-gaming/quantization-sensitivity-vgf/evaluate-mixed-precision/#test-your-choice-on-new-inputs).
+      Compare both configurations against the FP32 reference and keep INT8 if
+      FP32 gives you no proven benefit.
+# END generated_summary_faq
+
 author: Elena Zhelezina
 
-generate_summary_faq: true
+generate_summary_faq: false
 rerun_summary: false
 rerun_faqs: false
 
