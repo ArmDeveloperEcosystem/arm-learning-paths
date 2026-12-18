@@ -1,7 +1,7 @@
 ---
 title: "Deploy to the thing group and verify Hello World"
 description: Deploy the Hello World component to PocketBeagle 2 through an AWS IoT thing group and verify execution in the device journal.
-weight: 7
+weight: 8
 layout: "learningpathall"
 ---
 
@@ -18,15 +18,15 @@ export GROUP_ARN=$(aws iot describe-thing-group \
 aws greengrassv2 list-deployments --target-arn "$GROUP_ARN"
 ```
 
-Ensure that the member list includes `MyPocketBeagle2`. Use a dedicated group with no previous deployment. If a deployment already exists, inspect it before continuing. 
+Ensure that the things list includes `MyPocketBeagle2` and that the group has no previous deployments. If a deployment already exists, inspect it before continuing. 
 
 {{% notice Note %}}
 A new deployment to the same target replaces the previous component selection of that target. Keep any components that you still need. For more information, see [Create deployments](https://docs.aws.amazon.com/greengrass/v2/developerguide/create-deployments.html) in the AWS documentation.
 {{% /notice %}}
 
-Create a deployment document targeting the group ARN, rather than the individual thing ARN. You can use either the AWS CLI or the console.
+Create a deployment document targeting the group ARN rather than the individual thing ARN. You can use either the AWS CLI or the console.
 
-To create a deployment using the CLI, run:
+To create a deployment using the CLI and obtain the deployment ID, run:
 
 ```bash
 python3 - <<'PYTHON'
@@ -50,15 +50,16 @@ export DEPLOYMENT_ID=$(aws greengrassv2 create-deployment \
 printf '%s\n' "$DEPLOYMENT_ID"
 ```
 
-To create a deployment in the console:
+To create a deployment in the console and obtain the deployment ID:
 
 1. Select **Greengrass devices**, then select **Deployments** and **Create**.
 2. Select **Thing group**.
 3. Select `PocketBeagleDevices`.
 4. Add version `1.0.1` of `com.arm.HelloGreengrassLiteWorld`. 
 5. Review the target and component version, then select **Deploy**. 
+6. Select **Actions**, then select **Download as JSON** to download deployment information in JSON format. This includes the deployment ID.
 
-Keep the deployment ID for use in subsequent commands. The deployment contains only the Hello World component, because the Greengrass nucleus lite runtime is already installed in the image.
+Keep the deployment ID for use in subsequent commands. The deployment contains only the Hello World component because the Greengrass nucleus lite runtime is already installed in the image.
 
 ## Check delivery to the board
 
@@ -72,7 +73,7 @@ aws greengrassv2 list-installed-components \
   --core-device-thing-name "$THING_NAME"
 ```
 
-The group deployment can remain `ACTIVE` because it keeps serving group members. The status alone doesn't prove installation on a particular board.
+The group deployment can remain `ACTIVE` because it keeps serving group members. 
 
 In the `list-effective-deployments` output, find the entry whose `deploymentId` matches `$DEPLOYMENT_ID`. Its `coreDeviceExecutionStatus` is `SUCCEEDED` when the board applied the deployment. In the `list-installed-components` output, `com.arm.HelloGreengrassLiteWorld` version `1.0.1` has a `lifecycleState` of `RUNNING`. Cloud status updates can lag behind the board, so repeat the commands after a minute if needed.
 

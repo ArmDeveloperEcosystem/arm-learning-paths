@@ -14,11 +14,11 @@ pinned_learning_paths:
 - sve2-match
 - performix-microarchitecture
 operatingsystems_filter:
-- Android: 4
-- Linux: 290
-- macOS: 24
+- Android: 3
+- Linux: 289
+- macOS: 23
 - other: 1
-- Windows: 19
+- Windows: 18
 pinned_modules:
 - module:
     name: Recommended getting started learning paths
@@ -26,13 +26,13 @@ pinned_modules:
     - providers
     - migration
 subjects_filter:
-- Agentic AI: 4
-- AI/ML: 48
+- Agentic AI: 5
+- AI/ML: 45
 - CI-CD: 14
 - Containers and Virtualization: 54
-- Databases: 29
+- Databases: 30
 - Libraries: 9
-- Performance and Architecture: 112
+- Performance and Architecture: 113
 - Storage: 2
 - Web: 21
 subtitle: Migrate and optimize cloud native apps on Arm-based servers.
@@ -63,7 +63,7 @@ tools_software_languages_filter:
 - Arm ISA: 1
 - Arm Metis: 1
 - Arm Performance Libraries: 3
-- Arm Performix: 12
+- Arm Performix: 13
 - Arm Streamline: 1
 - Arm System Characterization Tool: 1
 - Arm Topo: 1
@@ -95,7 +95,7 @@ tools_software_languages_filter:
 - BenchMARL: 1
 - Benchstat: 1
 - BitBake: 1
-- BOLT: 2
+- BOLT: 3
 - boto3: 1
 - bpftool: 1
 - Buildkite: 1
@@ -103,21 +103,20 @@ tools_software_languages_filter:
 - Capstone: 1
 - Cargo: 1
 - cassandra-stress: 1
-- CCA: 10
+- CCA: 9
 - Ceph: 1
 - ChromaDB: 1
 - Chrome: 1
 - CircleCI: 2
 - Clair: 1
-- Clang: 14
+- Clang: 15
 - Claude Code: 1
-- ClickBench: 1
-- ClickHouse: 2
+- ClickBench: 2
+- ClickHouse: 3
 - Cloud Build: 1
 - Cloud SQL: 1
 - CMake: 7
 - Codex: 1
-- Compute Flow: 1
 - Confidential Containers: 1
 - Couchbase: 1
 - CPP: 22
@@ -140,7 +139,7 @@ tools_software_languages_filter:
 - Envoy: 3
 - Erlang: 1
 - ESRally: 1
-- ExecuTorch: 2
+- ExecuTorch: 1
 - Facter: 1
 - FastAPI: 2
 - Fastpath: 1
@@ -157,7 +156,7 @@ tools_software_languages_filter:
 - GCC: 32
 - gdb: 1
 - Gemma: 2
-- Generative AI: 15
+- Generative AI: 13
 - Gerrit: 1
 - Git: 3
 - GitHub: 3
@@ -224,14 +223,13 @@ tools_software_languages_filter:
 - libbpf: 1
 - libvirt: 1
 - Linaro Forge: 1
-- Linux: 1
 - Linux kernel: 1
 - Litmus7: 1
 - llama-roofline: 1
 - llama.cpp: 6
 - LlamaIndex: 1
-- LLM: 13
-- LLVM: 2
+- LLM: 11
+- LLVM: 3
 - llvm-mca: 1
 - LM Evaluation Harness: 1
 - Longhorn: 1
@@ -243,6 +241,7 @@ tools_software_languages_filter:
 - MCP: 9
 - Memcached: 2
 - Memorystore: 1
+- memtier_benchmark: 1
 - Minecraft: 1
 - MinIO: 2
 - MLflow: 1
@@ -259,15 +258,14 @@ tools_software_languages_filter:
 - Neon: 8
 - Networking: 1
 - Nexmark: 1
-- NGINX: 8
+- NGINX: 9
 - nginx: 1
 - Node.js: 8
 - npm: 3
 - NumPy: 1
-- Ollama: 3
+- Ollama: 4
 - ONNX: 1
 - ONNX Runtime: 6
-- OpenBLAS: 1
 - OpenBMC: 1
 - OpenCV: 1
 - OpenEBS: 1
@@ -281,22 +279,22 @@ tools_software_languages_filter:
 - OpenStack CLI: 1
 - Orchard Core: 1
 - PAPI: 1
-- perf: 10
+- perf: 11
 - Perf: 3
 - pgbench: 1
-- PGO: 1
+- PGO: 2
 - PHP: 1
 - PHPBench: 1
 - pika: 1
-- PostgreSQL: 10
+- PostgreSQL: 11
 - Profiling: 1
 - Prometheus: 1
 - psycopg2: 1
 - Puppet: 1
 - Puppeteer: 1
 - Pytest: 1
-- Python: 67
-- PyTorch: 16
+- Python: 65
+- PyTorch: 14
 - Qdrant: 1
 - QEMU: 1
 - QuantLib: 1
@@ -307,13 +305,13 @@ tools_software_languages_filter:
 - Raspberry Pi: 1
 - Ray: 1
 - rctl: 1
-- Redis: 6
+- Redis: 7
 - redis-benchmark: 1
 - Reinforcement Learning: 1
 - Remote.It: 2
-- RME: 10
+- RME: 9
 - Ruby: 2
-- Runbook: 72
+- Runbook: 70
 - Rust: 4
 - SARIF: 1
 - scikit-learn: 2
@@ -324,7 +322,7 @@ tools_software_languages_filter:
 - SME2: 1
 - snappy: 1
 - Snort3: 1
-- SQL: 9
+- SQL: 10
 - SSH: 2
 - Streamline CLI: 1
 - Streamlit: 2
@@ -356,14 +354,13 @@ tools_software_languages_filter:
 - tuxmake: 1
 - TypeScript: 2
 - Ubuntu: 1
-- uv: 1
 - Vectorscan: 1
 - Velox: 1
 - Veraison: 3
 - virsh: 1
 - virt-install: 1
 - Visual Studio Code: 8
-- vLLM: 5
+- vLLM: 4
 - VMAS: 1
 - VS Code: 1
 - vvenc: 1
@@ -384,8 +381,8 @@ tools_software_languages_filter:
 - ZooKeeper: 1
 weight: 1
 platforms_filter:
-- Arm AGI CPU: 26
-- AWS Graviton: 100
+- Arm AGI CPU: 29
+- AWS Graviton: 99
 - Google Axion: 121
 - Microsoft Azure Cobalt: 103
 - Oracle Cloud Infrastructure (OCI) Ampere Compute: 61

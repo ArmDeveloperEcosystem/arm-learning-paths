@@ -1,4 +1,3 @@
-import os
 import sys
 import yaml
 from pathlib import Path
@@ -26,6 +25,18 @@ def mdToMetadata(md_file_path):
     return metadata_dic
 
 
+
+
+def non_draft_paths(category_dir):
+    """Yield filter metadata for Learning Paths without a top-level draft flag set."""
+    for directory in category_dir.iterdir():
+        if not directory.is_dir():
+            continue
+        if category_dir.name == 'cross-platform' and directory.name.startswith('_'):
+            continue
+        metadata = mdToMetadata(directory / '_index.md')
+        if not metadata.get('draft', False):
+            yield metadata
 
 
 def byCount(element):
@@ -406,11 +417,8 @@ def checker(report = 'all', update_md_files = False):
             status_dic['platforms'][dir_main_category] = {}
             
 
-        # iterate over every directory in this category
-        learning_paths_in_category = [ Path(f.path+"/_index.md") for f in os.scandir(dir_relative_of_learning_paths+dir_main_category) if f.is_dir() ]
-        for learning_path_index_file in learning_paths_in_category:
-            learning_path_metadata = mdToMetadata(learning_path_index_file)
-
+        category_dir = Path(dir_relative_of_learning_paths) / dir_main_category
+        for learning_path_metadata in non_draft_paths(category_dir):
             # Update filters
             status_dic = addSubjectsToStatusDict()
             status_dic = addOperatingSystemsToStatusDict()
@@ -422,19 +430,15 @@ def checker(report = 'all', update_md_files = False):
     # 2.5
     # Add cross-platform filters
     # Iterate through each LP in cross-platform
-    dir_main_category = 'cross-platform'
-    learning_paths_in_category = [ Path(f.path+"/_index.md") for f in os.scandir(dir_relative_of_learning_paths+dir_main_category) if f.is_dir() ]
-    for learning_path_index_file in learning_paths_in_category:
-        # parse into metadata, excluding paths that start with an _ (such as the example learning path)
-        if not "_" == os.path.basename(os.path.dirname(learning_path_index_file))[0]:
-            learning_path_metadata = mdToMetadata(learning_path_index_file)
-            # Iterate over the categories the LP needs to fit into (shared_between list)
-            for dir_main_category in learning_path_metadata['shared_between']:
-                status_dic = addSubjectsToStatusDict()
-                status_dic = addOperatingSystemsToStatusDict()
-                status_dic = addToolsSoftwareLanguagesToStatusDict()
-                if dir_main_category == "servers-and-cloud-computing":
-                    status_dic = addPlatformsToStatusDict()
+    category_dir = Path(dir_relative_of_learning_paths) / 'cross-platform'
+    for learning_path_metadata in non_draft_paths(category_dir):
+        # Iterate over the categories the LP needs to fit into (shared_between list)
+        for dir_main_category in learning_path_metadata['shared_between']:
+            status_dic = addSubjectsToStatusDict()
+            status_dic = addOperatingSystemsToStatusDict()
+            status_dic = addToolsSoftwareLanguagesToStatusDict()
+            if dir_main_category == "servers-and-cloud-computing":
+                status_dic = addPlatformsToStatusDict()
 
     #
     # 3

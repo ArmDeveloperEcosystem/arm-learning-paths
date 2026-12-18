@@ -60,7 +60,7 @@ generated_summary_faq:
       Run `mlia check models/baseline.tflite --target-profile neural-technology --performance
       --output-dir runs/baseline`. The reference result of `136,962` total cycles and
       `0.09131 ms` per inference used Neural Technology `0.2.0` and LiteRT converter `0.1.2`.
-      Your setup uses versions `0.3.0` and `0.1.3`, so use your generated report for the current
+      Your setup uses versions `0.4.2` and `0.2.1`, so use your generated report for the current
       estimate. These are compiler estimates, not timings measured on a device.
   - question: How do I compare a smaller-input MobileNet variant with the baseline?
     answer: >-

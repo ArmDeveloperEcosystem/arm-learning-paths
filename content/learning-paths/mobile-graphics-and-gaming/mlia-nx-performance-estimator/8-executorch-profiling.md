@@ -31,7 +31,7 @@ Activate the environment from the setup page and install the Neural Technology `
 
 ```bash
 source mlia-venv/bin/activate
-python -m pip install "mlia-neural-technology[executorch]==0.3.0" mlia-converters-pytorch==0.1.4
+python -m pip install "mlia-neural-technology[executorch]==0.4.2" mlia-converters-pytorch==0.2.1
 python -m pip check
 ```
 

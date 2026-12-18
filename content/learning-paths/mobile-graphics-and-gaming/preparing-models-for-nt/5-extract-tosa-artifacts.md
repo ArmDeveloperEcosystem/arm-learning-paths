@@ -44,7 +44,7 @@ Verify that the graph contains the expected sequence:
 
 The `ADD` operation combines the two input tensors, and `SIGMOID` applies the activation function to the result. This confirms that the expected operations are present in the intermediate TOSA representation.
 
-![TOSA graph showing ADD and SIGMOID operations#center](images/model-explorer-tosa.png "TOSA graph in Model Explorer")
+![TOSA graph showing ADD and SIGMOID operations#center](images/model-explorer-tosa.webp "TOSA graph in Model Explorer")
 
 ### Inspect tensor properties
 
@@ -54,7 +54,7 @@ Verify that both input tensors, `x` and `y`, have shape `[1, 1, 1, 1]` and data 
 
 This confirms that the tensor shapes and data types are preserved during lowering from the exported PyTorch model to TOSA.
 
-![TOSA ADD operation showing input and output tensor shapes and data types#center](images/model-explorer-tosa-tensors.png "TOSA tensor properties in Model Explorer")
+![TOSA ADD operation showing input and output tensor shapes and data types#center](images/model-explorer-tosa-tensors.webp "TOSA tensor properties in Model Explorer")
 
 ## What you've accomplished
 
