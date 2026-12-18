@@ -1,7 +1,10 @@
 ---
 title: "Maximize computing throughput on Arm Mali G2-Ultra NX"
 description: Estimate the theoretical INT8 peak of Arm's Neural Accelerator (NX) and use a Conv2D benchmark to identify what limits throughput on an Android phone.
+
 draft: true
+cascade:
+    draft: true
 
 minutes_to_complete: 120
 
