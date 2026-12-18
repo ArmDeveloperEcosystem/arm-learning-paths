@@ -73,7 +73,6 @@ operatingsystems:
 tools_software_languages:
     - Fastpath
     - tuxmake
-    - Linux
 
 further_reading:
     - resource:
