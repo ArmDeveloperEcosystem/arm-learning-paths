@@ -48,4 +48,17 @@ further_reading:
 weight: 1
 layout: "learningpathall"
 learning_path_main_page: "yes"
+show_intro_content: true
 ---
+
+## Can you estimate depth in time for the next frame?
+
+[Apple’s Depth Pro 2 S](https://huggingface.co/apple/DepthPro2-S) estimates distances in metres from a single image. At 30 frames per second, you have 33 milliseconds to process each frame. On our Mac, estimating depth took 32 of them. **Recursive distillation cut that to 25 ms.** What did those seven milliseconds cost us in accuracy?
+
+{{< fullscreen-iframe src="https://svelte.dev/playground/13819d77c55f4b97b2ab021bc275cfb2/embed?output-only&version=5.61.1" title="Depth Pro 2 S · Recursive Distillation — live depth estimation in WebGPU" height="520px" border="0" >}}
+
+Look at the astronaut’s shoulder against the space shuttle. Green marks what’s close and purple marks what’s farther away. [Open the Svelte Playground](https://svelte.dev/playground/13819d77c55f4b97b2ab021bc275cfb2) to inspect the code or try your camera. The demo uses WebGPU and downloads [42.25 MB of weights](https://huggingface.co/inspiredlabs/DepthPro2-S).
+
+Apple’s original depth checkpoint weighs 97.3 MB. Exporting the weights for the browser brought it down to 48.74 MB. Narrowing the network and retraining it brought it down to 42.25 MB. Across 287 frames, the model’s mean absolute relative error against LiDAR rose **1.7%**, within our 5% limit.
+
+How do you teach a smaller model to predict the next word instead of the distance to a wall? You’ll apply the same method to a 3-bit language model, measure its perplexity and check whether it can still read a code in a photograph.
