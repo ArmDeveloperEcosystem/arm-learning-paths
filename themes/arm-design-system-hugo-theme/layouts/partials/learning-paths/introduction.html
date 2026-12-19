@@ -12,6 +12,12 @@ Calls to:
 */}}
 
 
+{{ if .Params.show_intro_content }}
+    <div class="content-box">
+        {{ .Content }}
+    </div>
+{{ end }}
+
 <!-- Markdown metadata table -->
 {{partial "general-formatting/metadata-table.html" .}}
 
