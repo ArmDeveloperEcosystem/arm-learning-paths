@@ -9,13 +9,13 @@ layout: learningpathall
 
 ## IR-PGO and CSIR-PGO
 
-IR-PGO adds instrumentation counters to LLVM IR before the optimization passes run. The counters record execution frequencies during a training run. Clang uses those frequencies in the optimized build to make better inlining, code layout, and branch-prediction decisions.
+Intermediate representation profile-guided optimization (IR-PGO) adds instrumentation counters to LLVM IR before the optimization passes run. The counters record execution frequencies during a training run. Clang uses those frequencies in the optimized build to make better inlining, code layout, and branch-prediction decisions.
 
-CSIR-PGO adds a second instrumentation pass after inlining. The result is a profile that distinguishes execution counts from different calling contexts. That extra detail can improve optimization when a function's behavior varies by call site, though it doesn't guarantee better performance for every program.
+Context-sensitive IR-PGO (CSIR-PGO) adds a second instrumentation pass after inlining. The result is a profile that distinguishes execution counts from different calling contexts. That extra detail can improve optimization when the behavior of a function varies by call site. However, it doesn't guarantee better performance for every program.
 
 ## Collect an IR-PGO profile
 
-Build the instrumented server. Pass `-fprofile-generate` through the `CC` override so it applies to both compilation and linking. The `-B` flag forces a full rebuild:
+Build the instrumented server. Pass `-fprofile-generate` through the `CC` override so that it applies to both compilation and linking. The `-B` flag forces a full rebuild:
 
 ```bash
 make -C nginx -B -j "$(nproc)" \
@@ -23,7 +23,7 @@ make -C nginx -B -j "$(nproc)" \
 cp nginx/objs/nginx out/nginx.ir-instr
 ```
 
-Start the instrumented server, run the training workload, and stop it. The QUIT signal lets NGINX finish in-flight requests before the profiling runtime flushes the raw profile data:
+Start the instrumented server, run the training workload, and stop it:
 
 ```bash
 out/nginx.ir-instr -p "$HOME/work/run/" -c "$HOME/work/run/nginx.conf" &
@@ -33,6 +33,7 @@ hey -n "$requests" -c 10 "$url"
 kill -QUIT "$nginx_pid"
 wait "$nginx_pid"
 ```
+The `QUIT` signal lets NGINX finish in-flight requests before the profiling runtime flushes the raw profile data.
 
 Merge the raw profiles and display the block counts for `ngx_http_process_request`:
 
@@ -75,7 +76,7 @@ Look for `ngx_http_process_request` in the output and confirm that at least one 
 
 ## Build the IR-PGO optimized binary
 
-Rebuild using the merged profile:
+Rebuild by using the merged profile:
 
 ```bash
 make -C nginx -B -j "$(nproc)" \
@@ -85,7 +86,7 @@ cp nginx/objs/nginx out/nginx.ir-opt
 
 ## Collect a context-sensitive profile
 
-Build a second instrumented server. This build uses the IR-PGO profile for Clang's regular PGO decisions and adds context-sensitive counters after inlining with `-fcs-profile-generate`:
+Build a second instrumented server. This build uses the IR-PGO profile for regular Clang PGO decisions and adds context-sensitive counters after inlining with `-fcs-profile-generate`:
 
 ```bash
 make -C nginx -B -j "$(nproc)" \
@@ -117,7 +118,7 @@ The `--showcs` flag filters for context-sensitive records. Check that at least o
 
 ## Build the CSIR-PGO optimized binary
 
-Rebuild using the merged profile. This binary also serves as the input to the BOLT optimization step:
+Rebuild by using the merged profile. This binary also serves as the input to the BOLT optimization step:
 
 ```bash
 make -C nginx -B -j "$(nproc)" \
@@ -129,4 +130,4 @@ cp nginx/objs/nginx out/nginx.csir-opt
 
 You've collected IR-PGO and CSIR-PGO profiles from live training runs and produced two compiler-optimized NGINX binaries.
 
-Next, you'll profile the CSIR-PGO binary with BRBE, convert the recording, and use LLVM BOLT to optimize the linked binary.
+Next, you'll profile the CSIR-PGO binary with Branch Record Buffer Extension (BRBE) and convert the recording. You'll use LLVM BOLT to optimize the linked binary.

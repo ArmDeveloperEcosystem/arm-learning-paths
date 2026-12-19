@@ -9,7 +9,9 @@ layout: learningpathall
 
 ## Configure NGINX for ThinLTO
 
-Run `configure` from the NGINX source directory. Use Clang and LLD with ThinLTO enabled. The `--emit-relocs` linker flag preserves relocations so BOLT can rewrite the binary later. The `--build-id` flag embeds a build identifier that BOLT uses to match profile data to the binary:
+After setting up tools to build and profile NGINX, build a ThinLTO baseline. 
+
+Start by running `configure` from the NGINX source directory. Use Clang and LLD with ThinLTO enabled:
 
 ```bash
 cd "$HOME/work/nginx"
@@ -20,19 +22,21 @@ cd "$HOME/work/nginx"
     --with-ld-opt="-flto=thin -fuse-ld=lld -Wl,--emit-relocs -Wl,--build-id"
 cd "$HOME/work"
 ```
+The `--emit-relocs` linker flag preserves relocations so that BOLT can rewrite the binary later. The `--build-id` flag embeds a build identifier that BOLT uses to match profile data to the binary.
 
-The configure step runs once. It writes the NGINX Makefile with the base compiler and linker flags baked in. Later builds override the `CC` variable to inject profile flags without reconfiguring.
+The `configure` step runs once. It writes the NGINX `Makefile` with the base compiler and linker flags baked in. Later builds override the `CC` variable to inject profile flags without reconfiguring.
 
-The final `cd "$HOME/work"` returns you to the working directory. The rest of this Learning Path runs from `$HOME/work` and uses paths relative to it, such as `nginx`, `out`, `prof`, and `run`. If you open a new terminal between steps, run `cd "$HOME/work"` first.
+The final `cd "$HOME/work"` returns you to the working directory. You'll run the rest of this Learning Path from `$HOME/work` and use paths relative to it, such as `nginx`, `out`, `prof`, and `run`. If you open a new terminal, run `cd "$HOME/work"` first.
 
 ## Build the ThinLTO baseline
 
-Build NGINX with the configured flags and copy the binary to the `out` directory. The `-C nginx` option tells `make` to run in the `nginx` source directory, so you don't need to change directories:
+Build NGINX with the configured flags and copy the binary to the `out` directory:
 
 ```bash
 make -C nginx -j "$(nproc)"
 cp nginx/objs/nginx out/nginx.thinlto
 ```
+The `-C nginx` option tells `make` to run in the `nginx` source directory, so you don't need to change directories. 
 
 This binary is the baseline for the final comparison. All subsequent builds start from the same configured source tree.
 
@@ -45,6 +49,8 @@ port=18080
 url="http://127.0.0.1:$port/"
 requests=1000000
 ```
+
+Use this shell for the rest of the Learning Path. If you're forced to start a new shell, run `cd "$HOME/work"` and set the variables again.
 
 Write the NGINX configuration. The server uses one worker process, listens on the loopback interface, and returns a fixed plain-text response:
 
@@ -86,13 +92,13 @@ nginx_pid=$!
 curl -fsS --retry 5 --retry-connrefused --retry-delay 1 "$url"
 ```
 
-Run the load test with `hey`. The `tee` command saves the full report to `out/hey.thinlto.txt` so you can refer to the baseline later:
+Run the load test with `hey`. The `tee` command saves the full report to `out/hey.thinlto.txt` so that you can refer to the baseline later:
 
 ```bash
 hey -n "$requests" -c 10 "$url" | tee out/hey.thinlto.txt
 ```
 
-The `hey` option `-c 10` opens 10 concurrent connections, and `hey` reuses them with HTTP keep-alive by default. This keeps the benchmark focused on NGINX request processing instead of TCP connection setup.
+The `hey` option `-c 10` opens 10 concurrent connections. `hey` reuses them with HTTP keep-alive by default. This keeps the benchmark focused on NGINX request processing instead of TCP connection setup.
 
 Stop the server. The `kill -QUIT` command stops NGINX gracefully, and `wait` returns after it exits:
 
@@ -107,33 +113,27 @@ The summary includes a `Requests/sec` line. To print the baseline value again at
 grep "Requests/sec" out/hey.thinlto.txt
 ```
 
-The output is similar to the following. The number is illustrative, and your value depends on your system:
+The output is similar to:
 
 ```output
   Requests/sec:	219057.8058
 ```
 
-This is your baseline throughput. In the final comparison, you measure the ThinLTO, IR-PGO, CSIR-PGO, and BOLT builds against it. All builds use the same `$requests` and `-c 10` options, so the numbers are directly comparable.
+This is your baseline throughput. In the final comparison, you'll measure the ThinLTO, intermediate representation profile-guided optimization (IR-PGO), context-sensitive IR-PGO (CSIR-PGO), and BOLT builds against it. All builds use the same `$requests` and `-c 10` options, so the numbers are directly comparable. Your baseline value depends on your system.
 
-The status code distribution in the saved report should show:
+The expected status code distribution in the saved report is:
 
 ```output
 Status code distribution:
   [200]  1000000 responses
 ```
 
-If you see non-200 responses, check `run/logs/access.log` and the NGINX error output in your terminal, then confirm that port 18080 isn't already in use.
+If you see non-200 responses, check `run/logs/access.log` and the NGINX error output in your terminal. Then, confirm that port `18080` isn't already in use.
 
 ## What you've accomplished and what's next
 
-You've built the ThinLTO baseline binary, confirmed that the workload produces error-free responses, and saved the baseline `hey` report to `out/hey.thinlto.txt`.
+You've built the ThinLTO baseline binary and confirmed that the workload produces error-free responses. You've saved the baseline `hey` report to `out/hey.thinlto.txt`.
 
-Next, you'll build two compiler-instrumented binaries, collect profiles from each training run, and use them to produce IR-PGO and CSIR-PGO optimized binaries.
+Next, you'll build two compiler-instrumented binaries and collect profiles from each training run. You'll use the profiles to produce IR-PGO and CSIR-PGO optimized binaries.
 
-The next pages reuse the `port`, `url`, and `requests` variables. Keep the same terminal session open. If you start a new shell, run `cd "$HOME/work"` and set the variables again:
 
-```bash
-port=18080
-url="http://127.0.0.1:$port/"
-requests=1000000
-```

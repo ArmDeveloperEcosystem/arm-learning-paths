@@ -14,22 +14,22 @@ pinned_learning_paths:
 - introduction-to-tinyml-on-arm
 operatingsystems_filter:
 - Android: 1
-- Baremetal: 33
-- Linux: 73
-- macOS: 28
-- RTOS: 16
+- Baremetal: 27
+- Linux: 68
+- macOS: 27
+- RTOS: 13
 - Windows: 15
 subjects_filter:
 - Agentic AI: 2
-- AI/ML: 34
-- CI-CD: 7
+- AI/ML: 30
+- CI-CD: 4
 - Containers and Virtualization: 11
-- Embedded Linux: 9
+- Embedded Linux: 7
 - Libraries: 5
-- Performance and Architecture: 26
+- Performance and Architecture: 25
 - RTOS Fundamentals: 8
 - Security: 5
-- Virtual Hardware: 2
+- Virtual Hardware: 1
 subtitle: Learn best practices for IoT, embedded, and microcontroller development.
 title: Embedded and Microcontrollers
 tools_software_languages_filter:
@@ -38,7 +38,7 @@ tools_software_languages_filter:
 - Alif SETOOLS: 1
 - Arduino: 2
 - Arm Compiler: 1
-- Arm Compiler for Embedded: 8
+- Arm Compiler for Embedded: 6
 - Arm Compiler for Linux: 1
 - Arm Compute Library: 3
 - Arm Development Studio: 8
@@ -48,16 +48,16 @@ tools_software_languages_filter:
 - Arm Performance Studio: 1
 - Arm Runtime for YOLO26 on Raspberry Pi 5: 1
 - Arm Streamline: 1
-- Arm Virtual Hardware: 15
+- Arm Virtual Hardware: 9
 - Assembly: 1
-- AWS IoT Greengrass: 6
+- AWS IoT Greengrass: 4
 - Azure: 1
 - balenaCloud: 1
 - BalenaOS: 1
 - Baremetal: 1
 - Bash: 1
 - BitBake: 1
-- C: 15
+- C: 13
 - C++: 1
 - C2PA Tool: 1
 - ChatGPT: 1
@@ -76,7 +76,7 @@ tools_software_languages_filter:
 - Content Credentials: 1
 - CPP: 1
 - DetectNet: 1
-- Docker: 20
+- Docker: 19
 - DSTREAM: 2
 - Edge AI: 2
 - Edge Impulse: 2
@@ -86,11 +86,11 @@ tools_software_languages_filter:
 - ExifTool: 1
 - FastAPI: 2
 - Fusion 360: 1
-- FVP: 12
+- FVP: 9
 - Gazebo: 1
-- GCC: 19
+- GCC: 16
 - Generative AI: 4
-- GitHub: 4
+- GitHub: 1
 - GitLab: 2
 - GStreamer: 1
 - Himax SDK: 1
@@ -112,13 +112,11 @@ tools_software_languages_filter:
 - llama-roofline: 1
 - llama.cpp: 2
 - LLM: 3
-- Matter: 1
 - MCP: 1
 - MediaPipe: 1
 - MLIA: 1
 - MobileSAM: 1
 - Model Explorer: 1
-- MPS3: 1
 - MQTT: 1
 - MuJoCo: 1
 - MXNet: 1
@@ -132,12 +130,11 @@ tools_software_languages_filter:
 - OpenCV: 1
 - OpenSSH: 1
 - OpenSSL: 1
-- Paddle: 1
 - Perception: 1
 - Performance analysis: 1
 - picocom: 1
 - Porcupine: 1
-- Python: 33
+- Python: 31
 - PyTorch: 12
 - QEMU: 3
 - Raspberry Pi: 14
@@ -153,7 +150,6 @@ tools_software_languages_filter:
 - SSH: 3
 - stlink: 1
 - STM32: 2
-- strands-agents: 1
 - systemd: 1
 - TensorFlow: 3
 - TensorRT: 1
@@ -161,9 +157,8 @@ tools_software_languages_filter:
 - Topo: 3
 - TorchAO: 1
 - TOSA: 2
-- Trusted Firmware: 2
+- Trusted Firmware: 1
 - TrustZone: 2
-- TVMC: 1
 - U-Boot: 1
 - Ultralytics: 1
 - vcpkg: 2
@@ -175,9 +170,9 @@ tools_software_languages_filter:
 - XNNPACK: 1
 - YAML: 1
 - Yocto: 1
-- Yocto Project: 4
+- Yocto Project: 2
 - YOLO26: 1
 - Zenoh: 3
-- Zephyr: 9
+- Zephyr: 7
 weight: 5
 ---

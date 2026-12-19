@@ -1,8 +1,15 @@
 ---
 title: "Compile the NSS checkpoint into an ExecuTorch program"
+description: Prepare a three-frame NSS capture, export the INT8 graph to a VGF-backed ExecuTorch program and compile matching Vulkan shaders.
 weight: 3
 layout: learningpathall
 ---
+
+## Understand the model inputs
+
+NSS uses more than the current low-resolution color image. Depth identifies scene geometry, motion tracks pixels between frames and temporal data carries information from earlier reconstructions. Jitter and exposure values keep the captured inputs aligned with the rendering configuration.
+
+The model predicts reconstruction parameters and updated temporal data. A Vulkan shader uses those outputs to produce the HDR image. The high-resolution ground-truth image is for training and evaluation; it isn't supplied to the Android inference pipeline.
 
 ## Fetch the checkpoint and captured frames
 
@@ -62,3 +69,9 @@ Expect five `Validated` lines. The script reads the input scale from the export 
 ## Inspect the export scripts
 
 Follow the [dataset digest check](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/tools/fetch_nss_dataset.py) and the [graph validation](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/tools/export_fresh.py). The [shader build script](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/tools/build_shaders.py) uses the export manifest to match the input quantization scale.
+
+## What you've accomplished and what's next
+
+You've prepared a three-frame temporal capture, compiled the INT8 checkpoint into a fully delegated VGF-backed `.pte` program and built shaders with the matching input scale.
+
+Next, you'll build the host tests and Android command-line runner, then package the replay assets.

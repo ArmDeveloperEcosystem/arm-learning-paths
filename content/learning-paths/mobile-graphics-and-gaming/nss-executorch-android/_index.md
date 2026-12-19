@@ -1,6 +1,6 @@
 ---
-title: Run Neural Super Sampling on Android with ExecuTorch and Arm Mali
-description: Export an INT8 Neural Super Sampling model, build an ExecuTorch Android runner and verify shared GPU buffers between Vulkan shaders and a VGF graph on Arm Mali.
+title: Run Neural Super Sampling on Android with ExecuTorch and NX
+description: Export an INT8 Neural Super Sampling model, build an ExecuTorch Android runner and verify shared GPU buffers on an NX-capable Arm Mali GPU.
 draft: true
 cascade:
     draft: true
@@ -12,11 +12,11 @@ learning_objectives:
   - Verify shared allocations, submission counts and HDR output hashes.
   - Measure completed frame latency on Android and detect suspended runs.
 prerequisites:
-  - A Mac with Apple silicon, Python 3.12 and Android platform-tools
-  - An authorized arm64 Android device with an Arm Mali GPU and the required Vulkan extensions for device exercises
-  - Familiarity with a terminal, C++ and Vulkan command buffers
-  - Space for the 2.8 GB dataset, Android NDK, Python packages and native build
-author: Varun Chari
+  - A Mac with Apple silicon, macOS 14 or later and enough free storage for the 2.8 GB capture, dependencies and build artifacts
+  - An Android device with a Mali G2-Ultra NX GPU
+author:
+  - Varun Chari
+  - Elena Zhelezina
 generate_summary_faq: true
 rerun_summary: false
 rerun_faqs: false
@@ -30,6 +30,7 @@ tools_software_languages:
   - Vulkan
   - C++
   - Python
+  - NX
 operatingsystems:
   - Android
   - macOS
@@ -51,9 +52,9 @@ further_reading:
       link: https://github.com/arm/neural-graphics-model-gym
       type: documentation
   - resource:
-      title: Android Debug Bridge commands
-      link: https://developer.android.com/tools/adb
-      type: documentation
+      title: Run an INT8 MatMul graph on Mali G2-Ultra NX
+      link: /learning-paths/mobile-graphics-and-gaming/nx-101/
+      type: learningpath
   - resource:
       title: Arm VGF library
       link: https://github.com/arm/ai-ml-sdk-vgf-library
