@@ -30,6 +30,10 @@ tools_software_languages:
   - Hugging Face
 further_reading:
   - resource:
+      title: Recursive Distillation scientific white paper (PDF)
+      link: https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf
+      type: website
+  - resource:
       title: Recursive distillation example and validation record
       link: https://github.com/inspiredlabs/recursive-distillation
       type: website
@@ -60,3 +64,5 @@ Look at the astronaut’s shoulder against the space shuttle. Green marks what�
 Apple’s original depth checkpoint weighs 97.3 MB. Exporting the weights for the browser brought it down to 48.74 MB. Narrowing the network and retraining it brought it down to 42.25 MB. Across 287 frames, the model’s mean absolute relative error against LiDAR rose **1.7%**, within our 5% limit.
 
 How do you teach a smaller model to predict the next word instead of the distance to a wall? You’ll apply the same method to a 3-bit language model, measure its perplexity and check whether it can still read a code in a photograph.
+
+Read the [Recursive Distillation scientific white paper (PDF)](https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf) to compare the control, depth and language experiments and see how to test a model before release.
