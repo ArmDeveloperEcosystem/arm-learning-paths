@@ -7,7 +7,7 @@ layout: "learningpathall"
 
 *From a right-click in `Disk SuperIntelligence` to a decision about which model to keep · About 25 minutes to read, 90 minutes with the exercises*
 
-## Recursive Distillation — for smaller, faster edge inference.
+## Recursive Distillation Lowers Perplexity
 
 What does predicting the next word have in common with working out how far away a wall is?
 

@@ -1,5 +1,5 @@
 ---
-title: "Recursive Distillation"
+title: "Recursive Distillation Lowers Perplexity"
 description: "Calculate perplexity, examine token coverage and mix a frozen predecessor with a fixed teacher."
 weight: 4
 layout: "learningpathall"
