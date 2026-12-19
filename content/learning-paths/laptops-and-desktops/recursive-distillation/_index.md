@@ -30,7 +30,7 @@ tools_software_languages:
   - Hugging Face
 further_reading:
   - resource:
-      title: Recursive Distillation scientific white paper (PDF)
+      title: Recursive Distillation (PDF)
       link: https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf
       type: website
   - resource:
@@ -65,4 +65,4 @@ Apple’s original depth checkpoint weighs 97.3 MB. Exporting the weights for th
 
 How do you teach a smaller model to predict the next word instead of the distance to a wall? You’ll apply the same method to a 3-bit language model, measure its perplexity and check whether it can still read a code in a photograph.
 
-Read the [Recursive Distillation scientific white paper (PDF)](https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf) to compare the control, depth and language experiments and see how to test a model before release.
+Read the [Recursive Distillation (PDF)](https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf) to compare the depth, language and control experiments and see how to test a model before release.
