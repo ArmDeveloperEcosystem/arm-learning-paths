@@ -51,9 +51,7 @@ learning_path_main_page: "yes"
 show_intro_content: true
 ---
 
-## Can you estimate depth in time for the next frame?
-
-[Apple’s Depth Pro 2 S](https://huggingface.co/apple/DepthPro2-S) estimates distances in metres from a single image. At 30 frames per second, you have 33 milliseconds to process each frame. On our Mac, estimating depth took 32 of them. **Recursive distillation cut that to 25 ms.** What did those seven milliseconds cost us in accuracy?
+[Apple’s Depth Pro 2 S](https://huggingface.co/apple/DepthPro2-S) gives you metric accuracy for 98mb, but it can be made smaller, faster and without loss of accuracy. What's more, the same technique can be applied to any model – let's dive in!
 
 {{< fullscreen-iframe src="https://svelte.dev/playground/13819d77c55f4b97b2ab021bc275cfb2/embed?output-only&version=5.61.1" title="Depth Pro 2 S · Recursive Distillation — live depth estimation in WebGPU" height="520px" border="0" >}}
 
