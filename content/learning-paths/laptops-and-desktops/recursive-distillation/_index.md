@@ -1,5 +1,5 @@
 ---
-title: Recursive Distillation
+title: Recursive Distillation Lowers Perplexity
 description: Compare 3-bit and 4-bit Qwen3-VL models on Apple silicon using held-out text, photographs and documents. Decide which model to deploy.
 minutes_to_complete: 90
 who_is_this_for: Developers evaluating quantized vision-language models on Apple silicon.
@@ -30,7 +30,7 @@ tools_software_languages:
   - Hugging Face
 further_reading:
   - resource:
-      title: Recursive Distillation (PDF)
+      title: Recursive Distillation Lowers Perplexity (PDF)
       link: https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf
       type: website
   - resource:
@@ -65,4 +65,4 @@ Apple’s original depth checkpoint weighs 97.3 MB. Exporting the weights for th
 
 How do you teach a smaller model to predict the next word instead of the distance to a wall? You’ll apply the same method to a 3-bit language model, measure its perplexity and check whether it can still read a code in a photograph.
 
-Read the [Recursive Distillation (PDF)](https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf) to compare the depth, language and control experiments and see how to test a model before release.
+Read the [Recursive Distillation Lowers Perplexity (PDF)](https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf) to compare the depth, language and control experiments and see how to test a model before release.
