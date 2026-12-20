@@ -46,7 +46,7 @@ The second calculation checks the conversion from a recorded mean. It doesn’t 
 
 ## Check which tokens actually count
 
-Here’s the part of the [portable scorer](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/scripts/eval_perplexity.py) worth looking at twice. This is an excerpt from its MLX loop.
+Here’s the part of the [portable scorer](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/scripts/eval_perplexity.py) worth looking at twice. This is an excerpt from its MLX loop.
 
 ```python
 chunk = mx.array(ids[i * seq : (i + 1) * seq + 1])[None]
@@ -64,7 +64,7 @@ Keep the tokenizer, file order, separator, window size and context resets identi
 
 I’d been describing this as a test on 14 design documents. When I counted the tokens, I found that the evaluator had indeed opened all 14. It had stopped scoring partway through the eighth. One file, `brick_manager.md`, supplied 13,953 of the 32,768 predictions.
 
-So I’d keep that test exactly as it is for comparison with the [original results](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/docs/VALIDATION.md#compare-the-right-checkpoints). For the next one I’d also take windows from every file and report the score for each. Imagine discovering that your excellent average came mostly from reading the instructions for one printer.
+So I’d keep that test exactly as it is for comparison with the [original results](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/VALIDATION.md#compare-the-right-checkpoints). For the next one I’d also take windows from every file and report the score for each. Imagine discovering that your excellent average came mostly from reading the instructions for one printer.
 
 The unmodified 4-bit model scored **13.468**. The 3-bit model scored **30.386**. That’s 2.26 times the perplexity on the same text. It tells us very little about how often you’d have to repeat yourself in conversation.
 
@@ -106,7 +106,7 @@ At equal weight, “door” gets 45% and “gate” gets 40%. At 75% teacher wei
 
 You might be tempted to choose the last row because it prints the smallest loss. Look at what we changed. The student gave exactly the same answers each time. We moved the target. To choose between trained students we need to mark them against the same answers, which is why we kept the design documents aside.
 
-In the [trainer](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/scripts/train_kd.py) the vocabulary is much larger. It converts each model’s scores to probabilities **before** averaging them. It stops the gradient through that target, then adjusts the student to reduce cross-entropy. A token ID has to mean the same thing to both models. The script compares the tokenizer files byte for byte before spending a training step.
+In the [trainer](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/scripts/train_kd.py) the vocabulary is much larger. It converts each model’s scores to probabilities **before** averaging them. It stops the gradient through that target, then adjusts the student to reduce cross-entropy. A token ID has to mean the same thing to both models. The script compares the tokenizer files byte for byte before spending a training step.
 
 The second round brought the 4-bit model to **12.703**, a 5.68% improvement over its base. We’d made a better 4-bit teacher. The adapter added about 19 MiB. The checkpoint was still 4-bit. With Depth Pro each accepted cut removed work from a frame. Here the smaller checkpoint already existed. We were trying to make it good enough to use.
 
@@ -128,8 +128,35 @@ It loaded. I asked for a short readiness check.
 READY.
 ```
 
+## When should the previous student get a vote?
+
+Imagine hearing “Lend me your ear for ten minutes”. Would you insert a comma after “minutes”? Across 216 paired transcriptions, that comma was the only difference between two training methods. Both versions got every word of that sentence right.
+
+We reduced [Cohere Transcribe 2 Nano](https://huggingface.co/inspiredlabs/Cohere-Transcribe-2-Nano-Recursive-Distillation) from 912.15 MB to 532.06 MB of stored weights using INT8 quantization and a small learned correction. To test the correction, we started three runs from the same first student. Each got 64 more updates. Only the rule for choosing the training target changed.
+
+* **Teacher only** gave the previous student no vote.
+* **Fixed mixing** gave it a 25% vote on every token.
+* **Selective mixing** gave it that vote only when it ranked the reference token first and assigned it a higher probability than the teacher did. The teacher supplied the whole target elsewhere.
+
+Run this from your example checkout. It uses the saved scores and Python’s standard library.
+
+```sh
+python3 scripts/check_cohere.py
+```
+
+Look at the final four lines. The test covers 72 recordings from 12 new speakers. We repeated the comparison with three different orders of training examples.
+
+```output
+direct       1.6630 mean perplexity, word edits [12, 12, 12] / 849
+fixed        1.6696 mean perplexity, word edits [12, 12, 14] / 849
+gated        1.6562 mean perplexity, word edits [12, 12, 12] / 849
+Perplexity reduction vs teacher-only 0.41%
+```
+
+Would you promise a user fewer corrections? Selective mixing improved perplexity in all three runs, yet each run still had 12 edits in 849 words. The [speech experiment](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/COHERE_GATED.md) supports a smaller download and better next-token probabilities. A claim about fewer corrections needs a lower word error rate.
+
 ## What you've learned
 
-The stronger run reduced perplexity by 6.16% relative to 16.485. The 4-bit teacher still scored 12.703. Those are two different comparisons. Your student can improve and still fall short of the model you want it to replace.
+In the Qwen experiment, the stronger run reduced perplexity by 6.16% relative to 16.485. The 4-bit teacher still scored 12.703. Those are two different comparisons. Your student can improve and still fall short of the model you want it to replace.
 
 We had one more problem. What had we actually asked the model to do?

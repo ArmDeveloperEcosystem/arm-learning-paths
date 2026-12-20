@@ -55,13 +55,13 @@ That question gave us a menu item.
 
 ![The Disk SuperIntelligence context menu highlights Distill Into… on the selected project folder. Choose it to review a plan before training.#center](distill-into.png)
 
-In `Disk SuperIntelligence` I can select a project, a folder in `.cache` or a group of model files and choose **Distill Into…**. The [template](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/templates/distil-into.json) opens a chat with an editable request. Its first job is to find out what the application actually loads.
+In `Disk SuperIntelligence` I can select a project, a folder in `.cache` or a group of model files and choose **Distill Into…**. The [template](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/templates/distil-into.json) opens a chat with an editable request. Its first job is to find out what the application actually loads.
 
 The distinction matters. An old directory can contain the base model and a much newer one can contain 19 MiB of corrections to it. Those corrections are called an *adapter*. Keep the adapter and delete the base and you’ve kept the part that can’t answer a question on its own.
 
 The first reply is a plan. **Process selected models…** prepares a second message that I can change before sending it. Until I confirm, nothing gets trained or transferred. I wanted that pause because the first thing you might have to do to save disk space is download a larger model.
 
-You can borrow the [workflow](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/docs/WORKFLOW.md) without installing `Disk SuperIntelligence`. Here’s what I’d ask before changing the model in my local voice assistant, `arm-bricks`.
+You can borrow the [workflow](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/WORKFLOW.md) without installing `Disk SuperIntelligence`. Here’s what I’d ask before changing the model in my local voice assistant, `arm-bricks`.
 
 > Find the checkpoint and adapter the app loads today. Keep both available. Compare the 3-bit and 4-bit versions of Qwen3-VL-2B on the same photographs and documents. Show me which answers change when you take the picture away. Estimate the disk space, memory and time you’ll need before you run anything.
 
@@ -74,7 +74,7 @@ Clone the example and select the revision used here. If you already have a check
 ```sh
 git clone https://github.com/inspiredlabs/recursive-distillation.git
 cd recursive-distillation
-git switch --detach 0ab25afb6b460cec774c54a9ccd35c74fc4126ce
+git switch --detach 9853ec30a6b3e3250b0047caac1ff35422878f0e
 ```
 
 Here are two questions we asked about a photograph of a cup of coffee. Before you run this, decide which answer you’d be more inclined to trust.

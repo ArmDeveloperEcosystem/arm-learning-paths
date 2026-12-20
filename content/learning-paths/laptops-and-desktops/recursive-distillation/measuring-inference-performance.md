@@ -7,7 +7,7 @@ layout: "learningpathall"
 
 ## What counts as a correct answer?
 
-The 3-bit model used the image and text replay adapter. The 4-bit model used its second distillation generation. For the [application test](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/docs/VISION_REAL.md) we left that specialist reader switched off. We chose ten photographs and six document pages. We wrote down [38 questions and acceptable answers](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/scripts/real_vision.json) before asking either model. Each question started with a clean context. We used the same pixels, temperature zero and a limit of 128 generated tokens. Each model also got a white frame of the same dimensions. That made 152 replies.
+The 3-bit model used the image and text replay adapter. The 4-bit model used its second distillation generation. For the [application test](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/VISION_REAL.md) we left that specialist reader switched off. We chose ten photographs and six document pages. We wrote down [38 questions and acceptable answers](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/scripts/real_vision.json) before asking either model. Each question started with a clean context. We used the same pixels, temperature zero and a limit of 128 generated tokens. Each model also got a white frame of the same dimensions. That made 152 replies.
 
 The 3-bit model recognised a photographer’s camera. The 4-bit model called it a telescope. Both struggled to count 24 coins. One said 50, the other 28.
 
@@ -87,7 +87,7 @@ The chat thread had gone. **Mic test** could end at a message about an unfinishe
 
 We put image input back into the existing thread. A synthetic voice asked about the weather. The Needle router selected `get_weather`. With location access denied, the assistant explained why it couldn’t fetch a forecast. We visited **Mic test** and **Details**, came back to the same conversation, switched models and asked the same question again with the page still attached.
 
-The [application check](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/docs/VISION_REAL.md#test-the-local-application) explains how to repeat that in a configured `arm-bricks` lab. The image worker gets the current question and attachment. It can’t fire a Needle event. Keeping the thread visible doesn’t mean sending the whole conversation to every model.
+The [application check](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/VISION_REAL.md#test-the-local-application) explains how to repeat that in a configured `arm-bricks` lab. The image worker gets the current question and attachment. It can’t fire a Needle event. Keeping the thread visible doesn’t mean sending the whole conversation to every model.
 
 We’d exercised the route a spoken command takes through the app. We still hadn’t recorded a person through the MacBook microphone or fetched a live forecast.
 

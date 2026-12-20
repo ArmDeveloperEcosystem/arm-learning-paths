@@ -17,7 +17,7 @@ The previous 3-bit adapter read `M4` as `N4` and `A7` as `AT`.
 
 So did the new one.
 
-One reply elsewhere got shorter. The formatting score went up. The number of correct answers stayed at six out of eight. The adapted 4-bit model read all eight. You can [inspect the replies](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/evidence/vision-smoke-2026-12-17.json) and see exactly what changed.
+One reply elsewhere got shorter. The formatting score went up. The number of correct answers stayed at six out of eight. The adapted 4-bit model read all eight. You can [inspect the replies](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/evidence/vision-smoke-2026-12-17.json) and see exactly what changed.
 
 I’d wondered if the extra compression had damaged the part that sees. We compared all 315 tensors in the two vision encoders. They matched byte for byte. The language layers still had to turn the visual features into characters. We’d spent the evening improving their predictions about software documentation.
 
@@ -46,7 +46,7 @@ Compare the last two rows. Removing the teacher bought us four answers. This is 
 
 By now we’d used those 32 pictures to choose a winner. Even the original `M4` and `A7` were among them. I wanted to see the winner read something we’d never shown it.
 
-We generated another 32 combinations in Courier and Times New Roman. The previous adapter got 14. The selected one got **29**. Replace the first set with white frames and it got zero. The [pilot record](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/docs/VISION_PILOT.md) keeps the image hashes, seeds and replies so you can tell which result came from which pictures.
+We generated another 32 combinations in Courier and Times New Roman. The previous adapter got 14. The selected one got **29**. Replace the first set with white frames and it got zero. The [pilot record](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/VISION_PILOT.md) keeps the image hashes, seeds and replies so you can tell which result came from which pictures.
 
 There was a price. Text perplexity had risen from 15.469 to 15.943. We’d crossed back over the very threshold we’d spent the evening trying to meet.
 
@@ -56,7 +56,7 @@ If your assistant learns to read a parking ticket on Tuesday, you’d quite like
 
 Around midnight we added a little reading to every update. Alongside the image question the student got a 128-token passage from the original training documents. Predict the next tokens there too. This is *text replay*. The design documents stayed out of training.
 
-The most important line in the [replay trainer](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/scripts/train_vision_replay.py) fits on a phone screen.
+The most important line in the [replay trainer](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/scripts/train_vision_replay.py) fits on a phone screen.
 
 ```python
 return image_loss + args.text_replay_weight * text_loss
@@ -75,7 +75,7 @@ We ran the same lesson again with the teacher left out. Same starting weights, s
 
 ![Peak training memory falls from 6.316 GB to 3.340 GB when the 8-bit teacher is left out of text replay and image training.#center](training-memory.svg)
 
-Leaving the teacher out saved **2.976 GB of peak training memory**. The training part of the [two runs](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/docs/VISION_REPLAY.md) took about 17 seconds against 22. Both text scores improved. We had used those 32 confirmation images in the pilot, so they were now a repeat check. One code separated the two students.
+Leaving the teacher out saved **2.976 GB of peak training memory**. The training part of the [two runs](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/VISION_REPLAY.md) took about 17 seconds against 22. Both text scores improved. We had used those 32 confirmation images in the pilot, so they were now a repeat check. One code separated the two students.
 
 It was `M9`. With the teacher’s help the student called it `M0`.
 
@@ -83,7 +83,7 @@ One character seemed a rather slender basis for a theory about teachers. It was 
 
 ## The difference between `t8` and `T8`
 
-By morning we’d separated the teacher’s two jobs. We tried it on images only, text only, both and neither. Adding the teacher to text worsened both text scores with either image setting. Adding it to images brought back the `M9` error with either text setting. The [four runs](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/docs/VISION_GATE.md#separate-the-two-losses) used the same seed, 40217.
+By morning we’d separated the teacher’s two jobs. We tried it on images only, text only, both and neither. Adding the teacher to text worsened both text scores with either image setting. Adding it to images brought back the `M9` error with either text setting. The [four runs](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/VISION_GATE.md#separate-the-two-losses) used the same seed, 40217.
 
 Then we found a disagreement between the scorer and the trainer.
 
@@ -151,7 +151,7 @@ Combine the probabilities of `T` and `t` at the first position and 0.0041 become
 
 By this point we’d used every one of the generator’s 240 combinations. We drew the 112 evaluation codes again in Georgia and Verdana. We could test new renderings, but we’d run out of new identities.
 
-Try comparing the replies yourself. This reads the [case experiment](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/docs/VISION_CASE.md) by image ID. It prints the answers that changed between right and wrong. On this set, literal and normalised scores agreed. Each ID ends in the code we drew.
+Try comparing the replies yourself. This reads the [case experiment](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/VISION_CASE.md) by image ID. It prints the answers that changed between right and wrong. On this set, literal and normalised scores agreed. Each ID ends in the code we drew.
 
 ```sh
 python3 - <<'PY'
@@ -190,7 +190,7 @@ We fitted two sets of small linear classifiers. One saw 256 examples chosen to c
 
 If both readers agreed and the average margin over their second choices was large enough, we gave the proposed character a bonus before the language model chose its next token. We required a margin of 0.20 for letters and 0.35 for digits. We fixed those numbers on development images. The training set happened to omit the letter `N`. If the language model had already chosen `N`, the readers had to leave it alone.
 
-On 112 fresh renderings in Baskerville and Trebuchet MS the [spatial reader](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/docs/VISION_SPATIAL.md) took us from **94 to 98**. It fixed two letters and two digits. It lost no correct answers. The language adapter stayed byte-for-byte the same. Both text scores held. The extra weights occupied 2.20 MiB.
+On 112 fresh renderings in Baskerville and Trebuchet MS the [spatial reader](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/VISION_SPATIAL.md) took us from **94 to 98**. It fixed two letters and two digits. It lost no correct answers. The language adapter stayed byte-for-byte the same. Both text scores held. The extra weights occupied 2.20 MiB.
 
 | What was on the page | Original answer | With the reader |
 | --- | --- | --- |

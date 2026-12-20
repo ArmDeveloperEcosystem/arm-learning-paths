@@ -28,7 +28,7 @@ for bits, revision in [(4, "9c4f5209e57b31f4b9dfba735de3fb983739c9cc"),
 PY
 ```
 
-For reference, the [pilot log](https://github.com/inspiredlabs/recursive-distillation/blob/0ab25afb6b460cec774c54a9ccd35c74fc4126ce/evidence/vision-pilot-2026-12-17/summary.json) records two environments. Text scoring used MLX 0.32.3 and MLX-LM 0.32.0. Vision training used MLX 0.32.5, MLX-VLM 0.8.5 and Pillow 13.0.0.
+For reference, the [pilot log](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/evidence/vision-pilot-2026-12-17/summary.json) records two environments. Text scoring used MLX 0.32.3 and MLX-LM 0.32.0. Vision training used MLX 0.32.5, MLX-VLM 0.8.5 and Pillow 13.0.0.
 
 ## Set up a fair text comparison
 

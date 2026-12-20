@@ -8,6 +8,7 @@ learning_objectives:
   - Score the same image questions for two quantized models.
   - Train a successor using a teacher and a frozen copy of the previous student.
   - Check whether a text improvement carries over to image answers.
+  - Compare perplexity with word error rate on speech from new speakers.
   - Decide which model to keep for your workload.
 prerequisites:
   - Git and Python 3.11 or later to inspect the recorded answers.
@@ -38,6 +39,10 @@ further_reading:
       link: https://github.com/inspiredlabs/recursive-distillation
       type: website
   - resource:
+      title: "Cohere Transcribe 2 Nano · Recursive Distillation"
+      link: https://huggingface.co/inspiredlabs/Cohere-Transcribe-2-Nano-Recursive-Distillation
+      type: website
+  - resource:
       title: MLX LM repository
       link: https://github.com/ml-explore/mlx-lm
       type: website
@@ -55,7 +60,7 @@ learning_path_main_page: "yes"
 show_intro_content: true
 ---
 
-[Apple’s Depth Pro 2 S](https://huggingface.co/apple/DepthPro2-S) gives you metric accuracy for 98mb, but it can be made smaller, faster and without loss of accuracy. What's more, the same technique can be applied to any model – let's dive in!
+[Apple’s Depth Pro 2 S](https://huggingface.co/apple/DepthPro2-S) estimates distance from one image. We made it smaller and seven milliseconds faster within a preset accuracy limit. You can use the same test for any model. Decide what you can afford to lose, shrink the model and grade it on examples it hasn’t seen.
 
 {{< fullscreen-iframe src="https://svelte.dev/playground/13819d77c55f4b97b2ab021bc275cfb2/embed?output-only&version=5.61.1" title="Depth Pro 2 S · Recursive Distillation — live depth estimation in WebGPU" height="520px" border="0" >}}
 
@@ -65,4 +70,6 @@ Apple’s original depth checkpoint weighs 97.3 MB. Exporting the weights for th
 
 How do you teach a smaller model to predict the next word instead of the distance to a wall? You’ll apply the same method to a 3-bit language model, measure its perplexity and check whether it can still read a code in a photograph.
 
-Read the [Recursive Distillation Lowers Perplexity (PDF)](https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf) to compare the depth, language and control experiments and see how to test a model before release.
+For [Cohere Transcribe 2 Nano](https://huggingface.co/inspiredlabs/Cohere-Transcribe-2-Nano-Recursive-Distillation), storing the weights took **41.67% less space**. You’ll check why a lower perplexity score left the number of incorrectly transcribed words unchanged.
+
+Read the [Recursive Distillation Lowers Perplexity (PDF)](https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf) to compare the depth, language, speech and control experiments and see how to test a model before release.
