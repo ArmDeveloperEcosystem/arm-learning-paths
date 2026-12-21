@@ -64,7 +64,7 @@ Compare the same cadence across repetitions before interpreting differences betw
 
 ## Compare with a sample Android run
 
-The sample used an arm64 Android device with Arm Mali G2-Ultra NX. The 100-frame INT8 replay took 4.62 to 5.27 ms per frame at the median when run continuously. At a target cadence of 60 Hz, the median rose to 12.69 to 14.80 ms. The runtime used three application buffers registered at method load, deferred completion, and one queue submission per frame.
+The sample run was captured on an arm64 Android device with Arm Mali G2-Ultra NX. The 100-frame INT8 replay took 4.62 to 5.27 ms per frame at the median when run continuously. At a target cadence of 60 Hz, the median rose to 12.69 to 14.80 ms. The runtime used three application buffers registered at method load, deferred completion, and one queue submission per frame.
 
 The following results come from a previously built PTE with the same Vulkan Graph Format (VGF) graph and shaders as the fresh export:
 
