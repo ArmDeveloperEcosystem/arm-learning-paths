@@ -37,7 +37,7 @@ generated_summary_faq:
   faqs:
   - question: Do I need to supply the high-resolution reference image when I replay the capture?
     answer: >-
-      No. You replay captured inputs without supplying the high-resolution reference image
+      No. Replay captured inputs without supplying the high-resolution reference image
       to the Android runner. That image is used for training and evaluation.
   - question: Why do I use separate environments for the exporter and runtime?
     answer: >-
@@ -47,7 +47,7 @@ generated_summary_faq:
       Python paths in each step to preserve those environments.
   - question: Does continuous replay near 5 ms mean my game can sustain 60 frames per second?
     answer: >-
-      No. You measure preprocessing, inference, reconstruction, and completion without
+      No. Your measurements include preprocessing, inference, reconstruction, and completion. They don't include
       scene rendering or presentation. Compare continuous and 60 Hz runs on your device
       before assessing your frame budget.
   - question: Where do I check whether the frame used a shared Vulkan device?
