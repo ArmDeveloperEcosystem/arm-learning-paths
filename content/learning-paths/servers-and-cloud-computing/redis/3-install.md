@@ -74,6 +74,6 @@ Both entries show that Redis listens on port `6379`. Because both addresses are 
 
 ## What you've accomplished and what's next
 
-You've installed Redis 8 and verified that it responds to `PING`. You've checked the loaded modules, and confirmed that Redis accepts only local connections.
+You've installed Redis 8 and verified that it responds to `PING`. You've checked the loaded modules and confirmed that Redis accepts only local connections.
 
 Next, you'll configure Redis for remote access with authentication and persistence.

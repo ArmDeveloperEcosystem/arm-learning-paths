@@ -11,7 +11,7 @@ learning_objectives:
     - Install Redis 8 on an Arm server from the official Redis package repository.
     - Secure remote access with an SSH tunnel and Redis access control lists (ACLs).
     - Connect from a client, use common Redis data types, and confirm that data survives a restart.
-    - Measure baseline latency and throughput with the Redis CLI and memtier_benchmark.
+    - Measure baseline latency and throughput with `redis-cli` and `memtier_benchmark`.
 
 prerequisites:
     - An [Arm-based cloud instance](/learning-paths/servers-and-cloud-computing/csp/) or on-premises Arm server running Ubuntu 26.04 with a 4 KB kernel page size
@@ -64,7 +64,7 @@ further_reading:
     - resource:
         title: Tune Redis performance on Arm
         link: /learning-paths/servers-and-cloud-computing/redis_tune/
-        type: website
+        type: learningpath
 
 ### FIXED, DO NOT MODIFY
 # ================================================================================

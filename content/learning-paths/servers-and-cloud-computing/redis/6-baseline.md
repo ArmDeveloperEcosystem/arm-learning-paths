@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Record a baseline before tuning Redis
 
-After connecting to Redis, record a baseline latency and throughput. 
+After connecting to Redis, record baseline latency and throughput.
 
 Start by measuring delays on the Arm server itself. Then, measure how long a Redis request takes from your client and how many operations Redis handles per second under load.
 
@@ -52,6 +52,7 @@ The output is similar to:
 ```output
 min: 127.091, max: 172.823, avg: 133.072 (58 samples)
 ```
+
 Press **Ctrl+C** after about 10 seconds to stop the test.
 
 In this example, the average round-trip time is 133 milliseconds. The slowest response takes about 173 milliseconds. These measurements include network latency, Redis processing time, and any overhead from SSH tunneling. Your results depend on the network path between your client and server.
@@ -87,7 +88,7 @@ memtier_benchmark v=2.6.2 sha=00000000:0 bits=64 libevent=2.1.13-stable openssl=
 
 ## Create a temporary benchmark user
 
-The benchmark command passes a password on the command line. This is where other users on the client machine might see it in the process list. Use a temporary Redis account and delete it after the test.
+The benchmark command passes a password on the command line. Other users on the client machine might see it in the process list. Use a temporary Redis account and delete it after the test.
 
 Use an isolated test server and reserve the `memtier-` key prefix for this benchmark. The `bench` account can run `GET` and `SET` only on keys with that prefix. The `reset` rule clears any previous permissions and passwords for this account.
 

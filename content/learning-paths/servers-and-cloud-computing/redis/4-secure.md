@@ -61,7 +61,7 @@ echo "include /etc/redis/local.conf" | sudo tee -a /etc/redis/redis.conf
 
 The `bind` directive limits Redis to loopback connections. The `appendonly yes` directive enables append-only file (AOF) persistence alongside the default snapshot schedule. The `aclfile` directive tells Redis where to find the user definitions.
 
-Restart Redis to apply the configuration changes. Confirm that the service is running, and check the listening addresses:
+Restart Redis to apply the configuration changes. Confirm that the service is running and check the listening addresses:
 
 ```bash
 sudo systemctl restart redis-server

@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Install redis-cli on the client
 
-After opening an SSH tunnel to Redis, connect to Redis and verify that data survives a restart.
+After opening an SSH tunnel, connect to Redis and verify that your data survives a restart.
 
 Open a separate local terminal. Install the Redis command-line client (`redis-cli`) and verify the installation:
 
@@ -72,7 +72,7 @@ OK
 hello from Arm
 ```
 
-A hash groups related fields under one key. Use `HSET` to store a name and role in a user record, then retrieve both fields with `HGETALL`:
+A hash groups related fields under one key. Use `HSET` to store a name and role in a user record. Retrieve both fields with `HGETALL`:
 
 ```bash
 redis-cli -h "$SERVER_IP" --user appuser HSET user:1 name Ada role engineer

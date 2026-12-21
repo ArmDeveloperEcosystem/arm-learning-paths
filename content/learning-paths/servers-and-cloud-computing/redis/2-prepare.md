@@ -91,6 +91,6 @@ Your version number might be newer. Find the `Candidate` version in the version 
 
 ## What you've accomplished and what's next
 
-You've verified that your Arm server uses 4 KB kernel pages. You've added the official Redis package repository, and confirmed the signing key fingerprint.
+You've verified that your Arm server uses 4 KB kernel pages. You've added the official Redis package repository and confirmed the signing key fingerprint.
 
 Next, you'll install Redis on the server and verify that it runs.
