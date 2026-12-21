@@ -1,11 +1,13 @@
 ---
-title: Install Elasticsearch and Ollama on Arm AGI
+title: Install Elasticsearch and Ollama
 description: Install a loopback-only Elasticsearch service and local embedding and tool-calling models on the Arm AGI CPU system.
 weight: 4
 layout: learningpathall
 ---
 
 ## Install Elasticsearch for local development
+
+Elasticsearch stores the resolved cases and approved articles the agent will cite. Set up a single node on the Arm AGI CPU system, then check its version and health before loading the support records.
 
 Add the Elastic signing key and the Elasticsearch 9.x package repository:
 
@@ -20,19 +22,21 @@ sudo apt-get update
 sudo apt-get install -y elasticsearch=9.6.0
 ```
 
-Configure a single node that listens only on the loopback interface. Remove any existing values for these settings before appending the development configuration:
+Open the Elasticsearch configuration file to set up a single node for local development.
 
 ```bash
-sudo sed -i -E '/^(discovery\.type|network\.host|xpack\.security\.enabled):/d' \
-  /etc/elasticsearch/elasticsearch.yml
+sudoedit /etc/elasticsearch/elasticsearch.yml
+```
 
-sudo tee -a /etc/elasticsearch/elasticsearch.yml >/dev/null <<'EOF'
+Remove any active `cluster.initial_master_nodes` entry, including its list if it spans multiple lines. Elasticsearch rejects this setting when `discovery.type` is `single-node`.
 
-# Local Learning Path configuration
+Set the following values, updating existing entries in place and adding any that are missing. Set `http.host` explicitly because the package configuration can set it to `0.0.0.0`, which overrides `network.host` for HTTP traffic. Save and close the file.
+
+```yaml
 discovery.type: single-node
 network.host: 127.0.0.1
+http.host: 127.0.0.1
 xpack.security.enabled: false
-EOF
 ```
 
 {{% notice Warning %}}
@@ -45,10 +49,15 @@ Start Elasticsearch and configure it to start after a reboot:
 sudo systemctl enable --now elasticsearch
 ```
 
-Wait for the service to become available, then request its version and cluster health:
+Check the HTTP listener. The local address should be `127.0.0.1:9200`.
 
 ```bash
-until curl -fsS http://127.0.0.1:9200 >/dev/null; do sleep 2; done
+sudo ss -ltnp 'sport = :9200'
+```
+
+Request the Elasticsearch version and cluster health:
+
+```bash
 curl -fsS http://127.0.0.1:9200 | jq '{version: .version.number}'
 curl -fsS http://127.0.0.1:9200/_cluster/health | jq '{status, number_of_nodes}'
 ```
@@ -67,20 +76,29 @@ The output is similar to:
 
 ## Install Ollama and the local models
 
-Install Ollama with its official Linux installation script:
+The agent uses Ollama to run both models on the same Arm AGI CPU system as Elasticsearch.
+
+Run the official Ollama Linux installer. On the Arm AGI CPU system, it installs the Arm64 build and starts Ollama as a `systemd` service.
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
 ```
 
-Confirm that the service is active and listens only on its default loopback address:
+Confirm that the service is active and that its default loopback address has a listener.
 
 ```bash
 systemctl is-active ollama
 ss -ltn | grep '127.0.0.1:11434'
 ```
 
-Pull the embedding model and the tool-calling model:
+The output is similar to:
+
+```output
+active
+LISTEN 0      4096            127.0.0.1:11434      0.0.0.0:*
+```
+
+Pull `all-minilm:22m` to create embeddings for Elasticsearch and `qwen3:4b` to select search tools and draft the triage response.
 
 ```bash
 ollama pull all-minilm:22m
@@ -88,7 +106,7 @@ ollama pull qwen3:4b
 ollama list
 ```
 
-The model list should contain both names. Confirm that the embedding model returns 384 values:
+Confirm that `all-minilm:22m` and `qwen3:4b` both appear in the `NAME` column. Check that the embedding model returns 384 values so its vectors will match the Elasticsearch mapping you create next.
 
 ```bash
 curl -fsS http://127.0.0.1:11434/api/embed \

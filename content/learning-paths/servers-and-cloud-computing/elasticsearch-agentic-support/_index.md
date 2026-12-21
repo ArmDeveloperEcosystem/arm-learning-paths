@@ -1,6 +1,6 @@
 ---
-title: Build a support triage agent with Elasticsearch on Arm AGI
-description: Build an AI agent on an Arm AGI CPU that uses Elasticsearch hybrid search to resolve supported tickets and prepare evidence-based escalations.
+title: Build a support triage agent with Elasticsearch on Arm
+description: Build a Python support triage agent on an Arm AGI CPU that uses Elasticsearch evidence to draft resolutions and escalation handoffs for review.
 
 draft: true
 cascade:
@@ -8,16 +8,16 @@ cascade:
 
 minutes_to_complete: 60
 
-who_is_this_for: This is an introductory topic for Python developers who want to give an AI agent searchable operational knowledge on an Arm server.
+who_is_this_for: This introductory Learning Path is for Python developers who want to learn how to use Elasticsearch on Arm to build a support triage agent that finds evidence for a fix or helps prepare an escalation.
 
 learning_objectives:
-  - Deploy Elasticsearch and local AI models on an Arm AGI CPU system
-  - Index structured support cases and vectorized knowledge-base articles
-  - Expose Elasticsearch hybrid searches as tools to an AI agent
-  - Validate evidence-based resolve and escalate decisions
+  - Set up Elasticsearch and local Ollama models on an Arm AGI CPU system
+  - Index resolved cases and approved articles and retrieve evidence for the ticket's product and version
+  - Run a Python agent and verify that its PayFlow recommendation cites a resolved case and an approved article
+  - Check that the agent escalates the ShipTrack ticket and identifies what information is missing
 
 prerequisites:
-  - An Arm AGI CPU system running Ubuntu 24.04 with at least 16 GB of RAM, 20 GB of available storage, sudo access, and internet connectivity
+  - '**An [Arm-based cloud instance](https://learn.arm.com/learning-paths/servers-and-cloud-computing/csp/) or server such as an Arm AGI CPU system running Ubuntu 24.04 with `sudo` access**'
   - Familiarity with Python, Linux commands, and basic large language model concepts
 
 author: Pareena Verma
@@ -70,9 +70,3 @@ weight: 1
 layout: learningpathall
 learning_path_main_page: "yes"
 ---
-
-Support engineers often need both exact and conceptual matches. An error code can identify a known defect, while a differently worded ticket can describe the same underlying problem. An agent also needs product and version filters so it doesn't recommend a fix for the wrong release.
-
-You'll build a command-line support triage agent that uses Elasticsearch for this evidence. The agent calls one tool to find resolved cases and another to search the knowledge base. It recommends a resolution only when both sources support the same fix. Otherwise, it prepares an escalation that records what was searched and what information is missing.
-
-The application runs Elasticsearch, the embedding model, and the tool-calling model locally on an Arm AGI CPU system. The supplied dataset contains a supported PayFlow ticket and an unsupported ShipTrack ticket, so you can verify both decision paths without external services.

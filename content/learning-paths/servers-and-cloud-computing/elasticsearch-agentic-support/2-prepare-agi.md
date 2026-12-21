@@ -7,6 +7,8 @@ layout: learningpathall
 
 ## Check the Arm AGI CPU system
 
+You'll run Elasticsearch, both Ollama models, and the Python agent on the same system. Check the architecture and available capacity first so you can install the Arm packages and leave room for the models and support indices.
+
 Connect to the Ubuntu 24.04 system over SSH. Confirm the kernel and package architectures:
 
 ```bash
@@ -32,7 +34,7 @@ Continue when the system has at least 16 GB of RAM and 20 GB of available storag
 
 ## Install the base packages
 
-Install the utilities needed to add the Elastic package repository and create a Python virtual environment:
+Install the utilities to verify HTTPS connections, download files, and add the Elastic package signing key. You'll also use `jq` to inspect JSON output and `python3-venv` to isolate the Python client dependencies.
 
 ```bash
 sudo apt-get update
@@ -41,7 +43,7 @@ sudo apt-get install -y ca-certificates curl gpg jq python3-venv
 
 ## Create the application workspace
 
-Create a working directory and download the application, data loader, and pinned Python dependencies from the Learning Paths repository:
+Create a workspace for the three files used in this example. You'll use `seed.py` to load the demonstration records and `agent.py` to run the triage workflow. The `requirements.txt` file pins the client versions used by both scripts.
 
 ```bash
 mkdir -p ~/elastic-support-agent
@@ -80,4 +82,4 @@ Keep the virtual environment active for the remaining commands.
 
 You've verified the `aarch64` environment, checked its capacity, and created the Python workspace.
 
-Next, you'll install Elasticsearch and the two local AI models.
+Next, you'll set up Elasticsearch for local search and install the two Ollama models.

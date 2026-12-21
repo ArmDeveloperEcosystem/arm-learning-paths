@@ -27,6 +27,7 @@ SYSTEM_PROMPT = """You are a support triage agent. Use only the supplied Elastic
 
 You must call search_similar_cases and search_knowledge_base before deciding. Extract the product
 and version from the ticket and pass them unchanged to both tools.
+Pass only query, product, and version. The search_ms field is returned by the tools.
 
 Return RESOLVE only when at least one resolved case and one knowledge-base article apply to the same
 product and version and support the same action. Otherwise return ESCALATE. Never invent an ID,
@@ -139,6 +140,7 @@ TOOLS = {
     "search_similar_cases": search_similar_cases,
     "search_knowledge_base": search_knowledge_base,
 }
+SEARCH_ARGUMENTS = ("query", "product", "version")
 
 
 def run_search_only(ticket: str) -> None:
@@ -195,12 +197,22 @@ def run_agent(ticket: str) -> None:
         if calls:
             for call in calls:
                 name = call.function.name
-                arguments = dict(call.function.arguments)
                 if name not in TOOLS:
                     raise RuntimeError(f"Model requested unknown tool: {name}")
-                print(format_call(name, arguments))
-                result = TOOLS[name](**arguments)
-                called_tools.add(name)
+                arguments = {
+                    key: call.function.arguments.get(key) for key in SEARCH_ARGUMENTS
+                }
+                if all(
+                    isinstance(value, str) and value.strip()
+                    for value in arguments.values()
+                ):
+                    print(format_call(name, arguments))
+                    result = TOOLS[name](**arguments)
+                    called_tools.add(name)
+                else:
+                    result = json.dumps(
+                        {"error": "Retry with non-empty query, product, and version."}
+                    )
                 messages.append(
                     {"role": "tool", "tool_name": name, "content": result}
                 )

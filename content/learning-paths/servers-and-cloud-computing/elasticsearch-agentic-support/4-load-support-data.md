@@ -7,14 +7,16 @@ layout: learningpathall
 
 ## Review the support data model
 
-The data loader creates two Elasticsearch indices:
+Give the agent two sources it can compare before recommending a fix. The synthetic support dataset separates previous outcomes from approved guidance. The data loader creates two Elasticsearch indices:
 
 - `support-cases` stores resolved ticket descriptions and their resolutions
 - `knowledge-base` stores approved troubleshooting procedures
 
-Both mappings contain a `dense_vector` field with 384 dimensions. The remaining fields support exact text search and product-version filters. The loader sends each document's combined title and body to `all-minilm:22m`, then stores the returned vector with the source document.
+The loader uses `all-minilm:22m` to turn document text into numeric representations called embeddings for similarity search. Both mappings store 384-dimensional embeddings in a `dense_vector` field. Other fields support full-text search and filters for product and version.
 
 ## Create and populate the indices
+
+Run the loader, then verify that Elasticsearch has the expected number of records in each index and the intended vector mapping. These checks establish that the data is ready before you test retrieval.
 
 Return to the application directory and activate its virtual environment if needed:
 
@@ -77,6 +79,6 @@ The expected output includes the vector dimensions and similarity function:
 
 ## What you've accomplished and what's next
 
-You've created two filtered vector-search indices and loaded a deterministic support dataset.
+You've loaded a repeatable set of synthetic cases and articles and verified the document counts and vector mapping.
 
 Next, you'll inspect how the Python tools combine exact and semantic retrieval.
