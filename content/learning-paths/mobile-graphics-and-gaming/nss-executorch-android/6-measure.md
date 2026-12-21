@@ -7,11 +7,11 @@ layout: learningpathall
 
 ## Compare continuous and paced replay
 
-Keep the phone awake and use the same battery, thermal, and display conditions for each run. Avoid other workloads. The runner uses default Android CPU scheduling and affinity. It doesn't lock GPU clocks.
+To measure completed frame latency, keep the phone awake. Use the same battery, thermal, and display conditions for each run. Avoid other workloads. The runner uses default Android CPU scheduling and affinity. It doesn't lock GPU clocks.
 
 The three-frame correctness replay includes output readbacks. For timing, reuse the inputs on the GPU and save only the last image. Keep deferred submission and registered allocations fixed. Change the target cadence from continuous to 60 Hz.
 
-## Choose a replay length
+### Choose a replay length
 
 For a quick check, use the three frames already on the device. Skip to [Run two pairs of measurements](/learning-paths/mobile-graphics-and-gaming/nss-executorch-android/6-measure/#run-two-pairs-of-measurements).
 
@@ -30,7 +30,7 @@ adb -s "$SERIAL" push "$T" "$REMOTE/" &&
 
 Check for two `OK` lines. The SHA-256 digest of the reference capture was `a82d98d9f4568cf74b82b5643c5ad42305f54e42a67377f42107d7bde1f30133`.
 
-## Run two pairs of measurements
+### Run two pairs of measurements
 
 Confirm the sequence path before you start. If you skipped the longer capture, the function uses the three-frame sequence:
 
@@ -66,7 +66,7 @@ Compare the same cadence across repetitions before interpreting differences betw
 
 The sample run was captured on an arm64 Android device with Arm Mali G2-Ultra NX. The 100-frame INT8 replay took 4.62 to 5.27 ms per frame at the median when run continuously. At a target cadence of 60 Hz, the median rose to 12.69 to 14.80 ms. The runtime used three application buffers registered at method load, deferred completion, and one queue submission per frame.
 
-The following results come from a previously built PTE with the same Vulkan Graph Format (VGF) graph and shaders as the fresh export:
+The following results come from a previously built `.pte` file with the same Vulkan Graph Format (VGF) graph and shaders as the fresh export:
 
 | Replay | Measured frames | p50 (ms) | p95 (ms) |
 |---|---:|---:|---:|
@@ -79,7 +79,7 @@ Each row summarizes one run of at least 30 seconds. The analysis used `measure.p
 
 The phone ran on battery with the display off and GPU clocks under system control. Pacing changed the time between submissions. The measurements alone can't establish why processing took longer at 60 Hz. Compare runs at the same cadence and sequence length on your device.
 
-## Interpret the measurements
+### Interpret the measurements
 
 Each sample includes preprocessing, inference, reconstruction, and completion. Startup, input uploads, pacing sleeps, and final readback aren't part of the measured interval. In combined execution, the delegate can submit work for the entire frame. Its elapsed time alone can't isolate neural graph execution.
 

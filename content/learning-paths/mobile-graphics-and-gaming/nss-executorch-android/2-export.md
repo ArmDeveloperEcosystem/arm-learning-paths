@@ -9,7 +9,7 @@ layout: learningpathall
 
 Neural Super Sampling (NSS) uses more than the current low-resolution color image. Depth identifies scene geometry, motion tracks pixels between frames and temporal data carries information from earlier reconstructions. Jitter and exposure values keep the captured inputs aligned with the rendering configuration.
 
-The model predicts reconstruction parameters and updated temporal data. A Vulkan shader uses those outputs to produce the high dynamic range (HDR) image. The high-resolution ground-truth image is for training and evaluation and isn't supplied to the Android inference pipeline.
+The model predicts reconstruction parameters and updated temporal data. A Vulkan shader uses those outputs to produce the high dynamic range (HDR) image. The high-resolution reference image is for training and evaluation. It isn't supplied to the Android inference pipeline.
 
 ## Fetch the checkpoint and captured frames
 
@@ -27,7 +27,7 @@ The scripts verify the pinned model and Model Gym sources, check the dataset dig
 
 ## Lower the INT8 graph
 
-Use a fresh output directory. The exporter preserves the quantization-aware training parameters. It encodes 14 convolution biases as 32-bit integers (INT32) by using the input and per-channel weight scales. The exporter checks those constants against the published graph. It then compiles a fresh graph through Tensor Operator Set Architecture (TOSA) 1.0 INT and Arm Model Converter.
+Use a fresh output directory. The exporter preserves the quantization-aware training parameters. It encodes 14 convolution biases as INT32 by using the input and per-channel weight scales. The exporter checks those constants against the published graph. It then compiles a fresh graph through Tensor Operator Set Architecture (TOSA) 1.0 INT and Arm Model Converter.
 
 Run the exporter:
 
@@ -56,7 +56,7 @@ for key in ("inputs", "outputs"):
 PY
 ```
 
-The expected output is:
+The output is similar to:
 
 ```output
 inputs int8 [1, 12, 544, 960]
@@ -64,7 +64,7 @@ outputs int8 [1, 36, 136, 240]
 outputs int8 [1, 4, 544, 960]
 ```
 
-The network uses a padded height of 544 for the 540-line render. The logical shapes use channels first, while the physical storage uses channels last. The outputs hold kernel prediction parameters and temporal data. A single Vulkan Graph Format (VGF) delegate and an empty operator list confirm that the exported plan has no portable operator fallback. The PTE container can differ across exports, so check the graph contract and output images.
+The network uses a padded height of 544 for the 540-line render. The logical shapes use channels first, while the physical storage uses channels last. The outputs hold kernel prediction parameters and temporal data. A single Vulkan Graph Format (VGF) delegate and an empty operator list confirm that the exported plan has no portable operator fallback. The `.pte` file can differ across exports, so check the graph contract and output images.
 
 ## Compile the matching shaders
 
@@ -82,6 +82,6 @@ Follow the [dataset digest check](https://github.com/varunchariArm/arm-nx-lab/bl
 
 ## What you've accomplished and what's next
 
-You've prepared a three-frame temporal capture and compiled the INT8 checkpoint into a fully delegated VGF-backed `.pte` program. You've also built shaders with the matching input scale.
+You've prepared a three-frame temporal capture. You've compiled the INT8 checkpoint into a fully delegated VGF-backed `.pte` program and built shaders with the matching input scale.
 
 Next, you'll build the host tests and Android command-line runner, then package the replay assets.

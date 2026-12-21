@@ -24,7 +24,7 @@ PY
 
 Expect a verified device, zero CPU boundary bytes, and 2,088,960 bytes copied on the GPU per frame. The allocation counts should show three application bindings and zero VGF-owned boundary allocations.
 
-The following diagram describes Neural Super Sampling (NSS) frame processing on the shared Vulkan device:
+The following diagram and table describe Neural Super Sampling (NSS) frame processing on the shared Vulkan device:
 
 ![Vulkan preprocessing writes one shared input. The VGF graph produces two outputs for reconstruction, which carries temporal history into the next frame.#center](frame.svg "NSS frame processing on one shared Vulkan device")
 
@@ -44,12 +44,12 @@ Open [the Android runner](https://github.com/varunchariArm/arm-nx-lab/blob/273ad
 grep -nE 'kCreateOnly|lookup_only|register_external_io|load_method|prepared.context' experiments/nss-async/frame_benchmark.cpp
 ```
 
-Upstream [ExecuTorch shared-device support](https://github.com/pytorch/executorch/pull/24795) lets the app ask VGF to create a compatible device under a name. The method looks up that name, and the app checks the resulting `VkDevice`. VGF creates the device. The application owns the three boundary allocations. The surrounding Vulkan shaders belong to the application, so the PTE needs only one VGF delegate.
+Upstream [ExecuTorch shared-device support](https://github.com/pytorch/executorch/pull/24795) lets the app ask VGF to create a compatible device under a name. The method looks up that name, and the app checks the resulting `VkDevice`. VGF creates the device. The application owns the three boundary allocations. The surrounding Vulkan shaders belong to the application, so the ExecuTorch program needs only one VGF delegate.
 
-The lab patch adds two independent capabilities:
+The Learning Path patch adds two independent capabilities:
 
-- Load-time binding lets an application provider allocate buffers after VGF knows the tensor requirements. VGF checks the device, memory type, offset alignment, and capacity. It then keeps the owners alive. This avoids 9,530,880 bytes of duplicate boundary storage in this model.
-- Prepared execution lets the application submit preprocessing, graph execution, and reconstruction together. The queue lock protects submission. Completion waits happen outside that lock. Deferred mode moves the wait later. The caller still needs to wait before reusing resources.
+- Load-time binding, which lets an application provider allocate buffers after VGF knows the tensor requirements. VGF checks the device, memory type, offset alignment, and capacity. It then keeps the owners alive. This avoids 9,530,880 bytes of duplicate boundary storage in this model.
+- Prepared execution, which lets the application submit preprocessing, graph execution, and reconstruction together. The queue lock protects submission. Completion waits happen outside that lock. Deferred mode moves the wait later. The caller still needs to wait before reusing resources.
 
 In the registered path, the runner passes the same name to the provider registry and the VGF load options:
 

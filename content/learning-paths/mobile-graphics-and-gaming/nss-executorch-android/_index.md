@@ -5,7 +5,7 @@ description: Export an INT8 Neural Super Sampling model, build an ExecuTorch And
 minutes_to_complete: 90
 who_is_this_for: Android graphics and machine learning developers who want to integrate a neural upscaler into a Vulkan frame pipeline.
 learning_objectives:
-  - Compile a quantization-aware trained NSS checkpoint into a Vulkan Graph Format (VGF)-backed ExecuTorch program.
+  - Compile a quantization-aware trained  Neural Super Sampling (NSS) checkpoint into a Vulkan Graph Format (VGF)-backed ExecuTorch program.
   - Build a pinned ExecuTorch runtime with a local GPU resource binding patch.
   - Verify shared allocations, submission counts and high dynamic range (HDR) output hashes.
   - Measure completed frame latency on Android and detect suspended runs.
@@ -28,7 +28,7 @@ generated_summary_faq:
   faq_generated_at: '2026-12-21T18:19:15Z'
   faq_source_hash: a5c82067cc5473e04d207c6711873555962e29114e7d700a64ed0e7696d38377
   summary: >-
-    You'll run Neural Super Sampling (NSS) in a shared-resource Vulkan pipeline on
+    You'll run NSS in a shared-resource Vulkan pipeline on
     Android with ExecuTorch. After preparing your toolchains, you'll export the 8-bit
     integer (INT8) model and compile matching shaders. You'll build and replay the
     Android application, verify reconstructed frames, and trace shared buffer
@@ -37,8 +37,8 @@ generated_summary_faq:
   faqs:
   - question: Do I need to supply the high-resolution reference image when I replay the capture?
     answer: >-
-      No. You replay captured inputs without supplying a high-resolution ground-truth
-      image to the Android runner. Use ground-truth images for training and evaluation.
+      No. You replay captured inputs without supplying the high-resolution reference image
+      to the Android runner. That image is used for training and evaluation.
   - question: Why do I use separate environments for the exporter and runtime?
     answer: >-
       You use released ExecuTorch Python packages for export and a newer pinned source

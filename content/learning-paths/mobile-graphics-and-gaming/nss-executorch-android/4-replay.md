@@ -19,7 +19,7 @@ adb devices -l
 
 Note the value from the first column of the device list as the serial value.
 
-Replace `YOUR_DEVICE_SERIAL` with the serial value from the list and run the shell runner:
+Replace `YOUR_DEVICE_SERIAL` with the serial value from the list. Then, run the shell runner:
 
 ```bash
 export SERIAL='YOUR_DEVICE_SERIAL'
@@ -94,9 +94,9 @@ The image on the left shows the original 960 × 540 color input enlarged with ne
 
 ![The same restaurant facade appears on both sides with the low-resolution input on the left and the NSS reconstruction on the right#center](frame-002-pair.webp "Frame 2 after two frames of history")
 
-Both images use the same exposure, tone mapping, and sRGB conversion. These are display previews of linear HDR data. The left side is the render that the model receives. It isn't a high-resolution ground truth.
+Both images use the same exposure, tone mapping, and sRGB conversion. These are display previews of linear HDR data. The image on the left is the render that the model receives. It isn't a high-resolution reference image.
 
-The full-frame previews are reduced for the page. Use the following lossless crop to inspect the thin green window bars and the small curls below the balcony rail:
+Use the following lossless crop to inspect the thin green window bars and the small curls below the balcony rail:
 
 ![Matching crops show blocky curls under the railing on the left and more continuous curved edges on the right#center](frame-002-detail.png "Frame 2 at twice the output pixel size, input on the left and NSS on the right")
 

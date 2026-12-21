@@ -13,9 +13,9 @@ You'll use Vulkan shaders to prepare the model input and reconstruct the final h
 
 You'll use one Vulkan device and application-owned boundary buffers for all three stages. You'll then verify the following details about the design:
 
-- It preserves the reference images
-- It removes CPU copies at the model boundary
-- It reduces three queue submissions to one
+- Preservation of reference images
+- Removal of CPU copies at the model boundary
+- Reduction of three queue submissions to one
 
 You'll also measure timing for the complete frame pipeline.
 
@@ -46,7 +46,7 @@ Use a Mac with Apple silicon, macOS 14 or later, and an Android device with the 
 - `VK_ARM_data_graph`
 - `VK_ARM_tensors`
 - A queue that supports graphics, compute, and data graphs
-- The shader features used by NSS, including custom border colors
+- The shader features that are used by NSS, including custom border colors
 
 ## Check the host software
 
@@ -64,7 +64,7 @@ Install the following tools:
 
 The SDK package identifier for NDK r30 beta 2 is `ndk;30.0.15729638`. Use the standard macOS SDK directory.
 
-First, confirm that the host architecture and macOS version match the validated setup:
+Confirm that the host architecture and macOS version match the validated setup:
 
 ```bash
 uname -m
@@ -86,7 +86,7 @@ done
 test "$missing" -eq 0
 ```
 
-Every line must start with `FOUND`. If the final command returns a nonzero status, install each missing tool before continuing.
+Ensure that every line starts with `FOUND`. If the final command returns a nonzero status, install each missing tool before continuing.
 
 Print the installed versions and the Xcode Command Line Tools path:
 

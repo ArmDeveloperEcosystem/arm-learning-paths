@@ -44,7 +44,7 @@ The output is similar to:
 
 The host tests cover binding and submission behavior with simulated resources. A device replay is still required to verify the Vulkan driver and image output.
 
-The [Android build script](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/experiments/nss-async/build.py) targets Android arm64-v8a and API 28, with shared libc++. It enables the Vulkan and Vulkan Graph Format (VGF) backends and disables portable kernels for this fully delegated graph. VGF uses its own FlatBuffers headers. ExecuTorch uses its pinned submodules.
+The [Android build script](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/experiments/nss-async/build.py) targets Android arm64-v8a and API 28, with shared libc++. It enables the Vulkan and Vulkan Graph Format (VGF) backends. It disables portable kernels for this fully delegated graph. VGF uses its own FlatBuffers headers. ExecuTorch uses its pinned submodules.
 
 ## Package the replay
 
@@ -56,7 +56,7 @@ cat "$D/inspection.txt"
 (cd "$D" && shasum -a 256 -c SHA256SUMS)
 ```
 
-The [packaging script](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/experiments/nss-async/package_main.py) invokes the inspector, which reads the generated PTE. 
+The [packaging script](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/experiments/nss-async/package_main.py) invokes the inspector, which reads the generated `.pte` file.
 
 The expected output is:
 
@@ -66,7 +66,7 @@ direct_static_vgf=true inputs=1 outputs=2 instructions=1
 
 The output also includes a successful checksum for every packaged file. 
 
-The `runtime` directory contains the runner and its shared libraries. The `assets` directory contains your PTE, compiled shaders, and capture. It also contains the sequence description and reference hashes. The script creates `nss-android-arm64.tar.gz` for moving the replay to another host. You can use the directories directly for subsequent steps.
+The `runtime` directory contains the runner and its shared libraries. The `assets` directory contains your `.pte` file, compiled shaders, and capture. It also contains the sequence description and reference hashes. The script creates `nss-android-arm64.tar.gz` for moving the replay to another host. You can use the directories directly for subsequent steps.
 
 ## What you've accomplished and what's next
 
