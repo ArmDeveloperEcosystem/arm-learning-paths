@@ -132,7 +132,7 @@ READY.
 
 Imagine hearing “Lend me your ear for ten minutes”. Would you insert a comma after “minutes”? Across 216 paired transcriptions, that comma was the only difference between two training methods. Both versions got every word of that sentence right.
 
-We reduced [Cohere Transcribe 2 Nano](https://huggingface.co/inspiredlabs/Cohere-Transcribe-2-Nano-Recursive-Distillation) from 912.15 MB to 532.06 MB of stored weights using INT8 quantization and a small learned correction. To test the correction, we started three runs from the same first student. Each got 64 more updates. Only the rule for choosing the training target changed.
+We reduced [Cohere Transcribe 2 Nano](https://huggingface.co/inspiredlabs/Cohere-Transcribe-2-Nano-532MB-Comparison) from 912.15 MB to 532.06 MB of stored weights using INT8 quantization and a small learned correction. To test the correction, we started three runs from the same first student. Each got 64 more updates. Only the rule for choosing the training target changed.
 
 * **Teacher only** gave the previous student no vote.
 * **Fixed mixing** gave it a 25% vote on every token.
@@ -153,7 +153,31 @@ gated        1.6562 mean perplexity, word edits [12, 12, 12] / 849
 Perplexity reduction vs teacher-only 0.41%
 ```
 
-Would you promise a user fewer corrections? Selective mixing improved perplexity in all three runs, yet each run still had 12 edits in 849 words. The [speech experiment](https://github.com/inspiredlabs/recursive-distillation/blob/9853ec30a6b3e3250b0047caac1ff35422878f0e/docs/COHERE_GATED.md) supports a smaller download and better next-token probabilities. A claim about fewer corrections needs a lower word error rate.
+Would you promise a user fewer corrections? On LibriSpeech, selective mixing improved perplexity in all three runs. Each run still had 12 edits in 849 words.
+
+## Does the English result travel?
+
+Suppose your customer dictates in Japanese and English. Which result would you use to decide whether to ship the second round? Check the same two students on [FLEURS](https://huggingface.co/datasets/google/fleurs), a collection of sentences read in many languages. We used the 14 languages supported by Cohere. Both students were frozen before the test.
+
+Run the comparison from the same checkout. It reads the saved language totals.
+
+```sh
+python3 scripts/check_fleurs.py
+```
+
+```output
+FLEURS: 9,911 recordings, 14 languages, 499,149 reference tokens
+direct: perplexity 1.27843, 24,526 character edits
+gated: perplexity 1.27852, 24,512 character edits
+Lower gated perplexity in ja_jp, pl_pl
+Primary error: 4 lower, 5 tied, 5 higher
+```
+
+Read the [Japanese and English rows](https://github.com/inspiredlabs/recursive-distillation/blob/fb7bdd8ef2982f9ba3d232e0e7a5e69fe4534582/docs/COHERE_GATED.md#results-by-language). In Japanese, the gated model assigned more probability to the reference but made slightly more character errors. In English, perplexity rose and word error rate stayed at 4.632%. The choice of recording set matters even when you keep the language fixed.
+
+The models returned identical text on 9,815 recordings. The remaining 96 accounted for 14 fewer character edits overall, a difference small enough that the paired confidence interval included zero. For Mandarin, Japanese and Korean we counted character errors as the primary measure. For the other languages we counted word errors.
+
+The 41.67% storage saving came from quantization. Both students fit the same storage budget. Before you ship one, test the languages your customers use and set a limit on how much their error rate can rise.
 
 ## What you've learned
 

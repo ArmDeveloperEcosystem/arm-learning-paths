@@ -40,7 +40,7 @@ further_reading:
       type: website
   - resource:
       title: "Cohere Transcribe 2 Nano · Recursive Distillation"
-      link: https://huggingface.co/inspiredlabs/Cohere-Transcribe-2-Nano-Recursive-Distillation
+      link: https://huggingface.co/inspiredlabs/Cohere-Transcribe-2-Nano-532MB-Comparison
       type: website
   - resource:
       title: MLX LM repository
@@ -70,6 +70,6 @@ Apple’s original depth checkpoint weighs 97.3 MB. Exporting the weights for th
 
 How do you teach a smaller model to predict the next word instead of the distance to a wall? You’ll apply the same method to a 3-bit language model, measure its perplexity and check whether it can still read a code in a photograph.
 
-For [Cohere Transcribe 2 Nano](https://huggingface.co/inspiredlabs/Cohere-Transcribe-2-Nano-Recursive-Distillation), storing the weights took **41.67% less space**. You’ll check why a lower perplexity score left the number of incorrectly transcribed words unchanged.
+For [Cohere Transcribe 2 Nano](https://huggingface.co/inspiredlabs/Cohere-Transcribe-2-Nano-532MB-Comparison), storing the weights took **41.67% less space**. You’ll compare English read speech with 9,911 recordings in 14 languages and see when a lower perplexity score helps the listener.
 
 Read the [Recursive Distillation Lowers Perplexity (PDF)](https://github.com/inspiredlabs/recursive-distillation/blob/main/recursive-distillation.pdf) to compare the depth, language, speech and control experiments and see how to test a model before release.
