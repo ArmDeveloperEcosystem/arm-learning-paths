@@ -19,7 +19,7 @@ adb devices -l
 
 Note the value from the first column of the device list as the serial value.
 
-Replace `YOUR_DEVICE_SERIAL` with the serial value from the list. Then, run the shell runner:
+Replace `YOUR_DEVICE_SERIAL` with the serial value from the list and run the shell runner:
 
 ```bash
 export SERIAL='YOUR_DEVICE_SERIAL'
