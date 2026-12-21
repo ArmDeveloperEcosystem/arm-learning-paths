@@ -145,7 +145,7 @@ Group the samples by library to see where the node spends its CPU time.
 perf report -i ~/vio_perf.data --no-children --sort dso -g none --stdio | grep -E "^\s+[0-9]" | head -8
 ```
 
-The example shows a 30-second profile from the Fast DDS setup on page 2.
+The example shows a 30-second profile from the Fast DDS setup on page 2. 
 
 ```output
     23.47%  libopencv_imgproc.so.4.5.4d
