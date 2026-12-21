@@ -167,13 +167,25 @@ python3 scripts/check_fleurs.py
 
 ```output
 FLEURS: 9,911 recordings, 14 languages, 499,149 reference tokens
-direct: perplexity 1.27843, 24,526 character edits
-gated: perplexity 1.27852, 24,512 character edits
+teacher: perplexity 1.22048, CER 2.168%, WER 3.654%, 17,183 character edits
+nano: perplexity 1.27665, CER 2.998%, WER 5.285%, 24,533 character edits
+int8: perplexity 1.27665, CER 2.997%, WER 5.275%, 24,524 character edits
+first: perplexity 1.27637, CER 2.995%, WER 5.268%, 24,513 character edits
+direct: perplexity 1.27843, CER 2.995%, WER 5.276%, 24,526 character edits
+half: perplexity 1.27761, CER 2.996%, WER 5.275%, 24,530 character edits
+fixed: perplexity 1.27812, CER 2.995%, WER 5.275%, 24,521 character edits
+gated: perplexity 1.27852, CER 2.995%, WER 5.274%, 24,512 character edits
 Lower gated perplexity in ja_jp, pl_pl
 Primary error: 4 lower, 5 tied, 5 higher
 ```
 
-Read the [Japanese and English rows](https://github.com/inspiredlabs/recursive-distillation/blob/fb7bdd8ef2982f9ba3d232e0e7a5e69fe4534582/docs/COHERE_GATED.md#results-by-language). In Japanese, the gated model assigned more probability to the reference but made slightly more character errors. In English, perplexity rose and word error rate stayed at 4.632%. The choice of recording set matters even when you keep the language fixed.
+The final two lines compare `gated` with `direct`. CER averages character error rates across 14 languages. WER averages word error rates across 11.
+
+Start with the first two rows. The full teacher gives you a reference for accuracy. Original Nano tells you what the smaller download has to replace. The released checkpoint made 21 fewer character edits than original Nano over 32.73 hours of audio. That difference falls within sampling uncertainty. The clearest gain is the 380.09 MB saved on disk.
+
+Now compare `first` with `gated`. Round one had the lowest perplexity of the six compressed variants. If reducing perplexity was your reason for training another round, this test gives you a reason to stop at round one.
+
+Read the [Japanese and English rows](https://github.com/inspiredlabs/recursive-distillation/blob/954c0fe5e28578db68330d35d44d674654c88dd0/docs/COHERE_GATED.md#results-by-language). In Japanese, the gated model assigned more probability to the reference but made slightly more character errors. In English, perplexity rose and word error rate stayed at 4.632%. The choice of recording set matters even when you keep the language fixed.
 
 The models returned identical text on 9,815 recordings. The remaining 96 accounted for 14 fewer character edits overall, a difference small enough that the paired confidence interval included zero. For Mandarin, Japanese and Korean we counted character errors as the primary measure. For the other languages we counted word errors.
 
