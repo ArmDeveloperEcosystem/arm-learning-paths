@@ -27,7 +27,7 @@ The scripts verify the pinned model and Model Gym sources, check the dataset dig
 
 ## Lower the INT8 graph
 
-Use a fresh output directory. The exporter preserves the quantization-aware training parameters. It encodes 14 convolution biases as INT32 by using the input and per-channel weight scales. The exporter checks those constants against the published graph. It then compiles a fresh graph through Tensor Operator Set Architecture (TOSA) 1.0 INT and Arm Model Converter.
+Use a fresh output directory. The exporter preserves the quantization-aware training parameters. It encodes 14 convolution biases as 32-bit integers (INT32) by using the input and per-channel weight scales. The exporter checks those constants against the published graph. It then compiles a fresh graph through Tensor Operator Set Architecture (TOSA) 1.0 INT and Arm Model Converter.
 
 Run the exporter:
 
@@ -56,6 +56,8 @@ for key in ("inputs", "outputs"):
 PY
 ```
 
+The expected output is:
+
 ```output
 inputs int8 [1, 12, 544, 960]
 outputs int8 [1, 36, 136, 240]
@@ -80,6 +82,6 @@ Follow the [dataset digest check](https://github.com/varunchariArm/arm-nx-lab/bl
 
 ## What you've accomplished and what's next
 
-You've prepared a three-frame temporal capture, compiled the INT8 checkpoint into a fully delegated VGF-backed `.pte` program and built shaders with the matching input scale.
+You've prepared a three-frame temporal capture and compiled the INT8 checkpoint into a fully delegated VGF-backed `.pte` program. You've also built shaders with the matching input scale.
 
 Next, you'll build the host tests and Android command-line runner, then package the replay assets.

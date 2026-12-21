@@ -48,7 +48,7 @@ Upstream [ExecuTorch shared-device support](https://github.com/pytorch/executorc
 
 The lab patch adds two independent capabilities:
 
-- Load-time binding lets an application provider allocate buffers after VGF knows the tensor requirements. VGF checks the device, memory type, and offset alignment and capacity. It then keeps the owners alive. This avoids 9,530,880 bytes of duplicate boundary storage in this model.
+- Load-time binding lets an application provider allocate buffers after VGF knows the tensor requirements. VGF checks the device, memory type, offset alignment, and capacity. It then keeps the owners alive. This avoids 9,530,880 bytes of duplicate boundary storage in this model.
 - Prepared execution lets the application submit preprocessing, graph execution, and reconstruction together. The queue lock protects submission. Completion waits happen outside that lock. Deferred mode moves the wait later. The caller still needs to wait before reusing resources.
 
 In the registered path, the runner passes the same name to the provider registry and the VGF load options:
@@ -62,13 +62,14 @@ if (allocation_mode == "registered") {
   require(options.set_option(vgf::kExternalIOOption, guard.name) == Error::Ok, "External IO option failed");
 }
 ```
+
 This lets the delegate find the allocation provider of the application when ExecuTorch loads the method.
 
-The upstream mapped host input and output option alone doesn't provide these shader-to-graph bindings. You can confirm which path ran from the allocation and copy fields above.
+The upstream mapped host input and output option alone doesn't provide these shader-to-graph bindings. You can confirm which path ran from the allocation and copy fields in `pipeline.json`.
 
 ## Follow the resource lifetime in C++
 
-Start in [the frame pipeline](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/experiments/nss-async/frame_pipeline.cpp) to see when the application binds the tensors and waits for completion. Inspect [the Vulkan helpers](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/experiments/nss-async/vulkan.h) for allocation, barriers, and shader commands.
+Open [the frame pipeline](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/experiments/nss-async/frame_pipeline.cpp). Check when the application binds the tensors and waits for completion. Inspect [the Vulkan helpers](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/experiments/nss-async/vulkan.h) for allocation, barriers, and shader commands.
 
 ## What you've learned and what's next
 

@@ -9,6 +9,8 @@ layout: learningpathall
 
 After building the Android arm64 runner, run the application to verify all three reconstructed frames. Start by selecting your neural accelerator (NX)-capable device. 
 
+Connect the NX-capable Android device to your Mac over USB and authorize Android Debug Bridge (`adb`). You'll run the shell runner directly on this device. 
+
 Identify the device serial:
 
 ```bash
@@ -17,7 +19,7 @@ adb devices -l
 
 Note the value from the first column of the device list as the serial value.
 
-Connect the NX-capable Android device to your Mac over USB and authorize Android Debug Bridge (`adb`). You'll run the shell runner directly on this device. Replace `YOUR_DEVICE_SERIAL` with the serial value from the list:
+Replace `YOUR_DEVICE_SERIAL` with the serial value from the list and run the shell runner:
 
 ```bash
 export SERIAL='YOUR_DEVICE_SERIAL'
@@ -28,7 +30,7 @@ adb -s "$SERIAL" shell cmd gpu vkjson |
   grep -E '"extensionName".*"VK_(ARM_(tensors|data_graph)|EXT_custom_border_color)"'
 ```
 
-Expect `device`, `arm64-v8a` in the Application Binary Interface (ABI) list, at least 200 MB free, and all three extension names. These commands provide an initial compatibility check. When the runner starts, it also checks the required Vulkan features, queue support, and tensor limits.
+Expect `device`, `arm64-v8a` in the application binary interface (ABI) list, at least 200 MB free, and all three extension names. These commands provide an initial compatibility check. When the runner starts, it also checks the required Vulkan features, queue support, and tensor limits.
 
 ## Stage your build
 
@@ -40,7 +42,7 @@ REMOTE=$(adb -s "$SERIAL" shell mktemp -d /data/local/tmp/nss-lab.XXXXXX | tr -d
 echo "$REMOTE"
 ```
 
-Check that the printed directory begins with `/data/local/tmp/nss-lab.`. Keep that path for cleanup. D
+Check that the printed directory begins with `/data/local/tmp/nss-lab.`. Keep that path for cleanup.
 
 Define a function so that you can repeat the test with your own build:
 
@@ -53,7 +55,7 @@ stage_nss() {
 stage_nss
 ```
 
-Ensure that the device repors `OK` for all files, including `model.pte` and `capture.bin`. If the transfer stops, rerun `stage_nss` and check the hashes again.
+Ensure that the device reports `OK` for all files, including `model.pte` and `capture.bin`. If the transfer stops, rerun `stage_nss` and check the hashes again.
 
 ## Compare submissions
 
@@ -82,7 +84,7 @@ PASS deferred | 3/3 HDR matches | 1 submission/frame | 0 CPU boundary bytes
 
 On the reference Android device, all nine packed high dynamic range (HDR) images matched their reference hashes. The separate path used three submissions and three waits per frame. Combined and deferred execution each used one submission and one wait. Compare your checker output with the reference results.
 
-The [checker](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/check.py) hashes the packed HDR files on your Mac and compares them with the [reference hashes](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/expected.sha256). It also reads `pipeline.json` to verify the device identity, registered buffers, waits, and host copies. The`executed_quality_unvalidated` status of the runner means that the external check is still needed.
+The [checker](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/check.py) hashes the packed HDR files on your Mac and compares them with the [reference hashes](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/expected.sha256). It also reads `pipeline.json` to verify the device identity, registered buffers, waits, and host copies. The `executed_quality_unvalidated` status of the runner means that the external check is still needed.
 
 Exact hashes establish agreement with this reference on the tested setup. A mismatch on another driver needs investigation. Keep the output and first check the model, shader hashes, frame order, and history reset. These three frames don't measure perceptual quality or sustained throughput.
 
@@ -113,7 +115,7 @@ The [Arm Neural Graphics Dataset](https://huggingface.co/datasets/Arm/neural-gra
 
 ### Inspect your own frames
 
-Run the [preview script](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/preview.py) on the Mac by using the staged capture and the packed HDR files pulled from Android:
+Use the staged capture and the packed HDR files pulled from Android. Run the [preview script](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/preview.py) on the Mac:
 
 ```bash
 .aot/bin/python preview.py "$BUNDLE/assets" first-deferred
@@ -131,7 +133,7 @@ If you encounter startup failures, perform the following checks:
 
 | Symptom | Check |
 |---|---|
-| Method load rejects device mode | Register the device before loading the Method. Use lookup_only in the VGF delegate. |
+| Method load rejects device mode | Register the device before loading the method. Use `lookup_only` in the VGF delegate. |
 | Required VGF features are unavailable | Confirm support for tensor and graph extensions. Preserve the Vulkan 1.3 and tensor feature queries when adding shader features. |
 | Missing `vkDestroyInstance` | Check that the prepared API returns the Vulkan instance associated with the loaded graph. |
 | The runner requests a new output directory | Choose a fresh result name on both the device and the Mac. |

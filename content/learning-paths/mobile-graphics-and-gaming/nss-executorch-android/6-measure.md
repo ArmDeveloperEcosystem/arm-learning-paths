@@ -1,6 +1,6 @@
 ---
 title: "Measure completed frame latency"
-description: Measure continuous and 60 Hz NSS replay, check for Android suspend and interpret completed-frame latency without overclaiming game performance.
+description: Measure continuous and 60 Hz NSS replay on Android, detect suspended runs, and interpret completed-frame latency.
 weight: 7
 layout: learningpathall
 ---
@@ -64,7 +64,7 @@ Compare the same cadence across repetitions before interpreting differences betw
 
 ## Compare with a sample Android run
 
-On an arm64 Android device with Arm Mali G2-Ultra NX, the 100-frame INT8 replay took 4.62 to 5.27 ms per frame at the median when run continuously. At a target cadence of 60 Hz, the median rose to 12.69 to 14.80 ms. The runtime used three application buffers registered at method load, deferred completion, and one queue submission per frame.
+The sample used an arm64 Android device with Arm Mali G2-Ultra NX. The 100-frame INT8 replay took 4.62 to 5.27 ms per frame at the median when run continuously. At a target cadence of 60 Hz, the median rose to 12.69 to 14.80 ms. The runtime used three application buffers registered at method load, deferred completion, and one queue submission per frame.
 
 The following results come from a previously built PTE with the same Vulkan Graph Format (VGF) graph and shaders as the fresh export:
 
@@ -75,7 +75,7 @@ The following results come from a previously built PTE with the same Vulkan Grap
 | 60 Hz, first retained run | 1,300 | 14.799 | 16.476 |
 | 60 Hz, second retained run | 1,300 | 12.691 | 16.231 |
 
- Each row summarizes one run of at least 30 seconds. `measure.py` was applied to the saved frame records, including all frames after the first ten seconds. The first pair was excluded because Android suspended during the continuous run.
+Each row summarizes one run of at least 30 seconds. The analysis used `measure.py` on the saved frame records, including all frames after the first ten seconds. The analysis excluded the first pair because Android suspended during the continuous run.
 
 The phone ran on battery with the display off and GPU clocks under system control. Pacing changed the time between submissions. The measurements alone can't establish why processing took longer at 60 Hz. Compare runs at the same cadence and sequence length on your device.
 
@@ -100,4 +100,4 @@ esac
 
 ## What you've accomplished
 
-You can now trace the checkpoint through ahead of time (AoT) export and Android execution. You can verify the shared allocations and frame hashes, and use completed-frame measurements to evaluate changes to your pipeline.
+You can now trace the checkpoint through ahead-of-time (AoT) export and Android execution. You can verify the shared allocations and frame hashes and use completed-frame measurements to evaluate changes to your pipeline.

@@ -9,7 +9,7 @@ layout: learningpathall
 
 Neural Super Sampling (NSS) reconstructs a high-resolution frame from a lower-resolution render, depth, motion and data from previous frames. Rendering fewer pixels can leave more time for other work in a frame. However, the neural graph needs to fit into the graphics pipeline without adding unnecessary data transfers or synchronization.
 
-In this Learning Path, Vulkan shaders prepare the model input and reconstruct the final high dynamic range (HDR) image. An ExecuTorch program runs the neural graph between those stages. If each stage uses separate resources or waits for the CPU, the integration overhead can offset the benefit of rendering at a lower resolution.
+You'll use Vulkan shaders to prepare the model input and reconstruct the final high dynamic range (HDR) image. An ExecuTorch program runs the neural graph between those stages. If each stage uses separate resources or waits for the CPU, the integration overhead can offset the benefit of rendering at a lower resolution.
 
 You'll use one Vulkan device and application-owned boundary buffers for all three stages. You'll then verify the following details about the design:
 
@@ -25,7 +25,7 @@ On a neural accelerator (NX)-capable Arm Mali GPU, the driver can map graph oper
 
 You'll build a command-line application that reconstructs a 1920 × 1080 high dynamic range (HDR) frame from a 960 × 540 render. NSS uses previous frames, so you'll replay a history reset followed by two frames that reuse earlier results.
 
-You'll compile the INT8 neural network ahead of time (AoT). You'll run it between Vulkan shaders and check that combining three submissions into one preserves all three output images. The application uses Android Debug Bridge (`adb`).
+You'll compile the 8-bit integer (INT8) neural network ahead of time (AoT). You'll run it between Vulkan shaders and check that combining three submissions into one preserves all three output images. The application uses Android Debug Bridge (`adb`).
 
 The pipeline uses the following components:
 
@@ -154,7 +154,7 @@ Expect `7deb8293656234110e9a499ffcf370016e00452e` and a silent reverse check. Th
 
 The exporter uses the released ExecuTorch 1.6.0 Python package, PyTorch 2.15.0, and Arm Model Converter 0.11.0. It also imports the NSS model architecture and configuration validator from the pinned Model Gym source. The Android runtime uses the newer pinned source revision for shared-device support.
 
-Install the exporter packages in `.aot`. Install the Model Gym Python dependencies in `.cache/nss-python` because their pinned versions differ from packages in the exporter environment:
+Model Gym and the exporter need different pinned package versions. Install the exporter packages in `.aot` and the Model Gym dependencies in `.cache/nss-python`:
 
 ```bash
 python3.12 -m venv .aot
