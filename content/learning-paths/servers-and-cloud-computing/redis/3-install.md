@@ -7,11 +7,13 @@ layout: learningpathall
 
 ## Install Redis
 
-On your server, install the `redis` package. It includes the Redis server, the `redis-cli` command-line client, and built-in modules for search, JSON, and time series.
+On your server, install the `redis` package:
 
 ```bash
 sudo apt-get install -y redis
 ```
+
+The package includes the Redis server and the `redis-cli` command-line client. It also includes built-in modules for search, JSON, and time series.
 
 The package starts Redis as a `systemd` service and enables it at boot.
 
@@ -68,10 +70,10 @@ LISTEN 0      511        127.0.0.1:6379      0.0.0.0:*    users:(("redis-server"
 LISTEN 0      511            [::1]:6379         [::]:*    users:(("redis-server",pid=4402,fd=21))
 ```
 
-Both entries show that Redis listens on port 6379. Because both addresses are loopback addresses, only applications running on the server can connect to Redis.
+Both entries show that Redis listens on port `6379`. Because both addresses are loopback addresses, only applications running on the server can connect to Redis.
 
 ## What you've accomplished and what's next
 
-You've installed Redis 8, verified that it responds to `PING`, checked the loaded modules, and confirmed that Redis accepts only local connections.
+You've installed Redis 8 and verified that it responds to `PING`. You've checked the loaded modules, and confirmed that Redis accepts only local connections.
 
 Next, you'll configure Redis for remote access with authentication and persistence.

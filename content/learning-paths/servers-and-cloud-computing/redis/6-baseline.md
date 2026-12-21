@@ -7,13 +7,15 @@ layout: learningpathall
 
 ## Record a baseline before tuning Redis
 
-Start by measuring delays on the Arm server itself. Then measure how long a Redis request takes from your client and how many operations Redis handles per second under load.
+After connecting to Redis, record a baseline latency and throughput. 
 
-Save each test's output with the server model or instance type, kernel version, and Redis version. Record the client location and SSH tunnel settings so you can repeat the tests under the same conditions.
+Start by measuring delays on the Arm server itself. Then, measure how long a Redis request takes from your client and how many operations Redis handles per second under load.
+
+Save the output of each test with the server model or instance type, kernel version, and Redis version. Record the client location and SSH tunnel settings so that you can repeat the tests under the same conditions.
 
 ## Measure intrinsic latency on the server
 
-Intrinsic latency reflects delays on the server, such as pauses when the operating system schedules another process. On your Arm server, run this test for 10 seconds. It measures delays in a loop without connecting to Redis:
+Intrinsic latency reflects delays on the server, such as pauses when the operating system schedules another process. On your Arm server, run the following test for 10 seconds. The test measures delays in a loop without connecting to Redis:
 
 ```bash
 redis-cli --intrinsic-latency 10
@@ -39,7 +41,7 @@ In this example, the average latency is about 1 microsecond, and the maximum lat
 
 ## Measure round-trip latency from the client
 
-Keep the SSH tunnel open. Use the client terminal where you set `SERVER_IP` and `REDISCLI_AUTH` for `appuser`. The `--latency` option sends repeated `PING` requests to Redis and measures how long each response takes. Press **Ctrl+C** after about 10 seconds to stop the test:
+Keep the SSH tunnel open. Use the client terminal where you set `SERVER_IP` and `REDISCLI_AUTH` for `appuser`. The `--latency` option sends repeated `PING` requests to Redis and measures how long each response takes:
 
 ```bash
 redis-cli -h "$SERVER_IP" --user appuser --latency
@@ -50,8 +52,9 @@ The output is similar to:
 ```output
 min: 127.091, max: 172.823, avg: 133.072 (58 samples)
 ```
+Press **Ctrl+C** after about 10 seconds to stop the test.
 
-In this example, the average round-trip time is 133 milliseconds, and the slowest response takes about 173 milliseconds. These measurements include network latency, Redis processing time, and any overhead from SSH tunneling. Your results depend on the network path between your client and server.
+In this example, the average round-trip time is 133 milliseconds. The slowest response takes about 173 milliseconds. These measurements include network latency, Redis processing time, and any overhead from SSH tunneling. Your results depend on the network path between your client and server.
 
 ## Install memtier_benchmark on the client
 
@@ -84,7 +87,7 @@ memtier_benchmark v=2.6.2 sha=00000000:0 bits=64 libevent=2.1.13-stable openssl=
 
 ## Create a temporary benchmark user
 
-The benchmark command passes a password on the command line, where other users on the client machine might see it in the process list. Use a temporary Redis account and delete it after the test.
+The benchmark command passes a password on the command line. This is where other users on the client machine might see it in the process list. Use a temporary Redis account and delete it after the test.
 
 Use an isolated test server and reserve the `memtier-` key prefix for this benchmark. The `bench` account can run `GET` and `SET` only on keys with that prefix. The `reset` rule clears any previous permissions and passwords for this account.
 
@@ -105,7 +108,7 @@ OK
 
 The final `echo` command prints the temporary password. Copy it to your client for the next step.
 
-Before you start the benchmark, use `ACL DRYRUN` on the server to check permissions without executing the commands:
+Before you start the benchmark, use `ACL DRYRUN` on the server to check permissions without running the commands:
 
 ```bash
 redis-cli --user admin ACL DRYRUN bench SET memtier-1 test
@@ -140,7 +143,7 @@ memtier_benchmark -h "$SERVER_IP" -a bench:"$BENCH_PW" \
     --key-pattern R:R --key-maximum 100000 --test-time 30 --hide-histogram
 ```
 
-The output includes a summary table similar to this one:
+The output includes a summary table similar to:
 
 ```output
 Type         Ops/sec     Hits/sec   Misses/sec    Avg. Latency     p50 Latency     p99 Latency   p99.9 Latency       KB/sec
@@ -150,11 +153,11 @@ Waits           0.00          ---          ---             ---             ---  
 Totals        373.24       338.33         0.00       132.91032       132.09500       164.86300       173.05500       108.39
 ```
 
-Check `Misses/sec` in the `Gets` row. A value of `0.00` means the reads found the keys you populated.
+Check `Misses/sec` in the `Gets` row. A value of `0.00` means the reads found the keys that you populated.
 
 In the `Totals` row, record `Ops/sec` for throughput and `p99 Latency` for the 99th percentile of response times. In this example, Redis handled about 373 operations per second, and 99% of requests finished within 165 milliseconds.
 
-The average latency of 133 milliseconds closely matches the round-trip time you measured earlier. This suggests that network latency is the main factor limiting throughput in this test.
+The average latency of 133 milliseconds closely matches the round-trip time that you measured earlier. This suggests that network latency is the main factor limiting throughput in this test.
 
 To reduce the impact of internet latency, use a second instance in the same virtual private cloud (VPC) as the Redis server. Open the SSH tunnel from that instance to the Redis server.
 
@@ -168,16 +171,16 @@ Return to the server terminal where you set `REDISCLI_AUTH` for `admin`. Delete 
 redis-cli --user admin ACL DELUSER bench
 ```
 
-Redis returns the number of users it deleted. The expected output is:
+Redis returns the number of users that it deleted. The expected output is:
 
 ```output
 (integer) 1
 ```
 
-When you finish testing, type `exit` in the SSH session you opened with `-L` to close the tunnel.
+When you finish testing, close the tunnel by typing `exit` in the SSH session that you opened with `-L`.
 
-## What you've accomplished and what's next
+## What you've accomplished 
 
-You measured intrinsic latency on your Arm server, round-trip latency from your client, and throughput under a mixed workload.
+You've measured intrinsic latency on your Arm server, round-trip latency from your client, and throughput under a mixed workload.
 
 Use your saved results to compare performance before and after each change in [Tune Redis performance on Arm](/learning-paths/servers-and-cloud-computing/redis_tune/).

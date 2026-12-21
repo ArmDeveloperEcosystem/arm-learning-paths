@@ -7,9 +7,9 @@ weight: 2
 layout: learningpathall
 ---
 
-## What is Redis?
+## What Redis is
 
-Redis is an open-source, in-memory data store. Applications use Redis as a cache, session store, message broker, or database. It supports data types such as strings, hashes, lists, and sorted sets. Redis keeps its working data in memory, so reads and writes typically finish in well under a millisecond.
+Redis is an open-source, in-memory data store. Applications use Redis as a cache, session store, message broker, or database. It supports data types such as strings, hashes, lists, and sorted sets. Redis keeps its working data in memory, so reads and writes typically finish in less than a millisecond.
 
 ## Server and client setup
 
@@ -30,14 +30,14 @@ Redis is designed to run on a trusted network and doesn't encrypt connections by
 
 Your deployment uses three layers of protection:
 
-- Network access: An SSH tunnel forwards connections from your client to Redis on the server. Keep port 6379 closed to inbound network traffic.
+- Network access: An SSH tunnel forwards connections from your client to Redis on the server. Keep port `6379` closed to inbound network traffic.
 - Authentication: You disable the built-in `default` user and create two password-protected users, `admin` and `appuser`.
 - Restricted permissions: The `appuser` account can't run commands that Redis classifies as dangerous, such as `CONFIG` and `FLUSHALL`.
 
-SSH encrypts the traffic between your client and the Arm server. Redis itself uses an unencrypted connection over loopback. See the [Redis security documentation](https://redis.io/docs/latest/operate/oss_and_stack/management/security/) for details.
+SSH encrypts the traffic between your client and the Arm server. Redis itself uses an unencrypted connection over loopback. For more information, see the [Redis security documentation](https://redis.io/docs/latest/operate/oss_and_stack/management/security/).
 
 ## What you've learned and what's next
 
 You've learned what the Redis deployment looks like and how the three security layers protect it.
 
-Next, you'll verify your server's Arm architecture and kernel page size, then add the official Redis package repository.
+Next, you'll verify your the Arm architecture and kernel page size of your server, then add the official Redis package repository.
