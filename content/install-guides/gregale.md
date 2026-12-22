@@ -1,6 +1,5 @@
 ---
 title: Gregale CLI
-draft: true
 description: Install the Gregale command-line interface on Arm Linux or macOS with Apple silicon and verify that npm selected the native Arm64 executable.
 minutes_to_complete: 5
 author: Poyraz Küçükarslan
@@ -27,7 +26,7 @@ Gregale CLI requires Node.js 18 or later with npm.
 
 ### Install Node.js on Arm Linux
 
-On Ubuntu 24.04 or later, install Node.js and npm using `apt`:
+On Ubuntu 24.04 or later, install Node.js and npm by using `apt`:
 
 ```bash { target="ubuntu:latest" }
 sudo apt update
@@ -38,7 +37,7 @@ For other Linux distributions, use the appropriate package manager or download a
 
 ### Install Node.js on macOS
 
-On macOS with Apple silicon, install a native Arm64 version of Node.js. If you use [Homebrew](https://brew.sh/), run:
+On macOS with Apple silicon, use [Homebrew](https://brew.sh/) to install a native Arm64 version of Node.js:
 
 ```bash
 brew install node
@@ -74,7 +73,7 @@ node -p 'process.platform + " " + process.arch'
 npm --version
 ```
 
-The version numbers vary. On Arm Linux, the output is similar to:
+The version numbers might vary. On Arm Linux, the output is similar to:
 
 ```output
 v18.19.1
@@ -90,15 +89,15 @@ darwin arm64
 11.11.0
 ```
 
-Although the Linux kernel uses the architecture name `aarch64`, Node.js reports it as `arm64`. If Node.js reports `x64`, switch to an Arm64 build of Node.js and repeat the check before installing the CLI. On macOS, `darwin x64` indicates that Node.js is running under Rosetta. The launcher selects a binary based on the platform and architecture of the Node.js process.
+Although the Linux kernel uses the architecture name `aarch64`, Node.js reports it as `arm64`. If Node.js reports `x64`, switch to an Arm64 build of Node.js and repeat the check before installing the CLI. On macOS, `darwin x64` indicates that Node.js is running under Rosetta. The launcher selects a binary that's based on the platform and architecture of the Node.js process.
 
 ## Install Gregale CLI
 
 {{% notice Note %}}
-The following commands use Gregale CLI version 0.1.18-rc.408. The same commands work with other versions. Replace the version in these steps with your version of choice. To find the latest version, see the [Gregale CLI releases](https://github.com/poyrazK/faas/releases).
+The following commands use Gregale CLI version `0.1.18-rc.408`. The same commands work with other versions. Replace the version in these steps with your version of choice. To find the latest version, see [Gregale CLI releases](https://github.com/poyrazK/faas/releases).
 {{% /notice %}}
 
-Create a directory for a local installation. This keeps the CLI separate from any global installation.
+Create a directory for a local installation. This keeps the CLI separate from any global installation:
 
 ```bash { target="ubuntu:latest" }
 mkdir gregale-cli-test
@@ -108,9 +107,9 @@ npm install --prefix "$PWD" --ignore-scripts --include=optional --no-audit --no-
 
 The platform package is an optional npm dependency. The `--include=optional` flag includes it even if your npm configuration usually skips optional dependencies.
 
-## Verify the native executable on Arm Linux
+## Verify the executable on Arm Linux
 
-The file in `node_modules/.bin` launches the CLI. To check the architecture of the Linux executable itself, inspect the file in the platform package:
+The file in `node_modules/.bin` launches the CLI. To check the architecture of the Linux executable, inspect the file in the platform package:
 
 ```bash { target="ubuntu:latest" }
 file node_modules/@gregale/cli-linux-arm64/bin/gregale
@@ -122,7 +121,7 @@ The output identifies an AArch64 ELF executable and is similar to:
 node_modules/@gregale/cli-linux-arm64/bin/gregale: ELF 64-bit LSB executable, ARM aarch64, ...
 ```
 
-## Verify the native executable on macOS
+## Verify the executable on macOS
 
 To check the architecture of the macOS executable, inspect the file in the platform package:
 
@@ -130,7 +129,7 @@ To check the architecture of the macOS executable, inspect the file in the platf
 file node_modules/@gregale/cli-darwin-arm64/bin/gregale
 ```
 
-The output identifies an Arm64 Mach-O executable.
+The output identifies an Arm64 Mach-O executable and is similar to:
 
 ```output
 node_modules/@gregale/cli-darwin-arm64/bin/gregale: Mach-O 64-bit executable arm64
@@ -138,18 +137,20 @@ node_modules/@gregale/cli-darwin-arm64/bin/gregale: Mach-O 64-bit executable arm
 
 ## Verify Gregale CLI
 
-On Arm Linux or macOS, run the launcher from your installation directory to verify that it can start the native executable:
+On Arm Linux or macOS, run the launcher from your installation directory to verify that it can start the executable:
 
 ```bash { target="ubuntu:latest" }
 ./node_modules/.bin/gregale version
 ```
 
-For the version in this guide, the command prints the following line.
+The output is similar to:
 
 ```output
 gregale v0.1.18-rc.408
 ```
 
-If the launcher reports a missing platform package, check the Node.js architecture again. Install in a fresh directory on the Arm Linux or macOS system instead of copying `node_modules` from a machine that uses a different operating system or architecture.
+If the launcher reports a missing platform package, check the Node.js architecture again. Install in a fresh directory on the Arm Linux or macOS system. Don't copy `node_modules` from a machine that uses a different operating system or architecture.
 
-With Gregale CLI installed, you can sign in to Gregale, deploy a starter API from your terminal, and verify that it responds at its live URL. See [Deploy your first app](https://gregale.dev/docs/getting-started).
+## Next steps
+
+With Gregale CLI installed, you can sign in to Gregale. You can use Gregale to deploy a starter API from your terminal, and verify that it responds at its live URL. For more information, see [Deploy your first app](https://gregale.dev/docs/getting-started).
