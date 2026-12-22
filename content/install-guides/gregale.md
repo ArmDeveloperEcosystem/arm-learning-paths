@@ -14,6 +14,14 @@ tool_install: true
 multi_install: false
 multitool_install_part: false
 layout: installtoolsall
+additional_search_terms:
+- npm
+- nodejs
+- arm64
+- aarch64
+- apple silicon
+- cloud
+- gregale
 ---
 
 Use the Gregale command-line interface (CLI) to deploy, inspect, and manage applications on the Gregale cloud platform from your terminal.
