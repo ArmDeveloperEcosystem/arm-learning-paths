@@ -1,25 +1,22 @@
 ---
-title: Improving Multimodal Reasoning via Self-Consistency 
+title: Improve multimodal responses with self-consistency
 
-description: Complementary learning path on improving visual reasoning accuracy via test-time inference, by implementing self-consistency using llama-cpp-python
+description: Build and measure a weighted self-consistency pipeline for more reliable multimodal responses with llama-cpp-python.
 
 minutes_to_complete: 60
 
-who_is_this_for: This learning path is for AI Developers who want to improve reasoning accuracy and inference efficiency of Multimodal Large Language Models (MLLMs) during inference-time locally, using llama-cpp-python.
+who_is_this_for: This Learning Path is for AI developers who want to make local multimodal model responses more reliable without retraining the model.
 
 learning_objectives: 
-    - Implement response-probability-weighted self-consistency to aggregate multiple independent reasoning chains and select a final answer.
-    - Extract token log probabilities from llama-cpp-python and calculate length-normalized response likelihood scores.
-    - Implement KV cache reuse to avoid redundant multimodal input processing across reasoning chains.
-    - Comparing performances with and without KV Cache Restoration using Time to First Token (TTFT) metric
+    - Generate several candidate responses for the same image and question.
+    - Score candidate responses with length-normalized token probabilities.
+    - Select a final answer with response-probability-weighted self-consistency.
+    - Measure how key-value cache reuse reduces time to first token.
 
 prerequisites:
-    - Familiarity with Python programming, including classes, inheritance.
-    - Fundamental understanding of large language models and multimodal large language models.
-    - Familiarity with running inference using llama-cpp-python.
-    - Basic understanding of the prefill and autoregressive decoding phases of LLM inference.
-    - Basic understanding of token sampling and sampling parameters, such as temperature.
-    - Familiarity with setting up and using `.ipynb` notebooks. 
+    - An Arm64 computer with at least 16 GB of RAM and 8 GB of available storage. The steps and performance example were validated on a MacBook Pro with an M2 Pro and 16 GB of RAM.
+    - Familiarity with Python functions and classes.
+    - A basic understanding of how language models generate tokens.
 
 author: Jessie Huang, Arm
 
@@ -40,15 +37,25 @@ rerun_faqs: false
 ### Tags
 skilllevels: Advanced
 subjects: AI/ML
-armips:
-    - Cortex-A
+armips: []
 tools_software_languages:
     - Python
     - llama-cpp-python
+    - JupyterLab
+    - NumPy
+    - uv
 operatingsystems:
     - macOS
     - Linux
     - Windows
+
+### Cross-platform metadata only
+shared_path: true
+shared_between:
+    - laptops-and-desktops
+    - servers-and-cloud-computing
+    - mobile-graphics-and-gaming
+    - embedded-and-microcontrollers
 
 further_reading:
     - resource:
@@ -61,11 +68,11 @@ further_reading:
         type: website
     - resource:
         title: Quantized Gemma-4-E2B model and projector files
-        link: https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/tree/main  
+        link: https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/tree/0314792d7f1f7e229411f620751375812bb9faf2
         type: website
     - resource:
-        title: Let's Connect via LinkedIn!
-        link: https://www.linkedin.com/in/jessie-ching-yee-huang
+        title: llama-cpp-python documentation
+        link: https://github.com/abetlen/llama-cpp-python
         type: website
 
 ### FIXED, DO NOT MODIFY
