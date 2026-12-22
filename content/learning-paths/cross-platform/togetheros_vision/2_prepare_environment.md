@@ -83,10 +83,11 @@ Inside the **Pi container**, install the viewer and its compressed-image transpo
 
 ```bash
 apt-get update
-apt-get install -y --no-install-recommends ros-humble-web-video-server ros-humble-compressed-image-transport
+apt-get install -y --no-install-recommends \
+  ros-humble-web-video-server ros-humble-compressed-image-transport nano
 ```
 
-`apt-get update` refreshes the package list. The install command downloads the viewer and its required dependencies. Run this installation once per container, then keep the container open for the next page. With `--rm`, exiting removes the container and its installed packages; a new container needs this installation again.
+`apt-get update` refreshes the package list. The install command adds the viewer, its dependencies, and the `nano` editor. Run this installation once per container, then keep the container open for the next page. With `--rm`, exiting removes the container and its installed packages; a new container needs this installation again.
 
 Source ROS 2:
 
@@ -128,13 +129,17 @@ On **each device's host**, find its IPv4 address. For the Pi, open another SSH s
 ip -br -4 addr
 ```
 
-In the block below, replace `RDK_X5_IP` and `PI_IP` with those addresses. Use the connected Ethernet or Wi-Fi address, not `lo` or `docker0`. Run the same block **natively on the X5 and inside the Pi container**, after sourcing the respective ROS environment:
+After sourcing the respective ROS environment, run these commands **natively on the X5 and inside the Pi container** to create and open a temporary Fast DDS profile.
 
 ```bash
 export FASTRTPS_DEFAULT_PROFILES_FILE="$(mktemp /tmp/lp1-fastdds-XXXXXX.xml)"
 export FASTDDS_DEFAULT_PROFILES_FILE="$FASTRTPS_DEFAULT_PROFILES_FILE"
+nano "$FASTRTPS_DEFAULT_PROFILES_FILE"
+```
 
-cat > "$FASTRTPS_DEFAULT_PROFILES_FILE" <<'XML'
+Paste the XML below into `nano` and replace `RDK_X5_IP` and `PI_IP` with the connected Ethernet or Wi-Fi addresses you found. Press **Ctrl+O**, then **Enter** to save the file. Press **Ctrl+X** to exit.
+
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
   <transport_descriptors>
@@ -162,8 +167,11 @@ cat > "$FASTRTPS_DEFAULT_PROFILES_FILE" <<'XML'
     </rtps>
   </participant>
 </profiles>
-XML
+```
 
+In those same terminals, apply the ROS settings and stop the ROS daemon.
+
+```bash
 export ROS_DOMAIN_ID=42
 export ROS_LOCALHOST_ONLY=0
 export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
