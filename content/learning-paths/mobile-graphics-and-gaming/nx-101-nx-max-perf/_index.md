@@ -1,6 +1,6 @@
 ---
-title: "Maximize computing throughput on Arm Mali G2-Ultra NX"
-description: Estimate the theoretical INT8 peak of Arm's Neural Accelerator (NX) and use a Conv2D benchmark to identify what limits throughput on an Android phone.
+title: "Measure INT8 Conv2D throughput on Arm Mali G2-Ultra NX"
+description: Estimate a device-specific INT8 peak, build a dense Conv2D benchmark, and measure effective throughput on an Android phone with Arm Mali G2-Ultra NX.
 
 draft: true
 cascade:
@@ -8,18 +8,18 @@ cascade:
 
 minutes_to_complete: 120
 
-who_is_this_for: "GPU and ML developers who want to measure max computing throughput on Arm Mali G2-Ultra NX and understand how hardware design and data reuse affect it."
+who_is_this_for: "GPU and ML developers who want to measure dense INT8 Conv2D throughput on Arm Mali G2-Ultra NX and understand how accelerator design, clock frequency, and data reuse affect the result."
 
 learning_objectives:
-    - Calculate the theoretical INT8 peak from the number of NX cores, MAC rate, and NX clock frequency.
+    - Calculate a device-specific INT8 peak estimate from the number of neural accelerators, MAC rate, and accelerator clock frequency.
     - Use a roofline model to reason about Conv2D compute throughput and memory traffic.
-    - Measure dense INT8 Conv2D throughput on an Android phone.
-    - Distinguish Conv2D throughput from end-to-end application latency.
+    - Build, deploy, and measure a dense INT8 Conv2D benchmark on an Android phone.
+    - Validate the benchmark output and distinguish effective Conv2D throughput from end-to-end application latency.
 
 prerequisites:
-    - Know how to run a simple network on [Arm Mali G2-Ultra NX](https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx). You can follow this article [Run an INT8 MatMul graph on Mali G2-Ultra NX](../nx-101/).
-    - "For the phone experiment, an Arm64 Android phone with native Vulkan ML support and an [Arm Mali G2-Ultra NX](https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx) GPU."
-    - "For the phone experiment, a host computer with Git, CMake, Ninja, Python, the Android NDK, and [Android Debug Bridge](https://developer.android.com/tools/adb)."
+    - A host computer that supports the [ML SDK Model Converter](https://pypi.org/project/ai-ml-sdk-model-converter/)
+    - An Arm64 Android phone with the [Arm Mali G2-Ultra NX](https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx) GPU
+    - Familiarity with the TOSA-to-VGF workflow. If this workflow is new to you, first complete [Run an INT8 MatMul graph on Mali G2-Ultra NX](../nx-101/)
 
 author: Jerry Ge
 
@@ -36,17 +36,15 @@ tools_software_languages:
     - Bash
 operatingsystems:
     - Android
+    - Linux
     - macOS
+    - Windows
 
 further_reading:
     - resource:
         title: Arm Mali G2-Ultra NX
         link: https://www.arm.com/products/silicon-ip-multimedia/gpu/mali-g2-ultra-nx
         type: website
-    - resource:
-        title: How neural accelerators support mobile graphics
-        link: https://newsroom.arm.com/blog/arm-mali-g2-ultra-nx-ai-native-mobile-graphics
-        type: blog
     - resource:
         title: Run an INT8 MatMul graph on Mali G2-Ultra NX
         link: /learning-paths/mobile-graphics-and-gaming/nx-101/
@@ -60,14 +58,9 @@ further_reading:
         link: /learning-paths/mobile-graphics-and-gaming/streamline-nx/
         type: learningpath
     - resource:
-        title: ML SDK for Vulkan documentation
-        link: https://arm.github.io/ai-ml-sdk-for-vulkan/
-        type: documentation
-    - resource:
         title: The Roofline performance model
-        link: https://escholarship.org/uc/item/5tz795vq
+        link: https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.html
         type: reference
-
 ### FIXED, DO NOT MODIFY
 # ================================================================================
 weight: 1
