@@ -23,6 +23,10 @@ prerequisites:
 
 author: Jessie Huang, Arm
 
+draft: true
+cascade:
+    draft: true
+
 # New Learning Paths are opted in for the next manual generated summary/FAQ run.
 # The generator resets this to false after a successful write.
 generate_summary_faq: true
