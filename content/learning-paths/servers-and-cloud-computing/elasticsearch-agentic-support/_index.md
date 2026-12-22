@@ -57,7 +57,7 @@ further_reading:
   - resource:
       title: Deploy Elasticsearch on Azure Cobalt 100 Arm virtual machines
       link: /learning-paths/servers-and-cloud-computing/elasticsearch-on-azure/
-      type: documentation
+      type: learningpath
 
 ### FIXED, DO NOT MODIFY
 # ================================================================================

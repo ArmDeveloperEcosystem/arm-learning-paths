@@ -53,7 +53,7 @@ Measure two parts of the PayFlow workflow. Use search-only mode to retrieve the 
 python agent.py --scenario resolve --search-only | jq '{case_search_ms: .similar_cases.search_ms, knowledge_search_ms: .knowledge_articles.search_ms}'
 ```
 
-The `search_ms` field shows how long each query took inside Elasticsearch. End-to-end time shows how long someone using the command-line agent waits for the run to finish.
+The `search_ms` field shows how long each query took inside Elasticsearch. End-to-end time shows how long you wait for the command-line agent to finish.
 
 The output is similar to:
 
@@ -88,16 +88,12 @@ For a repeatable workload study, keep the following details unchanged:
 
 Run several warm iterations before recording percentiles.
 
-## Extend the evidence available to the agent
-
-Use the ShipTrack ticket to see what changes when you add evidence. In `seed.py`, add a synthetic resolved case and an approved article for ShipTrack 5.0 that describe the GPS drift symptom and support the same fix. Reload the demonstration indices and run the ShipTrack ticket in `--search-only` mode. Confirm that Elasticsearch returns the two new records. Then, run the full agent and check whether its recommendation cites both IDs.
-
-To test the release filter, change only the version in the ticket and repeat the search. The new case and article should disappear from the results even though the symptom is identical. You can also compare full-text, vector, and hybrid search on a reworded ticket to see which approach ranks the relevant evidence highest.
-
 ## What you've accomplished
 
-You've verified the PayFlow recommendation and ShipTrack escalation. For PayFlow, the agent used the retrieved case and article to draft a recommendation with citations. For ShipTrack, the available evidence didn't support a fix. The agent therefore drafted a handoff describing what information was missing. You've also measured the time that Elasticsearch spent on retrieval separately from the full agent run.
+You've verified the PayFlow recommendation and ShipTrack escalation. For PayFlow, the agent used the retrieved case and article to draft a recommendation with citations. For ShipTrack, the available evidence didn't support a fix. The agent therefore drafted a handoff describing what information was missing.
 
-You can use the Learning Path workflow to build a support triage agent with Elasticsearch on Arm for your own use case. 
+You've also measured the time that Elasticsearch spent on retrieval separately from the full agent run.
+
+To extend the agent, add a synthetic resolved case and an approved article for ShipTrack 5.0 to `seed.py`. Reload the demonstration indices and check that Elasticsearch retrieves both records. Check whether the agent's recommendation cites both IDs. Then, change only the ticket version to test the release filter. You can also reword the ticket to compare full-text, vector, and hybrid search.
 
 

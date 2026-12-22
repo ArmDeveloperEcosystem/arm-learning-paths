@@ -32,7 +32,7 @@ sudoedit /etc/elasticsearch/elasticsearch.yml
 
 Remove any active `cluster.initial_master_nodes` entry, including its list if it spans multiple lines. Elasticsearch rejects this setting when `discovery.type` is `single-node`.
 
-Set the following values, updating existing entries in place and adding any that are missing. Set `http.host` explicitly because the package configuration can set it to `0.0.0.0`, which overrides `network.host` for HTTP traffic: 
+Set the following values, updating existing entries in place and adding any that are missing. Set `http.host` explicitly because the package configuration can set it to `0.0.0.0`, which overrides `network.host` for Hypertext Transfer Protocol (HTTP) traffic:
 
 ```yaml
 discovery.type: single-node
@@ -84,7 +84,7 @@ The output is similar to:
 
 The agent uses Ollama to run both models on the same Arm AGI CPU system as Elasticsearch.
 
-Run the official Ollama Linux installer. On the Arm AGI CPU system, it installs the Arm64 build and starts Ollama as a `systemd` service.
+Run the official Ollama Linux installer. On the Arm AGI CPU system, it installs the arm64 build and starts Ollama as a `systemd` service.
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh

@@ -9,7 +9,7 @@ layout: learningpathall
 
 You'll run Elasticsearch, both Ollama models, and the Python agent on the same system. Check the architecture and available capacity on the system. Install the Arm packages and leave room for the models and support indices.
 
-Connect to the Ubuntu 24.04 system over SSH. Confirm the kernel and package architectures:
+Connect to the Ubuntu 24.04 system over Secure Shell (SSH). Confirm the kernel and package architectures:
 
 ```bash
 uname -m
@@ -30,11 +30,11 @@ free -h
 df -h /
 ```
 
-Continue when the system has at least 16 GB of RAM and 20 GB of available storage. The two Ollama models use about 3 GB of storage. Elasticsearch also needs space for its packages and indices.
+Continue when the system has at least 16 GB of random-access memory (RAM) and 20 GB of available storage. The two Ollama models use about 3 GB of storage. Elasticsearch also needs space for its packages and indices.
 
 ## Install the base packages
 
-Install the utilities to verify HTTPS connections, download files, and add the Elastic package signing key. You'll also use `jq` to inspect JSON output and `python3-venv` to isolate the Python client dependencies:
+Install the utilities to verify Hypertext Transfer Protocol Secure (HTTPS) connections, download files, and add the Elastic package signing key. You'll also use `jq` to inspect JSON output and `python3-venv` to isolate the Python client dependencies:
 
 ```bash
 sudo apt-get update
@@ -44,6 +44,7 @@ sudo apt-get install -y ca-certificates curl gpg jq python3-venv
 ## Create the application workspace
 
 Create a workspace for the three files that you'll use in this Learning Path:
+
 ```bash
 mkdir -p ~/elastic-support-agent
 cd ~/elastic-support-agent

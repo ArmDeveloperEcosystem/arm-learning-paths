@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Combine exact and semantic retrieval
 
-Now that the records are indexed, inspect the supplied Python tools to see how they find relevant evidence for a ticket. Then, run the searches directly to check the records that Elasticsearch returns before you introduce the model triage response.
+After indexing the records, inspect the supplied Python tools to see how they find relevant evidence for a ticket. Run the searches directly to check which records Elasticsearch returns before the model drafts a response.
 
 Open `agent.py` and locate the `hybrid_search()` function. It generates an embedding for the current ticket. It then sends a full-text query and a k-nearest neighbor (kNN) query in the same Elasticsearch request.
 
@@ -78,6 +78,6 @@ The order of the lower-ranked results can vary. Confirm that `CASE-101` and `KB-
 
 ## What you've accomplished and what's next
 
-You've inspected the hybrid request and verified that the tools return product and version-specific evidence.
+You've inspected the hybrid request and verified that the tools return product- and version-specific evidence.
 
 Next, you'll let the local model select these tools and make the triage decision.

@@ -58,7 +58,7 @@ Recommended action: Set payment_gateway_timeout_ms to 10000 in server configurat
 
 Use the evidence IDs to check the recommendation against the indexed records:
 
-- `CASE-101` describes a resolved PayFlow 3.2 checkout timeout. Increasing client retries didn't help. The case records that setting `payment_gateway_timeout_ms` to `10000` and restarting the API service resolved the issue.
+- `CASE-101` describes a resolved PayFlow 3.2 checkout timeout. Increasing client retries didn't help. The case records that setting `payment_gateway_timeout_ms` to `10000` and restarting the application programming interface (API) service resolved the issue.
 - `KB-201` explains that a 3.1-to-3.2 migration can leave `payment_gateway_timeout_ms` at `3000`. It recommends setting `payment_gateway_timeout_ms` to `10000`, restarting the API service, and running one test checkout.
 
 The ticket gives the version but leaves the upgrade history unspecified. Treat the migration as a possible cause and check the current timeout value. The agent recommends steps for an operator to take. Flag customer-facing wording such as “We've resolved PAY-504 timeouts” if the change and test checkout are still pending.
