@@ -149,7 +149,7 @@ brew install android-platform-tools
 
 {{< /tabpane >}}
 
-The phone will have to be connected with a USB cable to your development machine in order for `adb` to work. Enable the `developper mode` on the Android phone, and connect it on your machine with the USB cable.
+The phone will have to be connected with a USB cable to your development machine in order for `adb` to work. Enable the `developer mode` on the Android phone, and connect it on your machine with the USB cable.
 
 {{% notice Note %}}
 You might have to perform some actions on the phone to enable the debug connection.

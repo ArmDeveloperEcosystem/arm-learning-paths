@@ -217,7 +217,7 @@ curl -X 'POST'   'http://localhost:8000/predict/'   -H 'accept: application/json
 
 The output is:
 
-```ouput
+```output
 {"predicted_class":6}
 ```
 

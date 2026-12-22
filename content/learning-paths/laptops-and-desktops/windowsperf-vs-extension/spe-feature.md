@@ -38,7 +38,7 @@ SPE provides hardware configuration options to filter the data of interest from 
 ## Before you begin
 
 1. You need to install WindowsPerf and WindowsPerf driver with SPE flag enabled. To do so you can download WindowsPerf from the release page and install the version under the SPE folder.
-2. Your arm CPU must have a Statistical Profiling Extension wich has been available since the introduction of the Neoverse N1 CPU platform in 2019.
+2. Your arm CPU must have a Statistical Profiling Extension which has been available since the introduction of the Neoverse N1 CPU platform in 2019.
 3. You need to be running Windows On arm in Test Mode
 
 ## How to check if you have SPE enabled on your machine

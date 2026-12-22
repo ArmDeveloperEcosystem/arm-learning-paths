@@ -15,7 +15,7 @@ From the AVH dashboard, click on the `Create Device` button. Select Raspberry Pi
 
 On the next screen you'll be asked to configure your device by choosing the firmware to use.
 
-Use the `Upload your own firmwware` on the right side to drag or browse for the file  `balenaos_rpi4b.zip`.
+Use the `Upload your own firmware` on the right side to drag or browse for the file  `balenaos_rpi4b.zip`.
 
 ![AVH firmware upload screen showing drag-and-drop area for uploading custom firmware file with Raspberry Pi 4 device selected#center](upload_firmware.webp "Upload custom firmware screen")
 

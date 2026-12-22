@@ -24,7 +24,7 @@ To learn more, see the Microsoft blog [Announcing the preview of new Azure VMs b
 
 Keycloak is an open-source identity and access management (IAM) platform that simplifies authentication and authorization for applications and services.
 
-Keycloak supports modern authentication standards such as OAuth2, OIDC, and Security Asserion Markup Language (SAML). It integrates with web applications, APIs, Kubernetes platforms, microservices, and enterprise identity systems, making it ideal for securing cloud-native workloads.
+Keycloak supports modern authentication standards such as OAuth2, OIDC, and Security Assertion Markup Language (SAML). It integrates with web applications, APIs, Kubernetes platforms, microservices, and enterprise identity systems, making it ideal for securing cloud-native workloads.
 
 Keycloak provides several important capabilities for authentication and security management. With single sign-on (SSO) support, you can authenticate once and access multiple applications without logging in again. With centralized identity management, you can manage users, roles, groups, and authentication policies from a single platform. With OAuth2 and OpenID Connect support, you get simplified secure API and application authentication workflows.
 
