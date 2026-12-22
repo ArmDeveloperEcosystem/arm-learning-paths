@@ -1,93 +1,65 @@
 ---
-title: Integrate ChromeOS with Linux containers
+title: "Share files between ChromeOS and Ubuntu containers"
+description: "Access ChromeOS folders and Google Drive directories inside your Ubuntu Distrobox container without manual bind mounts."
 weight: 3
 layout: "learningpathall"
 ---
 
-## File sharing between ChromeOS and Linux containers
+## File sharing with Baguette and Distrobox
 
-Chromebooks with Linux offer convenient file sharing capabilities between the main ChromeOS environment and the Linux subsystem.
+Chromebooks offer straightforward file sharing between ChromeOS and the Linux development environment. With Baguette and Distrobox, shared directories work inside your Ubuntu container automatically without manual device mounts or file copy commands.
 
-Key features:
+Key capabilities include:
 
-- **Selective folder sharing**: ChromeOS allows you to share specific folders (not individual files) from the native Files app with the Linux container. This is done by right-clicking a folder and selecting **Share with Linux**. Once shared, these directories become accessible to Linux apps and the command line within the Linux environment.
-- **Two-way access**: Files and folders created within the Linux container appear in the **Linux files** section of the ChromeOS Files app, enabling seamless movement of data between environments.
-- **Sandboxed security**: The Linux environment is sandboxed for security, meaning it doesn't have access to the full ChromeOS file system by default. Only the folders explicitly shared by you are visible in Linux, ensuring protected data separation.
-- **Easy integration**: Shared folders can be navigated from Linux at paths such as `/mnt/chromeos/MyFiles/`. Applications and command-line tools within Linux can read and write to these shared folders.
-- **Management tools**: You can manage and revoke shared folder access through the ChromeOS Files app, allowing for flexible control over what is accessible to Linux.
+- Automatic container integration: Distrobox shares your Debian host home directory (`~/`) and host mount points such as `/mnt/chromeos/` directly with the Ubuntu container.
+- Selective folder sharing: Share specific folders (not individual files) from the ChromeOS Files app by right-selecting a folder and choosing **Share with Linux**.
+- Two-way access: Files created in your home directory inside the Ubuntu container appear immediately in the **Linux files** section of the ChromeOS Files app.
+- Sandboxed security: Only folders you explicitly share with Linux are exposed under `/mnt/chromeos/`, keeping the rest of your ChromeOS storage isolated.
+- Centralized management: Review or revoke shared folder permissions anytime from ChromeOS Linux settings.
 
-These features make it simple to move files between ChromeOS and Linux applications while maintaining security and user control.
+## Share ChromeOS directories
 
-## Configure ChromeOS file system integration
+To access ChromeOS folders from inside your Ubuntu container, open the ChromeOS **Files** app, right-select a directory such as **Downloads**, and select **Share with Linux**.
 
-### Share ChromeOS directories
-
-To access your ChromeOS files from within the Ubuntu container, you need to configure shared directories.
-
-You can share directories using the ChromeOS Files application. Right-click on any directory and select **Share with Linux**.
-
-If you share a ChromeOS directory, it appears in `/mnt/chromeos/MyFiles/` in your Ubuntu container. For example, share your Downloads directory in ChromeOS and it is visible in Ubuntu:
+Shared local directories appear under `/mnt/chromeos/shared/MyFiles/` on both the Debian host and inside your Ubuntu container. From inside your Ubuntu container shell, list your shared **Downloads** folder:
 
 ```bash
-ls /mnt/chromeos/MyFiles/Downloads/
+ls /mnt/chromeos/shared/MyFiles/Downloads/
 ```
 
-### Share Google Drive directories
+## Share Google Drive directories
 
-You can also share Google Drive directories using the ChromeOS Files application. Use the same right-click and select **Share with Linux**.
+You can share Google Drive directories the same way. In the ChromeOS **Files** app, navigate to **Google Drive**, right-select a folder, and choose **Share with Linux**.
 
-If you share a Google Drive folder, it appears in `/mnt/chromeos/GoogleDrive/MyDrive/` in your Ubuntu container. For example, share your `AndroidAssets` directory in Google Drive and it is visible in Ubuntu:
+Shared Google Drive folders appear under `/mnt/chromeos/shared/GoogleDrive/MyDrive/`. For example, after sharing an `AndroidAssets` folder, inspect its contents from Ubuntu:
 
 ```bash
-ls /mnt/chromeos/GoogleDrive/MyDrive/AndroidAssets
+ls /mnt/chromeos/shared/GoogleDrive/MyDrive/AndroidAssets
 ```
 
-Your shared folders appear in the **Linux settings** under **Manage shared folders** as shown below:
+Your shared folders appear in **Linux settings** under **Manage shared folders**:
 
-![Shared folders #center](_images/shared-folders.png "Shared folders")
+![ChromeOS Manage shared folders screen listing the Downloads and Google Drive AndroidAssets folders shared with Linux#center](_images/shared-folders.png "Shared folders in ChromeOS Linux settings")
 
-### Share folders using the command line
+## Verify two-way file access
 
-You can also share folders using the Termina shell.
+Because Distrobox shares your host home directory (`~/`) directly with Ubuntu, you can exchange files with ChromeOS without extra copy steps.
 
-Mount the entire ChromeOS file system to `/mnt/chromeos` in the container:
+From inside the Ubuntu container, create a test file in your home directory:
 
 ```bash
-lxc config device add ubuntu-main shared-chromeos disk source=/mnt/chromeos path=/mnt/chromeos
+echo "Hello from Ubuntu on Baguette" > ~/test-share.txt
+ls -l ~/test-share.txt
 ```
 
-Share your ChromeOS Downloads folder with the container:
+Open the ChromeOS **Files** app and select **Linux files**. You'll see `test-share.txt` listed immediately and can open, copy, or move it to any ChromeOS folder.
+
+Remove the test file when you're finished verifying:
 
 ```bash
-lxc config device add ubuntu-main downloads disk source=/mnt/chromeos/MyFiles/Downloads path=/home/username/Downloads
+rm ~/test-share.txt
 ```
 
-Share your ChromeOS Documents folder with the container:
+## What you've accomplished
 
-```bash
-lxc config device add ubuntu-main documents disk source=/mnt/chromeos/MyFiles/Documents path=/home/username/Documents
-```
-
-## Copy files with LXC commands
-
-You can use the `lxc file` command to copy files to and from a container from the Termina shell.
-
-As an example, create a file named `file1`:
-
-```bash
-echo "test file 1" >> /mnt/shared/MyFiles/Downloads/file1
-```
-
-Copy the file from your ChromeOS Downloads folder to the `/tmp` directory in the container:
-
-```bash
-lxc file push file1 u1/tmp/file1
-```
-
-Copy the same file back to the Downloads directory with a new name:
-
-```bash
-lxc file pull u1/tmp/file1 file2
-```
-
-You now have the file in your Downloads directory with a new name.
+You shared ChromeOS and Google Drive directories with Linux and verified two-way file access inside your Ubuntu Distrobox container. Next, you'll run Linux desktop applications and export them directly to the ChromeOS app launcher.

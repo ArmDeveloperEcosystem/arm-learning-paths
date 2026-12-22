@@ -13,13 +13,13 @@ pinned_learning_paths:
 - gemma4-kleidiai-sme2
 - nfru-unreal
 operatingsystems_filter:
-- Android: 62
+- Android: 63
 - Linux: 58
-- macOS: 30
-- Windows: 27
+- macOS: 31
+- Windows: 26
 subjects_filter:
 - Agentic AI: 0
-- AI/ML: 51
+- AI/ML: 52
 - Gaming: 6
 - Graphics: 11
 - Performance and Architecture: 39
@@ -27,53 +27,53 @@ subtitle: Optimize Android apps and build faster games using cutting-edge Arm te
 title: Mobile, Graphics, and Gaming
 tools_software_languages_filter:
 - 7-Zip: 1
-- ADB: 1
+- ADB: 2
 - adb: 2
 - Agent Skills: 1
 - Android: 6
 - Android NDK: 4
 - Android SDK: 1
-- Android Studio: 20
+- Android Studio: 19
 - Antigravity: 1
-- Arm AI Portal: 9
+- Arm AI Portal: 10
 - Arm Development Studio: 1
 - Arm Mobile Studio: 1
 - Arm Performance Studio: 7
 - Assembly: 2
-- Bash: 2
+- Bash: 4
 - Bazel: 2
 - C: 7
-- C++: 1
+- C++: 2
 - CameraX: 1
 - CCA: 1
 - Clang: 13
 - CMake: 6
-- Compute Flow: 1
 - CPP: 22
 - csharp: 3
 - Docker: 2
 - ETDump: 1
 - ETRecord: 1
-- ExecuTorch: 21
+- ExecuTorch: 22
 - Frame Advisor: 1
 - GCC: 12
-- Generative AI: 3
+- Generative AI: 2
 - glslc: 1
 - Godot: 1
 - Google Cloud: 1
+- Google Model Explorer: 1
 - Google Pixel 8: 1
 - Google Test: 1
 - Gradio: 1
 - Halide: 1
-- Hugging Face: 16
-- Java: 13
+- Hugging Face: 17
+- Java: 14
 - Jupyter Notebook: 3
 - KleidiAI: 12
 - Kotlin: 14
 - LiteRT: 6
 - LiteRT-LM: 1
 - llama.cpp: 6
-- LLM: 3
+- LLM: 2
 - LLVM: 2
 - llvm-mca: 1
 - MCP: 1
@@ -83,11 +83,12 @@ tools_software_languages_filter:
 - Model Explorer: 3
 - MTE: 2
 - Neon: 5
-- NX: 14
+- NX: 16
 - ONNX: 1
 - ONNX Runtime: 5
 - OpenCL: 1
 - OpenGL ES: 1
+- Perfetto: 1
 - Python: 23
 - PyTorch: 9
 - QEMU: 1
@@ -108,13 +109,12 @@ tools_software_languages_filter:
 - Trusted Firmware: 1
 - Unity: 6
 - Unreal Engine: 9
-- uv: 1
-- VGF: 5
+- VGF: 7
 - Visual Studio: 4
 - Visual Studio Code: 2
 - Vulkan: 16
 - Vulkan SDK: 3
-- XNNPACK: 10
+- XNNPACK: 11
 weight: 3
 # auto-generated padding to avoid Hugo YAML alias limit
 # auto-generated padding to avoid Hugo YAML alias limit

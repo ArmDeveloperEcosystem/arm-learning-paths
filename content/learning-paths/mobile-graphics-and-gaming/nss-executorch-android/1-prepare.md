@@ -1,0 +1,175 @@
+---
+title: "Set up the Android and export toolchains"
+description: Understand the shared-device NSS pipeline, verify the host tools and prepare the pinned ExecuTorch runtime and exporter.
+weight: 2
+layout: learningpathall
+---
+
+## Why shared GPU resources matter
+
+Neural Super Sampling (NSS) reconstructs a high-resolution frame from a lower-resolution render, depth, motion and data from previous frames. Rendering fewer pixels can leave more time for other work in a frame. However, the neural graph needs to fit into the graphics pipeline without adding unnecessary data transfers or synchronization.
+
+You'll use Vulkan shaders to prepare the model input and reconstruct the final high dynamic range (HDR) image. An ExecuTorch program runs the neural graph between those stages. If each stage uses separate resources or waits for the CPU, the integration overhead can offset the benefit of rendering at a lower resolution.
+
+You'll use one Vulkan device and application-owned boundary buffers for all three stages. You'll then verify the following details about the design:
+
+- Preservation of reference images
+- Removal of CPU copies at the model boundary
+- Reduction of three queue submissions to one
+
+You'll also measure timing for the complete frame pipeline.
+
+On a neural accelerator (NX)-capable Arm Mali GPU, the driver can map graph operations to NX hardware or shader cores. A successful graph run doesn't establish which resource ran each operation. To identify that mapping, use a profiling workflow such as [Profile neural workloads on Arm GPUs with Streamline](/learning-paths/mobile-graphics-and-gaming/streamline-nx/).
+
+## What you'll build 
+
+You'll build a command-line application that reconstructs a 1920 × 1080 high dynamic range (HDR) frame from a 960 × 540 render. NSS uses previous frames, so you'll replay a history reset followed by two frames that reuse earlier results.
+
+You'll compile the 8-bit integer (INT8) neural network ahead of time (AoT). You'll run it between Vulkan shaders and check that combining three submissions into one preserves all three output images. The application uses Android Debug Bridge (`adb`).
+
+The pipeline uses the following components:
+
+| Component | Purpose |
+|---|---|
+| Quantization-aware trained NSS checkpoint | Provides the INT8 weights and quantization parameters. |
+| ExecuTorch Arm Vulkan Graph Format (VGF) backend | Lowers the PyTorch graph to Tensor Operator Set Architecture (TOSA) and compiles it ahead of time. |
+| VGF file format | Packages the compiled graph and tensor metadata inside the `.pte` program. |
+| Vulkan shaders | Prepare the model input and reconstruct the HDR output and temporal history. |
+| ExecuTorch shared-device support | Shares one Vulkan device between the shaders and VGF delegate. |
+| Experimental VGF companion extensions | Bind application-owned GPU buffers and combine all three stages in one prepared submission. |
+
+## Check the hardware
+
+Use a Mac with Apple silicon, macOS 14 or later, and an Android device with the Arm Mali G2-Ultra NX GPU. Ensure that the driver exposes the following features:
+
+- Vulkan 1.3
+- `VK_ARM_data_graph`
+- `VK_ARM_tensors`
+- A queue that supports graphics, compute, and data graphs
+- The shader features that are used by NSS, including custom border colors
+
+## Check the host software
+
+Install the following tools: 
+
+- Xcode Command Line Tools
+- Git
+- Python 3.12
+- [CMake](https://learn.arm.com/install-guides/cmake/) 3.24 or later
+- Ninja
+- Shaderc (`glslc`)
+- FlatBuffers (`flatc`)
+- [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)
+- [Android NDK](https://learn.arm.com/install-guides/android-ndk/) r30 beta 2
+
+The SDK package identifier for NDK r30 beta 2 is `ndk;30.0.15729638`. Use the standard macOS SDK directory.
+
+Confirm that the host architecture and macOS version match the validated setup:
+
+```bash
+uname -m
+sw_vers -productVersion
+```
+
+Check for every required command before downloading the model:
+
+```bash
+missing=0
+for tool in git python3.12 cmake ninja glslc flatc adb; do
+  if command -v "$tool" >/dev/null; then
+    printf 'FOUND  %s\n' "$tool"
+  else
+    printf 'MISSING %s\n' "$tool"
+    missing=1
+  fi
+done
+test "$missing" -eq 0
+```
+
+Ensure that every line starts with `FOUND`. If the final command returns a nonzero status, install each missing tool before continuing.
+
+Print the installed versions and the Xcode Command Line Tools path:
+
+```bash
+xcode-select -p
+git --version
+python3.12 --version
+cmake --version | head -1
+ninja --version
+glslc --version | head -1
+flatc --version
+adb version | head -2
+```
+
+Confirm that Python reports version 3.12 and CMake reports 3.24 or later. Other tool versions can vary.
+
+Select the exact Android NDK revision that's used by the build. Verify its CMake toolchain:
+
+```bash
+export ANDROID_NDK_HOME="$HOME/Library/Android/sdk/ndk/30.0.15729638"
+grep '^Pkg.Revision' "$ANDROID_NDK_HOME/source.properties"
+test -f "$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" && echo "Android CMake toolchain found"
+```
+
+Check for `Pkg.Revision = 30.0.15729638-beta2` and `Android CMake toolchain found`.
+
+## Check out the NSS example
+
+The [Arm NX Lab repository](https://github.com/varunchariArm/arm-nx-lab) contains several workflows. Use the [Android example](https://github.com/varunchariArm/arm-nx-lab/tree/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android) at the revision that follows. This pins the runner, patch, exporter, and reference hashes together.
+
+Start from your home directory with a fresh checkout. Keep this terminal open and run the remaining steps from `examples/nss-android`:
+
+```bash
+cd "$HOME"
+git clone https://github.com/varunchariArm/arm-nx-lab.git nss-lab
+cd nss-lab
+git checkout --detach 273ad710b3835b74136911f3e49901683bb66c9d
+cd examples/nss-android
+git rev-parse HEAD
+```
+
+Check that the commit starts with `273ad71`. The top-level guide in the repository describes a separate ExecuTorch 1.5.1 workflow.
+
+## Prepare the runtime
+
+Read the [setup script](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/prepare.sh) and the [VGF patch](https://github.com/varunchariArm/arm-nx-lab/blob/273ad710b3835b74136911f3e49901683bb66c9d/examples/nss-android/patches/nss-shared-io.patch) before running the script once. The upstream runtime supports a shared Vulkan device. The patch adds application buffer registration at method load and prepared execution for combining shader and graph work. These interfaces are experimental and depend on the pinned runtime revision.
+
+Run the script:
+
+```bash
+bash prepare.sh
+```
+
+The script fetches the pinned runtime, its submodules, VGF 0.11.0, and FlatBuffers 25.2.10. It applies the local patch once and generates Python bindings for the VGF schema. Check the source revision and patch:
+
+```bash
+ET=.cache/nss-dec/src/executorch
+git -C "$ET" rev-parse HEAD
+git -C "$ET" apply --reverse --check "$PWD/patches/nss-shared-io.patch"
+```
+
+Expect `7deb8293656234110e9a499ffcf370016e00452e` and a silent reverse check. The check leaves the patch in place.
+
+## Isolate the Python exporter
+
+The exporter uses the released ExecuTorch 1.6.0 Python package, PyTorch 2.15.0, and Arm Model Converter 0.11.0. It also imports the NSS model architecture and configuration validator from the pinned Model Gym source. The Android runtime uses the newer pinned source revision for shared-device support.
+
+Model Gym and the exporter need different pinned package versions. Install the exporter packages in `.aot` and the Model Gym dependencies in `.cache/nss-python`:
+
+```bash
+python3.12 -m venv .aot
+.aot/bin/python -m pip install -r requirements-aot.txt
+.aot/bin/python -m pip install --target .cache/nss-python -r models/requirements-nss-host.txt
+.aot/bin/python -c 'from importlib.metadata import version; print(version("executorch"))'
+```
+Keeping these dependencies separate also prevents the exporter from changing the runtime build tools.
+
+The second install can report that the Model Gym requirement for Click 8.3.1 conflicts with the Hugging Face Hub package in the active environment. This warning is about the target directory. `.aot` retains Click 8.5.1, while the pinned Model Gym code loads Click 8.3.1 from `.cache/nss-python`.
+
+Expect `1.6.0`. Use the explicit Python paths in each step and keep Python assertions enabled for the export checks.
+
+## What you've accomplished and what's next
+
+You've identified why the frame stages share one Vulkan device and checked the host software. You've prepared separate pinned environments for the Android runtime and model exporter.
+
+Next, you'll download the NSS checkpoint and captured frames, then compile the graph and shaders.

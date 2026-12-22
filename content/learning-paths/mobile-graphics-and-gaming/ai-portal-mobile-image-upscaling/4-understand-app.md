@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## How image upscaling works
 
-Image upscaling converts a low-resolution photo into a higher-resolution image. These models use patterns learned during training to predict finer detail from the input photo. Each model produces an image four times wider and taller—16 times as many pixels. The result might look sharper, but predicted detail might differ from the original scene.
+Image upscaling converts a low-resolution photo into a higher-resolution image. This model uses patterns learned during training to predict finer detail from the input photo. The model produces an image four times wider and taller—16 times as many pixels. The result might look sharper, but predicted detail might differ from the original scene.
 
 ## How Photo Upscale works
 
@@ -19,9 +19,9 @@ Image upscaling converts a low-resolution photo into a higher-resolution image. 
 
 ### How Photo Upscale imports and checks models
 
-`ModelProfile.java` records the checksum, tile size, scale factor, and overlap of each model. `models.json` supplies the repository IDs, fixed revisions, filenames, and checksums of the downloader.
+`ModelProfile.java` records the checksum, tile size, scale factor, and overlap of the model. `models.json` supplies the repository ID, fixed revision, filename, and checksum for the downloader.
 
-`ModelImporter.java` identifies the selected file by its SHA-256 checksum and stores a private copy. It rejects unsupported or modified files and files larger than 16 MiB. Importing another model replaces the active model without clearing the selected photo.
+`ModelImporter.java` identifies the selected file by its SHA-256 checksum and stores a private copy. It rejects unsupported or modified files and files larger than 16 MiB.
 
 The adapter closes the previous module and loads the model. It checks for `forward` and `XnnpackBackend`, and runs a zero-valued test tile. This warm-up checks the output tensor and is excluded from the displayed processing time.
 
@@ -29,9 +29,9 @@ The adapter closes the previous module and loads the model. It checks for `forwa
 
 Android `ImageDecoder` applies orientation metadata and requests sRGB color. The app rejects photos larger than 512 × 512 pixels and composites transparent pixels on white.
 
-All three models take float32 RGB `[1,3,128,128]` tensors: one image, three color channels, and a height and width of 128 pixels. RGB values are divided by 255 to give a range of `[0,1]`. Quantized operations run inside the model.
+The model takes float32 RGB `[1,3,128,128]` tensors: one image, three color channels, and a height and width of 128 pixels. RGB values are divided by 255 to give a range of `[0,1]`. Quantized operations run inside the model.
 
-The models require fixed-size input tiles, so the app divides larger photos into overlapping tiles. `TileMath.positions` places 128-pixel tiles at 120-pixel intervals, giving an 8-pixel overlap. The last tile meets the far edge, which can increase its overlap. If either dimension is smaller than 128, the app repeats edge pixels to fill the tile.
+The model requires fixed-size input tiles, so the app divides larger photos into overlapping tiles. `TileMath.positions` places 128-pixel tiles at 120-pixel intervals, giving an 8-pixel overlap. The last tile meets the far edge, which can increase its overlap. If either dimension is smaller than 128, the app repeats edge pixels to fill the tile.
 
 ### How Photo Upscale runs the ExecuTorch program
 
@@ -57,7 +57,7 @@ The result shows the model, input and output dimensions, and processing time. Ti
 
 ## (Optional) Add support for another compatible model
 
-A new model can reuse this adapter if its following components match with the supported models:
+A new model can reuse this adapter if its following components match the supported model:
 
 - Preprocessing
 - Tensor shapes and types
@@ -73,4 +73,4 @@ Models with different requirements need adapter changes or a separate adapter.
 
 You've learned how Photo Upscale imports models, upscales tiles, blends the output, and saves a PNG.
 
-You can use Photo Upscale to compare supported upscaling models on an Arm-based Android phone.
+You can use Photo Upscale to upscale your own photos on an Arm-based Android phone.

@@ -10,7 +10,7 @@ Optimizing Redis can improve performance without scaling your deployment up to l
 
 The profile of requests made by clients varies by use case, so there is no one-size-fits-all Redis configuration. Start with a small, explicit `redis.conf`, measure throughput, latency, memory use, and CPU use, then change one setting at a time.
 
-If you do not already have a Redis server running, review [Learn how to deploy Redis on Arm](/learning-paths/servers-and-cloud-computing/redis/) and the [Configure Redis single-node](/learning-paths/servers-and-cloud-computing/redis/single-node_deployment/) section before applying these tuning settings.
+If you do not already have a Redis server running, review [Deploy and secure Redis on an Arm server](/learning-paths/servers-and-cloud-computing/redis/) and the [Secure Redis for remote access](/learning-paths/servers-and-cloud-computing/redis/4-secure/) section before applying these tuning settings.
 
 For the complete list of Redis configuration directives, see the [Redis configuration documentation](https://redis.io/docs/latest/operate/oss_and_stack/management/config/) and the self-documented `redis.conf` file shipped with your Redis release.
 

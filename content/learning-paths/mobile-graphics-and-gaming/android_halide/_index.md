@@ -86,7 +86,6 @@ tools_software_languages:
     - Halide
     - CPP
     - Kotlin
-    - Android Studio
     - CMake
 
 further_reading:

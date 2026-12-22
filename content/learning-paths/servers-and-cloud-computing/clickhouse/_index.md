@@ -7,11 +7,11 @@ minutes_to_complete: 45
 who_is_this_for: This is an introductory topic for software developers who want to use ClickHouse on Arm-based cloud instances.
 
 learning_objectives:
-    - Learn how to install and measure ClickHouse performance
-    - Determine the appropriate instance configuration needed for your workloads
+    - Install and measure ClickHouse performance.
+    - Determine the appropriate instance configuration needed for your workloads.
 
 prerequisites:
-    - An [Arm based instance](/learning-paths/servers-and-cloud-computing/csp/) from a cloud service provider or an on-premise Arm server.
+    - An [Arm based instance](/learning-paths/servers-and-cloud-computing/csp/) from a cloud service provider or an on-premise Arm server
 
 # START generated_summary_faq
 generated_summary_faq:
@@ -87,6 +87,10 @@ test_link: https://github.com/armflorentlebeau/arm-learning-paths/actions/runs/4
 test_maintenance: true
 
 further_reading:
+    - resource:
+        title: Analyze AI agent telemetry with ClickHouse on Arm AGI CPU
+        link: /learning-paths/servers-and-cloud-computing/clickhouse-agent-observability/
+        type: learningpath
     - resource:
         title: ClickHouse Documentation
         link: https://clickhouse.com/docs/en/home/

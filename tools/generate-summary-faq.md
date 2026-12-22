@@ -30,12 +30,12 @@ Set the Arm OpenAI proxy key in your shell before running the generator:
 export OPENAI_API_KEY="..."
 ```
 
-The wrapper defaults to the Arm proxy endpoint and `gpt-5`, but you can override
+The wrapper defaults to the Arm proxy endpoint and `gpt-6.2-sol`, but you can override
 them if needed:
 
 ```bash
 export OPENAI_BASE_URL="https://openai-api-proxy.geo.arm.com/api/providers/openai/v1/responses/"
-export OPENAI_MODEL="gpt-5"
+export OPENAI_MODEL="gpt-6.2-sol"
 ```
 
 If Python cannot verify the company TLS certificate locally, prefer a CA bundle:

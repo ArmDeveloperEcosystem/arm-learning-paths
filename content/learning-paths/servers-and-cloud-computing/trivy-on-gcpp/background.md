@@ -1,5 +1,5 @@
 ---
-title: Learn Azure Cobalt 100 Arm64 and Use Trivy for Security Scanning
+title: Understand Trivy for security scanning on Arm
 weight: 2
 
 ### FIXED, DO NOT MODIFY
@@ -24,7 +24,7 @@ You can use Trivy to perform comprehensive security scans on container images bu
 
 See the [Trivy documentation](https://trivy.dev/docs/) for comprehensive information.
 
-## What you've accomplished and what's next
+## What you've learned and what's next
 
 You now understand the core technologies in this Learning Path:
 
@@ -32,4 +32,4 @@ You now understand the core technologies in this Learning Path:
 - Trivy, a security scanner that detects vulnerabilities in container images
 - DevSecOps, the practice of integrating security throughout your development workflow
 
-Next, you'll create an Azure Cobalt 100 virtual machine to begin building and scanning container images.
+Next, you'll create an Azure Cobalt 100-based virtual machine to begin building and scanning container images.

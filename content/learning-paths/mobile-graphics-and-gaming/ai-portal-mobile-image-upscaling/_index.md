@@ -1,12 +1,12 @@
 ---
-title: Run optimized Arm AI Portal image upscaling models on Android
+title: Run an optimized Arm AI Portal image upscaling model on Android
 
-description: Build Photo Upscale, import QuickSRNetSmall, SESR-M5, or RealESR-general-x4v3 through ExecuTorch, and upscale saved photos locally on the CPU of an Arm-based Android device.
+description: Build Photo Upscale, import RealESR-general-x4v3 through ExecuTorch, and upscale saved photos locally on the CPU of an Arm-based Android device.
 minutes_to_complete: 40
 who_is_this_for: Android and machine learning developers who want to upscale saved photos locally on an Arm-based Android device using optimized models from the Arm AI Portal.
 learning_objectives:
     - Prepare the Android command-line tools and connect an Arm-based Android phone.
-    - Download and run supported upscaling models from the Arm AI Portal.
+    - Download and run a supported upscaling model from the Arm AI Portal.
     - Recognize how the supplied adapter prepares image tiles, runs ExecuTorch, and combines the upscaled output.
 prerequisites:
     - A macOS, Linux, or Windows development machine
@@ -37,7 +37,7 @@ generated_summary_faq:
   summary: >-
     You'll build Photo Upscale for an Arm-based Android phone and import an Arm AI Portal model. You'll use the application to
     upscale a saved photo locally with ExecuTorch. First, you'll prepare the Android tools and
-    connect your phone. You'll then download QuickSRNetSmall, compare the original and upscaled
+    connect your phone. You'll then download RealESR-general-x4v3, compare the original and upscaled
     images, and save a PNG. Finally, you'll examine how the app validates models, processes image
     tiles, blends outputs, and measures processing time.
   faqs:
@@ -46,11 +46,11 @@ generated_summary_faq:
       Run `adb devices -l` and check that your phone and its serial appear. If you see
       `unauthorized`, unlock the phone and accept the USB debugging prompt. If your phone doesn't
       appear, see [Run apps on a hardware device](https://developer.android.com/studio/run/device).
-  - question: Which model should I import first, and how do I select it?
+  - question: Which model should I import, and how do I select it?
     answer: >-
-      Start with QuickSRNetSmall. Set `MODEL_ID` to its repository ID and run the download commands
-      from the project directory. Copy `quicksr.pte` to the **Downloads** directory of the phone.
-      In Photo Upscale, select **Add or change model** and choose `quicksr.pte` from **Downloads**.
+      Use RealESR-general-x4v3. Set `MODEL_ID` to its repository ID and run the download commands
+      from the project directory. Copy `realesr.pte` to the **Downloads** directory of the phone.
+      In Photo Upscale, select **Add or change model** and choose `realesr.pte` from **Downloads**.
   - question: Why does the model download result in a connection to huggingface.co?
     answer: >-
       The `download_model.py` download script calls `huggingface_hub` and connects to

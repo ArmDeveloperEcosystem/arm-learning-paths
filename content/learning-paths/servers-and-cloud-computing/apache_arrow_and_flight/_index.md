@@ -115,7 +115,7 @@ further_reading:
 
   - resource:
       title: Apache Parquet documentation
-      link: https://parquet.apache.org/documentation/latest/
+      link: https://parquet.apache.org/docs/
       type: documentation
 
   - resource:

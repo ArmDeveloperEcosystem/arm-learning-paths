@@ -1,6 +1,6 @@
 ---
 title: Serve Gemma 4 E4B with a 64K context window
-description: Launch llama-server on macOS with Metal GPU offloading, a 64K context window, Flash Attention, and a quantized KV cache, then validate the OpenAI-compatible API.
+description: Launch llama-server on macOS with Metal GPU offloading, Gemma 4 E4B, a 64K context window, Flash Attention, and a quantized KV cache, then validate the OpenAI-compatible API.
 weight: 5
 
 ### FIXED, DO NOT MODIFY
@@ -9,9 +9,9 @@ layout: learningpathall
 
 ## Configure llama-server for Hermes Agent
 
-Hermes Agent communicates with local models over an OpenAI-compatible HTTP API (`/v1/chat/completions`) and needs a minimum 64K context window (`-c 65536`) to hold tool definitions, workspace context, and multi-turn tool-call traces.
+Hermes Agent communicates with local models over an OpenAI-compatible HTTP API (`/v1/chat/completions`). Hermes Agent needs a minimum 64K context window (`-c 65536`) to hold tool definitions, workspace context, and multi-turn tool-call traces.
 
-Start `llama-server` from `~/hermes-gemma4/llama.cpp` with `gemma-4-E4B-it-Q4_0.gguf`, offloading all layers to the Metal GPU (`-ngl 99`) and setting CPU threads to your performance cores (`hw.perflevel0.physicalcpu`):
+Start `llama-server` from `~/hermes-gemma4/llama.cpp` with `gemma-4-E4B-it-Q4_0.gguf`. Offload all layers to the Metal GPU (`-ngl 99`) and set the CPU helper threadpool to your performance-core count (`hw.perflevel0.physicalcpu`):
 
 ```bash
 P_CORES=$(sysctl -n hw.perflevel0.physicalcpu)
@@ -30,7 +30,26 @@ P_CORES=$(sysctl -n hw.perflevel0.physicalcpu)
   --cache-type-v q8_0
 ```
 
-The output is similar to:
+{{% notice Tip %}}
+Setting `-t` to `hw.perflevel0.physicalcpu` keeps CPU helper and fallback tasks on your Mac performance cores. It prevents slower efficiency cores from delaying synchronization.
+{{% /notice %}}
+
+### Server flag reference
+
+Each flag tunes `llama-server` for single-user autonomous agent reliability on Apple silicon:
+
+| Flag | Purpose |
+|---|---|
+| `--host 127.0.0.1 --port 8080` | Binds the OpenAI-compatible server locally on port 8080. |
+| `-ngl 99` | Offloads all transformer layers to the Metal GPU over unified memory. |
+| `-c 65536` | Allocates a 64K token context window, meeting the Hermes Agent minimum context requirement. |
+| `-t "$P_CORES"` | Matches the performance-core count for CPU helper tasks without scheduling onto efficiency cores. |
+| `-np 1` | Reserves the full 64K context for one parallel slot rather than splitting memory across slots. |
+| `--jinja` | Enables Jinja chat template rendering needed for Gemma 4 E4B structured tool calling. |
+| `-fa on` | Enables Metal Flash Attention to cut key-value (KV) memory overhead and maximize prefill and decode throughput. |
+| `--cache-type-k q8_0 --cache-type-v q8_0` | Quantizes the 64K key and value caches to 8-bit so that weights and context fit in 16 GB or more of unified memory. |
+
+The server startup output is similar to:
 
 ```output
 0.00.044.506 I srv  llama_server: initializing ...
@@ -43,25 +62,6 @@ The output is similar to:
 0.03.072.765 I srv  server_run_i: model loaded
 0.03.072.851 I srv  server_on_li: listening on http://127.0.0.1:8080
 ```
-
-{{% notice Tip %}}
-Setting `-t` to `hw.perflevel0.physicalcpu` keeps CPU helper and fallback tasks on your Mac's performance cores and prevents slower efficiency cores from delaying synchronization.
-{{% /notice %}}
-
-### Server flag reference
-
-Each flag tunes `llama-server` for single-user autonomous agent reliability on Apple silicon:
-
-| Flag | Purpose |
-|---|---|
-| `--host 127.0.0.1 --port 8080` | Binds the OpenAI-compatible server locally on port 8080 |
-| `-ngl 99` | Offloads all transformer layers to the Metal GPU over unified memory |
-| `-c 65536` | Allocates a 64K token context window, meeting Hermes Agent's minimum context requirement |
-| `-t "$P_CORES"` | Sets CPU threadpool count to your performance cores rather than including efficiency cores |
-| `-np 1` | Reserves the full 64K context for one parallel slot rather than splitting memory across slots |
-| `--jinja` | Enables Jinja chat template rendering needed for Gemma 4 E4B structured tool calling |
-| `-fa on` | Enables Metal Flash Attention to cut KV memory overhead and boost prefill and decode speed |
-| `--cache-type-k q8_0 --cache-type-v q8_0` | Quantizes the 64K K and V caches to 8-bit so weights and context fit in 16 GB or more of unified memory |
 
 ## Validate the OpenAI-compatible endpoint
 
@@ -110,7 +110,7 @@ The output is similar to:
 }
 ```
 
-Send a quick `/v1/chat/completions` JavaScript Object Notation (JSON) request to confirm Metal inference works end-to-end:
+Send a `/v1/chat/completions` JSON request to confirm that Metal GPU inference works end-to-end:
 
 ```bash
 curl -s http://127.0.0.1:8080/v1/chat/completions \
@@ -166,10 +166,10 @@ The output is similar to:
 }
 ```
 
-Confirm that the JSON response contains a valid `choices[0].message.content` reply and `usage` token counts. Note the exact `id` reported by `/v1/models` so you can configure Hermes Agent in the next step.
+Confirm that the JSON response contains a valid `choices[0].message.content` reply and `usage` token counts. Note the exact `id` that's reported by `/v1/models` so that you can configure Hermes Agent.
 
 ## What you've accomplished and what's next
 
-You've launched `llama-server` with full Metal GPU offloading, a 64K context window, Flash Attention, and an 8-bit KV cache, and verified its local OpenAI-compatible API.
+You've launched `llama-server` with full Metal GPU offloading, a 64K context window, Flash Attention, and an 8-bit KV cache. You've verified its local OpenAI-compatible API.
 
 Next, you'll install Nous Research Hermes Agent and configure it to use your local `llama-server` endpoint.

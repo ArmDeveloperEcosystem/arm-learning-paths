@@ -1,6 +1,6 @@
 ---
 title: Set up your environment 
-weight: 2
+weight: 3
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
@@ -8,13 +8,11 @@ layout: learningpathall
 
 ## Prepare your host system
 
-Before you can create a reference PyTorch model, you need to set up Python, ExecuTorch, and Arm backend dependencies.
+Use a Linux machine or a macOS machine with Apple Silicon. The prebuilt package workflow in this Learning Path was tested on Ubuntu 24.04 x86_64 and macOS Apple Silicon.
 
-Use one of the following:
-- Linux
-- macOS with Apple Silicon
+Use **Python 3.12 or 3.13**. Python 3.12 is recommended. Both versions have been validated with the package versions in this Learning Path.
 
-Verify that your Python version is 3.10 or later and earlier than 3.14:
+Verify your installation:
 
 ```bash
 python3 --version
@@ -22,81 +20,73 @@ python3 --version
 
 ### Create a Python virtual environment
 
-Create a working directory for this Learning Path:
+Create a working directory and a Python virtual environment to isolate the required packages.
 
 ```bash
 mkdir preparing-models-for-nt
 cd preparing-models-for-nt
-```
-Create a virtual environment:
 
-```bash
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install --upgrade pip
 ```
-
-### Clone and install ExecuTorch
-
-Clone ExecuTorch from GitHub and install:
+Verify that the virtual environment is using the expected Python version and that the executable path points to the `.venv` directory.
 
 ```bash
-git clone https://github.com/pytorch/executorch.git repo/executorch
-cd repo/executorch
-./install_executorch.sh
+python --version
+which python
 ```
 
-### Install Arm backend dependencies
+### Install the prebuilt toolchain
 
-From the root of `repo/executorch`, run:
+Install ExecuTorch with its Arm VGF backend dependencies:
 
 ```bash
-./examples/arm/setup.sh \
-  --i-agree-to-the-contained-eula \
-  --disable-ethos-u-deps \
-  --enable-mlsdk-deps
+python -m pip install "executorch[vgf]==1.6.0"
 ```
 
-Source the generated path script in the same shell session:
+ExecuTorch installs PyTorch as a dependency. Confirm that PyTorch is available:
 
 ```bash
-source ./examples/arm/arm-scratch/setup_path.sh
+python -c "import torch; print(torch.__version__)"
 ```
 
-Return to the Learning Path working directory:
+Check that the Python packages have no conflicting requirements:
 
 ```bash
-cd ../..
+python -m pip check
 ```
+The expected result is `No broken requirements found.`
 
-## (Optional) Use a Jupyter notebook
+## Validate the VGF environment
 
-If you prefer to work through the same steps in Jupyter, download the notebook from the `arm-learning-paths` repository:
+Verify that the Arm VGF backend and its dependencies are installed:
 
 ```bash
-wget https://raw.githubusercontent.com/ArmDeveloperEcosystem/arm-learning-paths/main/content/learning-paths/mobile-graphics-and-gaming/preparing-models-for-nt/prepare-models-for-nt.ipynb
-```
+python - <<'PY'
+from executorch.backends.arm.vgf import VgfCompileSpec
 
-Install Jupyter Lab in your active virtual environment:
+print(VgfCompileSpec().validate_environment())
+PY
+```
+Confirm that all four checks report `PASS`:
+
+- **Python version:** The interpreter meets the VGF backend’s version requirement.
+- **TOSA serializer:** The serializer can be imported.
+- **ML SDK Model Converter:** The converter is installed and runs successfully.
+- **`MODEL_CONVERTER_LIB_DIR`:** The converter’s libraries can be found without extra configuration. This is an environment variable that can specify where the Model Converter’s native shared libraries are located.
+
+You might see non-fatal PyTorch warnings during validation. If all four checks report PASS, the environment is ready for offline VGF model conversion.
+
+**Troubleshooting macOS:** If the Model Converter fails to start because `libzstd.1.dylib` is missing, install the `zstd` library using Homebrew:
 
 ```bash
-pip install jupyterlab
+brew install zstd
 ```
 
-From the `preparing-models-for-nt` directory, launch Jupyter Lab:
-
-```bash
-jupyter lab
-```
-
-Open the notebook:
-
-```output
-prepare-models-for-nt.ipynb
-```
 
 ## What you've accomplished and what's next
 
-You've now set up the Python environment, installed ExecuTorch, and configured Arm backend dependencies for creating and exporting PyTorch models.
+You've created a Python virtual environment, installed the prebuilt ExecuTorch VGF toolchain, and confirmed that its TOSA serializer and ML SDK Model Converter are available.
 
-Next, you'll create and export your first test model, either from the Learning Path pages or from the optional Jupyter notebook.
+Next, you'll create and export a small PyTorch reference model to use in the VGF conversion workflow.

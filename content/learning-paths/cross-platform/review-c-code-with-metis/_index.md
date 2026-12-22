@@ -75,7 +75,7 @@ rerun_faqs: false
 
 ### Tags
 skilllevels: Introductory
-subjects: Security
+subjects: Performance and Architecture
 armips:
     - Neoverse
     - Cortex-A

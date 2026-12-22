@@ -1,10 +1,5 @@
 ---
 title: Build a camera-to-VLM pipeline on Arm Zena CSS
-
-draft: true
-cascade:
-    draft: true
-    
     
 description: Capture a virtual camera frame in a Zena CSS Linux guest and submit it to a local vision-language model for a recorded functional check.
 
@@ -93,6 +88,18 @@ operatingsystems:
     - Linux
 
 further_reading:
+    - resource:
+        title: Create an Arm Zena CSS virtual platform on Siemens Innexis ANA
+        link: /learning-paths/automotive/innexis_ana_zena/
+        type: learningpath
+    - resource:
+        title: Run local LLM inference with llama.cpp on Arm Zena CSS
+        link: /learning-paths/automotive/innexis_zena_llamacpp/
+        type: learningpath
+    - resource:
+        title: Run industrial AI visual inspection on Siemens Innexis ANA
+        link: /learning-paths/automotive/visual-inspection-with-siemens-ana/
+        type: learningpath
     - resource:
         title: Arm Zena Compute Subsystem
         link: https://www.arm.com/products/autonomous-machines/zena-compute-subsystems

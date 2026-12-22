@@ -7,7 +7,7 @@ who_is_this_for: Python developers who want to run object detection on Raspberry
 
 learning_objectives:
   - Run YOLO26n detection on Raspberry Pi 5 using the custom Arm Runtime.
-  - Explain how the Python example loads and calls the custom runtime.
+  - Identify how the Python example loads and calls the custom runtime.
   - Understand how the runtime works, and how it differs from general purpose runtimes.
   - Export YOLO26n to NCNN and compare inference latency.
 

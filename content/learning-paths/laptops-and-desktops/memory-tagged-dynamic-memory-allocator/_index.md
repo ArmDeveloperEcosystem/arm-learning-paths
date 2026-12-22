@@ -71,7 +71,6 @@ armips:
 - Cortex-A
 tools_software_languages:
 - MTE
-- Linux
 - C
 operatingsystems:
 - Linux

@@ -15,7 +15,7 @@ Run a performance check with the same model and target profile:
 mlia check models/baseline.tflite --target-profile neural-technology --performance --output-dir runs/baseline
 ```
 
-The reference run with Neural Technology `0.2.0`, LiteRT converter `0.1.2`, and the `neural-technology` profile produced an estimated `136,962` total cycles and about `0.09131 ms` per inference. The setup now uses Neural Technology `0.3.0` and LiteRT converter `0.1.3`; use your generated report for the current result. These figures are compiler estimates, rather than timings measured on a device.
+The reference run with Neural Technology `0.2.0`, LiteRT converter `0.1.2`, and the `neural-technology` profile produced an estimated `136,962` total cycles and about `0.09131 ms` per inference. The setup now uses Neural Technology `0.4.2` and LiteRT converter `0.2.1`; use your generated report for the current result. These figures are compiler estimates, rather than timings measured on a device.
 
 ## Locate and read the reports
 
@@ -63,6 +63,25 @@ The full report also includes `target_utilization`, memory traffic, and compiled
 For the baseline, `dram_cycles` is `94,396`, compared with `34,976` compute cycles. This gives you a reason to investigate memory traffic.
 
 Use `results[].breakdowns` and their `entity_id` links to `results[].entities` to inspect individual chains and cascades. These are compiler scheduling groups. They're not necessarily one framework layer each. Source-operator provenance helps you relate those groups to the original graph. Some metrics overlap or use non-additive aggregation policies, so don't sum every breakdown to recreate the model total.
+
+Review the performance result's `advice` entries for model structure and estimated DRAM traffic findings:
+
+```bash
+python - <<'PY'
+import json
+from pathlib import Path
+
+report = json.loads(Path("runs/baseline/mlia-output/mlia-output.json").read_text())
+result = next(result for result in report["results"] if result["kind"] == "performance")
+for item in result.get("advice", []):
+    print(f"{item['severity']}: {item['message']}")
+    entity_ids = [item.get("entity_id"), *item.get("affected_entity_ids", [])]
+    if entity_ids := [entity_id for entity_id in entity_ids if entity_id]:
+        print("Related entities:", ", ".join(entity_ids))
+PY
+```
+
+The entries depend on the model, so this command may print nothing. An entity ID can identify an NX chain or a source operation; use the report's `entities` and `breakdowns` to investigate it. DRAM traffic advice covers estimated NX chain reads and writes, rather than measured device traffic or the whole model when some work runs on the Execution Engine (EE). Use the [Arm GPUs with a Neural Accelerator Best Practices Developer Guide](https://support.arm.com/documentation/112431/latest) to investigate the design choices behind the findings. Validate the accuracy of any proposed graph change and compare its estimates using the same target profile.
 
 ## (Optional) Explore results in Model Explorer
 

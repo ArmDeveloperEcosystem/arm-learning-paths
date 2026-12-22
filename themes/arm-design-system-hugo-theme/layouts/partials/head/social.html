@@ -18,6 +18,7 @@ Where it is used:
     {{$title:= .Site.Params.title}}
     {{$desc := .Site.Params.description}}
     {{$author := ""}}
+    {{- $page_desc := .Params.description | default "" | plainify | replaceRE `(?s)^\s+|\s+$` "" -}}
 
     <!-- Specific values for content -->
     {{if and ($is_content) ($is_subpage)}}
@@ -25,12 +26,12 @@ Where it is used:
             <!-- Install guide standalone pages -->
             {{ if eq .Parent.Title "Install Guides"}}
                 {{$title  = printf "%s: Install Guide" .Title }}
-                {{$desc   = printf "Get up and running quickly with the most common tool settings with code snippets, using this %s installation guide." .Title}}
+                {{$desc   = $page_desc | default (printf "Get up and running quickly with the most common tool settings with code snippets, using this %s installation guide." .Title)}}
                 {{$author = .Params.author}}
             <!-- Install guide subpages in multiinstall -->
             {{else}}
                 {{$title  = printf "%s: Install Guide" .Title }}
-                {{$desc   = printf "Get up and running quickly with the most common tool settings with code snippets, using this %s installation guide." ($.Site.GetPage (path.Dir (path.Dir .RelPermalink))).Title}}
+                {{$desc   = $page_desc | default (printf "Get up and running quickly with the most common tool settings with code snippets, using this %s installation guide." ($.Site.GetPage (path.Dir (path.Dir .RelPermalink))).Title)}}
                 {{$author = ($.Site.GetPage (path.Dir (path.Dir .RelPermalink))).Params.author}}
             {{end}}
         {{else}}
@@ -43,7 +44,7 @@ Where it is used:
         {{if eq .Layout "installtoolsall"}}
             <!-- Install guide _index.md page -->
             {{$title  = printf "%s: Install Guide" .Title}}
-            {{$desc   = printf "Get up and running quickly with the most common tool settings with code snippets, using this %s installation guide." .Title}}
+            {{$desc   = $page_desc | default (printf "Get up and running quickly with the most common tool settings with code snippets, using this %s installation guide." .Title)}}
             {{$author = .Params.author}}
         {{else}}
             <!-- Learning path _index.md page -->
@@ -51,13 +52,16 @@ Where it is used:
             {{$desc   = .Params.who_is_this_for}}
             {{$author = .Params.author}}
         {{end}}
+    {{else if and .IsSection (eq .Section "install-guides")}}
+        {{$title = printf "%s | %s" .Title .Site.Title}}
+        {{$desc  = $page_desc | default .Site.Params.description}}
     {{end}}
 
 
 
 
 <!-- Basics -->
-<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:url" content="https://learn.arm.com{{ .RelPermalink }}">
 <meta property="og:type" content="{{ if $is_content }}article{{ else }}website{{ end }}">
 <meta name="twitter:card" content="summary_large_image">
 

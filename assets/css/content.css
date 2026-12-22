@@ -96,6 +96,30 @@ div.markdown-content-div h6 {
     margin-top: 32px;
 }
 
+/* Offset in-page anchor jumps so headings and inline anchors clear the fixed global nav bar */
+div.markdown-content-div h1,
+div.markdown-content-div h2,
+div.markdown-content-div h3,
+div.markdown-content-div h4,
+div.markdown-content-div h5,
+div.markdown-content-div h6,
+div.markdown-content-div a[id] {
+    scroll-margin-top: calc(var(--global-nav-height, 60px) + 24px);
+}
+
+/* Below lg (992px), pages with the sticky mobile content header need additional scroll clearance */
+@media (max-width: 991.98px) {
+    .content-head-container-mobile ~ .markdown-content-div h1,
+    .content-head-container-mobile ~ .markdown-content-div h2,
+    .content-head-container-mobile ~ .markdown-content-div h3,
+    .content-head-container-mobile ~ .markdown-content-div h4,
+    .content-head-container-mobile ~ .markdown-content-div h5,
+    .content-head-container-mobile ~ .markdown-content-div h6,
+    .content-head-container-mobile ~ .markdown-content-div a[id] {
+        scroll-margin-top: calc(var(--global-nav-height, 60px) + var(--mobile-content-header-height, 60px) + 24px);
+    }
+}
+
 div.markdown-content-div h3 {   font-weight: 400; } /* Increase h3 font weight to normal to make more readable for regular reading */
 
 

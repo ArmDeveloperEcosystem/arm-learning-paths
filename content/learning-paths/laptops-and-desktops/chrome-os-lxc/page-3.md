@@ -1,96 +1,58 @@
 ---
-title: Enable desktop applications
+title: "Run and export Linux desktop applications"
+description: "Launch Linux graphical applications from your Ubuntu container and export them to the ChromeOS app launcher with Distrobox."
 weight: 4
 layout: "learningpathall"
 ---
 
-## Overview
+## Use Linux GUI apps on ChromeOS
 
-To use desktop applications like browsers in the Ubuntu container, you need to enable the connection to the ChromeOS desktop using Sommelier. Sommelier acts as a bridge, enabling seamless integration and smooth operation of Linux apps within the ChromeOS environment.
+With Baguette and Distrobox, Linux graphical user interface (GUI) applications work out of the box. Distrobox automatically forwards your Baguette host's Wayland and X11 sockets into the Ubuntu container, so you don't need to build Sommelier from source or configure custom systemd services.
 
-## Enable support for Linux GUI applications
+You can also export GUI applications from Ubuntu so they appear in the ChromeOS launcher alongside other installed apps.
 
-Install a minimal desktop environment to provide the necessary libraries for graphical applications:
+## Install and launch a GUI application
 
-```bash
-sudo apt install -y xubuntu-desktop-minimal
-```
-
-Install a test application:
+Make sure you're inside your Ubuntu container (`distrobox enter u26`), then install a lightweight test application such as Terminator:
 
 ```bash
-sudo apt install -y terminator
+sudo apt update && sudo apt install -y terminator
 ```
 
-Configure the display environment variables so GUI applications know where to render their windows:
-
-```console
-echo 'export DISPLAY=:0' >> ~/.bashrc
-```
-
-Install the necessary tools to build Sommelier:
-
-```bash
-sudo apt install -y clang meson libwayland-dev cmake pkg-config libgbm-dev libdrm-dev libxpm-dev libpixman-1-dev libx11-xcb-dev libxcb-composite0-dev libxkbcommon-dev libgtest-dev python3-jinja2
-```
-
-Build Sommelier from source code because it is not available in Ubuntu repositories:
-
-```bash
-git clone https://chromium.googlesource.com/chromiumos/platform2
-cd platform2/vm_tools/sommelier
-meson build
-cd build
-ninja
-sudo ninja install
-```
-
-Sommelier is now installed in `/usr/local/bin/`.
-
-Create a systemd user unit file for X11 support:
-
-```bash
-mkdir -p ~/.config/systemd/user
-```
-
-Use a text editor to create the file `~/.config/systemd/user/sommelier@.service` with the following contents:
-
-```ini
-[Unit]
-Description=Sommelier X11 bridge instance %i
-
-[Service]
-Environment=DISPLAY=:0
-ExecStart=/usr/local/bin/sommelier -X --scale=1 --no-exit-with-child -- /bin/true
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
-```
-
-Reload the systemd user manager and start the Sommelier service:
-
-```bash
-systemctl --user daemon-reload
-systemctl --user enable --now sommelier@0.service
-```
-
-Confirm the Sommelier service is running:
-
-```bash
-systemctl --user status sommelier@0.service
-```
-
-Test a graphical application. You can pick any application you installed, such as Terminator:
+Launch Terminator from the Ubuntu shell:
 
 ```bash
 terminator &
 ```
 
-You should see a new terminal open on your ChromeOS desktop.
+A new Terminator window opens directly on your ChromeOS desktop.
 
-If needed, you can restart Sommelier:
+## Export applications to the ChromeOS launcher
+
+Launching GUI apps from a terminal works well for quick tests, and Distrobox also lets you integrate Ubuntu apps directly into the ChromeOS launcher.
+
+From inside your Ubuntu container, export Terminator to the host desktop environment:
 
 ```bash
-sudo systemctl restart sommelier@0
+distrobox-export --app terminator
 ```
+
+The output is similar to:
+
+```output
+Application terminator successfully exported.
+OK!
+terminator will appear in your applications list in a few seconds.
+```
+
+Open the ChromeOS app launcher and look in the **Linux apps** folder. You can now launch Terminator directly from the ChromeOS desktop without opening a terminal shell first.
+
+To remove an exported application entry from the ChromeOS launcher later, run the export command with `--delete`:
+
+```bash
+distrobox-export --app terminator --delete
+```
+
+## What you've accomplished
+
+You launched a Linux GUI application from Ubuntu using automatic display forwarding and exported it to the ChromeOS app launcher with `distrobox-export`. Next, you'll learn how to manage Distrobox containers, configure Podman registries, and clean up container images.

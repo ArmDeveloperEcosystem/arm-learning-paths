@@ -11,18 +11,18 @@ pinned_learning_paths:
 - dgx_spark_isaac_robotics
 - learning-paths/cross-platform/multiplying-matrices-with-sme2
 operatingsystems_filter:
-- Android: 4
+- Android: 3
 - ChromeOS: 2
 - Linux: 58
 - macOS: 21
-- Windows: 52
+- Windows: 51
 subjects_filter:
-- Agentic AI: 4
-- AI/ML: 16
+- Agentic AI: 6
+- AI/ML: 15
 - CI-CD: 7
 - Containers and Virtualization: 8
-- Migration to Arm: 30
-- Performance and Architecture: 34
+- Migration to Arm: 29
+- Performance and Architecture: 35
 subtitle: Build native Windows on Arm applications that are fast and efficient.
 title: Laptops and Desktops
 tools_software_languages_filter:
@@ -35,10 +35,10 @@ tools_software_languages_filter:
 - Assembly: 2
 - Bash: 7
 - C: 13
+- C++: 2
 - CCA: 1
 - Clang: 14
-- CMake: 6
-- Compute Flow: 1
+- CMake: 8
 - CPP: 13
 - csharp: 6
 - CSS: 1
@@ -58,7 +58,7 @@ tools_software_languages_filter:
 - Google Benchmark: 1
 - Google Test: 1
 - Gradio: 1
-- Hermes Agent: 1
+- Hermes Agent: 3
 - HTML: 2
 - Hugging Face: 4
 - Hyper-V: 1
@@ -72,15 +72,15 @@ tools_software_languages_filter:
 - Kubernetes: 1
 - KVM: 1
 - LeRobot: 2
-- Linux: 1
 - LiteRT-LM: 1
 - llama-roofline: 1
-- llama.cpp: 6
+- llama.cpp: 8
 - LLM: 2
 - LLVM: 3
 - llvm-mca: 1
 - MCP: 1
 - MediaPipe: 1
+- Metal: 1
 - MSBuild: 1
 - MSVC: 1
 - MTE: 1
@@ -120,9 +120,8 @@ tools_software_languages_filter:
 - TorchAO: 1
 - Trusted Firmware: 1
 - Ubuntu: 1
-- uv: 1
 - Visual Studio: 14
-- Visual Studio Code: 14
+- Visual Studio Code: 13
 - vLLM: 1
 - Windows Forms: 1
 - Windows Performance Analyzer: 1

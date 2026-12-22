@@ -8,7 +8,7 @@ layout: learningpathall
 
 TPC-DS is an industry-standard benchmark that simulates a decision support workload across a realistic retail data model. In this section, you'll generate a 10 GB TPC-DS dataset, load it into Spark, and run five analytical queries to measure execution time on your Arm64 virtual machine (VM). 
 
-Automated benchmarking frameworks such as `spark-sql-perf` are commonly affected by  schema mismatches and resource contention. To avoid this, you'll run Spark in local mode using Parquet-formatted data and hand-written SQL queries. Parquet is a columnar format that Spark reads more efficiently than CSV, and it preserves schema consistently across sessions. Running Spark in local mode eliminates scheduling overhead, which makes query times more reproducible and directly comparable.
+Automated benchmarking frameworks such as `spark-sql-perf` are commonly affected by schema mismatches and resource contention. To avoid this, you'll run Spark in local mode using Parquet-formatted data and hand-written SQL queries. Parquet is a columnar format that Spark reads more efficiently than CSV, and it preserves schema consistently across sessions. Running Spark in local mode eliminates scheduling overhead, which makes query times more reproducible and directly comparable.
 
 ## Generate TPC-DS data
 

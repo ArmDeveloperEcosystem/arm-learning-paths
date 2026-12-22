@@ -1,30 +1,30 @@
 ---
-title: Import and run Arm AI Portal upscaling models on Android
-description: Import QuickSRNetSmall, upscale a saved photo, inspect detail, and save the output before trying alternatives.
+title: Import and run an Arm AI Portal upscaling model on Android
+description: Import RealESR-general-x4v3, upscale a saved photo, inspect detail, and save the output.
 weight: 4
 
 ### FIXED, DO NOT MODIFY
 layout: learningpathall
 ---
 
-## Run QuickSRNetSmall with ExecuTorch
+## Run RealESR-general-x4v3 with ExecuTorch
 
-After building and running Photo Upscale, import upscaling models from Arm AI Portal.
+After building and running Photo Upscale, import [RealESR-general-x4v3 INT8](https://developer.arm.com/ai/models/hugging-face/Arm/realesr-general-x4v3-int8-xnnpack-executorch-vivo-x300/realesr-general-x4v3-int8-pte) from the Arm AI Portal.
 
-Start with QuickSRNetSmall, using the ExecuTorch runtime. You can use another supported model after completing the workflow. Run the commands from the project directory in the same terminal session that you used during setup.
+Run the commands from the project directory in the same terminal session that you used during setup.
 
 {{% notice Note %}}
 Arm AI Portal models are hosted on Hugging Face. The `download_model.py` script uses `huggingface_hub` and connects to `https://huggingface.co` by default.
 {{% /notice %}}
 
-Set `MODEL_ID` to the repository ID for the default QuickSRNetSmall model:
+Set `MODEL_ID` to the repository ID for the RealESR-general-x4v3 model:
 
 {{< tabpane code=true >}}
   {{< tab header="macOS or Linux" language="bash" >}}
-export MODEL_ID="Arm/qai-quicksrnetsmall-int8-xnnpack-executorch-vivo-x300"
+export MODEL_ID="Arm/realesr-general-x4v3-int8-xnnpack-executorch-vivo-x300"
   {{< /tab >}}
   {{< tab header="Windows PowerShell" language="powershell" >}}
-$MODEL_ID = "Arm/qai-quicksrnetsmall-int8-xnnpack-executorch-vivo-x300"
+$MODEL_ID = "Arm/realesr-general-x4v3-int8-xnnpack-executorch-vivo-x300"
   {{< /tab >}}
 {{< /tabpane >}}
 
@@ -47,7 +47,7 @@ Write-Output "Model file: $MODEL_FILE"
   {{< /tab >}}
 {{< /tabpane >}}
 
-The downloader retrieves the pinned `model.pte`, verifies its SHA-256 checksum, and copies it to `quicksr.pte`. The upstream QuickSRNetSmall and SESR-M5 programs are both named `model.pte`, so the downloader gives them distinct filenames.
+The downloader retrieves the pinned `realesr-general-x4v3_executorch_optimized.pte`, verifies its SHA-256 checksum, and copies it to `realesr.pte`.
 
 Copy the model to the phone **Downloads** directory:
 
@@ -71,7 +71,7 @@ To use a different JPEG or PNG image, replace `samples/photo.jpg` in the `adb pu
 
 In Photo Upscale:
 
-1. Select **Add or change model** and choose `quicksr.pte` from **Downloads**. Keep the application open until it reports **QuickSRNetSmall ready · ExecuTorch CPU**.
+1. Select **Add or change model** and choose `realesr.pte` from **Downloads**. Keep the application open until it reports **RealESR-general-x4v3 ready · ExecuTorch CPU**.
 2. Select **Choose a photo** and choose `photo.jpg` from **Downloads**.
 3. Select **Upscale photo**.
 
@@ -81,7 +81,7 @@ The application reports tile progress. It then displays the original and upscale
 
 **Processing time** covers RGB preparation, inference of every tile, blending, and conversion to the output bitmap. It excludes model import, loading and the validation warm-up, photo decoding, screen rendering, and saving. It's a full-image measurement.
 
-![Photo Upscale on an ASUS ROG Phone 6D showing the QuickSRNetSmall street-photo output, 96 by 64 input and 384 by 256 output dimensions, and a concise processing-time note in the results card.#center](images/photo-upscale-result.png "Actual phone result; 161.7 ms is one functional-test observation, not a controlled benchmark")
+![Photo Upscale on an ASUS ROG Phone 6D showing the RealESR-general-x4v3 street-photo output, 96 by 64 input and 384 by 256 output dimensions.#center](images/photo-upscale-result.png)
 
 ## Inspect detail and save the image
 
@@ -105,22 +105,8 @@ Open the saved PNG in an image viewer. Verify the following details:
 
 Choose a second, visibly different photo and run again to confirm that the output follows the input.
 
-## Use another supported model
-
-Photo Upscale supports the following Arm AI Portal model packages:
-
-| Model | Runtime | Repository ID | Import this file | Processing profile |
-| --- | --- | --- | --- | --- |
-| [QuickSRNetSmall INT8](https://developer.arm.com/ai/models/hugging-face/Arm/qai-quicksrnetsmall-int8-xnnpack-executorch-vivo-x300/quicksrnetsmall-int8-pte) (default) | ExecuTorch CPU or XNNPACK | `Arm/qai-quicksrnetsmall-int8-xnnpack-executorch-vivo-x300` | `quicksr.pte` | RGB `[0,1]`, 128 × 128 → 512 × 512, 4×, 8-pixel overlap |
-| [SESR-M5 INT8](https://developer.arm.com/ai/models/hugging-face/Arm/sesr-m5-int8-xnnpack-executorch-vivo-x300/sesr-m5-int8-pte) | ExecuTorch CPU or XNNPACK | `Arm/sesr-m5-int8-xnnpack-executorch-vivo-x300` | `sesr.pte` | RGB `[0,1]`, 128 × 128 → 512 × 512, 4×; the app chooses 8-pixel overlap |
-| [RealESR-general-x4v3 INT8](https://developer.arm.com/ai/models/hugging-face/Arm/realesr-general-x4v3-int8-xnnpack-executorch-vivo-x300/realesr-general-x4v3-int8-pte) | ExecuTorch CPU or XNNPACK | `Arm/realesr-general-x4v3-int8-xnnpack-executorch-vivo-x300` | `realesr.pte` | RGB `[0,1]`, 128 × 128 → 512 × 512, 4×, 8-pixel overlap |
-
-To use one of these models, set `MODEL_ID` to a repository ID from the table. After updating the ID, repeat the download and import workflow. Select **Add or change model** and import its file. The single ExecuTorch adapter detects the matching profile automatically. The selected photo stays in place, and the previous result is cleared. Select **Upscale photo** again, compare the same details, and save under a different filename.
-
-Each model needs only its `.pte` file. INT8 describes quantized operations inside the model. All three models accept and return float32 RGB tensors.
-
 ## What you've accomplished and what's next
 
-You've imported QuickSRNetSmall, upscaled a saved photo locally on Android, inspected its detail, and saved a PNG. You can use the same workflow with SESR-M5 and RealESR-general-x4v3.
+You've imported RealESR-general-x4v3, upscaled a saved photo locally on Android, inspected its detail, and saved a PNG.
 
 Next, you'll understand how Photo Upscale works.

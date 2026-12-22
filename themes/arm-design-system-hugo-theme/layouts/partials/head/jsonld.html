@@ -73,4 +73,125 @@
   {{- /* prettify the JSON (2‑space indent) and mark it as safe JS */ -}}
   {{- $j | jsonify (dict "indent" "  ") | safeJS -}}
   </script>
+{{- else if and .IsSection (eq .Section "install-guides") (ne .Layout "installtoolsall") -}}
+    {{/* ---------------------------------------------------------------
+         Render CollectionPage + ItemList JSON-LD for /install-guides/
+    ---------------------------------------------------------------- */}}
+    {{- $site_origin := "https://learn.arm.com" -}}
+    {{- $tools_to_list := where .Site.Pages "Params.tool_install" true -}}
+    {{- $items := slice -}}
+    {{- range $idx, $tool := $tools_to_list -}}
+        {{- $tool_name := $tool.Title -}}
+        {{- if not (in (lower $tool_name) "install guide") -}}
+            {{- $tool_name = printf "%s: Install Guide" $tool_name -}}
+        {{- end -}}
+        {{- $tool_item := dict
+            "@type" "TechArticle"
+            "name"  $tool_name
+            "url"   (printf "%s%s" $site_origin $tool.RelPermalink)
+        -}}
+        {{- $tool_desc := $tool.Params.description | default "" | plainify | replaceRE `(?s)^\s+|\s+$` "" -}}
+        {{- if gt (len $tool_desc) 0 -}}
+            {{- $tool_item = merge $tool_item (dict "description" $tool_desc) -}}
+        {{- end -}}
+        {{- $items = $items | append (dict
+            "@type"    "ListItem"
+            "position" (add $idx 1)
+            "item"     $tool_item
+        ) -}}
+    {{- end -}}
+    {{- $hub_desc := .Params.description | default "" | plainify | replaceRE `(?s)^\s+|\s+$` "" -}}
+    {{- $j := dict
+        "@context" "https://schema.org"
+        "@type"    "CollectionPage"
+        "name"     .Title
+        "url"      (printf "%s%s" $site_origin .RelPermalink)
+        "mainEntity" (dict
+            "@type"           "ItemList"
+            "numberOfItems"   (len $items)
+            "itemListElement" $items
+        )
+    -}}
+    {{- if gt (len $hub_desc) 0 -}}
+        {{- $j = merge $j (dict "description" $hub_desc) -}}
+    {{- end -}}
+<script type="application/ld+json">
+  {{- $j | jsonify (dict "indent" "  ") | safeJS -}}
+  </script>
+{{- else if eq .Layout "installtoolsall" -}}
+    {{/* ---------------------------------------------------------------
+         Render TechArticle + BreadcrumbList JSON-LD for install guides
+    ---------------------------------------------------------------- */}}
+    {{- $site_origin := "https://learn.arm.com" -}}
+    {{- $page_url := printf "%s%s" $site_origin .RelPermalink -}}
+    {{- $headline := .Title -}}
+    {{- if not (in (lower $headline) "install guide") -}}
+        {{- $headline = printf "%s: Install Guide" $headline -}}
+    {{- end -}}
+    {{- $article := dict
+        "@type"            "TechArticle"
+        "headline"         $headline
+        "name"             $headline
+        "url"              $page_url
+        "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page_url)
+    -}}
+    {{- $desc := .Params.description | default "" | plainify | replaceRE `(?s)^\s+|\s+$` "" -}}
+    {{- if gt (len $desc) 0 -}}
+        {{- $article = merge $article (dict "description" $desc) -}}
+    {{- end -}}
+    {{- with .Params.author -}}
+        {{- if reflect.IsSlice . -}}
+            {{- $authors := slice -}}
+            {{- range . -}}
+                {{- $a := printf "%v" . | plainify | replaceRE `(?s)^\s+|\s+$` "" -}}
+                {{- if gt (len $a) 0 -}}
+                    {{- $authors = $authors | append (dict "@type" "Person" "name" $a) -}}
+                {{- end -}}
+            {{- end -}}
+            {{- if eq (len $authors) 1 -}}
+                {{- $article = merge $article (dict "author" (index $authors 0)) -}}
+            {{- else if gt (len $authors) 1 -}}
+                {{- $article = merge $article (dict "author" $authors) -}}
+            {{- end -}}
+        {{- else -}}
+            {{- $a := printf "%v" . | plainify | replaceRE `(?s)^\s+|\s+$` "" -}}
+            {{- if gt (len $a) 0 -}}
+                {{- $article = merge $article (dict "author" (dict "@type" "Person" "name" $a)) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with .Site.Title -}}
+        {{- $article = merge $article (dict "publisher" (dict "@type" "Organization" "name" .)) -}}
+    {{- end -}}
+    {{- if not .Lastmod.IsZero -}}
+        {{- $article = merge $article (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00")) -}}
+    {{- end -}}
+    {{- with .Params.minutes_to_complete -}}
+        {{- if gt (int .) 0 -}}
+            {{- $article = merge $article (dict "timeRequired" (printf "PT%dM" (int .))) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $breadcrumbs := slice
+        (dict "@type" "ListItem" "position" 1 "name" "Home" "item" (printf "%s/" $site_origin))
+        (dict "@type" "ListItem" "position" 2 "name" "Install Guides" "item" (printf "%s/install-guides/" $site_origin))
+    -}}
+    {{- if and .Params.multitool_install_part .Parent (ne .Parent.RelPermalink "/install-guides/") -}}
+        {{- $breadcrumbs = $breadcrumbs | append (dict "@type" "ListItem" "position" 3 "name" .Parent.Title "item" (printf "%s%s" $site_origin .Parent.RelPermalink)) -}}
+        {{- $breadcrumbs = $breadcrumbs | append (dict "@type" "ListItem" "position" 4 "name" .Title "item" $page_url) -}}
+    {{- else -}}
+        {{- $breadcrumbs = $breadcrumbs | append (dict "@type" "ListItem" "position" 3 "name" .Title "item" $page_url) -}}
+    {{- end -}}
+    {{- $j := dict
+        "@context" "https://schema.org"
+        "@graph" (slice
+            $article
+            (dict
+                "@type"           "BreadcrumbList"
+                "itemListElement" $breadcrumbs
+            )
+        )
+    -}}
+<script type="application/ld+json">
+  {{- $j | jsonify (dict "indent" "  ") | safeJS -}}
+  </script>
 {{- end -}}

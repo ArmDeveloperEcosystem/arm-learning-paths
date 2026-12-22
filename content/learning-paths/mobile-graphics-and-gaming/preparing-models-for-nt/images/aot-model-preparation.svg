@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 345" role="img" aria-labelledby="title desc">
+  <title id="title">Ahead of Time Model Preparation Workflow</title>
+  <desc id="desc">A PyTorch model enters the offline build-time sequence: ExecuTorch edge graph, VGF partitioner, TOSA backend, TOSA FlatBuffer artifact, Arm ML SDK Model Converter, VGF bytes artifact, and ExecuTorch PTE package. Runtime is not shown.</desc>
+  <rect width="1240" height="345" rx="16" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="34" y="48" fill="#5c716d" font-size="25" font-weight="700">BUILD TIME (AHEAD OF TIME)</text>
+    <text x="34" y="77" fill="#5c716d" font-size="16">Offline model preparation</text>
+    <text x="96.5" y="111" fill="#293638" font-size="17" font-weight="700" text-anchor="middle">PyTorch model</text>
+    <text x="96.5" y="145" fill="#93aba7" font-size="25" text-anchor="middle">↓</text>
+    <g fill="#e9eeee">
+      <rect x="28" y="163" width="137" height="82" rx="8"/>
+      <rect x="205" y="163" width="137" height="82" rx="8" fill="#d8e8ed"/>
+      <rect x="382" y="163" width="137" height="82" rx="8" fill="#d8e8ed"/>
+      <rect x="559" y="163" width="137" height="82" rx="8"/>
+      <rect x="736" y="163" width="137" height="82" rx="8" fill="#d8e8ed"/>
+      <rect x="913" y="163" width="137" height="82" rx="8"/>
+      <rect x="1090" y="163" width="122" height="82" rx="8"/>
+    </g>
+    <g fill="#293638" font-size="18" font-weight="700" text-anchor="middle">
+      <text x="96.5" y="196">Edge</text><text x="96.5" y="218">graph</text>
+      <text x="273.5" y="196">VGF</text><text x="273.5" y="218">partitioner</text>
+      <text x="450.5" y="196">TOSA</text><text x="450.5" y="218">backend</text>
+      <text x="627.5" y="196">TOSA</text><text x="627.5" y="218">FlatBuffer</text>
+      <text x="804.5" y="196">Model</text><text x="804.5" y="218">Converter</text>
+      <text x="981.5" y="196">VGF</text><text x="981.5" y="218">bytes</text>
+      <text x="1151" y="208">.PTE</text>
+    </g>
+    <g fill="#6f7c7b" font-size="14" text-anchor="middle">
+      <text x="96.5" y="271">ExecuTorch</text>
+      <text x="273.5" y="271">ExecuTorch</text>
+      <text x="450.5" y="271">ExecuTorch</text>
+      <text x="627.5" y="271">Artifact</text>
+      <text x="804.5" y="271">Arm ML SDK</text>
+      <text x="981.5" y="271">Artifact</text>
+      <text x="1151" y="271">ExecuTorch</text>
+    </g>
+    <g fill="#93aba7" font-size="25" text-anchor="middle">
+      <text x="185" y="212">→</text><text x="362" y="212">→</text>
+      <text x="539" y="212">→</text><text x="716" y="212">→</text>
+      <text x="893" y="212">→</text><text x="1070" y="212">→</text>
+    </g>
+    <text x="34" y="319" fill="#293638" font-size="16">Partition supported graph regions, serialize TOSA, convert to VGF, and package the result in a .PTE program.</text>
+  </g>
+</svg>
