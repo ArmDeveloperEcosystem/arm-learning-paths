@@ -1,22 +1,21 @@
 ---
 title: Deploy Silero VAD on Alif Ensemble E8 with ExecuTorch
-description: Run Silero VAD on the Alif E8 on-board microphone, show live speech probabilities on its display, and verify a deterministic clip against a host reference.
+description: Bring live speech detection to an Alif Ensemble E8 microphone application using ExecuTorch and Zephyr, then check its output on the board.
 minutes_to_complete: 150
 draft: true
 cascade:
   draft: true
-who_is_this_for: This Learning Path is for embedded ML developers porting streaming audio inference to the Cortex-M55 HP core and Ethos-U85-256 on an Alif Ensemble E8.
+who_is_this_for: This Learning Path is for embedded ML developers who want to deploy streaming voice activity detection on an Alif Ensemble E8 using ExecuTorch and Zephyr.
 learning_objectives:
-  - Explain the waveform context and recurrent state retained between Silero VAD invocations
-  - Export a quantized Ethos-U85 program and matching speech-probability reference using released Python packages
-  - Build a deterministic validation configuration and a live microphone configuration from one E8 application
-  - Program the E8, verify its MRAM payloads, and compare all 79 validation probabilities with the host reference
-  - Capture the on-board microphone and interpret live probability, audio level, and capture-rate diagnostics
+  - Explain how Silero VAD, ExecuTorch, and Zephyr work together on an embedded microphone
+  - Export a quantized model and a matching recorded-audio reference
+  - Build and program validation and live microphone applications for your E8 board
+  - Check numerical agreement, live speech response, and sustained audio capture
 prerequisites:
-  - An [Alif Ensemble E8 Development Kit](https://alifsemi.com/support/kits/ensemble-e8devkit/) with the tested A0 part AE822FA0E5597LS0, provisioned debug access, its 480 × 800 display attached, and a data-capable USB cable
-  - An Apple silicon Mac with Python 3.12, Git, CMake, Ninja, ripgrep, and a C++ build toolchain
-  - Access to the E8 application UART4 console through PRG USB and the board’s SW4 selector; no separate USB-to-UART adapter is required
-  - Zephyr SDK 0.17.0, Alif Security Toolkit configured for E8 A0, and SEGGER J-Link
+  - An Alif Ensemble E8 DevKit with on-board microphones, its 480 × 800 display attached, and J-Link debug access
+  - An Apple silicon Mac with Python 3.12, Git, CMake, Ninja, and a C++ build toolchain
+  - Zephyr SDK 0.17.0, west, Alif Security Toolkit configured for your board, and SEGGER J-Link
+  - A USB data cable and access to the board's application UART console
   - Experience with PyTorch model export, C++, and Zephyr builds
 author: Usamah Zaheer
 generate_summary_faq: false
