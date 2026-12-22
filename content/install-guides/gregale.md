@@ -18,21 +18,20 @@ layout: installtoolsall
 
 Use the Gregale command-line interface (CLI) to deploy, inspect, and manage applications on the Gregale cloud platform from your terminal.
 
-On Arm Linux and macOS with Apple silicon, npm installs a JavaScript launcher and a separate native executable. You can verify both without signing in or deploying an application.
+On Arm Linux and macOS with Apple silicon, you'll install a JavaScript launcher and a separate native executable by using npm. You can verify the installation of both without signing in or deploying an application.
 
 ## Before you begin
 
-Gregale CLI requires Node.js 18 or later with npm.
+Gregale CLI requires Node.js 18 or later with npm. For verifying the installation on Arm Linux, also ensure that the `file` utility is available. 
 
 ### Install Node.js on Arm Linux
 
-On Ubuntu 24.04 or later, install Node.js and npm by using `apt`:
+On Ubuntu 24.04 or later, install Node.js, npm, and the `file` utility by using `apt`:
 
 ```bash { target="ubuntu:latest" }
 sudo apt update
-sudo apt install -y nodejs npm
+sudo apt install -y nodejs npm file
 ```
-
 For other Linux distributions, use the appropriate package manager or download an Arm64 version from the [Node.js download page](https://nodejs.org/en/download).
 
 ### Install Node.js on macOS
@@ -153,4 +152,4 @@ If the launcher reports a missing platform package, check the Node.js architectu
 
 ## Next steps
 
-With Gregale CLI installed, you can sign in to Gregale. You can use Gregale to deploy a starter API from your terminal, and verify that it responds at its live URL. For more information, see [Deploy your first app](https://gregale.dev/docs/getting-started).
+With Gregale CLI installed, you can sign in to Gregale. You can use Gregale to deploy a starter API from your terminal and verify that it responds at its live URL. For more information, see [Deploy your first app](https://gregale.dev/docs/getting-started).
