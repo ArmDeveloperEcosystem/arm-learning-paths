@@ -28,7 +28,7 @@ Ubuntu 26.04.1 LTS
 Linux identifies the 64-bit Arm architecture as `aarch64`, while Ubuntu uses `arm64` for its packages. The third line shows the kernel page size in bytes. The fourth line shows the Ubuntu version.
 
 {{% notice Note %}}
-The Redis packages used here require a kernel with 4 KB pages. Verify that `getconf PAGESIZE` returns `4096`. If it returns `65536`, the memory allocator fails with `Unsupported system page size`. Boot a kernel with 4 KB pages or choose another server.
+The Redis packages that are used for this Learning Path require a kernel with 4 KB pages. Verify that `getconf PAGESIZE` returns `4096`. If it returns `65536`, the memory allocator fails with `Unsupported system page size`. Boot a kernel with 4 KB pages or choose another server.
 {{% /notice %}}
 
 ## Add the Redis package repository
@@ -49,7 +49,7 @@ sudo apt-get update
 The `lsb_release -cs` command returns your Ubuntu release codename (`resolute` for Ubuntu 26.04). The repository entry uses this codename to select packages for your Ubuntu release.
 
 {{% notice Note %}}
-Download the signing key from `https://packages.redis.io/keys/deb`. Redis replaced its package signing key in December 2026 after the previous key was revoked. Older instructions that use `https://packages.redis.io/gpg` no longer work.
+Download the signing key from `https://packages.redis.io/keys/deb`. Redis replaced its package signing key in December 2026 after the previous key was revoked. Downloading a key from `https://packages.redis.io/gpg` no longer works.
 {{% /notice %}}
 
 ## Verify the repository
@@ -87,7 +87,7 @@ redis:
         500 https://packages.redis.io/deb resolute/main arm64 Packages
 ```
 
-Your version number might be newer. Find the `Candidate` version in the version table and check that `https://packages.redis.io/deb` appears below it.
+Your version number might be newer. Find the `Candidate` version in the version table and check that `https://packages.redis.io/deb` appears under it.
 
 ## What you've accomplished and what's next
 

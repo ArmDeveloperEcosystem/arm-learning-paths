@@ -108,7 +108,7 @@ PONG
 NOPERM User appuser has no permissions to run the 'config|get' command
 ```
 
-Switch to the `admin` account. Use `CONFIG GET` to verify that AOF persistence is enabled and Redis listens on the correct addresses:
+Switch to the `admin` account. Use `CONFIG GET` to verify that AOF persistence is enabled and that Redis listens on the correct addresses:
 
 ```bash
 export REDISCLI_AUTH="$ADMIN_PW"

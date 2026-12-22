@@ -155,6 +155,6 @@ The greeting, the role, and the list length should match the values that you saw
 
 ## What you've accomplished and what's next
 
-You've connected to Redis as `appuser`, worked with strings, hashes, and lists, and set a key to expire. You also verified that Redis restored your data after a restart.
+You've connected to Redis as `appuser` and worked with strings, hashes, and lists. You've set a key to expire and verified that Redis restored your data after a restart.
 
 Next, you'll measure latency and throughput to establish a baseline for tuning Redis on your Arm server.

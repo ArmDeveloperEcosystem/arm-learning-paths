@@ -7,6 +7,8 @@ layout: learningpathall
 
 ## Install Redis
 
+After preparing your Arm server, install Redis. 
+
 On your server, install the `redis` package:
 
 ```bash
@@ -19,7 +21,7 @@ The package starts Redis as a `systemd` service and enables it at boot.
 
 ## Verify the installation
 
-Check the Redis version, confirm that the service is running, and verify that the server responds to `PING`:
+Check the Redis version and confirm that the service is running. Verify that the server responds to `PING`:
 
 ```bash
 redis-server --version
@@ -35,7 +37,7 @@ active
 PONG
 ```
 
-Your build identifier and version number might differ. Check that the version starts with `8.`. The `active` status confirms that the service is running, and `PONG` confirms that Redis responds to commands.
+Your build identifier and version number might differ. Check that the version starts with `8.`. The `active` status confirms that the service is running. `PONG` confirms that Redis responds to commands.
 
 List the modules that Redis loaded. The `grep` commands filter the output to show only the module names:
 

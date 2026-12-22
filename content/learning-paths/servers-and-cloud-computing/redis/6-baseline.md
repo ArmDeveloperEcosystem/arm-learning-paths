@@ -9,7 +9,7 @@ layout: learningpathall
 
 After connecting to Redis, record baseline latency and throughput.
 
-Start by measuring delays on the Arm server itself. Then, measure how long a Redis request takes from your client and how many operations Redis handles per second under load.
+Start by measuring delays on the Arm server. Then, measure how long a Redis request takes from your client and how many operations Redis handles per second under load.
 
 Save the output of each test with the server model or instance type, kernel version, and Redis version. Record the client location and SSH tunnel settings so that you can repeat the tests under the same conditions.
 
@@ -37,7 +37,7 @@ Max latency so far: 397 microseconds.
 Worst run took 398x longer than the average latency.
 ```
 
-In this example, the average latency is about 1 microsecond, and the maximum latency is 397 microseconds. The slowest iteration took 398 times as long as the average iteration. Other workloads or the hypervisor can cause these pauses even when Redis is idle.
+In this example, the average latency is about 1 microsecond, and the maximum latency is 397 microseconds. The slowest iteration takes 398 times as long as the average iteration. Other workloads or the hypervisor can cause these pauses even when Redis is idle.
 
 ## Measure round-trip latency from the client
 
@@ -46,6 +46,7 @@ Keep the SSH tunnel open. Use the client terminal where you set `SERVER_IP` and 
 ```bash
 redis-cli -h "$SERVER_IP" --user appuser --latency
 ```
+Press **Ctrl+C** after about 10 seconds to stop the test.
 
 The output is similar to:
 
@@ -53,11 +54,9 @@ The output is similar to:
 min: 127.091, max: 172.823, avg: 133.072 (58 samples)
 ```
 
-Press **Ctrl+C** after about 10 seconds to stop the test.
-
 In this example, the average round-trip time is 133 milliseconds. The slowest response takes about 173 milliseconds. These measurements include network latency, Redis processing time, and any overhead from SSH tunneling. Your results depend on the network path between your client and server.
 
-## Install memtier_benchmark on the client
+## Install `memtier_benchmark` on the client
 
 Use `memtier_benchmark` to simulate multiple clients reading and writing data at the same time. The tool reports throughput and latency under load.
 
@@ -156,7 +155,7 @@ Totals        373.24       338.33         0.00       132.91032       132.09500  
 
 Check `Misses/sec` in the `Gets` row. A value of `0.00` means the reads found the keys that you populated.
 
-In the `Totals` row, record `Ops/sec` for throughput and `p99 Latency` for the 99th percentile of response times. In this example, Redis handled about 373 operations per second, and 99% of requests finished within 165 milliseconds.
+In the `Totals` row, record `Ops/sec` for throughput and `p99 Latency` for the 99th percentile of response times. In this example, Redis handles about 373 operations per second, and 99% of requests finish within 165 milliseconds.
 
 The average latency of 133 milliseconds closely matches the round-trip time that you measured earlier. This suggests that network latency is the main factor limiting throughput in this test.
 

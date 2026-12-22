@@ -22,7 +22,7 @@ You'll use two machines:
 
 On the server, you'll check the hardware and install Redis from the official Redis package repository. Redis listens only on loopback addresses. Configure it to require authentication and save data to disk so that your data survives a restart.
 
-From the client, you'll connect with `redis-cli` and try several Redis data types. You'll confirm that your data survives a server restart. You'll finish by measuring baseline latency and throughput with `redis-cli` and `memtier_benchmark`. Use these baseline results to measure the impact of the changes in [Tune Redis performance on Arm](/learning-paths/servers-and-cloud-computing/redis_tune/).
+From the client, you'll connect with `redis-cli` and try several Redis data types. You'll confirm that your data survives a server restart. You'll finish by measuring baseline latency and throughput with `redis-cli` and `memtier_benchmark`. Use these results as a baseline for the Learning Path [Tune Redis performance on Arm](/learning-paths/servers-and-cloud-computing/redis_tune/) to measure the impact of tuning.
 
 ## How Redis access is secured
 
