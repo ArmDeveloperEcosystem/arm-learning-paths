@@ -47,14 +47,12 @@ generated_summary_faq:
       network address or open port `6379` to inbound traffic.
   - question: Why can client latency be much higher than intrinsic latency?
     answer: >-
-      You measure intrinsic latency on the Arm server without connecting to Redis. Your
-      client round-trip measurement also includes the network, Redis processing, and SSH
-      tunnel overhead. Keep your client location and network path fixed when comparing
-      tuning changes.
+      Intrinsic latency solely reflects delays on the Arm server without connecting to Redis. Client round-trip latency measurement is higher because it also includes the network, Redis processing, and SSH
+      tunnel overhead. 
   - question: Which Redis account should I use for application access?
     answer: >-
       Use `appuser` for application access and `admin` to manage Redis. With `appuser`,
-      you can work with data but can't run commands that Redis classifies as dangerous, such as
+      you can work with data but can't run commands that you classify as dangerous, such as
       `CONFIG` and `FLUSHALL`.
   - question: Where do I run the client commands after opening the SSH tunnel?
     answer: >-
