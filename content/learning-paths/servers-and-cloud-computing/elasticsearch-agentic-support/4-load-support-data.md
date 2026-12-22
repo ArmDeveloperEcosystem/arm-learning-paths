@@ -7,7 +7,9 @@ layout: learningpathall
 
 ## Review the support data model
 
-Give the agent two sources it can compare before recommending a fix. The synthetic support dataset separates previous outcomes from approved guidance. The data loader creates two Elasticsearch indices:
+After installing Elasticsearch and Ollama, load the support cases and create index mappings. 
+
+Give the agent two sources that it can compare before recommending a fix. The synthetic support dataset separates previous outcomes from approved guidance. The data loader creates two Elasticsearch indices:
 
 - `support-cases` stores resolved ticket descriptions and their resolutions
 - `knowledge-base` stores approved troubleshooting procedures

@@ -2,22 +2,17 @@
 title: Build a support triage agent with Elasticsearch on Arm
 description: Build a Python support triage agent on an Arm AGI CPU that uses Elasticsearch evidence to draft resolutions and escalation handoffs for review.
 
-draft: true
-cascade:
-  draft: true
-
 minutes_to_complete: 60
 
 who_is_this_for: This introductory Learning Path is for Python developers who want to learn how to use Elasticsearch on Arm to build a support triage agent that finds evidence for a fix or helps prepare an escalation.
 
 learning_objectives:
-  - Set up Elasticsearch and local Ollama models on an Arm AGI CPU system
-  - Index resolved cases and approved articles and retrieve evidence for the ticket's product and version
-  - Run a Python agent and verify that its PayFlow recommendation cites a resolved case and an approved article
-  - Check that the agent escalates the ShipTrack ticket and identifies what information is missing
-
+  - Set up Elasticsearch and local Ollama models on an Arm AGI CPU system.
+  - Index resolved cases and approved articles and retrieve evidence for the ticket product and version.
+  - Run a Python agent and verify that its PayFlow recommendation cites a resolved case and an approved article.
+  - Check that the agent escalates the ShipTrack ticket and identifies what information is missing.
 prerequisites:
-  - '**An [Arm-based cloud instance](https://learn.arm.com/learning-paths/servers-and-cloud-computing/csp/) or server such as an Arm AGI CPU system running Ubuntu 24.04 with `sudo` access**'
+  - An [Arm-based cloud instance](https://learn.arm.com/learning-paths/servers-and-cloud-computing/csp/) or server such as an Arm AGI CPU system running Ubuntu 24.04 with `sudo` access
   - Familiarity with Python, Linux commands, and basic large language model concepts
 
 author: Pareena Verma
