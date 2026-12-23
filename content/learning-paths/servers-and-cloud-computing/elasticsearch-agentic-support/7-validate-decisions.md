@@ -7,9 +7,9 @@ layout: learningpathall
 
 ## Escalate a ticket without enough evidence
 
-The PayFlow ticket had two sources supporting a fix. The ShipTrack 5.0 ticket reports GPS drift that the demonstration data doesn't explain. 
+The PayFlow ticket had two sources supporting a fix. The ShipTrack 5.0 ticket reports GPS drift that the support data doesn't explain, requiring escalation.
 
-Run this scenario to check that the agent flags the evidence gap and prepares a handoff for another support engineer. Save the trace to `escalate.txt` so that you can inspect both decisions together:
+Run the following scenario to check that the agent flags the evidence gap and prepares a handoff for another support engineer. Save the trace to `escalate.txt` so that you can inspect both decisions together:
 
 ```bash
 python agent.py --scenario escalate | tee escalate.txt
@@ -24,7 +24,7 @@ Missing information: ...
 Escalation summary: ...
 ```
 
-Confirm that both search tools ran. Review whether the handoff explains what the agent searched and what information the next engineer needs. Check that any cited IDs are real results and that the draft treats weak matches as leads requiring review.
+Confirm that both search tools ran. Review whether the handoff describes what the agent searched and what information the next engineer needs. Check that any cited IDs are real results and that the draft treats weak matches as leads that require review.
 
 Check the last decision line in each saved run and the last evidence line in the resolution run. The model can repeat these labels before its final response.
 
@@ -94,6 +94,6 @@ You've verified the PayFlow recommendation and ShipTrack escalation. For PayFlow
 
 You've also measured the time that Elasticsearch spent on retrieval separately from the full agent run.
 
-To extend the agent, add a synthetic resolved case and an approved article for ShipTrack 5.0 to `seed.py`. Reload the demonstration indices and check that Elasticsearch retrieves both records. Check whether the agent's recommendation cites both IDs. Then, change only the ticket version to test the release filter. You can also reword the ticket to compare full-text, vector, and hybrid search.
+To extend the agent, add a synthetic resolved case and an approved article for ShipTrack 5.0 to `seed.py`. Reload the indices and check that Elasticsearch retrieves both records. Check whether the agent recommendation cites both IDs. Then, change only the ticket version to test the release filter. You can also reword the ticket to compare full-text, vector, and hybrid search.
 
 

@@ -9,7 +9,7 @@ layout: learningpathall
 
 After indexing the records, inspect the supplied Python tools to see how they find relevant evidence for a ticket. Run the searches directly to check which records Elasticsearch returns before the model drafts a response.
 
-Open `agent.py` and locate the `hybrid_search()` function. It generates an embedding for the current ticket. It then sends a full-text query and a k-nearest neighbor (kNN) query in the same Elasticsearch request.
+Open `agent.py` and locate the `hybrid_search()` function. The function generates an embedding for the current ticket. It then sends a full-text query and a k-nearest neighbor (kNN) query in the same Elasticsearch request.
 
 The full-text branch boosts title matches and can find identifiers such as `PAY-504`. The kNN branch finds descriptions with similar meaning, even when they use different words. Elasticsearch combines the scores from both branches, while the filter restricts results to the requested product and version.
 

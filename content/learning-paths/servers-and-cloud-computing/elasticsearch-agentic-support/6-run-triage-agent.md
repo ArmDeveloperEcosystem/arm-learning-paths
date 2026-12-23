@@ -7,11 +7,12 @@ layout: learningpathall
 
 ## Resolve a supported ticket
 
-You've checked that Elasticsearch returns a case and an article for the PayFlow 3.2 checkout timeout. Now, run the full agent. Check whether the model calls both tools and cites those records in its draft recommendation. Save the trace to `resolve.txt` so you can compare it with the escalation run later:
+You've checked that Elasticsearch returns a case and an article for the PayFlow 3.2 checkout timeout. Now, run the full agent, saving the trace to `resolve.txt` for future comparison:
 
 ```bash
 python agent.py --scenario resolve | tee resolve.txt
 ```
+Check whether the model calls both tools and cites those records in its draft recommendation.
 
 The application prints each tool call before the final response. The trace is similar to:
 
@@ -36,11 +37,11 @@ The wording of the query and response might vary. Confirm the following stable p
 - The final decision is `RESOLVE`
 - The response doesn't claim that it changed a customer system
 
-The tool-calling loop appends every Elasticsearch result to the model conversation. The model can call another tool or produce the final response. A guard prevents it from finishing before it has called both evidence tools.
+The tool-calling loop appends every Elasticsearch result to the model conversation. The model can call another tool or produce the final response. A guard prevents it from finishing before it has called both evidence tools. 
 
 ## Triage your own ticket
 
-Use `--ticket` to try your own wording for a support request. Keep the product and version labels so the search tools can filter to the right release. 
+Use `--ticket` to try your own wording for a support request. Keep the product and version labels so that the search tools can filter to the right release. 
 
 The following PayFlow example describes the same checkout symptom and leaves the upgrade history open:
 
@@ -63,7 +64,7 @@ Use the evidence IDs to check the recommendation against the indexed records:
 
 The ticket gives the version but leaves the upgrade history unspecified. Treat the migration as a possible cause and check the current timeout value. The agent recommends steps for an operator to take. Flag customer-facing wording such as “We've resolved PAY-504 timeouts” if the change and test checkout are still pending.
 
-The demonstration indices contain only a small synthetic dataset. A ticket for another product should normally be escalated rather than answered from general model knowledge.
+The indices contain only a small synthetic dataset. A ticket for another product should typically be escalated rather than answered from general model knowledge.
 
 ## What you've accomplished and what's next
 

@@ -54,8 +54,7 @@ generated_summary_faq:
   - question: Does a resolution decision mean that the customer issue is fixed?
     answer: >-
       No. You receive a draft recommendation for an operator to carry out. Check the cited
-      records and the current configuration before acting. Don't tell the customer that
-      the issue is resolved until you've applied and verified the change.
+      records and the current configuration before acting. The issue isn't resolved until you've applied and verified the change.
   - question: Why can the full agent run take longer than the Elasticsearch searches?
     answer: >-
       You measure only the time spent inside Elasticsearch with `search_ms`. Your full

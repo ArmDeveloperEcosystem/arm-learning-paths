@@ -7,7 +7,7 @@ layout: learningpathall
 
 ## Install Elasticsearch for local development
 
-After preparing your Arm AGI CPU system, install Elasticsearch and Ollama. 
+After preparing your Arm AGI CPU system, install Elasticsearch. 
 
 Elasticsearch stores the resolved cases and approved articles that the agent will cite. Set up a single node on the Arm AGI CPU system. Then, check its version and health before loading the support records.
 
@@ -82,13 +82,16 @@ The output is similar to:
 
 ## Install Ollama and the local models
 
+After installing Elasticsearch, install Ollama. 
+
 The agent uses Ollama to run both models on the same Arm AGI CPU system as Elasticsearch.
 
-Run the official Ollama Linux installer. On the Arm AGI CPU system, it installs the arm64 build and starts Ollama as a `systemd` service.
+Run the official Ollama Linux installer:
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
 ```
+On the Arm AGI CPU system, it installs the arm64 build and starts Ollama as a `systemd` service.
 
 Confirm that the service is active and that its default loopback address has a listener:
 
@@ -104,7 +107,7 @@ active
 LISTEN 0      4096            127.0.0.1:11434      0.0.0.0:*
 ```
 
-Pull `all-minilm:22m` to create embeddings for Elasticsearch and `qwen3:4b` to select search tools and draft the triage response.
+Pull `all-minilm:22m` and `qwen3:4b`: 
 
 ```bash
 ollama pull all-minilm:22m
@@ -112,7 +115,11 @@ ollama pull qwen3:4b
 ollama list
 ```
 
-Confirm that `all-minilm:22m` and `qwen3:4b` both appear in the `NAME` column. Check that the embedding model returns 384 values so that its vectors will match the Elasticsearch mapping that you'll create next:
+`all-minilm:22m` is used to turn document text into numeric representations for similarity search. These representations are called embeddings. `qwen3:4b` is used to select search tools and draft the triage response. 
+
+Confirm that `all-minilm:22m` and `qwen3:4b` both appear in the `NAME` column of the list output. 
+
+Check that the embedding model returns 384 values so that its vectors will match the Elasticsearch mapping that you'll create:
 
 ```bash
 curl -fsS http://127.0.0.1:11434/api/embed \

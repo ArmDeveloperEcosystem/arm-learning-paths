@@ -55,7 +55,7 @@ curl -fLO "$BASE_URL/seed.py"
 curl -fLO "$BASE_URL/agent.py"
 ```
 
-You'll use `seed.py` to load the demonstration records and `agent.py` to run the triage workflow. The `requirements.txt` file pins the client versions that are used by both scripts.
+You'll use `seed.py` to load the support records and `agent.py` to run the triage workflow. The `requirements.txt` file pins the client versions that are used by both scripts.
 
 Create and activate a virtual environment, then install the dependencies:
 
