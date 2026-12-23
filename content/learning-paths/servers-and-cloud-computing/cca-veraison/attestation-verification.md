@@ -31,20 +31,18 @@ This is a simple call to query the well-known characteristics of the verificatio
     "y": "IBOL-C3BttVivg-lSreASjpkttcsz-1rb7btKLv8EX4"
   },
   "media-types": [
-    "application/vnd.parallaxsecond.key-attestation.cca",
-    "application/vnd.parallaxsecond.key-attestation.tpm",
-    "application/pem-certificate-chain",
+    "application/eat-ucs+json; eat_profile=\"tag:linaro.org,2025:device#1.0.0\"",
+    "application/psa-attestation-token",
+    "application/eat-cwt; profile=\"http://arm.com/psa/2.0.0\"",
+    "application/eat-collection; profile=\"http://arm.com/CCA-SSD/1.0.0\"",
+    "application/eat+cwt; eat_profile=\"tag:psacertified.org,2023:psa#tfm\"",
+    "application/eat+cwt; eat_profile=\"tag:psacertified.org,2019:psa#legacy\"",
     "application/vnd.veraison.tsm-report+cbor",
     "application/vnd.veraison.tsm-report+json",
     "application/eat+cwt; eat_profile=\"tag:github.com,2025:veraison/ratsd/cmw\"",
-    "application/eat-collection; profile=\"http://arm.com/CCA-SSD/1.0.0\"",
-    "application/psa-attestation-token",
-    "application/eat-cwt; profile=\"http://arm.com/psa/2.0.0\"",
-    "application/eat+cwt; eat_profile=\"tag:psacertified.org,2023:psa#tfm\"",
-    "application/eat+cwt; eat_profile=\"tag:psacertified.org,2019:psa#legacy\"",
     "application/vnd.enacttrust.tpm-evidence"
   ],
-  "version": "0.0.2606+f997c52",
+  "version": "0.0.261100+d274a19",
   "service-state": "READY",
   "api-endpoints": {
     "newChallengeResponseSession": "/challenge-response/v1/newSession"
