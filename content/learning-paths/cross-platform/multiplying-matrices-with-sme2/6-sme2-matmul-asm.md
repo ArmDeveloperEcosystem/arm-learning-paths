@@ -105,7 +105,7 @@ void usage(const char *prog_name) {
     printf("Depending on the number of arguments, the program can be invoked "
            "in two modes:\n");
     printf(" - verification mode. The program will run the assembly or "
-           "intrinsics implementatation of the matrix multiplication and "
+           "intrinsics implementation of the matrix multiplication and "
            "compare the results with a reference implementation.\n");
     printf(" - benchmarking mode. The program will run the assembly or "
            "intrinsics implementation of the matrix multiplication a number of "

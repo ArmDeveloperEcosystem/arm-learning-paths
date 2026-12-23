@@ -47,7 +47,7 @@ project(external LANGUAGES CXX)
 # from CMake module 'ExternalProject'.
 include(ExternalProject)
 
-# Use the same compiler, build type and instalation directory than those
+# Use the same compiler, build type and installation directory than those
 # from our caller.
 set(EXTERNAL_PROJECT_CMAKE_ARGS
       -DCMAKE_CXX_COMPILER:PATH=${CMAKE_CXX_COMPILER}
@@ -59,8 +59,8 @@ set(EXTERNAL_PROJECT_CMAKE_ARGS
 # We ask for a shallow clone, which is a clone with only the revision
 # we are interested in rather than googletest's full history ---
 # this makes the clone much faster (less data traffic), and uses much
-# less disk space ; furthermore, as we are not developping googletest
-# but just merely using it, we don't need thre full history. It will be
+# less disk space ; furthermore, as we are not developing googletest
+# but just merely using it, we don't need the full history. It will be
 # built and installed with our build configuration passed with CMAKE_ARGS.
 ExternalProject_Add(googletest
     PREFIX "external"

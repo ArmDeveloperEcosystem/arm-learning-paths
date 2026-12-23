@@ -147,7 +147,7 @@ Now you can finally create a *render pipeline*  by calling the `createRenderPipe
 
 ```C++
 wgpu::RenderPipelineDescriptor pipelineDesc;
-//Configure fixed and programable stages
+//Configure fixed and programmable stages
 wgpu::RenderPipeline pipeline = device.createRenderPipeline(pipelineDesc);
 ```
 

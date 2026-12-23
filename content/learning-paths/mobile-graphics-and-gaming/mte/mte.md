@@ -172,7 +172,7 @@ int main(void)
     printf("ptr[0] = 0x%hhx ptr[1] = 0x%hhx\n", ptr[0], ptr[1]);
 
     /*
-     * Write to memory beyond the 16 byte granule (offsest 0x10)
+     * Write to memory beyond the 16 byte granule (offset 0x10)
      * MTE should generate an exception
      * If the offset is less than 0x10 no SIGSEGV will occur.
      */

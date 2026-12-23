@@ -162,7 +162,7 @@ time bitbake-layers add-layer ../meta-edgeblox
 echo "Updating the yocto local configuration: ./conf/layer.conf"
 echo "IMAGE_INSTALL:append = \" dpkg ldd libxcrypt binutils zlib cjson edgeblox-agent cgroup-lite rng-tools procps ca-certificates catatonit openssh htop  python3-cantools  python3-joblib  python3-numpy  python3-pandas python3-can python3-djangorestframework python3-dev python3-pip runit go node-exporter  util-linux \"" >> ./conf/local.conf  
 
-echo "Local yocto configuation:"
+echo "Local yocto configuration:"
 cat ./conf/local.conf
 
 echo "Building for the machine type: ${BLOX_MACHINE}" 

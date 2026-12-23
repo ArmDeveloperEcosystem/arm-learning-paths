@@ -5,7 +5,7 @@ int motionPin = 28;
 // This is the pin that the buzzer is connected to
 int buzzerPin = 19;
 
-// This is the pin that connects to the build-in LED
+// This is the pin that connects to the built-in LED
 int ledPin = 25;
 
 

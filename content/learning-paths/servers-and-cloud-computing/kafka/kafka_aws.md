@@ -239,7 +239,7 @@ Using a text editor, save the code below in a file called `zookeeper_cluster.yam
     when: "'zookeeper1' in group_names"
     shell: mkdir /tmp/zookeeper && echo 1 >> /tmp/zookeeper/myid
     
-  - name: On zookeeper1 instance setup confiuration for Zookeeper cluster
+  - name: On zookeeper1 instance setup configuration for Zookeeper cluster
     when: "'zookeeper1' in group_names"
     copy:
       dest: "/home/ubuntu/Zookeeper_node/apache-zookeeper-3.8.0-bin/conf/zoo.cfg"
@@ -259,7 +259,7 @@ Using a text editor, save the code below in a file called `zookeeper_cluster.yam
     when: "'zookeeper2' in group_names"
     shell: mkdir /tmp/zookeeper && echo 2 >> /tmp/zookeeper/myid
     
-  - name: On zookeeper1 instance setup confiuration for Zookeeper cluster
+  - name: On zookeeper1 instance setup configuration for Zookeeper cluster
     when: "'zookeeper2' in group_names"
     copy:
       dest: "/home/ubuntu/Zookeeper_node/apache-zookeeper-3.8.0-bin/conf/zoo.cfg"
@@ -279,7 +279,7 @@ Using a text editor, save the code below in a file called `zookeeper_cluster.yam
     when: "'zookeeper3' in group_names"
     shell: mkdir /tmp/zookeeper && echo 3 >> /tmp/zookeeper/myid
     
-  - name: On zookeeper3 instance setup confiuration for Zookeeper cluster
+  - name: On zookeeper3 instance setup configuration for Zookeeper cluster
     when: "'zookeeper3' in group_names"
     copy:
       dest: "/home/ubuntu/Zookeeper_node/apache-zookeeper-3.8.0-bin/conf/zoo.cfg"
@@ -338,7 +338,7 @@ skipping: [18.117.144.56]
 skipping: [3.140.201.79]
 changed: [18.222.137.38]
 
-TASK [On zookeeper1 instance setup confiuration for Zookeeper cluster] ******************************************************************
+TASK [On zookeeper1 instance setup configuration for Zookeeper cluster] ******************************************************************
 skipping: [18.117.144.56]
 skipping: [3.140.201.79]
 changed: [18.222.137.38]
@@ -348,7 +348,7 @@ skipping: [18.222.137.38]
 skipping: [3.140.201.79]
 changed: [18.117.144.56]
 
-TASK [On zookeeper1 instance setup confiuration for Zookeeper cluster] ******************************************************************
+TASK [On zookeeper1 instance setup configuration for Zookeeper cluster] ******************************************************************
 skipping: [18.222.137.38]
 skipping: [3.140.201.79]
 changed: [18.117.144.56]
@@ -358,7 +358,7 @@ skipping: [18.222.137.38]
 skipping: [18.117.144.56]
 changed: [3.140.201.79]
 
-TASK [On zookeeper3 instance setup confiuration for Zookeeper cluster] ******************************************************************
+TASK [On zookeeper3 instance setup configuration for Zookeeper cluster] ******************************************************************
 skipping: [18.222.137.38]
 skipping: [18.117.144.56]
 changed: [3.140.201.79]
