@@ -224,7 +224,7 @@ Java_com_example_neonintrinsics_MainActivity_stringFromJNI(
 The`MainActivity.stringFromJNI` method does the following:
 
  1. Creates two equal-length vectors using `generateRamp` methods.
- 2. Calculates the dot product of these vectors using the method without Neon intrinsics `dotProduct`. Repeats this calculation several times (trials constant) and measures the computation time using `µsElasedTime`.
+ 2. Calculates the dot product of these vectors using the method without Neon intrinsics `dotProduct`. Repeats this calculation several times (trials constant) and measures the computation time using `µsElapsedTime`.
  3. Repeats Step 2, but this time using the method with Neon intrinsics `dotProductNeon`.
  4. Combines the results of these two methods along with the computation times within `resultsString`. This is displayed in the TextView.
 
