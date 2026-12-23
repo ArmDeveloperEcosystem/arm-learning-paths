@@ -22,17 +22,17 @@ echo performance | sudo tee /sys/devices/system/cpu/cpufreq/policy0/scaling_gove
 
 On the **RDK X5**, press `Ctrl+C` in each terminal still running the VIO node, `ros2 bag play`, or `foxglove_bridge`. If you already cleaned up at the end of page 4 and playback finished, you can skip this step.
 
-- CPU and RSS with `pidstat`, once per second
-- Proportional set size (PSS) from `/proc/<pid>/smaps_rollup`, once per second
-- The BPU load with `hrut_somstatus`, every few seconds
-- The VIO output, with `ros2 bag record`
+The measurement script starts a fresh replay. It waits 20 seconds after playback starts, then samples CPU and memory use for 100 seconds. It records poses in `vio_out` and writes the node's log to `vio.log` in the run directory.
 
-It also summarizes the processing times that the node logs for a sample of the frames.
-
-On the **RDK X5**, save the script:
+Create the script file on the **RDK X5**.
 
 ```bash
-cat > ~/vio_measure.sh <<'EOF'
+touch ~/vio_measure.sh
+```
+
+Open `~/vio_measure.sh` in a text editor, replace its contents with the script below, and save it.
+
+```bash
 #!/usr/bin/env bash
 # Usage: [BAG=<bag>] [CFG=<estimator_config.yaml>] vio_measure.sh <out_dir>
 # Background jobs of a non-interactive shell ignore SIGINT, so each ROS process is bounded with timeout.
@@ -64,7 +64,6 @@ awk '{s+=$2; n++} END {printf "VIO PSS=%.1f MiB\n", s/n/1024}' "$OUT/pss.txt"
 awk '{s+=$1; n++} END {printf "BPU=%.1f%%\n", s/n}' "$OUT/bpu.txt"
 grep -oE '\[TIME\]: [0-9.]+ms total' "$OUT/vio.log" | grep -oE '[0-9.]+' | tail -n +20 | sort -n |
   awk '{a[NR]=$1; s+=$1} END {printf "frame time: mean=%.1f ms p50=%.1f ms p95=%.1f ms\n", s/NR, a[int(NR*0.5)], a[int(NR*0.95)]}'
-EOF
 ```
 Make the script executable:
 
@@ -146,7 +145,7 @@ Group the samples by library to see where the node spends its CPU time.
 perf report -i ~/vio_perf.data --no-children --sort dso -g none --stdio | grep -E "^\s+[0-9]" | head -8
 ```
 
-The example shows a 30-second profile from the Fast DDS setup on page 2.
+The example shows a 30-second profile from the Fast DDS setup on page 2. 
 
 ```output
     23.47%  libopencv_imgproc.so.4.5.4d

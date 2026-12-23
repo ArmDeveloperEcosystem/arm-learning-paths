@@ -26,7 +26,7 @@ tros-humble 2.5.2-jammy.20260313.064039
 
 ### Download Foxglove
 
-On your **workstation**, [download and install the Foxglove desktop app](https://foxglove.dev/download). You will use it to view the trajectory and tracked features during replay.
+On your **workstation**, [download and install the Foxglove desktop app](https://foxglove.dev/download). Foxglove is a cross-platform visualization and debugging app for robotics. It provides a suite of tools to quickly understand what your robot is doing in real time. It can inspect your robotics data via a running ROS connection (i.e. a live robot, simulation, etc.) or from a recorded ROS .bag file. In this learning path, you will use it to view the trajectory and tracked features during replay from a recorded ROS bag. 
 
 ## Extract VIMS
 
@@ -77,10 +77,15 @@ The tested package versions were image transport 3.1.13 and Foxglove Bridge 3.6.
 
 ## Set up the VIO environment
 
-On the **RDK X5**, save the following setup script. It loads TogetheROS.Bot, then makes VIMS and the extracted packages available in the current shell. All ROS 2 processes in the replay use the same domain and Fast DDS settings.
+On the **RDK X5**, create the setup script. It loads TogetheROS.Bot, then makes VIMS and the extracted packages available in the current shell. All ROS 2 processes in the replay use the same domain and Fast DDS settings.
 
 ```bash
-cat > "$HOME/vims-replay/setup.bash" <<'EOF'
+touch "$HOME/vims-replay/setup.bash"
+```
+
+Open `~/vims-replay/setup.bash` in a text editor, replace its contents with the script below, and save it.
+
+```bash
 source /opt/tros/humble/local_setup.bash || return
 source "$HOME/vims-replay/install/local_setup.bash" || return
 
@@ -93,7 +98,6 @@ unset FASTRTPS_DEFAULT_PROFILES_FILE FASTDDS_DEFAULT_PROFILES_FILE
 unset RMW_FASTRTPS_USE_QOS_FROM_XML SKIP_DEFAULT_XML ROS_DISCOVERY_SERVER
 export ROS_DOMAIN_ID=47
 export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
-EOF
 ```
 
 Source the script now and in each new **RDK X5** terminal you use for VIO. In the current terminal, check that ROS 2 finds the packages in your home directory.
