@@ -8,7 +8,7 @@ who_is_this_for: This is an introductory topic for software developers using Hyp
 learning_objectives:
     - Install and run Vectorscan on an Arm-based instance.
     - Install and run Snort 3 on your instance.
-    - Run Snort 3 with Vectorscan on capture files and and measure performance.
+    - Run Snort 3 with Vectorscan on capture files and measure performance.
 
 prerequisites:
     - An [Arm based instance](/learning-paths/servers-and-cloud-computing/csp/) from a cloud service provider or an Arm server with Ubuntu 20.04 or Ubuntu 22.04 installed.

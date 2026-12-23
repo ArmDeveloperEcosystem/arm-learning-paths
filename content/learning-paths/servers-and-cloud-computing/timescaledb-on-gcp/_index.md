@@ -36,7 +36,7 @@ generated_summary_faq:
     retention and continuous aggregates. Finally, you'll connect Grafana to TimescaleDB and build
     a dashboard that displays the incoming temperature readings.
   faqs:
-  - question: Which Google Cloud machine type should I pickce?
+  - question: Which Google Cloud machine type should I pick?
     answer: >-
       Choose `c4a-standard-4`, which provides four vCPUs and 16 GB of memory.
       The VM hosts TimescaleDB and Grafana.

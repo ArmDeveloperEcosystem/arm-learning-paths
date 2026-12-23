@@ -47,7 +47,7 @@ int ledPin = 25;
 
 The first variable, `motionPin`, holds the number for the data connection on your PIR sensor, which is connected to pin #28.
 
-The second variable, `buzzerPin`, holds the number for the peizo electric buzzer's input voltage pin, which is connected to pin #19
+The second variable, `buzzerPin`, holds the number for the piezoelectric buzzer's input voltage pin, which is connected to pin #19
 
 The last variable, `ledPin`, holds the pin number for the LED that is built into the Raspberry Pi Pico, which is pin #25
 

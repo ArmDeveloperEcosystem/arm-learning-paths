@@ -7,7 +7,7 @@ layout: "learningpathall"
 
 You can enable libhugetlbfs on more complex workloads such as MySQL and test the results after enabling it.
 
-Before proceeding, you should be familiar with building and running MySQL. Refer to [Benchmarking MySQL with Sysbench](/learning-paths/servers-and-cloud-computing/mysql_benchmark/) for more information. The steps below explain how to modify the build and run of MySQL server to enable libhugtlbfs (full instructions are not provided).
+Before proceeding, you should be familiar with building and running MySQL. Refer to [Benchmarking MySQL with Sysbench](/learning-paths/servers-and-cloud-computing/mysql_benchmark/) for more information. The steps below explain how to modify the build and run of MySQL server to enable libhugetlbfs (full instructions are not provided).
 
 ## Commands to build
 

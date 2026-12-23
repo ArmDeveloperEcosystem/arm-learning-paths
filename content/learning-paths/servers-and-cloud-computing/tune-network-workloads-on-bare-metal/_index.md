@@ -7,7 +7,7 @@ who_is_this_for: This is an advanced topic for engineers who want to tune the pe
 
 learning_objectives: 
     - Set up Apache Tomcat and wrk2 to benchmark HTTP on an Arm Neoverse bare‑metal host.
-    - Establish a reproducible baseline baseline (file‑descriptor limits, logging, thread counts, fixed core set).
+    - Establish a reproducible baseline (file‑descriptor limits, logging, thread counts, fixed core set).
     - Tune network interface controller (NIC) queue count to match available cores and measure impact.
     - Improve non-uniform memory access (NUMA) locality by placing Tomcat on the NIC NUMA node and aligning worker threads with cores.
     - Compare input–output memory management unit (IOMMU) strict mode and IOMMU passthrough mode.

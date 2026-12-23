@@ -52,7 +52,7 @@ You can increase the code cache sizes using the `-XX:ReservedCodeCacheSize` and 
 
 The `-XX:CICompilerCount` flag specifies the number of compiler threads for the just-in-time (JIT) compiler. This can be useful to tune performance on multi-core systems. 
 
-The `-XX:CompilationMode` flag instructs the JIT compiler to to use highest optimization level (`high-only`) or the quick optimization level (`quick-only`). 
+The `-XX:CompilationMode` flag instructs the JIT compiler to use highest optimization level (`high-only`) or the quick optimization level (`quick-only`). 
 
 The best way to determine optimal values for your application is to test your application with different values. 
 

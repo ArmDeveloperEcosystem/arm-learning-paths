@@ -59,7 +59,7 @@ To download and install CMake on Windows on Arm, follow these steps:
 
 1. Download the [Windows ARM64 Installer](https://github.com/Kitware/CMake/releases/download/v4.3.1/cmake-4.3.1-windows-arm64.msi) and run it. The welcome screen will appear.
 
- ![A screenshot of the Windows CMake Setup Wizard welcome page that asks the user to click the Next button to contunue with installation. #center](/install-guides/_images/cmake-welcome.png)
+ ![A screenshot of the Windows CMake Setup Wizard welcome page that asks the user to click the Next button to continue with installation. #center](/install-guides/_images/cmake-welcome.png)
 
 2. Click **Next** and then accept the End-User License Agreement.
 

@@ -46,7 +46,7 @@ generated_summary_faq:
       use a bare metal or cloud metal Neoverse N1 system for broader counter access.
   - question: My results don’t match the white paper. Is that expected?
     answer: >-
-      Yes. You might get different counts because the the Neoverse N1 Software
+      Yes. You might get different counts because the Neoverse N1 Software
       Development Platform was used in the white paper. Your hardware might differ from that platform.
   - question: How do I enable and tune software prefetch in the benchmark?
     answer: >-

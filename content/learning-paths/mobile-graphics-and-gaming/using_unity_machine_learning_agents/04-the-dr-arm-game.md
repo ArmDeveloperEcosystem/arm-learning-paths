@@ -39,7 +39,7 @@ In the default editor layout:
 
 1. Click the play button
 
-1. You may some some warnings in the _Console_ tab but these can be ignored as we haven't done all the machine learning steps yet
+1. You may see some warnings in the _Console_ tab but these can be ignored as we haven't done all the machine learning steps yet
 
 1. You should be presented with a simple title screen with a menu of _Easy_, _Medium_, _Hard_ and _Demo_ options
 

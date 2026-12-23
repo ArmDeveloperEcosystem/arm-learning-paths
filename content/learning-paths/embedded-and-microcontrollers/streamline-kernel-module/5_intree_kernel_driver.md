@@ -22,7 +22,7 @@ Copy the `mychardrv.c` file created earlier to `drivers/char` directory:
 cd drivers/char
 cp <mychardrv.c file> ./mychardrv.c
 ```
-Add the following configuration to the bottom of the `Kconfig` file to make the kernel configuration system aware of the the new driver you just added:
+Add the following configuration to the bottom of the `Kconfig` file to make the kernel configuration system aware of the new driver you just added:
 
 ```plaintext
 config MYCHAR_DRIVER

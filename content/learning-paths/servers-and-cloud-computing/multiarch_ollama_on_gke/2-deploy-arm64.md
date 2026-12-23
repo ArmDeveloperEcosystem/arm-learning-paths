@@ -7,7 +7,7 @@ layout: learningpathall
 ---
 ## Add the arm64-pool node pool
 
-You now have a workload running on an amd64 cluster and and can now evaluate the benefits of migrating to Arm. 
+You now have a workload running on an amd64 cluster and can now evaluate the benefits of migrating to Arm. 
 
 This section shows you how to add an Arm-based node pool to the cluster, and apply an Ollama Arm deployment and service, mirroring what you did with the previous amd64 setup.
 

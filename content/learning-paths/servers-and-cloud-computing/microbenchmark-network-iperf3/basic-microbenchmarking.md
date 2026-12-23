@@ -81,7 +81,7 @@ iperf Done.
 
 - The `snd_tcp_congestion cubic` and `rcv_tcp_congestion cubic` variables show the congestion control algorithm used.
 
-- `Bitrate` shows the throughput achieved. In this example, the the `t4g.xlarge` AWS instance saturates its 5 Gbps bandwidth available. 
+- `Bitrate` shows the throughput achieved. In this example, the `t4g.xlarge` AWS instance saturates its 5 Gbps bandwidth available. 
 
 ![instance-network-size#center](./instance-network-size.png "Instance network size")
 

@@ -85,7 +85,7 @@ Here is a diagram of the architecture:
 
 You can use this architecture to create an engineering assistant.
 
-The assistant retrieves technical references from datasheets, programming guides, and application notes and and generates helpful explanations for software developers.  
+The assistant retrieves technical references from datasheets, programming guides, and application notes and generates helpful explanations for software developers.  
 
 This use case illustrates how a RAG system can provide contextual knowledge without retraining the model.
 

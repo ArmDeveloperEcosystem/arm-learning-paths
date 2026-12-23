@@ -50,7 +50,7 @@ The easiest way to install OCI CLI for Ubuntu on Arm is to use the install scrip
 
 You can run an automated install with default values or an interactive install to change the default values.
 
-To run an an automated install with default values run:
+To run an automated install with default values run:
 
 ```bash { target="ubuntu:latest" }
 curl -o install.sh https://raw.githubusercontent.com/oracle/oci-cli/master/scripts/install/install.sh

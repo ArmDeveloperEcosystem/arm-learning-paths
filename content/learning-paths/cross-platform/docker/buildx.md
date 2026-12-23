@@ -18,7 +18,7 @@ Before you begin, confirm Docker `buildx` is installed by running the `docker bu
 docker buildx --help
 ```
 
-The result should be the usage message from `buildx`. It starts with the the text below:
+The result should be the usage message from `buildx`. It starts with the text below:
 
 ```output
 Usage:  docker buildx [OPTIONS] COMMAND

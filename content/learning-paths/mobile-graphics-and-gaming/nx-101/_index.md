@@ -48,7 +48,7 @@ generated_summary_faq:
   - question: How do the two graph-conversion steps differ?
     answer: >-
       The first conversion step involves converting `matmul.mlir` into `build/matmul.tosa`, a binary representation
-      of your TOSA graph. The second converstion step involves converting that FlatBuffer into `matmul.vgf`. `matmul.vgf`
+      of your TOSA graph. The second conversion step involves converting that FlatBuffer into `matmul.vgf`. `matmul.vgf`
       packages the graph with its tensor shapes, element types, and bindings for deployment.
       Use `--require-static-shape` in the second step to check that your graph has fixed tensor shapes.
   - question: Which tensor details need to match the graph metadata?

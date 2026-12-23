@@ -93,7 +93,7 @@ The instruction `whilelo` initializes the predicate register as follows:
 - Increment a counter for each predicate lane in P0, starting from 0 (the loop index),
 - Set the corresponding lane as “active” (or true) if the index is less than R2.
 
-The `ld1d` instructions perform memory loads: these are predicated instructions. Starting from the index stored in R3 and if the corresponding predicate lanes in P0 are active, load elements from the the array A (R0) in Z0 and B (R1) in Z1. 
+The `ld1d` instructions perform memory loads: these are predicated instructions. Starting from the index stored in R3 and if the corresponding predicate lanes in P0 are active, load elements from the array A (R0) in Z0 and B (R1) in Z1. 
 
 The next instruction `fadd` is not predicated: values in Z0 and Z1 are added and the result is stored in Z0. However, only the predicated values are stored in array B (R1) in memory with `st1w`.
 

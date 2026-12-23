@@ -18,12 +18,12 @@ generated_summary_faq:
   faq_source_hash: c0643a788cdb0b3e33fe645fbb61d99a1899806e3ee197541c1eb8134b2876c1
   summary: >-
     You'll build the AV1 and VP9 reference codecs from source on Arm Linux and run them on sample
-    videos. You'll compile libxaom and libvpx implementations — that have been optimized using Neon and SVE2 — with common development tools. Then, you'll vary resolution
+    videos. You'll compile libaom and libvpx implementations — that have been optimized using Neon and SVE2 — with common development tools. Then, you'll vary resolution
     and encoding settings to compare runs and benchmark performance.
   faqs:
   - question: Which source repositories should I use for AV1 and VP9?
     answer: >-
-      For AV1, use the `libxaom` reference implementation with Arm-optimized code available on
+      For AV1, use the `libaom` reference implementation with Arm-optimized code available on
       Google Git. For VP9, use the `libvpx` repository from the Chromium WebM project.
   - question: Do I need to pass special flags to enable Neon or SVE2 optimizations?
     answer: >-

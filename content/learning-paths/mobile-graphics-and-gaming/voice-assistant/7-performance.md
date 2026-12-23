@@ -119,7 +119,7 @@ cmake --build ./build
 
 ## Example performance with a Vivo X300 Android phone
 
-The table table shows the measurements taken on a Vivo X300 Android phone:
+The table shows the measurements taken on a Vivo X300 Android phone:
 
 | LLM Framework     | Model                 | Threads | Without SME2   | With SME2 | Uplift   |
 |-------------------|-----------------------|---------|----------------|-----------|----------|
