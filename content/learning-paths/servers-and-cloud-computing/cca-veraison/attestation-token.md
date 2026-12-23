@@ -83,7 +83,7 @@ Clone the source code using git as follows:
 ```bash
 cd $HOME
 git clone https://github.com/veraison/evcli.git
-git -C evcli checkout c825bcd31
+git -C evcli checkout 2a4a33e
 ```
 Change the directory and build the tool:
 
