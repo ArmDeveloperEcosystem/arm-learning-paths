@@ -115,7 +115,7 @@ ollama pull qwen3:4b
 ollama list
 ```
 
-`all-minilm:22m` is used to turn document text into numeric representations for similarity search. These representations are called embeddings. `qwen3:4b` is used to select search tools and draft the triage response. 
+`all-minilm:22m` is used to turn document text into embeddings. `qwen3:4b` is used to select search tools and draft the triage response. 
 
 Confirm that `all-minilm:22m` and `qwen3:4b` both appear in the `NAME` column of the list output. 
 

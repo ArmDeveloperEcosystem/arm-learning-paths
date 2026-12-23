@@ -44,10 +44,10 @@ Dataset ready
 ```
 
 {{% notice Note %}}
-Running `seed.py` again replaces only the two demonstration indices. This makes every run start from the same dataset.
+Running `seed.py` again replaces only the `support-cases` and `knowledge-base` indices. This makes every run start from the same dataset.
 {{% /notice %}}
 
-Ask Elasticsearch for the document counts:
+Retrieve document counts from Elasticsearch:
 
 ```bash
 curl -fsS http://127.0.0.1:9200/support-cases/_count | jq '.count'

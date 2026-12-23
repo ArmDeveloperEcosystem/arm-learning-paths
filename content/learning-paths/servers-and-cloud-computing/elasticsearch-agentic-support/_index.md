@@ -9,8 +9,8 @@ who_is_this_for: This introductory Learning Path is for Python developers who wa
 learning_objectives:
   - Set up Elasticsearch and local Ollama models on an Arm AGI CPU system.
   - Index resolved cases and approved articles and retrieve evidence for the ticket product and version.
-  - Run a Python agent and verify that its PayFlow recommendation cites a resolved case and an approved article.
-  - Check that the agent escalates the ShipTrack ticket and identifies what information is missing.
+  - Run a Python agent and verify that its recommendation for the PayFlow product cites a resolved case and an approved article.
+  - Check that the agent escalates the ticket for the ShipTrack product and identifies what information is missing.
 prerequisites:
   - An [Arm-based cloud instance](https://learn.arm.com/learning-paths/servers-and-cloud-computing/csp/) or server such as an Arm AGI CPU system running Ubuntu 24.04 with `sudo` access
   - Familiarity with Python, Linux commands, and basic large language model concepts

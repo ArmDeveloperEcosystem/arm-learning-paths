@@ -7,13 +7,13 @@ layout: learningpathall
 
 ## What Elasticsearch is
 
-Elasticsearch is a search and analytics engine that stores JSON documents in searchable collections. These collections are called indices. A document can hold text, structured fields, and a vector representation of the text. Elasticsearch can match words or error codes with full-text search and find records with similar meaning through vector search. Hybrid search combines the two, and filters restrict which records are eligible. For more information, see the [Elasticsearch search overview](https://www.elastic.co/docs/solutions/search).
+Elasticsearch is a search and analytics engine that stores JSON documents in searchable collections called indices. A document can hold text, structured fields, and a vector representation of the text. Elasticsearch can match words or error codes with full-text search and find records with similar meaning through vector search. Hybrid search combines the two, and filters restrict which records are eligible. For more information, see the [Elasticsearch search overview](https://www.elastic.co/docs/solutions/search).
 
 ## Use case: triage customer support tickets
 
 You'll use an Elasticsearch-backed agent to triage two customer support tickets. You'll check whether the evidence supports a fix or calls for escalation.
 
-Assume you're a support engineer. You need to decide whether the evidence supports recommending a fix or whether another engineer needs to investigate. A past case shows what worked before. An approved knowledge-base article tells you which action is supported for the product and release in the ticket. You'll test both outcomes with synthetic tickets for two fictional products: PayFlow and ShipTrack. 
+Assume that you're a support engineer. You need to decide whether the evidence supports recommending a fix or whether another engineer needs to investigate. A past case shows what worked before. An approved knowledge-base article tells you which action is supported for the product and release in the ticket. You'll test both outcomes with synthetic tickets for two fictional products called PayFlow and ShipTrack. PayFlow is used to purchase items, while ShipTrack is used to track shipments. 
 
 A PayFlow 3.2 customer reports that checkout fails with `PAY-504` even after increasing client retries. You'll check whether the agent cites a resolved case and an approved article that support the same fix. 
 
