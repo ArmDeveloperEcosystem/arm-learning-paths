@@ -75,7 +75,7 @@ aws s3api delete-public-access-block --bucket db-iot-bucket
 
 5. Apply the policy as follows:
 ```console
-ws s3api put-bucket-policy --bucket <unique-bucket-name> --policy file://policy.json
+aws s3api put-bucket-policy --bucket <unique-bucket-name> --policy file://policy.json
 ```
 
 6. Enable static website hosting by:

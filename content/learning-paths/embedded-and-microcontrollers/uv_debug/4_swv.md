@@ -71,7 +71,7 @@ The [**Trace Exceptions**](https://developer.arm.com/documentation/101407/latest
 The [**Trace Data**](https://developer.arm.com/documentation/101407/latest/Debugging/Debug-Windows-and-Dialogs/Trace-Data-Window) window shows the history of executed instructions for Cortex-M devices.
 
 1. Go to **View - Trace** and select **Trace Data**.
-1. ![Run](./b_uv4_run.png) **Run (F5)** the application and stop is after a little while.
+1. ![Run](./b_uv4_run.png) **Run (F5)** the application and stop it after a little while.
 3. The **SysTick** exception is shown in Trace Data:  
    ![Trace Data window showing SysTick exception entry, exit, and return records#center](./trace_data_window.png)
 5. It is displayed with Entry, Exit and Return points:  
@@ -111,7 +111,7 @@ timing values:
 [**System Analyzer**](https://developer.arm.com/documentation/101407/latest/Debugging/Debug-Windows-and-Dialogs/System-Analyzer) can display much information depending on which Cortex-M processor and debug adapter you are using. Use a ULINKplus to get the most out of System Analyzer. Data reads and writes, exception/interrupt events and more are displayed. ULINKplus and ULINKpro provide this information as well as a measured core clock value with ULINKplus. In this example, Event Recorder frames, Logic Analyzer `counter` and SysTick interrupts are displayed.
 
 1. Go to **View - Analysis Windows** and select ![System Analyzer Window](./b_uv4_system_analyzer.png) **System Analyzer**.
-1. ![Run](./b_uv4_run.png) **Run (F5)** the application for a little while. The values are updating while the application runs. User the lock icon to stop the updates.
+1. ![Run](./b_uv4_run.png) **Run (F5)** the application for a little while. The values are updating while the application runs. Use the lock icon to stop the updates.
 3. In the window, use the scroll wheel of your mouse to zoom in on **SysTick(15)** in the **Exceptions** section.
 4. Use the green and red markers to verify that the SysTick interrupts are one millisecond apart and that the `counter` variable value is shown in the **Data Watch** section:  
    ![System Analyzer timeline with markers one millisecond apart, counter at 9 in Data Watch, and core clock at 100 MHz#center](./system_analyzer_window.png)
