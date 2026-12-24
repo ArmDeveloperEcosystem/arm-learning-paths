@@ -66,7 +66,7 @@ sudo apt-get -y install \
           zlib1g-dev
 ```
 
-## Dwnload and install Swift
+## Download and install Swift
 
 Download Swift for Arm Linux:
 

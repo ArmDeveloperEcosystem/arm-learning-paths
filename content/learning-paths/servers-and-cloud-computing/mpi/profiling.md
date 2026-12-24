@@ -419,7 +419,7 @@ Follow the steps below to try a different implementation of the matrix multiply 
 
 1. Download the [Arm Performance Library](https://developer.arm.com/downloads/-/arm-performance-libraries). 
 
-There are are number of options on the downloads page depending on the operating system and the compiler version you are using. 
+There are a number of options on the downloads page depending on the operating system and the compiler version you are using. 
 
 If you are using Ubuntu 20.04 with the default `gcc` download the matching version with `wget`:
 

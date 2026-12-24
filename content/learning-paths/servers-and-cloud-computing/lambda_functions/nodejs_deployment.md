@@ -209,7 +209,7 @@ You have successfully created and executed the Lambda function on AWS.
 
 ### Verify the Lambda function
 
-To verify the creation of the Lambda function to to the AWS console and select AWS Lambda. Click on Functions and verify the Lambda function `indexjs` is displayed.
+To verify the creation of the Lambda function, go to the AWS console and select AWS Lambda. Click on Functions and verify the Lambda function `indexjs` is displayed.
 
 ![nodejs1 #center](https://github.com/ArmDeveloperEcosystem/arm-learning-paths/assets/40816837/006f990d-191b-42d3-b90d-1bd8956af574)
 

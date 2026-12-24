@@ -12,7 +12,7 @@ Lumen introduces a new ray-tracing based solution that allows developers to rend
 
 You can see the improvements in the rendering quality by comparing the following two images of the same scene. The first image uses only direct lighting where details in the areas beyond the direct lighting range (such as the background) are not visible. In contrast, the second image utilizes Lumen lighting, incorporating both direct and indirect lighting. Now, you can discern many more details in the background that were previously hidden, as Lumen takes light bounces into account.
 
-![Indoor scene lit only by direct lighting: the foreground platform is bright, while the back of the room is nearly black and its details are difficult to see.#center](images/no_lumen.webp "Figure 1. The scene without Lumen has only dirct lighting.")
+![Indoor scene lit only by direct lighting: the foreground platform is bright, while the back of the room is nearly black and its details are difficult to see.#center](images/no_lumen.webp "Figure 1. The scene without Lumen has only direct lighting.")
 
 ![The same indoor scene with Lumen enabled: bounced light reveals shelves, lockers, and other details at the back of the room that are hidden in the direct-lighting image.#center](images/lumen.webp "Figure 2. The scene with Lumen has both direct and indirect lighting.")
 

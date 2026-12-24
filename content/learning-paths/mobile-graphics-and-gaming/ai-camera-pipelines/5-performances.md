@@ -79,7 +79,7 @@ You can now re-run the benchmarks and compare the performance benefits of using 
 
 ## Example performance with a Vivo X300 Android phone
 
-The table table shows the measurements (in FPS, Frames Per Second) measured on a Vivo X300 android phone:
+The table shows the measurements (in FPS, Frames Per Second) measured on a Vivo X300 android phone:
 
 | Benchmark                                                 | Without SME2 | With SME2 | Uplift  |
 |-----------------------------------------------------------|--------------|-----------|---------|

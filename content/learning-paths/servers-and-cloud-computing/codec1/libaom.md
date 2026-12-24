@@ -8,11 +8,11 @@ weight: 2
 
 AV1 is an open video compression format from the [Alliance for Open Media (AOM)](https://aomedia.org/). 
 
-The reference software implementation for AV1 encoding and decoding can be found in the `libxaom` library. Significant efforts have been made to optimize the `libxaom` implementation on Arm platforms. This includes making use of the Neon and SVE2 vector extensions available on Arm Neoverse platforms.  The optimized code is available on [Google Git](https://aomedia.googlesource.com/aom/).
+The reference software implementation for AV1 encoding and decoding can be found in the `libaom` library. Significant efforts have been made to optimize the `libaom` implementation on Arm platforms. This includes making use of the Neon and SVE2 vector extensions available on Arm Neoverse platforms.  The optimized code is available on [Google Git](https://aomedia.googlesource.com/aom/).
 
 ## Install the necessary software packages
 
-You will need various development tools to build `libxaom` including CMake and the GNU compiler.
+You will need various development tools to build `libaom` including CMake and the GNU compiler.
 
 The instructions assume you are running Ubuntu. 
 
@@ -24,7 +24,7 @@ sudo apt install gcc g++ wget cmake p7zip-full -y
 
 ## Download and build libaom from source
 
-Download the `libxaom` source code:
+Download the `libaom` source code:
 
 ```bash
 git clone https://aomedia.googlesource.com/aom
@@ -43,7 +43,7 @@ For additional details refer to the [README](https://aomedia.googlesource.com/ao
 
 ## Run libaom unit tests
 
-The `libxaom` library has a comprehensive suite of unit tests, written using the GTest framework.
+The `libaom` library has a comprehensive suite of unit tests, written using the GTest framework.
 
 The build above includes the `test_libaom` executable. 
 
@@ -171,7 +171,7 @@ For high bit depth run:
 
 The encoding frame rate (which is frames per second) for the video files is output at the end of each run.
 
-Shown below is example output from running the `libxaom` codec on the 8-bit FHD sample video file with different `--cpu-used` settings to compare the encoding time.
+Shown below is example output from running the `libaom` codec on the 8-bit FHD sample video file with different `--cpu-used` settings to compare the encoding time.
 
 First, run the codec with `--cpu-used=2`:
 ```bash

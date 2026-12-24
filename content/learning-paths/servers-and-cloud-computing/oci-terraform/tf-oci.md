@@ -84,7 +84,7 @@ Terraform provides the ability to share your code, with colleagues or publicly, 
 
 With Terraform you also have the flexibility to deploy the same infrastructure in different regions, compartments, and more. For this reason, you should create generic files to define the provider, the compartment, the domains and use a file containing the variable values used in the generic files.
 
-You can share the template of the variables files, but be careful to share share your actual variable values. 
+You can share the template of the variables files, but be careful not to share your actual variable values. 
 
 The first step is to create a directory for your code:
 
@@ -441,7 +441,7 @@ resource "oci_core_subnet" "arm_public_subnet" {
 }
 ```
 
-Run Terraform `plan` and `apply` to create the resources in in OCI:
+Run Terraform `plan` and `apply` to create the resources in OCI:
 
 ```console
 terraform plan ; terraform apply

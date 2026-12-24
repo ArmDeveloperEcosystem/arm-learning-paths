@@ -139,7 +139,7 @@ The changes focus on three key areas. First, make the base image architecture-aw
 
 ### Update cartservice Dockerfile
 
-You can review the [carkservice Dockerfile](https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/refs/heads/main/src/cartservice/src/Dockerfile) before replacing it. 
+You can review the [cartservice Dockerfile](https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/refs/heads/main/src/cartservice/src/Dockerfile) before replacing it. 
 Run the following command to update the file with the required multi-architecture changes:
 
 ```bash

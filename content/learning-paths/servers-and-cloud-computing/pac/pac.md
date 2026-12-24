@@ -49,7 +49,7 @@ sudo apt install gcc make gdb-multiarch -y
 The information below explains how to disable pointer authentication. This not recommended, but you may want to do it for experimentation purposes.
 {{% /notice %}}
 
-Pointer authentication is a recommended security feature, and is enabled by default in Linux distributions. However, it is possible to turn off pointer authentication for debug or performance investigations. It can be disabled with a kernel configuration parameter, or if the the kernel was compiled with pointer authentication enabled, it can be disabled with a kernel boot parameter change.
+Pointer authentication is a recommended security feature, and is enabled by default in Linux distributions. However, it is possible to turn off pointer authentication for debug or performance investigations. It can be disabled with a kernel configuration parameter, or if the kernel was compiled with pointer authentication enabled, it can be disabled with a kernel boot parameter change.
 
 Kernel configuration:
 ```

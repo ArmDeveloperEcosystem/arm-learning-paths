@@ -143,7 +143,7 @@ You have successfully created and executed the Python Lambda function on AWS.
 
 ### Verify the Lambda function
 
-To verify the creation of the Lambda function to to the AWS console and select AWS Lambda. Click on Functions and verify the Lambda function `python_lambda` is displayed.
+To verify the creation of the Lambda function, go to the AWS console and select AWS Lambda. Click on Functions and verify the Lambda function `python_lambda` is displayed.
 
 ![python #center](https://github.com/ArmDeveloperEcosystem/arm-learning-paths/assets/40816837/a4c37107-ab9b-416a-9e81-4f44ebbbc344)
 

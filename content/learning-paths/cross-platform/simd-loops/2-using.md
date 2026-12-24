@@ -92,7 +92,7 @@ The overall code structure also includes setup and cleanup code in the main func
 
 At compile time, you can select which loop optimization to compile, whether it's based on SME or SVE intrinsics, or one of the available inline assembly variants.
 
-SIMD Loops requires a C compiler and an objectdump binary. If the toolchain binaries are not available in the PATH, then you can set the following environment variables:
+SIMD Loops requires a C compiler and an objdump binary. If the toolchain binaries are not available in the PATH, then you can set the following environment variables:
 
 ```bash
 export C_COMPILER=/path/to/bin/c_compiler

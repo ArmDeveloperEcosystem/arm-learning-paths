@@ -45,7 +45,7 @@ SSH is a client-server application. An SSH server (daemon) runs on a remote mach
 
 For SSH to work, the SSH daemon must be running on the remote machine. Many Linux distributions install and run the SSH daemon automatically.
 
-To find out if the SSH daemon is already running running use the `ps` command.
+To find out if the SSH daemon is already running use the `ps` command.
 ```bash
 ps -ef | grep ssh
 ```

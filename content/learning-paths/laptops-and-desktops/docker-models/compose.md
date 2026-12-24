@@ -19,7 +19,7 @@ cd docker-model-runner-chat
 
 ## Review the Docker Compose file
 
-The `compose.yaml` file defines defines how Docker Compose sets up and connects the services.
+The `compose.yaml` file defines how Docker Compose sets up and connects the services.
 
 It sets up two services:
 

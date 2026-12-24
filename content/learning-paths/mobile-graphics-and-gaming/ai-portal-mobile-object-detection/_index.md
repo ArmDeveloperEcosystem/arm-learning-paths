@@ -5,7 +5,7 @@ description: Run Arm-optimized YOLO models with ExecuTorch or LiteRT on Android 
 
 minutes_to_complete: 40
 
-who_is_this_for: This Learning Path is for Android and machine learning developers who want to run optimized object detection locally on an Arm-based Android device. It demonsytrates ExecuTorch and LiteRT adapters that select the runtime, preprocessing, precision settings, and output decoding required by supported YOLO models.
+who_is_this_for: This Learning Path is for Android and machine learning developers who want to run optimized object detection locally on an Arm-based Android device. It demonstrates ExecuTorch and LiteRT adapters that select the runtime, preprocessing, precision settings, and output decoding required by supported YOLO models.
 
 learning_objectives:
     - Prepare the Android command-line tools and connect an Arm-based Android phone

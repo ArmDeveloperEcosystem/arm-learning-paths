@@ -72,7 +72,7 @@ The WPA plugin also generates a graph per event note in order to provide a more 
 
 To see all the generated graphs you can expand the `Counting timeline` section in the graph explorer section of WPA.
 
-Before you run another `wperf` command with different options, you use use `wperf -list` to find out supported metrics in your machine.
+Before you run another `wperf` command with different options, you use `wperf -list` to find out supported metrics in your machine.
 
 ```console 
 wperf stat -t -i 0 -n 10 -m imix,l1d_cache_miss_ratio,l1d_cache_mpki,l1d_tlb_miss_ratio,l1d_tlb_mpki -e inst_spec,vfp_spec,ld_spec,st_spec -c 1 --timeout 2 --json --output example3.json

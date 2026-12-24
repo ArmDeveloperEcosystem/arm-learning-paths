@@ -41,5 +41,5 @@ You can look at the list from [Latency Numbers Every Programmer Should Know](htt
 
 Modern CPUs and RAM have very different latencies compared to those from 30, 20, or even 10 years ago. Even so, the improvements generally scale uniformly over the evolution of the CPUs. A Cortex-A15 CPU from 15 years ago might be based on a very different implementation of the Arm architecture compared to a current Neoverse-V2 CPU, but the orders of magnitude of latencies between the CPU and memory devices is similar.
 
-A great visualization of how latencies have been reduced over the years of CPU evolution is given in [Colin Scott's Interactive latencies page](https://colin-scott.github.io/personal_website/research/interactive_latency.html). Use the slider the the top to change the year and see how the latency numbers change.
+A great visualization of how latencies have been reduced over the years of CPU evolution is given in [Colin Scott's Interactive latencies page](https://colin-scott.github.io/personal_website/research/interactive_latency.html). Use the slider at the top to change the year and see how the latency numbers change.
 

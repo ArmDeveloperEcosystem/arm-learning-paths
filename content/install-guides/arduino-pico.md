@@ -45,7 +45,7 @@ When the `Boards Manager` opens search for `pico` and the `Arduino Mbed OS RP204
 
 ### How do I set up the Raspberry Pi Pico W?
 
-The `Boards Manager` package for for `Arduino Mbed OS RP2040 Boards` does not include the Raspberry Pi Pico W.
+The `Boards Manager` package for `Arduino Mbed OS RP2040 Boards` does not include the Raspberry Pi Pico W.
 
 If you want to use the Pico W go to `File -> Preferences` (or `Arduino IDE -> Settings` on macOS) and enter the URL below into the `Additional Boards Manager URLs` field:
 

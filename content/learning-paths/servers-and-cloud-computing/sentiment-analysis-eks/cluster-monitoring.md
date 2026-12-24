@@ -13,7 +13,7 @@ layout: learningpathall
 * Grafana is a visualization and analytics tool. It integrates with data sources from Prometheus to create interactive dashboards to monitor and analyze Kubernetes metrics. 
 
 {{% notice Note %}}
-The terrafom script executed in the previous step automatically installs Prometheus and Grafana in the EKS cluster. However, if you wish to have more flexibility with the installable versions for both, follow the instructions below.
+The Terraform script executed in the previous step automatically installs Prometheus and Grafana in the EKS cluster. However, if you wish to have more flexibility with the installable versions for both, follow the instructions below.
 {{% /notice %}}
 
 ## Install Prometheus on your EKS cluster

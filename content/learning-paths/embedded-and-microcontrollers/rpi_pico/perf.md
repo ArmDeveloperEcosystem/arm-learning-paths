@@ -288,5 +288,5 @@ There are two things to learn from this example.
 
 First, the SysTick code may be rearranged by the compiler. It doesn't have any dependencies on the code around it and the compiler may reorder the calls to start and stop the cycle count. If this happens it will not wrap around the intended code and the cycle counts will be very small. Look at the disassembly output in fib.dis to review the code.
 
-Second, counting cycles for print statements is not advised. Printing to the UART takes a long time and cycle counts may be dominated by time spent in in print statements. 
+Second, counting cycles for print statements is not advised. Printing to the UART takes a long time and cycle counts may be dominated by time spent in print statements. 
 
