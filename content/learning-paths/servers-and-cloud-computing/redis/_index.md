@@ -11,21 +11,68 @@ learning_objectives:
     - Install Redis 8 on an Arm server from the official Redis package repository.
     - Secure remote access with an SSH tunnel and Redis access control lists (ACLs).
     - Connect from a client, use common Redis data types, and confirm that data survives a restart.
-    - Measure baseline latency and throughput with the Redis CLI and memtier_benchmark.
+    - Measure baseline latency and throughput with `redis-cli` and `memtier_benchmark`.
 
 prerequisites:
     - An [Arm-based cloud instance](/learning-paths/servers-and-cloud-computing/csp/) or on-premises Arm server running Ubuntu 26.04 with a 4 KB kernel page size
     - A local Linux or macOS system to connect to the server as a client
     - Secure Shell (SSH) access to the server with local port forwarding enabled and port 6379 available on your client
 
+# START generated_summary_faq
+generated_summary_faq:
+  template_version: summary-faq-v3
+  generated_at: '2026-12-21T22:25:38Z'
+  generator: ai
+  ai_assisted: true
+  ai_review_required: true
+  model: gpt-6.2-sol
+  prompt_template: summary-faq-v3
+  source_hash: a6e4adfc72049858f236c3b5ed20609a48beb5bcdffc3b687e4669dd719c3f79
+  summary_generated_at: '2026-12-21T22:25:38Z'
+  summary_source_hash: a6e4adfc72049858f236c3b5ed20609a48beb5bcdffc3b687e4669dd719c3f79
+  faq_generated_at: '2026-12-21T22:25:38Z'
+  faq_source_hash: a6e4adfc72049858f236c3b5ed20609a48beb5bcdffc3b687e4669dd719c3f79
+  summary: >-
+    You'll deploy and secure Redis on an Arm server, then establish a performance
+    baseline. After checking your server and installing Redis, you'll configure
+    authentication and append-only persistence while keeping Redis bound to loopback
+    addresses. You'll connect through an SSH tunnel, work with common data types, and
+    verify that your data survives a restart. Finally, you'll measure server delays,
+    client round-trip latency, and throughput under load.
+  faqs:
+  - question: Why doesn't Redis need to listen on the server network address?
+    answer: >-
+      You reach Redis through the SSH tunnel, which forwards your connection to a loopback
+      address on the server. You don't need Redis to accept connections on the server
+      network address or open port `6379` to inbound traffic.
+  - question: Why can client latency be much higher than intrinsic latency?
+    answer: >-
+      Intrinsic latency solely reflects delays on the Arm server without connecting to Redis. Client round-trip latency measurement is higher because it also includes the network, Redis processing, and SSH
+      tunnel overhead. 
+  - question: Which Redis account should I use for application access?
+    answer: >-
+      Use `appuser` for application access and `admin` to manage Redis. With `appuser`,
+      you can work with data but can't run commands that you classify as dangerous, such as
+      `CONFIG` and `FLUSHALL`.
+  - question: Where do I run the client commands after opening the SSH tunnel?
+    answer: >-
+      Open a separate terminal on your local client and run `redis-cli` there. Connect to
+      the local end of the tunnel at `127.0.0.1:6379`. Keep the SSH session open to
+      forward your local connection to Redis on the Arm server.
+  - question: Why does my data survive a Redis restart?
+    answer: >-
+      You enable append-only file (AOF) persistence to save writes to disk. After a
+      restart, you can read back the data that Redis restores by replaying those writes. Check
+      the greeting, user role, and job-list length to verify the restored values.
+# END generated_summary_faq
 
 author: 
     - Elham Harirpoush
     - Jason Andrews
 
-generate_summary_faq: true
-rerun_summary: true
-rerun_faqs: true
+generate_summary_faq: false
+rerun_summary: false
+rerun_faqs: false
 
 ### Tags
 skilllevels: Introductory
@@ -64,7 +111,7 @@ further_reading:
     - resource:
         title: Tune Redis performance on Arm
         link: /learning-paths/servers-and-cloud-computing/redis_tune/
-        type: website
+        type: learningpath
 
 ### FIXED, DO NOT MODIFY
 # ================================================================================

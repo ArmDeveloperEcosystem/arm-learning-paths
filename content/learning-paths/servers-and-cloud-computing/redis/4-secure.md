@@ -9,7 +9,9 @@ layout: learningpathall
 
 ## Plan the configuration
 
-Keep Redis on the server's loopback addresses. An SSH tunnel forwards connections from your local machine to Redis without opening port 6379 in the server firewall or cloud security group.
+After installing Redis, configure authentication and data persistence for remote access. 
+
+Keep Redis on the loopback addresses of the server. An SSH tunnel forwards connections from your local machine to Redis without opening port `6379` in the server firewall or cloud security group.
 
 For authentication, you'll disable the built-in `default` user and create two password-protected users. The `admin` account manages Redis, while `appuser` has restricted permissions. Enabling append-only file persistence ensures that your data survives a restart.
 
@@ -59,7 +61,7 @@ echo "include /etc/redis/local.conf" | sudo tee -a /etc/redis/redis.conf
 
 The `bind` directive limits Redis to loopback connections. The `appendonly yes` directive enables append-only file (AOF) persistence alongside the default snapshot schedule. The `aclfile` directive tells Redis where to find the user definitions.
 
-Restart Redis to apply the configuration changes, confirm that the service is running, and check the listening addresses:
+Restart Redis to apply the configuration changes. Confirm that the service is running and check the listening addresses:
 
 ```bash
 sudo systemctl restart redis-server
@@ -75,17 +77,17 @@ LISTEN 0      511        127.0.0.1:6379      0.0.0.0:*
 LISTEN 0      511            [::1]:6379         [::]:*
 ```
 
-Check that the local addresses for port 6379 are loopback addresses. If you see the server's network address or a wildcard such as `0.0.0.0` in the local address column, check the `bind` directive before continuing.
+Check that the local addresses for port `6379` are loopback addresses. If you see the server network address or a wildcard such as `0.0.0.0` in the local address column, check the `bind` directive before continuing.
 
 ## Verify authentication on the server
 
-Send a `PING` command without authenticating. Redis rejects the command because you disabled the `default` user:
+Send a `PING` command without authenticating:
 
 ```bash
 redis-cli PING
 ```
 
-The output is:
+Redis rejects the command because you disabled the `default` user. The expected output is:
 
 ```output
 (error) NOAUTH Authentication required.
@@ -99,14 +101,14 @@ redis-cli --user appuser PING
 redis-cli --user appuser CONFIG GET bind
 ```
 
-The output is:
+The expected output is:
 
 ```output
 PONG
 NOPERM User appuser has no permissions to run the 'config|get' command
 ```
 
-Switch to the `admin` account and use `CONFIG GET` to verify that AOF persistence is enabled and Redis listens on the correct addresses:
+Switch to the `admin` account. Use `CONFIG GET` to verify that AOF persistence is enabled and that Redis listens on the correct addresses:
 
 ```bash
 export REDISCLI_AUTH="$ADMIN_PW"
@@ -124,15 +126,15 @@ bind
 ```
 
 {{% notice Note %}}
-The password variables are available only in your current terminal session. If you open a new terminal on the server, set `REDISCLI_AUTH` to the saved password for the Redis user you want to authenticate as.
+The password variables are available only in your current terminal session. If you open a new terminal on the server, set `REDISCLI_AUTH` to the saved password for the Redis user that you want to authenticate as.
 {{% /notice %}}
 
 ## Open an SSH tunnel from your client
 
-Keep your original server session open. In a new terminal on your local machine, replace `<private-key.pem>` with the path to your SSH private key and `<server-public-ip>` with your server's public IP address.
+Keep your original server session open. In a new terminal on your local machine, replace `<private-key.pem>` with the path to your SSH private key. Replace `<server-public-ip>` with the public IP address of your server.
 
 {{% notice Note %}}
-This example uses `ubuntu` as the SSH username. If you normally sign in to your server with a different username, replace `ubuntu` with that username.
+The following example uses `ubuntu` as the SSH username. If you normally sign in to your server with a different username, replace `ubuntu` with that username.
 {{% /notice %}}
 
 Open the SSH tunnel:
@@ -141,14 +143,14 @@ Open the SSH tunnel:
 ssh -i <private-key.pem> -L 6379:localhost:6379 ubuntu@<server-public-ip>
 ```
 
-SSH opens a shell on the server and forwards connections from port 6379 on your client to `localhost:6379` on the server.
+SSH opens a shell on the server and forwards connections from port `6379` on your client to `localhost:6379` on the server.
 
-If SSH reports that the address is already in use, check whether a local Redis service or another tunnel is using port 6379. Resolve the conflict before continuing.
+If SSH reports that the address is already in use, check whether a local Redis service or another tunnel is using port `6379`. Resolve the conflict before continuing.
 
-Keep this SSH session open and run the client commands in a separate local terminal. Keep port 6379 closed on the server firewall.
+Keep this SSH session open and run the client commands in a separate local terminal. Keep port `6379` closed on the server firewall.
 
 ## What you've accomplished and what's next
 
 You've created the `admin` and `appuser` accounts, enabled AOF persistence, and opened an SSH tunnel to Redis.
 
-Next, you'll connect to Redis with `redis-cli`, work with common Redis data types, and verify that your data survives a server restart.
+Next, you'll connect to Redis with `redis-cli` and work with common Redis data types. You'll verify that your data survives a server restart.

@@ -7,7 +7,9 @@ layout: learningpathall
 
 ## Install redis-cli on the client
 
-In a separate local terminal, install the Redis command-line client (`redis-cli`) and verify the installation:
+After opening an SSH tunnel, connect to Redis and verify that your data survives a restart.
+
+Open a separate local terminal. Install the Redis command-line client (`redis-cli`) and verify the installation:
 
 {{< tabpane code=true >}}
   {{< tab header="Ubuntu and Debian" language="bash">}}
@@ -27,11 +29,11 @@ The output is similar to:
 redis-cli 8.x.x
 ```
 
-Your client version might differ from the example.
+Your client version might differ.
 
 ## Connect to the server
 
-Connect to the local end of the SSH tunnel. Replace `<appuser-password>` with the password you saved for `appuser`:
+Connect to the local end of the SSH tunnel. Replace `<appuser-password>` with the password that you saved for `appuser`:
 
 ```bash
 export SERVER_IP=127.0.0.1
@@ -70,7 +72,7 @@ OK
 hello from Arm
 ```
 
-A hash groups related fields under one key. Use `HSET` to store a name and role in a user record, then retrieve both fields with `HGETALL`:
+A hash groups related fields under one key. Use `HSET` to store a name and role in a user record. Retrieve both fields with `HGETALL`:
 
 ```bash
 redis-cli -h "$SERVER_IP" --user appuser HSET user:1 name Ada role engineer
@@ -133,7 +135,7 @@ When Redis starts, it replays the writes in the append-only file (AOF). On your 
 sudo systemctl restart redis-server
 ```
 
-Return to your client terminal. Read the greeting and the user's role, then check the length of the job list:
+Return to your client terminal. Read the greeting and the user role, then check the length of the job list:
 
 ```bash
 redis-cli -h "$SERVER_IP" --user appuser GET greeting
@@ -149,10 +151,10 @@ engineer
 3
 ```
 
-The greeting, the role, and the list length should match the values you saw before the restart.
+The greeting, the role, and the list length should match the values that you saw before the restart.
 
 ## What you've accomplished and what's next
 
-You connected to Redis as `appuser`, worked with strings, hashes, and lists, and set a key to expire. You also verified that Redis restored your data after a restart.
+You've connected to Redis as `appuser` and worked with strings, hashes, and lists. You've set a key to expire and verified that Redis restored your data after a restart.
 
-Next, measure latency and throughput to establish a baseline for tuning Redis on your Arm server.
+Next, you'll measure latency and throughput to establish a baseline for tuning Redis on your Arm server.
