@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="482" viewBox="0 0 1080 482" role="img" aria-labelledby="t d">
+<title id="t">How a 4-bit student helps teach its successor</title>
+<desc id="d">The fixed 8-bit teacher trains generation one. Generation two inherits the adapter and learns from a 50–50 blend of the original and previous models’ probabilities. Perplexity falls from 13.468 to 12.841 to 12.703.</desc>
+<rect x="0" y="0" width="1080" height="482" rx="16" fill="#FBFCFD" />
+<text x="42" y="58" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" fill="#092849" text-anchor="start" >How the student becomes a teacher</text>
+<text x="43" y="96" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="400" fill="#425972" text-anchor="start" >The 4-bit base stays frozen. Each round trains the adapter for 64 updates.</text>
+<rect x="42" y="141" width="284" height="90" rx="12" fill="#E7EDF5" />
+<text x="184" y="177" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#092849" text-anchor="middle" >8-bit teacher</text>
+<text x="184" y="208" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="500" fill="#425972" text-anchor="middle" >Fixed throughout</text>
+<rect x="42" y="289" width="284" height="102" rx="12" fill="#EEE9F7" />
+<text x="184" y="329" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#654697" text-anchor="middle" >4-bit base</text>
+<text x="184" y="363" font-family="Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="700" fill="#654697" text-anchor="middle" >13.468</text>
+<rect x="402" y="289" width="275" height="102" rx="12" fill="#D3EEE5" />
+<text x="540" y="329" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#006F59" text-anchor="middle" >Generation 1</text>
+<text x="540" y="363" font-family="Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="700" fill="#006F59" text-anchor="middle" >12.841</text>
+<rect x="762" y="289" width="276" height="102" rx="12" fill="#092849" />
+<text x="900" y="329" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="white" text-anchor="middle" >Generation 2</text>
+<text x="900" y="363" font-family="Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="700" fill="white" text-anchor="middle" >12.703</text>
+<path d="M326 340 H398" stroke="#654697" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M388 332 l10 8 -10 8" stroke="#654697" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M677 340 H758" stroke="#006F59" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M748 332 l10 8 -10 8" stroke="#006F59" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M326 185 H900 V284" stroke="#092849" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M892 274 l8 10 8 -10" stroke="#092849" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M503 185 V284" stroke="#092849" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M495 274 l8 10 8 -10" stroke="#092849" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="503" y="168" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="700" fill="#092849" text-anchor="middle" >100%</text>
+<text x="900" y="168" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="700" fill="#092849" text-anchor="middle" >50%</text>
+<path d="M608 289 V244 H804 V284" stroke="#006F59" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M796 274 l8 10 8 -10" stroke="#006F59" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="706" y="233" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="700" fill="#006F59" text-anchor="middle" >50%</text>
+<text x="538" y="448" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="500" fill="#425972" text-anchor="middle" >Perplexity falls as the adapter learns. The bit depth stays the same.</text>
+</svg>

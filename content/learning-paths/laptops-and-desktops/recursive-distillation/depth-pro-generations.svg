@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="545" viewBox="0 0 1080 545" role="img" aria-labelledby="t d">
+<title id="t">Depth Pro 2 S stopped at generation five</title>
+<desc id="d">Five accepted changes cut work per frame from 15.11 to 11.69 GMAC. The sixth exceeded the 3% shape error limit on both attempts.</desc>
+<rect x="0" y="0" width="1080" height="545" rx="16" fill="#FBFCFD" />
+<text x="42" y="58" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" fill="#092849" text-anchor="start" >How far could we shrink Depth Pro?</text>
+<text x="43" y="96" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="400" fill="#425972" text-anchor="start" >Billions of multiply-adds per frame (GMAC) at 384 × 288 pixels</text>
+<rect x="770" y="124" width="130" height="304" rx="12" fill="#D3EEE5" />
+<rect x="918" y="124" width="130" height="304" rx="12" fill="#FCE7E3" />
+<path d="M95 162 V340" stroke="#D5DEE5" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="95" cy="162" r="8" fill="#092849"/>
+<text x="95" y="144" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#092849" text-anchor="middle" >15.11</text>
+<text x="95" y="373" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#092849" text-anchor="middle" >G0</text>
+<text x="95" y="406" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#425972" text-anchor="middle" >Original</text>
+<text x="95" y="495" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#092849" text-anchor="middle" >0.00%</text>
+<path d="M243 210 V340" stroke="#D5DEE5" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M95 162 L243 210" stroke="#006F59" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="243" cy="210" r="8" fill="#006F59"/>
+<text x="243" y="192" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#006F59" text-anchor="middle" >14.01</text>
+<text x="243" y="373" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#006F59" text-anchor="middle" >G1</text>
+<text x="243" y="406" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#425972" text-anchor="middle" >Head</text>
+<text x="243" y="495" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#006F59" text-anchor="middle" >0.70%</text>
+<path d="M391 263 V340" stroke="#D5DEE5" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M243 210 L391 263" stroke="#006F59" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="391" cy="263" r="8" fill="#006F59"/>
+<text x="391" y="245" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#006F59" text-anchor="middle" >12.81</text>
+<text x="391" y="373" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#006F59" text-anchor="middle" >G2</text>
+<text x="391" y="406" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#425972" text-anchor="middle" >Decoder</text>
+<text x="391" y="495" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#006F59" text-anchor="middle" >1.72%</text>
+<path d="M539 275 V340" stroke="#D5DEE5" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M391 263 L539 275" stroke="#006F59" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="539" cy="275" r="8" fill="#006F59"/>
+<text x="539" y="257" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#006F59" text-anchor="middle" >12.55</text>
+<text x="539" y="373" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#006F59" text-anchor="middle" >G3</text>
+<text x="539" y="406" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#425972" text-anchor="middle" >MLP</text>
+<text x="539" y="495" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#006F59" text-anchor="middle" >1.98%</text>
+<path d="M687 307 V340" stroke="#D5DEE5" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M539 275 L687 307" stroke="#006F59" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="687" cy="307" r="8" fill="#006F59"/>
+<text x="687" y="289" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#006F59" text-anchor="middle" >11.82</text>
+<text x="687" y="373" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#006F59" text-anchor="middle" >G4</text>
+<text x="687" y="406" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#425972" text-anchor="middle" >Decoder</text>
+<text x="687" y="495" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#006F59" text-anchor="middle" >2.94%</text>
+<path d="M835 312 V340" stroke="#D5DEE5" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M687 307 L835 312" stroke="#006F59" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="835" cy="312" r="8" fill="#006F59"/>
+<text x="835" y="294" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#006F59" text-anchor="middle" >11.69</text>
+<text x="835" y="373" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#006F59" text-anchor="middle" >G5</text>
+<text x="835" y="406" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#425972" text-anchor="middle" >MLP</text>
+<text x="835" y="495" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#006F59" text-anchor="middle" >2.86%</text>
+<path d="M983 316 V340" stroke="#D5DEE5" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M835 312 L983 316" stroke="#A03C30" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 9"/>
+<circle cx="983" cy="316" r="8" fill="#A03C30"/>
+<text x="983" y="298" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#A03C30" text-anchor="middle" >11.60</text>
+<text x="983" y="373" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="700" fill="#A03C30" text-anchor="middle" >G6</text>
+<text x="983" y="406" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="400" fill="#425972" text-anchor="middle" >MLP</text>
+<text x="983" y="495" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#A03C30" text-anchor="middle" >6.17%</text>
+<text x="835" y="163" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="700" fill="#006F59" text-anchor="middle" >Keep</text>
+<text x="983" y="163" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="700" fill="#A03C30" text-anchor="middle" >Reject</text>
+<path d="M42 340 H1038" stroke="#D5DEE5" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="42" y="458" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="500" fill="#425972" text-anchor="start" >Shape error against the original model · 3% maximum</text>
+</svg>
