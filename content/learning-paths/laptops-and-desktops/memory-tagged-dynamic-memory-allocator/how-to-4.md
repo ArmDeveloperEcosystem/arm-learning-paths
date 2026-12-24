@@ -18,7 +18,7 @@ production code should be rigorously tested.
 
 The demo program starts in `main.c` and each of these example exploits is
 written as a function you can call from the `main` function. Put these calls
-after the call to `sigcation` and before `return 0;`.
+after the call to `sigaction` and before `return 0;`.
 
 ## Signal Handling
 

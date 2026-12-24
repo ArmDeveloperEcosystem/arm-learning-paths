@@ -122,7 +122,7 @@ the `<cstddef>` include:
 #include <type_traits>
 ```
 
-`<cstring>` provides useful declarations like `memcpy` that will be used to copy matrices' content around. `<ìnitializer_list>`, introduced with C++11, provides the declaration of the `initializer_list` type, which is a lightweight abstraction that allows creating an array of constant objects. `<memory>` gives access to the `unique_ptr` and `type_traits` allows to query information on the Matrix element types, either to check that a type is allowed or to select an optimized implementation at compile time.
+`<cstring>` provides useful declarations like `memcpy` that will be used to copy matrices' content around. `<initializer_list>`, introduced with C++11, provides the declaration of the `initializer_list` type, which is a lightweight abstraction that allows creating an array of constant objects. `<memory>` gives access to the `unique_ptr` and `type_traits` allows to query information on the Matrix element types, either to check that a type is allowed or to select an optimized implementation at compile time.
 
 Add the following lines to `include/Matrix/Matrix.h` in the MatComp namespace under the `die` function declaration:
 

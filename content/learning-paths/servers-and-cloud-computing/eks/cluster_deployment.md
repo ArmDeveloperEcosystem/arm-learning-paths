@@ -8,7 +8,7 @@ layout: learningpathall
 
 You will need a computer with the following tools installed: [EKS CLI](/install-guides/eksctl/), [AWS CLI](/install-guides/aws-cli/), and [Kubernetes CLI](/install-guides/kubectl/). 
 
-Install each of these tools and confirm you can run the `aws`, `ekscli`, and `kubectl` commands. 
+Install each of these tools and confirm you can run the `aws`, `eksctl`, and `kubectl` commands. 
 
 Any computer (desktop, laptop computer or virtual machine) which has the required tools installed can be used for this Learning Path.
 

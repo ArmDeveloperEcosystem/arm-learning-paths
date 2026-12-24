@@ -67,7 +67,7 @@ void uartInit(void* addr) {
   uart->UARTCR  = 0x0;
 
   // Set UART 0 Registers
-  uart->UARTECR   = 0x0;  // Clear the recieve status (i.e. error) register
+  uart->UARTECR   = 0x0;  // Clear the receive status (i.e. error) register
   uart->UARTLCR_H = 0x0 | PL011_LCR_WORD_LENGTH_8 | PL011_LCR_FIFO_DISABLE | PL011_LCR_ONE_STOP_BIT | PL011_LCR_PARITY_DISABLE | PL011_LCR_BREAK_DISABLE;
 
   uart->UARTIBRD = PL011_IBRD_DIV_38400;
@@ -116,7 +116,7 @@ Create `uart.h` containing various macros used above. This code is taken from ex
 void uartInit(void* addr);
 // void uartSendString(const char*);
 
-// Useful defines for control/status registes
+// Useful defines for control/status registers
 #define PL011_LCR_WORD_LENGTH_8   (0x60)
 #define PL011_LCR_WORD_LENGTH_7   (0x40)
 #define PL011_LCR_WORD_LENGTH_6   (0x20)

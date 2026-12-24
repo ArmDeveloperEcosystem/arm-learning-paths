@@ -37,7 +37,7 @@ rm -rf hpa.yaml ingress.yaml serviceaccount.yaml tests/ NOTES.txt httproute.yaml
 cd $HOME/helm-microservices
 ```
 
-Only ngnix-specific templates will be maintained.
+Only nginx-specific templates will be maintained.
 
 ### Configure values.yaml
 

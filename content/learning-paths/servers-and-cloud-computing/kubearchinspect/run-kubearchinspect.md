@@ -8,7 +8,7 @@ layout: learningpathall
 
 ## How do I run KubeArchInspect?
 
-To run KubeArchInspect, you need to have `kubearchinspect` installed and ensure that the `kubectl` command is configured to connect to your cluster. If not already configured, you should set up `kubectcl` to connect to your cluster. 
+To run KubeArchInspect, you need to have `kubearchinspect` installed and ensure that the `kubectl` command is configured to connect to your cluster. If not already configured, you should set up `kubectl` to connect to your cluster. 
 
 Run KubeArchInspect with the following command:
 

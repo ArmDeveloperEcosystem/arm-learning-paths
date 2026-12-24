@@ -77,11 +77,11 @@ The multithreading implementation option involves two functions:
     {
         double refx, refy, refz;
 
-        // Start looking at the reference verticies 
+        // Start looking at the reference vertices 
         auto point = shape.begin();
         point += startPoint * 3;
 
-        // Start the output transformed verticies 
+        // Start the output transformed vertices 
         auto outpoint = drawSphereVertecies.begin();
         outpoint += startPoint * 3;
 

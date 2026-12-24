@@ -8,7 +8,7 @@ layout: learningpathall
 
 ## Access the host console via OpenBMC SOL
 
-OpenBMC provides Serial oOer LAN (SOL) so you can access the host console (RD-V3 FVP) remotely through the BMC without a physical serial cable. In this section, you create a virtual UART bridge with `socat`, verify the port mappings, and open the host console from the BMC web UI.
+OpenBMC provides Serial over LAN (SOL) so you can access the host console (RD-V3 FVP) remotely through the BMC without a physical serial cable. In this section, you create a virtual UART bridge with `socat`, verify the port mappings, and open the host console from the BMC web UI.
 
 ### Step 1: Connect the BMC and host consoles
 

@@ -528,7 +528,7 @@ template <typename Ty> class Add : public binaryOperation {
     }
 };
 
-/// Substract \p rhs from \p lhs.
+/// Subtract \p rhs from \p lhs.
 template <typename Ty> class Sub : public binaryOperation {
   public:
     constexpr Ty operator()(const Ty &lhs, const Ty &rhs) const {
@@ -716,7 +716,7 @@ Add to the public section of `Matrix` in `include/Matrix/Matrix.h` the
     Matrix &operator+=(const Matrix &rhs) {
         return applyEltWiseBinaryOp(Add<Ty>(), rhs);
     }
-    // Substract Matrix \p rhs from this Matrix.
+    // Subtract Matrix \p rhs from this Matrix.
     Matrix &operator-=(const Matrix &rhs) {
         return applyEltWiseBinaryOp(Sub<Ty>(), rhs);
     }

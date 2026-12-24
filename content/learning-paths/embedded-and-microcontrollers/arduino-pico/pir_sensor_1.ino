@@ -5,7 +5,7 @@ int motionPin = 28;
 // This is the pin that the buzzer is connected to
 int buzzerPin = 19;
 
-// This is the pin that connects to the build-in LED
+// This is the pin that connects to the built-in LED
 int ledPin = 25;
 
 
@@ -101,7 +101,7 @@ void loop() {
   // A LOW value means the sensor isn't detecting motion, so we enter a waiting state
   } else {
 
-    // If we had previously been in a HIGH state, that means the PIR sensor has stopped registing motion
+    // If we had previously been in a HIGH state, that means the PIR sensor has stopped registering motion
     if (motionState == HIGH) {
 
       // We save the fact that we're not in a non-motion detecting state

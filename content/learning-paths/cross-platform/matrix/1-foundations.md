@@ -306,7 +306,7 @@ int main(int argc, char *argv[]) {
 Finally, add the instructions below in the top-level `CMakeLists.txt`:
 
 ```TXT
-# Set the minimum CMake version we require. In our case, it is intentionnally
+# Set the minimum CMake version we require. In our case, it is intentionally
 # very old as we are not making use of recent CMake features.
 cmake_minimum_required(VERSION 3.5)
 

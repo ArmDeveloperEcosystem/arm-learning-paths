@@ -48,7 +48,7 @@ It is easiest to run the installation wizard (`setup.exe`), and follow on-screen
 
 Once installed, open the `System Canvas` IDE, and select `File` > `Preferences` > `Applications` from the menu.
 
-Set the `Path to Microsoft Viaual C++ application devenv.com` to your Visual Studio installation (`<install_dir>\Common7\IDE`). Click `OK` to save.
+Set the `Path to Microsoft Visual C++ application devenv.com` to your Visual Studio installation (`<install_dir>\Common7\IDE`). Click `OK` to save.
 
 ### Linux
 
