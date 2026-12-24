@@ -7,16 +7,18 @@ layout: learningpathall
 
 ## Review the support data model
 
-Give the agent two sources it can compare before recommending a fix. The synthetic support dataset separates previous outcomes from approved guidance. The data loader creates two Elasticsearch indices:
+After installing Elasticsearch and Ollama, load the support cases and create index mappings. 
 
-- `support-cases` stores resolved ticket descriptions and their resolutions
-- `knowledge-base` stores approved troubleshooting procedures
+Give the agent two sources that it can compare before recommending a fix. The synthetic support dataset separates previous outcomes from approved guidance. The data loader creates two Elasticsearch indices:
 
-The loader uses `all-minilm:22m` to turn document text into numeric representations called embeddings for similarity search. Both mappings store 384-dimensional embeddings in a `dense_vector` field. Other fields support full-text search and filters for product and version.
+- `support-cases` stores resolved ticket descriptions and their resolutions.
+- `knowledge-base` stores approved troubleshooting procedures.
+
+Both mappings store 384-dimensional embeddings in a `dense_vector` field. Other fields support full-text search and filters for product and version.
 
 ## Create and populate the indices
 
-Run the loader, then verify that Elasticsearch has the expected number of records in each index and the intended vector mapping. These checks establish that the data is ready before you test retrieval.
+Run the loader. Then, verify that Elasticsearch has the expected number of records in each index and the intended vector mapping. These checks establish that the data is ready before you test retrieval.
 
 Return to the application directory and activate its virtual environment if needed:
 
@@ -42,10 +44,10 @@ Dataset ready
 ```
 
 {{% notice Note %}}
-Running `seed.py` again replaces only the two demonstration indices. This makes every run start from the same dataset.
+Running `seed.py` again replaces only the `support-cases` and `knowledge-base` indices. This makes every run start from the same dataset.
 {{% /notice %}}
 
-Ask Elasticsearch for the document counts:
+Retrieve document counts from Elasticsearch:
 
 ```bash
 curl -fsS http://127.0.0.1:9200/support-cases/_count | jq '.count'

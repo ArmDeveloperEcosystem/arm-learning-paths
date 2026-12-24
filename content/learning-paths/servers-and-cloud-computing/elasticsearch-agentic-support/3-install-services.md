@@ -7,7 +7,9 @@ layout: learningpathall
 
 ## Install Elasticsearch for local development
 
-Elasticsearch stores the resolved cases and approved articles the agent will cite. Set up a single node on the Arm AGI CPU system, then check its version and health before loading the support records.
+After preparing your Arm AGI CPU system, install Elasticsearch. 
+
+Elasticsearch stores the resolved cases and approved articles that the agent will cite. Set up a single node on the Arm AGI CPU system. Then, check its version and health before loading the support records.
 
 Add the Elastic signing key and the Elasticsearch 9.x package repository:
 
@@ -30,7 +32,7 @@ sudoedit /etc/elasticsearch/elasticsearch.yml
 
 Remove any active `cluster.initial_master_nodes` entry, including its list if it spans multiple lines. Elasticsearch rejects this setting when `discovery.type` is `single-node`.
 
-Set the following values, updating existing entries in place and adding any that are missing. Set `http.host` explicitly because the package configuration can set it to `0.0.0.0`, which overrides `network.host` for HTTP traffic. Save and close the file.
+Set the following values, updating existing entries in place and adding any that are missing. Set `http.host` explicitly because the package configuration can set it to `0.0.0.0`, which overrides `network.host` for HTTP traffic:
 
 ```yaml
 discovery.type: single-node
@@ -38,6 +40,8 @@ network.host: 127.0.0.1
 http.host: 127.0.0.1
 xpack.security.enabled: false
 ```
+
+Save and close the file.
 
 {{% notice Warning %}}
 This configuration disables Elasticsearch authentication for a local learning environment. Keep port `9200` bound to `127.0.0.1`. Don't use this configuration for a shared or production system.
@@ -49,11 +53,13 @@ Start Elasticsearch and configure it to start after a reboot:
 sudo systemctl enable --now elasticsearch
 ```
 
-Check the HTTP listener. The local address should be `127.0.0.1:9200`.
+Check the HTTP listener:
 
 ```bash
 sudo ss -ltnp 'sport = :9200'
 ```
+
+The local address should be `127.0.0.1:9200`. 
 
 Request the Elasticsearch version and cluster health:
 
@@ -76,15 +82,18 @@ The output is similar to:
 
 ## Install Ollama and the local models
 
+After installing Elasticsearch, install Ollama. 
+
 The agent uses Ollama to run both models on the same Arm AGI CPU system as Elasticsearch.
 
-Run the official Ollama Linux installer. On the Arm AGI CPU system, it installs the Arm64 build and starts Ollama as a `systemd` service.
+Run the official Ollama Linux installer:
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
 ```
+On the Arm AGI CPU system, it installs the arm64 build and starts Ollama as a `systemd` service.
 
-Confirm that the service is active and that its default loopback address has a listener.
+Confirm that the service is active and that its default loopback address has a listener:
 
 ```bash
 systemctl is-active ollama
@@ -98,7 +107,7 @@ active
 LISTEN 0      4096            127.0.0.1:11434      0.0.0.0:*
 ```
 
-Pull `all-minilm:22m` to create embeddings for Elasticsearch and `qwen3:4b` to select search tools and draft the triage response.
+Pull `all-minilm:22m` and `qwen3:4b`: 
 
 ```bash
 ollama pull all-minilm:22m
@@ -106,7 +115,11 @@ ollama pull qwen3:4b
 ollama list
 ```
 
-Confirm that `all-minilm:22m` and `qwen3:4b` both appear in the `NAME` column. Check that the embedding model returns 384 values so its vectors will match the Elasticsearch mapping you create next.
+`all-minilm:22m` is used to turn document text into embeddings. `qwen3:4b` is used to select search tools and draft the triage response. 
+
+Confirm that `all-minilm:22m` and `qwen3:4b` both appear in the `NAME` column of the list output. 
+
+Check that the embedding model returns 384 values so that its vectors will match the Elasticsearch mapping that you'll create:
 
 ```bash
 curl -fsS http://127.0.0.1:11434/api/embed \
