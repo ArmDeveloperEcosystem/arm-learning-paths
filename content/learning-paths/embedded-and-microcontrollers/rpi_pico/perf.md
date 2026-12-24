@@ -19,7 +19,7 @@ The code computes the Fibonacci series in two different ways and counts the numb
 
 ## How do I build the RPi Pico application?
 
-Save the C code bellow to a file named `fib.c`
+Save the C code below to a file named `fib.c`
 
 ```C
 #include <stdio.h>

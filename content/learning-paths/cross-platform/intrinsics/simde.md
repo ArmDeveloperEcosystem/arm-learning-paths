@@ -23,7 +23,7 @@ To make the example application compile and run on Arm there are four steps:
 {{% notice Note %}}
 The use of `SIMDE_ENABLE_NATIVE_ALIASES` is not recommended for large projects.
 
-It is recommended to rename the intrinics with `simde` prepended. For example, change `_mm_set_ps` to `simde_mm_set_ps` in the below.
+It is recommended to rename the intrinsics with `simde` prepended. For example, change `_mm_set_ps` to `simde_mm_set_ps` in the below.
 
 Using the `simde` prefix is recommended for new code.
 {{% /notice %}}  

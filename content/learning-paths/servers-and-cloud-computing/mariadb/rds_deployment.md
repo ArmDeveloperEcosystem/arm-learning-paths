@@ -82,7 +82,7 @@ variable "password" {
 }
 ```
 {{% notice Note %}}
-The password length should be atleast 8 characters.
+The password length should be at least 8 characters.
 {{% /notice %}}
 
 This file is used for configuring your password.  

@@ -51,7 +51,7 @@ sudo mv spark-3.5.6-bin-hadoop3 /opt/spark
 ## Configure environment variables for Apache Spark
 Add this line to ~/.bashrc or ~/.zshrc to make the change persistent across terminal sessions.
 
-```cosole
+```console
 echo 'export SPARK_HOME=/opt/spark' >> ~/.bashrc
 echo 'export PATH=$PATH:$SPARK_HOME/bin:$SPARK_HOME/sbin' >> ~/.bashrc
 echo 'export JAVA_HOME=/usr/lib/jvm/msopenjdk-17/' >> ~/.bashrc

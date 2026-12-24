@@ -100,7 +100,7 @@ further_reading:
         link: https://docs.docker.com/engine/reference/commandline/buildx
         type: documentation
     - resource:
-        title: Docker mainfest documentation
+        title: Docker manifest documentation
         link: https://docs.docker.com/engine/reference/commandline/manifest
         type: documentation
     - resource:

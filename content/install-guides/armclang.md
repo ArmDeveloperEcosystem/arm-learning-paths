@@ -122,7 +122,7 @@ For license set up instructions, see [Arm Licensing install guide](/install-guid
 
 To verify everything works, compile a `Hello World` example.
 
-Use a text editor to copy and paste the folowing code into a file named `hello.c`:
+Use a text editor to copy and paste the following code into a file named `hello.c`:
 
 ```C
 // hello.c
