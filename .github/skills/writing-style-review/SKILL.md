@@ -38,7 +38,8 @@ Use this skill for granular prose, voice, readability, terminology, and style re
 - Aim for an average of 15 to 20 words per sentence.
 - Split complex sentences for clarity.
 - Use plain English and avoid jargon overload.
-- Define acronyms on first use.
+- Consider the stated audience and prerequisites before expanding acronyms. Expand unfamiliar, ambiguous, or specialist terms on first use when the expansion helps comprehension. Leave familiar terms unexpanded when spelling them out adds little value.
+- For example, Python developers generally don't need JSON or API spelled out, but might benefit from k-nearest neighbor (kNN). Preserve useful existing expansions rather than adding or removing them mechanically.
 - Use parallel structure in lists.
 - Avoid starting sentences with "In this Learning Path"/ "In this section"/"On this page" / "In this step".
 - Flag sections over 700 words and suggest natural split points.
