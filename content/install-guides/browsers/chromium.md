@@ -2,7 +2,7 @@
 ### Title the install tools article with the name of the tool to be installed
 ### Include vendor name where appropriate
 title: Chromium
-description: Install Chromium on Arm Linux or Windows on Arm and use a native open-source browser for development and testing.
+description: Install Chromium on Arm Linux or Windows on Arm for development and testing.
 
 ### Optional additional search terms (one per line) to assist in finding the article
 additional_search_terms:
@@ -25,27 +25,24 @@ multitool_install_part: true    # Set to true if a sub-page of a multi-page arti
 layout: installtoolsall         # DO NOT MODIFY. Always true for tool install articles
 ---
 
-## How do I install Chromium?
-
-The Chromium browser runs on Windows on Arm as a native ARM64 application, and is available on Arm Linux distributions.
-
-[The Chromium area of woolyss.com](https://chromium.woolyss.com/) provides Chromium downloads. 
+The Chromium browser runs as an ARM64 application on Windows on Arm and is available on Arm Linux distributions.
 
 {{% notice Account sync %}}
 Google API keys are missing from Chromium, so you will not be able to sync information with your Google account.
 {{% /notice %}}
 
-### Linux
+## Install Chromium on Linux
 
-The best way to install Chromium on Arm Linux is to use the package manager for your distribution. 
+The best way to install Chromium on Arm Linux is to use the package manager for your distribution.
 
 To install Chromium on Linux:
 
 {{< tabpane code=true >}}
   {{< tab header="Ubuntu" language="bash">}}
-sudo apt install chromium-browser -y
+sudo snap install chromium
   {{< /tab >}}
   {{< tab header="Debian" language="bash">}}
+sudo apt update
 sudo apt install chromium -y
   {{< /tab >}}
   {{< tab header="Fedora" language="bash">}}
@@ -53,26 +50,48 @@ sudo dnf install chromium -y
   {{< /tab >}}
 {{< /tabpane >}}
 
-Depending on your version of Ubuntu, Chromium may be installed as a snap from the [Canonical Snap Store](https://snapcraft.io/). 
+On Ubuntu, Chromium is distributed as a Snap from the [Canonical Snap Store](https://snapcraft.io/).
 
-### Windows
+## Install Chromium on Windows
 
-Chromium is available as a native ARM64 application for Windows on Arm. 
+Official Chromium continuous snapshot builds for Windows on Arm are hosted in Google's [Chromium Windows ARM64 snapshots](https://commondatastorage.googleapis.com/chromium-browser-snapshots/index.html?prefix=Win_Arm64/) storage bucket.
 
-1. Visit the [download section of woolyss.com](https://chromium.woolyss.com/#windows-on-arm) for the current releases. 
+To download and install the latest ARM64 `mini_installer.exe` using PowerShell:
 
-2. Click on **Installer** for the version you want to use.
+1. Download the latest `mini_installer.exe` build using the `LAST_CHANGE` revision file:
 
-3. Run the downloaded `mini_installer.exe`
+   ```powershell
+   $rev = (Invoke-RestMethod "https://commondatastorage.googleapis.com/chromium-browser-snapshots/Win_Arm64/LAST_CHANGE").Trim()
+   Invoke-WebRequest "https://commondatastorage.googleapis.com/chromium-browser-snapshots/Win_Arm64/$rev/mini_installer.exe" -OutFile "mini_installer.exe"
+   ```
 
-The install is silent, so you will not see anything, but Chromium will be installed. 
+2. Run the downloaded `mini_installer.exe`:
 
-4. Find and start Chromium from the applications menu
+   ```powershell
+   .\mini_installer.exe
+   ```
 
-{{% notice Automatic updates %}}
-Chromium on Windows on Arm does not update itself, so you need to update manually to get new versions.
+   The install is silent, so you won't see a setup window, but Chromium is installed in the background.
+
+3. Find and start Chromium from the applications menu.
+
+{{% notice Note %}}
+- Chromium on Windows on Arm does not update itself, so you need to download and run a newer `mini_installer.exe` to update.
+- Certain types of videos don't play with Chromium. Video support is more limited than browsers that include DRM.
 {{% /notice %}}
 
-{{% notice Video playback %}}
-Certain types of videos don't play with Chromium. Video support is less than other browsers without DRM. 
-{{% /notice %}}
+## Verify your installation
+
+On Arm Linux, run the following command to confirm Chromium is installed:
+
+```bash
+chromium --version
+```
+
+The output is similar to:
+
+```output
+Chromium 159.0.8154.112
+```
+
+On Windows on Arm, open Chromium and enter `chrome://version` in the address bar to confirm the version, or open **Task Manager** to verify that the Chromium process architecture is ARM64.

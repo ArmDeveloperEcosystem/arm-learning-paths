@@ -23,11 +23,11 @@ multitool_install_part: false   # Set to true if a sub-page of a multi-page arti
 layout: installtoolsall         # DO NOT MODIFY. Always true for tool install articles
 ---
 
-You may want to use web browsers on Arm platforms during development projects. 
+You can use web browsers on Arm platforms during development projects.
 
-Most major browsers now run natively on Arm for both Windows and Linux.
+Most major browsers run directly on Arm for both Windows and Linux.
 
-The information below helps you:
+This guide helps you:
 
 - Install browsers on Arm Linux distributions
 
@@ -35,22 +35,17 @@ The information below helps you:
 
 - Learn other useful information about browsers on Arm
 
-Here is a quick summary to get you started:
+## Platform support
 
-| Browser       | Windows on Arm | Arm Linux support |
-| -----------   | -------------- | ---------         |
-| Firefox       | native         | yes               |
-| Chromium      | native         | yes               |
-| Brave         | native         | yes               |
-| Chrome        | native         | yes               |
-| Edge          | native         | no                |
-| Vivaldi       | native         | yes               |
+All of the browsers in this guide provide ARM64 builds for Windows on Arm. On Arm Linux, every browser in this guide is supported except Microsoft Edge, which only offers x86_64 builds for Linux.
 
-Windows on Arm runs native ARM64 applications, but can also emulate 32-bit x86 and 64-bit x64 applications. Emulation is slower than native and shortens battery life, but may provide functionality you need.
+Windows on Arm runs ARM64 applications directly and can also emulate 32-bit x86 and 64-bit x64 applications. Emulation is slower and shortens battery life, but it might provide functionality you need.
 
-The primary functional issue for browsers on Arm is DRM (digital rights management). DRM is required to play certain video content from streaming services such as Netflix. To test if your browser has DRM check the [DRM stream test](https://bitmovin.com/demos/drm). 
+## DRM support
 
-All native browsers on Windows on Arm support DRM. On Arm Linux, Chrome provides DRM support for streaming services.
+The primary functional issue for browsers on Arm is DRM (digital rights management). You need DRM to play certain video content from streaming services such as Netflix. To test if your browser supports DRM, check the [DRM stream test](https://bitmovin.com/demos/drm).
+
+All ARM64 browsers on Windows on Arm support DRM. On Arm Linux, Chrome provides DRM support for streaming services.
 
 Please share your experiences with browsers on Arm by submitting a [GitHub issue](https://github.com/ArmDeveloperEcosystem/arm-learning-paths/issues/new) or a GitHub Pull Request to add additional browsers. 
 
