@@ -8,7 +8,7 @@ layout: learningpathall
 
 In this section, you will write an SME2-optimized matrix multiplication routine in C using the intrinsics that the compiler provides.
 
-## What are instrinsics?
+## What are intrinsics?
 
 *Intrinsics*, also known as *compiler intrinsics* or *intrinsic functions*, are the functions available to application developers that the compiler has intimate knowledge of. This enables the compiler to either translate the function to a specific instruction or to perform specific optimizations, or both.
 

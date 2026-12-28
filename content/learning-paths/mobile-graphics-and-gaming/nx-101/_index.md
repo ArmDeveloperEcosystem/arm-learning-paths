@@ -36,7 +36,7 @@ generated_summary_faq:
     You'll run an INT8 MatMul graph on Mali G2-Ultra NX with an Android C++ application
     and verify its INT32 output. First, you'll check your host tools and phone, convert a
     TOSA graph to VGF, and generate input tensors. You'll write the application with
-    Scenario Runner and cross-compile it with the Android NDK. Finally, you'll run the appliction on
+    Scenario Runner and cross-compile it with the Android NDK. Finally, you'll run the application on
     your phone and compare the downloaded output with a known reference.
   faqs:
   - question: How do TOSA, VGF, and Scenario Runner fit together?

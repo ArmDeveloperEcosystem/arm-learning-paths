@@ -1127,7 +1127,7 @@ from the Matrix library process one element at a time. The compiler
 may make use of Arm specific SIMD (Single Instruction, Multiple Data)
 instructions to process several elements at a time with one instruction. This
 is an optimization named vectorization, that can either be done automatically
-by the compiler (this is named *autovectorization*) or it can be done manually by the developper with the use of *intrinsics functions*.
+by the compiler (this is named *autovectorization*) or it can be done manually by the developer with the use of *intrinsics functions*.
 You can learn more about the compiler's autovectorization capabilities with the
 [Learn about Autovectorization](/learning-paths/cross-platform/loop-reflowing/)
 learning path and about other vectorization tricks with the

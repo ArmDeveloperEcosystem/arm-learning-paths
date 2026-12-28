@@ -36,7 +36,7 @@ export CMAKE_BUILD_PARALLEL_LEVEL=2
 
 Always verify `torch.__version__` before you start a long native build.
 
-If you build the host envionment with PyTorch `2.14.0+cpu` on the `release/1.4` branch, the build breaks with the following message:
+If you build the host environment with PyTorch `2.14.0+cpu` on the `release/1.4` branch, the build breaks with the following message:
 
 ```text
 ATen/core/Tensor.h:70:37: error: 'C10_LIFETIMEBOUND' does not name a type

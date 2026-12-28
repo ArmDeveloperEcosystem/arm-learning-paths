@@ -118,7 +118,7 @@ KERAS_BACKEND="jax" python ml.py
 
 You will now see JAX as the backend:
 
-```ouput
+```output
 Using JAX backend.
 Epoch 1/2
 750/750 --------------- 1s 1ms/step - accuracy: 0.8374 - loss: 0.6037 - val_accuracy: 0.9411 - val_loss: 0.2104

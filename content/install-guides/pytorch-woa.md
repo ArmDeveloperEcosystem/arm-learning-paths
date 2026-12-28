@@ -86,7 +86,7 @@ pip install --pre torch --index-url https://download.pytorch.org/whl/nightly/cpu
 
 ## Run a PyTorch example
 
-To run a PyTorch example and confirm that PyTorch is working, use a text editor to save the followiing code to a file named `pytorch_woa.py`:
+To run a PyTorch example and confirm that PyTorch is working, use a text editor to save the following code to a file named `pytorch_woa.py`:
 
 ```python
 import torch
