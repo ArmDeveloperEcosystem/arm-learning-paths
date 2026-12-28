@@ -2,7 +2,7 @@
 ### Title the install tools article with the name of the tool to be installed
 ### Include vendor name where appropriate
 title: Edge
-description: Use Microsoft Edge on Windows on Arm and review install options so you can work with the default native browser on Arm devices.
+description: Use Microsoft Edge on Windows on Arm and review install options for the default browser on Arm devices.
 
 ### Optional additional search terms (one per line) to assist in finding the article
 additional_search_terms:
@@ -24,17 +24,19 @@ multitool_install_part: true    # Set to true if a sub-page of a multi-page arti
 layout: installtoolsall         # DO NOT MODIFY. Always true for tool install articles
 ---
 
-## How do I install Microsoft Edge?
-
-The Microsoft Edge browser runs on Windows on Arm as a native ARM64 application. It is the default browser for Windows 11 on Arm and requires no installation.
+The Microsoft Edge browser runs as an ARM64 application on Windows on Arm. It is the default browser for Windows 11 on Arm and needs no separate installation.
 
 Edge is not available for Arm Linux.
 
-Visit the [download page](https://www.microsoft.com/en-us/edge/download) for additional install options. 
+Visit the [Microsoft Edge download page](https://www.microsoft.com/en-us/edge/download) for additional install options.
 
 {{% notice Linux support %}}
 The Linux downloads are not for the Arm architecture.
 {{% /notice %}}
+
+## Verify your installation
+
+On Windows on Arm, open Microsoft Edge and enter `edge://version` in the address bar to confirm the version, or open **Task Manager** to verify that the Microsoft Edge process architecture is ARM64.
 
 
 

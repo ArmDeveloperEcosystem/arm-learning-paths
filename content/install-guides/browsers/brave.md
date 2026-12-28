@@ -2,7 +2,7 @@
 ### Title the install tools article with the name of the tool to be installed
 ### Include vendor name where appropriate
 title: Brave
-description: Install Brave on Arm Linux or Windows on Arm and use a native browser for development and web testing on Arm platforms.
+description: Install Brave on Arm Linux or Windows on Arm for development and web testing on Arm platforms.
 
 ### Optional additional search terms (one per line) to assist in finding the article
 additional_search_terms:
@@ -25,11 +25,9 @@ multitool_install_part: true    # Set to true if a sub-page of a multi-page arti
 layout: installtoolsall         # DO NOT MODIFY. Always true for tool install articles
 ---
 
-## How do I install Brave?
+The Brave browser runs as an ARM64 application on Windows on Arm and is available on Arm Linux distributions.
 
-The Brave browser runs on Windows on Arm as a native ARM64 application, and is available on Arm Linux distributions. 
-
-### Linux
+## Install Brave on Linux
 
 There are two options to install Brave on Linux.
 
@@ -39,7 +37,7 @@ To install Brave with a single command:
 curl -fsS https://dl.brave.com/install.sh | sh
 ```
 
-To install Brave using multiple commands:
+To install Brave using the Linux package manager:
 
 {{< tabpane code=true >}}
   {{< tab header="Ubuntu/Debian" language="bash">}}
@@ -57,29 +55,45 @@ sudo dnf install brave-browser
   {{< /tab >}}
 {{< /tabpane >}}
 
-For more ways to install Brave on Linux refer to [Installing Brave on Linux](https://brave.com/linux/)
+For more ways to install Brave on Linux, see [Installing Brave on Linux](https://brave.com/linux/).
 
-### Windows 
+## Install Brave on Windows
 
-Brave is a native ARM64 application. If you visit [brave.com](https://www.brave.com) and download from a Windows on Arm computer, you will install the native version. 
+Brave runs as an ARM64 application on Windows on Arm. If you visit the [Brave website](https://www.brave.com) and download from a Windows on Arm computer, you get the ARM64 installer.
 
-Additional Brave releases for Windows on Arm are available on [GitHub](https://github.com/brave/brave-browser) 
+Additional Brave releases for Windows on Arm are available in the [Brave browser GitHub repository](https://github.com/brave/brave-browser).
 
-To download the offline installer, use the files with `Standalone` in the name. 
+To download the offline installer, use the files with `Standalone` in the name.
 
 To install Brave on Windows on Arm:
 
-1. Click on the latest release on the right side of the page. 
+1. Select the latest release from the **Releases** section.
 
-2. Find and download the offline install file `BraveBrowserStandaloneSetupArm64.exe`
+2. Find and download the offline install file `BraveBrowserStandaloneSetupArm64.exe`.
 
-3. Run the install file to install the browser
+3. Run the install file to install the browser.
 
-4. Find and start Brave from the applications menu
+4. Find and start Brave from the applications menu.
 
 {{% notice Online installer %}}
-If you want the smaller, online installer download the file `BraveBrowserSetupArm64.exe`
+If you want a smaller initial download, use the online installer (`BraveBrowserSetupArm64.exe`). Unlike the `Standalone` installer—which bundles the full browser for offline use—the online installer is a small stub that downloads the remaining browser files over the internet during setup.
 {{% /notice %}}
+
+## Verify your installation
+
+On Arm Linux, run the following command to confirm Brave is installed:
+
+```bash
+brave-browser --version
+```
+
+The output is similar to:
+
+```output
+Brave Browser 159.1.101.68
+```
+
+On Windows on Arm, open Brave and enter `brave://version` in the address bar to confirm the version, or open **Task Manager** to verify that the Brave process architecture is ARM64.
 
 
 

@@ -2,7 +2,7 @@
 ### Title the install tools article with the name of the tool to be installed
 ### Include vendor name where appropriate
 title: Vivaldi
-description: Install Vivaldi on Arm Linux or Windows on Arm and use a native browser for development and web workflows.
+description: Install Vivaldi on Arm Linux or Windows on Arm for development and web workflows.
 
 ### Optional additional search terms (one per line) to assist in finding the article
 additional_search_terms:
@@ -24,20 +24,13 @@ multitool_install_part: true    # Set to true if a sub-page of a multi-page arti
 layout: installtoolsall         # DO NOT MODIFY. Always true for tool install articles
 ---
 
-## How do I install Vivaldi?
+Vivaldi is available for Arm Linux and Windows on Arm.
 
-Vivaldi is available for Arm Linux and Windows on Arm. 
+## Install Vivaldi on Linux
 
-Visit [Download Vivaldi](https://vivaldi.com/download/) to obtain packages for various operating systems. 
+1. Download a `.deb` file (Ubuntu or Debian) or an `.rpm` file (Fedora) for arm64 from the [Vivaldi download page](https://vivaldi.com/download/).
 
-
-### Linux
-
-Vivaldi is available for Arm Linux. 
-
-1. Download a `.deb` file (Ubuntu/Debian) or a `.rpm` file (Fedora) for ARM64 using the [download area](https://vivaldi.com/download/) 
-
-2. Run the package manager in the directory where you downloaded the file
+2. Run the package manager in the directory where you downloaded the file:
 
 {{< tabpane code=true >}}
   {{< tab header="Ubuntu/Debian" language="bash">}}
@@ -48,7 +41,7 @@ sudo dnf --nogpgcheck -y install ./vivaldi*.rpm
   {{< /tab >}}
 {{< /tabpane >}}
 
-If you need a command-line-only install, use the instructions below:
+To install Vivaldi from the command line, run:
 
 {{< tabpane code=true >}}
   {{< tab header="Ubuntu/Debian" language="bash">}}
@@ -64,14 +57,30 @@ sudo dnf install vivaldi-stable -y
 {{< /tabpane >}}
 
 
-### Windows 
+## Install Vivaldi on Windows
 
-The stable release of Vivaldi is an Arm native application. 
+The stable release of Vivaldi runs as an ARM64 application on Windows on Arm.
 
 To install Vivaldi on Windows on Arm:
 
-1. Go to the [download page](https://vivaldi.com/download/) and click the Download for Windows button. 
+1. Go to the [Vivaldi download page](https://vivaldi.com/download/) and select **Download for Windows**.
 
-2. Run the downloaded `.exe` file 
+2. Run the downloaded `.exe` file.
 
-3. Find and start Vivaldi from the applications menu
+3. Find and start Vivaldi from the applications menu.
+
+## Verify your installation
+
+On Arm Linux, run the following command to confirm Vivaldi is installed:
+
+```bash
+vivaldi --version
+```
+
+The output is similar to:
+
+```output
+Vivaldi 8.3.4191.64 stable
+```
+
+On Windows on Arm, open Vivaldi and enter `vivaldi://about` in the address bar to confirm the version, or open **Task Manager** to verify that the Vivaldi process architecture is ARM64.
