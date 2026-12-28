@@ -1,11 +1,12 @@
 ---
 title: From benchmark to real-world applications
-weight: 9
+description: Relate operator-level Conv2D throughput to complete frame-time, image-quality, synchronization, and data-movement measurements.
+weight: 7
 draft: true
 layout: learningpathall
 ---
 
-We use the Conv2D benchmark to establish how much INT8 compute throughput your NX device can deliver for a workload with substantial reuse. In a real-world application, start by finding which operators and data transfers dominate request latency or frame time. Pick representative inputs, shapes, and operating conditions before you compare changes.
+Use the Conv2D benchmark to establish how much INT8 compute throughput your NX device can deliver for a workload with substantial reuse. In a real-world application, start by finding which operators and data transfers dominate request latency or frame time. Pick representative inputs, shapes, and operating conditions before you compare changes.
 
 ## Measure frame time with neural upscaling
 
@@ -17,6 +18,8 @@ For a game targeting 60 frames per second, each frame has a budget of about **16
 2. Replay the same camera path at a lower internal resolution with NSS enabled. Keep the display resolution and other graphics settings fixed.
 3. Compare how often frames exceed 16.67 ms. Include the upscaling pass and synchronization in the measurement, and check fine details in motion.
 
-If the frame trace shows a copy between rendering and upscaling, check whether the upscaler can read the renderer's output directly. The shader cores and NX share GPU memory, so reusing that resource can reduce data movement. Repeat the comparison to measure the effect on frame time.
+If the frame trace shows a copy between rendering and upscaling, check whether the upscaler can read the renderer's output directly. The shader cores and neural accelerators share the GPU memory system, so reusing that resource can reduce data movement. Repeat the comparison to measure the effect on frame time.
 
-[Explore related resources and share feedback](../_next-steps/)
+## What you've learned
+
+The Conv2D benchmark isolates one compute-dense operator and provides a repeatable effective-throughput measurement. A real application adds model structure, synchronization, memory traffic, graphics work, and quality requirements. Use frame time and visual stability—not operator TOPS alone—to decide whether a neural graphics change improves the application.
