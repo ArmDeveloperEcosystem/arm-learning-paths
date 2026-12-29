@@ -23,9 +23,8 @@ rerun_faqs: false
 shared_path: true
 shared_between:
     - laptops-and-desktops
-    - automotive
-skilllevels: ""
-subjects: ""
+skilllevels: Introductory
+subjects: Migration to Arm
 armips:
     - Cortex-X
     - Cortex-A
@@ -35,6 +34,10 @@ tools_software_languages:
 operatingsystems:
     - Windows
 further_reading:
+    - resource:
+        title: GUI workflow confirmation and validation evidence
+        link: https://github.com/odincodeshen/unity_woa_robot_workcell/blob/6cdd0bd99dce3f0c8be834fdcbed4f45c517f061/docs/VALIDATION.md#owner-confirmed-gui-workflow
+        type: documentation
     - resource:
         title: Unity robot workcell source at the tutorial revision
         link: https://github.com/odincodeshen/unity_woa_robot_workcell/tree/2f7c81faa8206083d75037162c432f1d2f240592
