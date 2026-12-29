@@ -28,7 +28,7 @@ The tutorial uses the fixed source revision associated with **Preview 2**, inclu
 
 **Optional preview:** To try the workcell before opening Unity, download the [complete ARM64 Player ZIP](https://github.com/odincodeshen/unity_woa_robot_workcell/releases/download/v0.1.0-arm64-preview.2/RobotWorkcell-ARM64-preview.2.zip), extract all files, and launch `RobotWorkcell-ARM64-preview.2/RobotWorkcell.exe`. Select **Run verification** at the default coordinates. This packaged Player does not require Unity Editor; continue with the source project below to complete the Editor and build steps in this Learning Path.
 
-In your browser on the Windows on Arm device:
+In your Windows on Arm device:
 
 1. Download the [project source ZIP for revision 2f7c81f](https://github.com/odincodeshen/unity_woa_robot_workcell/archive/2f7c81faa8206083d75037162c432f1d2f240592.zip).
 2. In File Explorer, extract the archive into a location you can write to.
