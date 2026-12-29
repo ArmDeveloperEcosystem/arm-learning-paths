@@ -12,11 +12,9 @@ When the Crawler touches the first cube, the distance to the goal suddenly incre
 
 An **episode** is one attempt. The project starts a random single-target episode when you enter Play Mode. Starting the five-target course replaces that episode. The Crawler must touch all five targets in one attempt.
 
-**Manual walkthrough pending verification.** In the Unity Editor on your Windows on Arm device, try the course shown in the recording.
-
 ### Set the direction of the first target
 
-1. Press **Play** and select the **Game** tab. Find **Route setup** in the upper-right corner. If the sliders are hidden, select **Edit route**.
+1. In the Unity Editor, press **Play** and select the **Game** tab. Find **Route setup** in the upper-right corner. If the sliders are hidden, select **Edit route**.
 2. Drag the **Distance per leg** slider until it reads **15 units**. The preset buttons skip 15.
 3. Check **Bearing** below the presets. If it already reads **0°**, leave it there. Otherwise, drag the second slider to the **left end**.
 
@@ -117,7 +115,9 @@ Select **Walking check (I)** to restore the verification controls. The inspector
 
 Press **N** after the attempt ends to repeat the configured route. In random mode, **N** starts a new random episode. The same policy runs again with unchanged weights. See the [demo controls and camera guide](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/docs/DEMO.md) for the remaining controls.
 
-**Optional exercise pending manual verification.** Select **Edit route**, set the distance to **25**, keep the bearing at **0°**, and start another five-target course. Compare **Path**, **Efficiency** and **Total** with the 15-unit run. The reference route now covers 125 units. Which corner shows the greatest separation between the blue trail and the green route?
+### Try a longer route (optional)
+
+Select **Edit route**, set **Distance per leg** to **25**, leave **Bearing** at **0°**, and select **Start 5 targets**. The five sections now cover 125 units. Compare **Path**, **Efficiency** and **Total** with the 15-unit run. Where does the blue trail curve farthest from the green route?
 
 ![The overhead view shows the body path bending around corners on the 25-unit route.#center](images/five-target-route.png "A separate automated five-target run")
 

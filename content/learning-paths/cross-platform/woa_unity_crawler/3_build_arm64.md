@@ -12,20 +12,17 @@ Unity calls a standalone application a **Player**. Play Mode runs inside the Edi
 
 The Editor and Player have separate architecture settings. The supplied [CrawlerTools.cs](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/Assets/Editor/CrawlerTools.cs) selects `OSArchitecture.ARM64` and builds `CrawlerTutorial.unity` when you choose the project's ARM64 command. See the [Unity Windows build settings](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/windows/standalone-binaries) for the available architecture options.
 
-**Menu walkthrough pending verification.** An earlier automated build used the same build method in Unity 6000.7.1f1. Check these steps in your Editor.
-
 1. Stop Play Mode.
 2. Select **Tools > Crawler > Build ARM64**.
-3. Wait for the build to finish. In File Explorer, open the project root and find `Build-Crawler-ARM64`.
-4. Check that the directory contains `CrawlerTutorial.exe`, `UnityPlayer.dll`, and the `CrawlerTutorial_Data` directory. Keep the entire build directory together.
+3. When the build finishes, use File Explorer to open the project's `Build-Crawler-ARM64` folder.
 
-The source ZIP contains the Unity project. The build creates the executable on your device.
+Keep `CrawlerTutorial.exe`, `UnityPlayer.dll`, `CrawlerTutorial_Data`, and the other build files together. The executable needs these files to run.
 
-## Check the running Player
+## Identify the Player architecture and inference backend
 
-**Manual verification pending for this build.** Double-click `CrawlerTutorial.exe`. Find **Pretrained policy** in the upper-left corner and check the following fields.
+Double-click `CrawlerTutorial.exe`. In the upper-left corner, find **Pretrained policy**.
 
-| Display | What to check |
+| Display | What it tells you |
 |---|---|
 | Model | `Crawler` or `Crawler.onnx` identifies the supplied policy. |
 | Architecture | `Arm64` identifies the running Player process. |

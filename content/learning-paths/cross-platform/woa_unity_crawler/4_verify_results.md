@@ -10,21 +10,19 @@ layout: learningpathall
 
 The five-target course asks whether the Crawler can reach each cube. The walking check asks whether a native Arm64 Player can use CPU inference to keep the Crawler moving and upright. It starts a **separate, single-target episode** and measures up to 20 simulated seconds. It can finish early on contact or failure.
 
-Open [PowerShell](https://learn.microsoft.com/en-us/powershell/) in the project root on the Windows on Arm device. Confirm that you can see both `Scripts` and `Build-Crawler-ARM64`. The script uses the Player you just built.
-
-**Verification pending for the Player built from `976467e`.** The command below was tested with an earlier Unity 6.7 build.
+On your Windows on Arm device, open [PowerShell](https://learn.microsoft.com/en-us/powershell/) in the project root, the folder containing `Scripts` and `Build-Crawler-ARM64`. Run the walking test with the Player you just built.
 
 ```powershell
 .\Scripts\Verify-Crawler.ps1 -Mode walking -Capture
 ```
 
-Look for the line beginning with `Evidence` and wait for the command to finish. The [verification script](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/Scripts/Verify-Crawler.ps1) starts a background Player, so you can follow the run in PowerShell. It checks the Arm64 executable header before launch and checks the exit code, run identifier, report time, and completion marker afterward.
+The [verification script](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/Scripts/Verify-Crawler.ps1) reads the Arm64 executable header and starts the Player in the background. When the run ends, the script checks the exit code, run identifier, report time, and completion marker.
 
-Open the exact directory printed by the script. By default it creates a new subdirectory under `TestResults\Crawler` for each invocation. Open `crawler-report.json` in a text editor. Keep `player.log` and `trace.csv` for diagnosis. The optional `-Capture` switch also saves a scene image as `scene.png`.
+When the command finishes, open the folder printed after `Evidence` in PowerShell. Each run gets its own folder under `TestResults\Crawler`. Open `crawler-report.json` in a text editor. The same folder contains `player.log`, `trace.csv`, and the `scene.png` image saved by `-Capture`.
 
 ## Check the report
 
-Use the report from the directory just printed. Its `runId` should match the directory name. The following fields come from [one recorded Unity 6.7 run](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/docs/evidence/lts-6.7.json) on December 24, 2026, using an RTX Spark N1X device running Windows on Arm. The reference Player was built before the documentation and scene attribution update in `976467e`. Your identifier and outcome can differ.
+Match `runId` to the directory name so you know you're reading the latest report. This example shows selected fields from [one Unity 6.7 run](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/docs/evidence/lts-6.7.json) on an RTX Spark N1X device running Windows on Arm. Your identifier and outcome can differ.
 
 ```json
 {

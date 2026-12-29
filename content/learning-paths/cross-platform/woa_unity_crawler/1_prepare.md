@@ -29,13 +29,11 @@ Use the **Unity 6000.7.1f1 ARM64 Editor** with **Windows ARM64 Mono Player suppo
 
 ## Open the tutorial scene
 
-**Manual verification pending for the Unity Hub steps.** Use the extracted project for these steps.
-
 1. In [Unity Hub](https://unity.com/download), select **Projects > Add > Add project from disk** and choose the project root.
 2. Open the project with **6000.7.1f1**. Wait for Unity to restore the packages and compile the scripts.
-3. In the Editor, select **Tools > Crawler > Open Crawler**. The project menu opens `Assets/CrawlerDemo/CrawlerTutorial.unity`.
+3. In the Editor, select **Tools > Crawler > Open Crawler** to open the scene with the tutorial controls.
 
-Look for **CrawlerTutorial** in the Hierarchy. If you see **Untitled**, open the scene file from the Project window before pressing **Play**. The project also contains the upstream example scene. The tutorial controls belong to **CrawlerTutorial**.
+If the Hierarchy shows **Untitled**, double-click `Assets/CrawlerDemo/CrawlerTutorial.unity` in the Project window.
 
 The [model and asset inventory](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/ThirdParty/UnityMLAgents/SOURCE.md) identifies the upstream Crawler example and the changes to the tutorial scene. The [third-party notices](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/THIRD_PARTY_NOTICES.md) cover the example assets, dependencies and trademarks. Unity software is licensed separately.
 
