@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520" role="img" aria-labelledby="title desc">
+<title id="title">Equal-link robot arm IK geometry in the selected bending plane</title>
+<desc id="desc">Shoulder S and target T form a horizontal baseline with midpoint M. Elbow E is above M. Two equal links of length L join S to E and E to T. The right triangle has legs d divided by two and h. A dashed reflection below shows the other solution in the same plane.</desc>
+<rect width="920" height="520" rx="16" fill="#f7f9fc"/>
+<g font-family="Arial, sans-serif" font-size="22" fill="#172b42">
+<text x="40" y="44" font-weight="bold">Two equal links in a chosen bending plane</text>
+<path d="M130 258 L680 258" stroke="#536b83" stroke-width="3"/>
+<path d="M130 258 L405 80 L680 258" fill="none" stroke="#1769aa" stroke-width="7" stroke-linecap="round"/>
+<path d="M130 258 L405 436 L680 258" fill="none" stroke="#a2afbc" stroke-width="3" stroke-dasharray="10 8"/>
+<path d="M405 258 L405 80" stroke="#24834b" stroke-width="3" stroke-dasharray="7 5"/>
+<path d="M405 238 L425 238 L425 258" fill="none" stroke="#24834b" stroke-width="2"/>
+<g fill="#172b42"><circle cx="130" cy="258" r="7"/><circle cx="680" cy="258" r="7"/><circle cx="405" cy="258" r="6"/><circle cx="405" cy="80" r="7"/></g>
+<text x="49" y="299">S: shoulder</text><text x="636" y="299">T: tool target</text>
+<text x="422" y="284">M</text><text x="423" y="169" fill="#24834b">h</text>
+<text x="249" y="244">d / 2</text><text x="530" y="244">d / 2</text>
+<text x="240" y="145" fill="#1769aa">L</text><text x="554" y="145" fill="#1769aa">L</text>
+<text x="423" y="88" fill="#1769aa">E: elbow-up</text>
+<text x="426" y="442" fill="#657585">Other solution in this plane</text>
+<path d="M800 220 L800 100 M791 115 L800 100 L809 115" fill="none" stroke="#24834b" stroke-width="3"/>
+<text x="746" y="253" font-size="19">Upward bend</text>
+<text x="40" y="493" font-size="18" fill="#536b83">Schematic, not a measured pose. Valid for a reachable, nondegenerate target.</text>
+</g></svg>
