@@ -30,7 +30,7 @@ Double-click `CrawlerTutorial.exe`. In the upper-left corner, find **Pretrained 
 
 The project reads the worker in [CrawlerPolicyInfo.cs](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/Assets/CrawlerDemo/CrawlerPolicyInfo.cs). If it reports `Unknown`, the sample couldn't identify the worker. You still need evidence for CPU inference. The graphics device used to draw the scene answers a separate question.
 
-![The upper-left policy panel shows Crawler.onnx, Arm64 and CPU while the robot approaches the first cube.#center](images/arm64-player.png "The Unity 6.7 Player during an automated five-target run with AI Inspector open")
+![The upper-left policy panel shows Crawler.onnx, Arm64 and CPU while the robot approaches the first cube.#center](images/arm64-player.webp "The Unity 6.7 Player during an automated five-target run with AI Inspector open")
 
 To try the interactive check, select **Walking check (I)** if the Inspector is open. Select **Validate episode (up to 20 s)**. This replaces your current course with a separate single-target attempt. During **VALIDATING**, the episode controls are locked. When the check ends, compare the episode number in the result with the one above it.
 

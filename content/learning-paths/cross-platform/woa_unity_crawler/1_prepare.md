@@ -10,7 +10,7 @@ layout: learningpathall
 
 Watch the first green cube. As soon as a foot touches it, the cube moves to the next station. The robot has to turn while staying upright. What tells it which legs to move?
 
-![The Crawler touches a green cube, turns toward its next location, and reaches all five targets. The overhead view tracks the blue path through each change of direction.#center](images/crawler-demo.gif "One continuous Arm64 run with 15 units between targets, shown at 1.6× speed")
+![The Crawler touches a green cube, turns toward its next location, and reaches all five targets. The overhead view tracks the blue path through each change of direction.#center](images/crawler-demo.webp "One continuous Arm64 run with 15 units between targets, shown at 1.6× speed")
 
 In this Learning Path, you'll run a four-legged robot in [Unity](https://unity.com/) on [Windows on Arm](https://learn.microsoft.com/en-us/windows/arm/overview). Unity simulates the joints, gravity, and contact with the floor. A **policy** maps the robot's observations to commands for its joints.
 

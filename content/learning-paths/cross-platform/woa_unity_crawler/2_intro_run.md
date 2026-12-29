@@ -30,13 +30,13 @@ Each new station lies another 60° around the starting point. At 15 units per se
 2. Select **Start 5 targets** in the upper-right corner. Check that **Reached** reads **0 / 5**. Watch the four feet switch between **Air** and **Ground** as the Crawler approaches the cube.
 3. When **Reached** changes to **1 / 5**, press **P** to pause. Press **M** for the overhead view. Compare the solid blue trail with the dashed green route, then press **P** to resume.
 
-![The AI Inspector shows foot contacts during the approach. The view switches overhead at the first cube and the Crawler completes all five targets.#center](images/ai-inspector.gif "Automated Arm64 Player recording with yellow outlines to highlight the controls and progress")
+![Seven moments show the Inspector, the change from 0 / 5 to 1 / 5, and the overhead view after the first contact.#center](images/ai-inspector.webp "Seven frames from one Arm64 Player run, shown for two seconds each. Watch To goal and Reached as the cube moves.")
 
 ![Three overhead frames show the approach, the new target on the right and the curved path back toward it.#center](images/first-turn.png "The first change of direction on the 15-unit course")
 
 ### Read the change in distance
 
-In two consecutive frames of the recording, **To goal** rose from **2.4** to **14.1 units** while **Path** increased from **13.3** to **13.8 units**. **Reached** changed from **0 / 5** to **1 / 5** and the episode number stayed at **2**. The [episode controller](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/Assets/CrawlerDemo/CrawlerEpisodeController.cs) had moved the cube to station two. Your readings can vary.
+In the original recording, **To goal** rose from **2.4** to **14.1 units** while **Path** increased from **13.3** to **13.8 units**. **Reached** changed from **0 / 5** to **1 / 5** and the episode number stayed at **2**. The [episode controller](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/Assets/CrawlerDemo/CrawlerEpisodeController.cs) had moved the cube to station two. Your readings can vary.
 
 | Watch this field | What changes at the turn |
 |---|---|
