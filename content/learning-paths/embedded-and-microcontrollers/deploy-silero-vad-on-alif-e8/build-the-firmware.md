@@ -1,37 +1,20 @@
 ---
 title: Build validation and live microphone firmware
-description: Build two E8 configurations from one application, preserve the SRAM NPU route, and inspect model and framebuffer memory use.
+description: Build the two E8 application modes with your exported model and check their target configuration and memory use.
 weight: 5
 layout: learningpathall
 ---
 
-## Inspect the shared application
+## Build the recorded-audio configuration
 
-The application in `zephyr/samples/silero-vad-ethosu` defaults to `CONFIG_SILERO_LIVE_AUDIO=y` and `CONFIG_SILERO_MIC_GAIN=50`. It captures the on-board microphone, preserves one loaded method's recurrent state, and updates the live dashboard. Adding `validation.conf` disables microphone capture and selects the embedded recording instead.
+Both builds combine the Silero application, Zephyr drivers, and ExecuTorch runtime. The first embeds the short recording so you can compare its output with the host reference. The second captures the on-board microphone. Both include the model and display dashboard.
 
-Both configurations use the HP Ethos-U85-256 and keep the display route selected continuously. They enable the CDC200, MIPI DSI host, and MW405 panel. The 480 × 800 RGB565 framebuffer uses 768,000 bytes in SRAM0. No camera is initialized.
-
-Application SRAM starts at `0x020C0000` with size `0x740000` bytes, a 7.25 MiB region in this pinned memory map. It is separate from SRAM0 and must not overlap another application. The starting allocation capacities are:
-
-| Allocation | Capacity or source |
-| --- | --- |
-| Method and planned buffers | 2 MiB static allocator pool |
-| Temporary delegate allocations | 1 MiB static allocator pool |
-| PTE copy | Exported PTE size, aligned to the 32-byte CPU cache line |
-| C/C++ heap and main stack | 64 KiB and 16 KiB |
-| Validation audio only | 40,000 normalized float32 samples, 160,000 bytes |
-| Live capture only | Eight 1,024-byte PCM16 slab blocks |
-
-These are reserved capacities rather than measurements of model demand. Startup copies the PTE to cache-line-aligned SRAM and cleans it for NPU access. `NPU_QCONFIG=0` and `NPU_REGIONCFG_0=0` route command and weight reads to that SRAM. Retain these settings; the driver's default external-memory command route cannot fetch this copy.
-
-## Build the deterministic configuration first
-
-Keep the released Python environment active. Use a fresh build directory with the exact PTE and WAV from the export lesson:
+Build the validation configuration for the board selected during setup:
 
 ```bash
 cd "$EXECUTORCH_ROOT"
 west -z "$ZEPHYR_BASE" build \
-  -b alif_e8_dk/ae822fa0e5597xx0/rtss_hp \
+  -b "$ALIF_BOARD" \
   zephyr/samples/silero-vad-ethosu \
   -d "$SILERO_VALIDATION_BUILD" -- \
   -DZEPHYR_EXTRA_MODULES="$EXECUTORCH_ROOT;$SDK_ALIF" \
@@ -42,15 +25,15 @@ west -z "$ZEPHYR_BASE" build \
   -DAUDIO_PATH="$SILERO_OUTPUT/validation.wav"
 ```
 
-This configuration runs the original 79-window model test once and emits its `PROB`, `SEGMENT`, and completion records. Afterward, the dashboard loops cached results under **PRERECORDED CLIP** and **LOOPING RESULTS / NO MICROPHONE**. That replay does not call the model again or produce another probability sequence.
+Adding `validation.conf` disables the microphone. After one model run, the dashboard replays the recorded results under **PRERECORDED CLIP**. The animation doesn't run inference again.
 
-## Build the default microphone configuration
+## Build the live microphone configuration
 
-Build the same source in a separate directory. Omit `EXTRA_CONF_FILE` and `AUDIO_PATH`: the default application captures live audio and does not embed the recording.
+Use a separate build directory and omit `EXTRA_CONF_FILE` and `AUDIO_PATH`:
 
 ```bash
 west -z "$ZEPHYR_BASE" build \
-  -b alif_e8_dk/ae822fa0e5597xx0/rtss_hp \
+  -b "$ALIF_BOARD" \
   zephyr/samples/silero-vad-ethosu \
   -d "$SILERO_LIVE_BUILD" -- \
   -DZEPHYR_EXTRA_MODULES="$EXECUTORCH_ROOT;$SDK_ALIF" \
@@ -59,48 +42,38 @@ west -z "$ZEPHYR_BASE" build \
   -DET_PTE_FILE_PATH="$SILERO_OUTPUT/silero_vad_ethos_u.pte"
 ```
 
-The application generates the model header and registers the portable CPU operators, quantized kernels, and Ethos-U backend required by the PTE. Both branches require one float32 `[1,576]` input and one float32 probability output. Use a fresh directory or `west build -p always` with the full command after changing the model, configuration, or audio.
+Live mode is the application's default. It captures audio continuously and refreshes the dashboard independently. Separate directories prevent settings from one mode carrying into the other. After changing the board, model, or configuration, use fresh directories or repeat the full commands with `-p always`.
 
-## Check both configurations and memory reports
+## Check memory use and target settings
 
-Verify both ELFs and binaries, then inspect the selected modes:
+Near the end of each build, the linker reports memory use. The DevKit live build gives output similar to:
 
-```bash
-for build in "$SILERO_VALIDATION_BUILD" "$SILERO_LIVE_BUILD"; do
-  test -s "$build/zephyr/zephyr.elf"
-  test -s "$build/zephyr/zephyr.bin"
-  rg 'CONFIG_(RTSS_HP|ARM_ETHOS_U85_256|SILERO_LIVE_AUDIO|SILERO_MIC_GAIN|AUDIO|AUDIO_DMIC|DISPLAY|MIPI_DSI|FPU_SHARING|EXECUTORCH_.*ALLOCATOR_POOL_SIZE)=' \
-    "$build/zephyr/.config"
-  "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" \
-    "$build/zephyr/zephyr.elf"
-done
+```output
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      690272 B      3584 KB     18.81%
+             RAM:     3611176 B      7424 KB     47.50%
+ HOST_PERIPHERAL:          0 GB        16 MB      0.00%
+           SRAM0:        750 KB       768 KB     97.66%
 ```
 
-Require the HP target, U85-256, display, and MIPI DSI in both builds. The live configuration must have `CONFIG_SILERO_LIVE_AUDIO=y`, `CONFIG_SILERO_MIC_GAIN=50`, microphone audio enabled, and floating-point context sharing enabled. The validation configuration must have `CONFIG_SILERO_LIVE_AUDIO` disabled. Reusing a build directory can retain the wrong input mode, so check `.config` before programming.
+Your values can differ. Check that linking completes and each region fits. `SRAM0` holds the display framebuffer and has little space remaining; it is separate from application RAM. Keep the supplied memory layout and NPU routing settings when using this exported model.
 
-The source builds reported these footprints:
-
-| Configuration | Flash application partition (3,584 KiB) | Application RAM (7,424 KiB) | SRAM0 framebuffer (768 KiB) |
-| --- | --- | --- | --- |
-| Deterministic validation | 846,396 bytes | 3,597,600 bytes | 768,000 bytes |
-| Live microphone | 690,312 bytes | 3,611,176 bytes | 768,000 bytes |
-
-The smaller live binary does not embed the 160,000-byte float32 recording. Both images link at `0x80200000`, including the vendor flash offset. SRAM0 has 18,432 bytes remaining after the framebuffer; application RAM is a different region. Retain each linker report and `zephyr.map` rather than adding these regions together.
-
-Successful linking proves static fit. Runtime planned-buffer allocation, completed inference, microphone capture, and display updates still require the board checks. Keep the complete allocation and delegate messages.
-
-Record separate firmware identities:
+Check that both firmware files exist, select your board's HP target and NPU, and use the intended input mode:
 
 ```bash
-for mode in validation live; do
-  build="$SILERO_OUTPUT/build-$mode"
-  shasum -a 256 "$build/zephyr/zephyr.elf" "$build/zephyr/zephyr.bin" \
-    > "$SILERO_OUTPUT/firmware-$mode.sha256"
-done
-export SILERO_MODE=validation
-export SILERO_BUILD="$SILERO_VALIDATION_BUILD"
+python "$MRAM_HELPER" check-builds \
+  --build-root "$SILERO_OUTPUT" --board "$ALIF_BOARD"
 ```
+
+The expected output is:
+
+```output
+validation: HP, NPU and display configuration OK
+live: HP, NPU and display configuration OK
+```
+
+Each build's `zephyr/` directory contains `zephyr.bin` for programming, plus `zephyr.elf` and `zephyr.map` for debugging and memory inspection. The firmware embeds its model, so you won't transfer a separate model to external flash.
 
 ## What you've accomplished
 
-You have built a known-input test and a live microphone application from the same source and model. The selected configuration is initially `validation`. Next, program it, verify its 79 probabilities, then repeat programming with the live image.
+You've built both input modes and checked their configuration and memory use. Next, program the validation image and compare its recorded-audio results before installing live mode.

@@ -1,15 +1,13 @@
 ---
 title: Export the streaming VAD model
-description: Quantize Silero VAD for Ethos-U85 and generate the recorded-audio reference used to check the E8 output.
+description: Export a quantized Silero VAD model and matching recorded-audio probabilities for the board comparison.
 weight: 4
 layout: learningpathall
 ---
 
-## Download the model and calibration audio
+## Download the model and audio
 
-Use the model and recording from one pinned Silero VAD revision. Keep the upstream project's license with any redistributed model or audio. The application archive contains neither file.
-
-Download both inputs into your output directory:
+Keep the Python environment from the previous section active. Use the model and recording from the same pinned Silero revision:
 
 ```bash
 cd "$EXECUTORCH_ROOT"
@@ -19,17 +17,9 @@ curl --fail --location \
 curl --fail --location \
   --output "$SILERO_OUTPUT/test.wav" \
   https://raw.githubusercontent.com/snakers4/silero-vad/dbacf536adadf42210f37ae50fbaf75f6235b3cf/tests/data/test.wav
-shasum -a 256 "$SILERO_OUTPUT/silero_vad.jit" "$SILERO_OUTPUT/test.wav"
 ```
 
-The expected hashes are:
-
-| File | SHA256 |
-| --- | --- |
-| `silero_vad.jit` | `e1122837f4154c511485fe0b9c64455f7b929c96fbb8d79fbdb336383ebd3720` |
-| `test.wav` | `89f17d9c94c4b31eb320f424628bcbc920abaddbee6e2760fd868bfb1d9a2e47` |
-
-Trim the first 2.5 seconds for a short firmware validation workload:
+Keep the upstream license with any redistributed model or audio. Create the short clip that the validation firmware will embed:
 
 ```bash
 python examples/arm/silero_vad_example_ethos_u/model_export/generate_smoke_audio.py \
@@ -37,13 +27,17 @@ python examples/arm/silero_vad_example_ethos_u/model_export/generate_smoke_audio
   --output "$SILERO_OUTPUT/validation.wav"
 ```
 
-This produces 40,000 samples. The file remains mono 16-bit PCM at 16 kHz. Using a real speech recording exercises speech and silence probabilities; the helper's optional synthetic tone is a different workload.
+The output is similar to:
 
-## Export the quantized program and reference
+```output
+Trimmed '.../test.wav' to '.../validation.wav' (40000 samples from 0.000s)
+```
 
-The exporter calibrates int8 activations and weights, estimates the hidden/cell state quantization parameters, and serializes initialized recurrent state. It lowers supported computation to Ethos-U85-256 while retaining CPU operators needed for state updates and tensor conversion.
+The clip contains 2.5 seconds of mono audio at 16 kHz.
 
-Use `test.wav` as the calibration source and the trimmed clip for validation. The exporter caps calibration at 256 windows by default and processes all 79 validation windows. Enable pipeline failure propagation so an export error remains visible even when saving the log:
+## Export the model and reference together
+
+The exporter quantizes the model for the E8 NPU and generates reference probabilities for the clip. It also preserves the model's initial streaming state. Use the full recording for calibration and the short clip for comparison:
 
 ```bash
 set -o pipefail
@@ -56,46 +50,41 @@ python examples/arm/silero_vad_example_ethos_u/model_export/export_silero_vad_et
   2>&1 | tee "$SILERO_OUTPUT/export.log"
 ```
 
-The compile specification in this pinned example selects `ethos-u85-256`, `Shared_Sram`, and the default `Ethos_U85_SYS_DRAM_Mid` system configuration. The latter is a compiler performance model, not a claim that the E8 has the FVP memory system. The application copies the PTE into aligned SRAM and supplies SRAM for delegated scratch. Keep the exported memory mode and firmware placement together when changing either.
+After compiler diagnostics, the output ends with a line similar to:
 
-The export generates two artifacts that must stay paired:
+```output
+Exported model saved to /your/workspace/model-and-builds/silero_vad_ethos_u.pte
+```
 
-| Artifact | Purpose |
+Keep these files together:
+
+| File | Purpose |
 | --- | --- |
-| `silero_vad_ethos_u.pte` | Quantized program, delegated command streams, weights, and initial recurrent state |
-| `expected_probs.bin` | Host quantized-graph probabilities for the 79 windows in `validation.wav` |
+| `silero_vad_ethos_u.pte` | Model used by both firmware configurations |
+| `expected_probs.bin` | Matching host probabilities for the recorded clip |
+| `validation.wav` | Audio embedded in the validation firmware |
 
-The host reference checks agreement with the quantized model. It is not the floating-point model's accuracy against labeled speech. Calibration and validation overlap in this example; use separate labeled recordings for an accuracy study.
+If you re-export the model, regenerate the reference and rebuild the firmware with the matching files.
 
-Both application configurations use this same PTE. Live mode replaces the input source; it does not need a separate model export or altered tolerances. Keep the reference for the deterministic configuration.
+## Check the exported files
 
-The documented export was rerun with the pinned source, PyTorch 2.14.0, ExecuTorch 1.5.1, TorchAO 0.18.0, Vela 5.1.0, and TOSA tools 2026.5.0. It produced a 363,392-byte PTE and 316-byte reference containing 79 finite probabilities. Inspection confirmed two Ethos-U delegates, the required CPU operators, and initialized int8 recurrent state. These are host validation results. The source-ZIP validation configuration completed its physical E8 comparison with these artifacts. The live configuration keeps the same PTE while replacing the input with microphone capture.
-
-## Inspect the exported operators
-
-Require both nonempty artifacts, then generate the CPU operator selection that the firmware build will use:
+Use the helper to check the model interface, NPU delegates, streaming state, audio format, and reference length:
 
 ```bash
-test -s "$SILERO_OUTPUT/silero_vad_ethos_u.pte"
-test -s "$SILERO_OUTPUT/expected_probs.bin"
-python codegen/tools/gen_oplist.py \
-  --model_file_path "$SILERO_OUTPUT/silero_vad_ethos_u.pte" \
-  --output_path "$SILERO_OUTPUT/selected_operators.yaml"
-cat "$SILERO_OUTPUT/selected_operators.yaml"
+python "$MRAM_HELPER" check-model --output-dir "$SILERO_OUTPUT"
 ```
 
-CPU operators are expected. A Vela subgraph's zero CPU-operator count describes that compiled subgraph, not the entire ExecuTorch program. Do not apply a fully delegated MobileSAM check to this stateful model.
+The expected output is:
 
-Record hashes so you can identify the exact firmware inputs later:
-
-```bash
-shasum -a 256 \
-  "$SILERO_OUTPUT/silero_vad_ethos_u.pte" \
-  "$SILERO_OUTPUT/expected_probs.bin" \
-  "$SILERO_OUTPUT/validation.wav" \
-  > "$SILERO_OUTPUT/model-inputs.sha256"
+```output
+Model: float32 audio input; 2 Ethos-U delegates; CPU state operators present
+Reference: 79 finite probabilities; validation audio: 40000 samples
 ```
+
+CPU operators are expected: they handle state updates and conversions alongside the NPU. The live application uses this same model with microphone audio.
+
+The reference checks agreement with the quantized model on this clip. Calibration and validation audio overlap here, so this comparison doesn't measure accuracy on unseen speech.
 
 ## What you've accomplished
 
-You have exported the U85 program, preserved its initialized recurrent state, and generated a 79-window host reference from the same audio. Next, build the deterministic validation firmware and the default microphone firmware with the same CPU and NPU components.
+You've exported one model for both firmware modes and checked its matching audio and reference. Next, build the recorded-audio and live microphone configurations.
