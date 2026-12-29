@@ -17,7 +17,7 @@ GitHub Actions provides automated CI/CD directly in your repository. For MCP ser
 
 ## Create the workflow file
 
-Create a GitHub Actions workflow file at `.github/workflows/integration-tests.yml`:
+Use `.github/workflows/integration-tests.yml` in the Arm MCP repository as a reference. The example below builds the commit under test so changes to the server or skills are included in each run. This workflow runs the repository tests for search and skill delivery, including checks that compare the resources and prompts with the bundled files.
 
 ```yaml
 name: Integration Tests
@@ -38,18 +38,19 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+          cache-dependency-path: mcp-local/pyproject.toml
 
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r mcp-local/tests/requirements.txt
+          python -m pip install pytest testcontainers
 
       - name: Build MCP Docker image
-        run: docker buildx build -f mcp-local/Dockerfile -t arm-mcp .
+        run: docker buildx build -f mcp-local/Dockerfile -t arm-mcp:ci --load .
 
       - name: Run integration tests
         env:
-          MCP_IMAGE: arm-mcp:latest
+          MCP_IMAGE: arm-mcp:ci
         run: pytest -v mcp-local/tests/test_mcp.py
 ```
 
@@ -85,6 +86,7 @@ on:
   with:
     python-version: "3.11"
     cache: pip
+    cache-dependency-path: mcp-local/pyproject.toml
 ```
 
 The `cache: pip` option caches Python packages between runs, significantly speeding up subsequent workflow executions.
@@ -94,7 +96,7 @@ The `cache: pip` option caches Python packages between runs, significantly speed
 ```yaml
 - name: Run integration tests
   env:
-    MCP_IMAGE: arm-mcp:latest
+    MCP_IMAGE: arm-mcp:ci
   run: pytest -v mcp-local/tests/test_mcp.py
 ```
 
@@ -111,7 +113,7 @@ Enhance the workflow to save test results as artifacts for debugging:
 ```yaml
       - name: Run integration tests
         env:
-          MCP_IMAGE: arm-mcp:latest
+          MCP_IMAGE: arm-mcp:ci
         run: pytest -v mcp-local/tests/test_mcp.py --junitxml=test-results.xml
 
       - name: Upload test results
@@ -159,7 +161,7 @@ If the workflow fails, check these common causes:
 ```yaml
 - name: Build MCP Docker image
   timeout-minutes: 30
-  run: docker buildx build -f mcp-local/Dockerfile -t arm-mcp .
+  run: docker buildx build -f mcp-local/Dockerfile -t arm-mcp:ci --load .
 ```
 
 **Container startup issues**: If tests fail with timeout errors, the MCP server might not be starting correctly. Add debug output:
@@ -167,9 +169,9 @@ If the workflow fails, check these common causes:
 ```yaml
 - name: Run integration tests
   env:
-    MCP_IMAGE: arm-mcp:latest
+    MCP_IMAGE: arm-mcp:ci
   run: |
-    docker run --rm arm-mcp:latest echo "Container starts successfully"
+    docker run --rm arm-mcp:ci echo "Container starts successfully"
     pytest -v -s mcp-local/tests/test_mcp.py
 ```
 
@@ -181,7 +183,7 @@ In this Learning Path, you learned how to:
 
 - Set up Testcontainers for Docker-based integration testing
 - Write pytest tests that communicate with MCP servers over stdio transport
-- Parse MCP JSON-RPC responses and validate tool outputs
+- Verify the search tool and compare skill resources with their matching prompts
 - Configure GitHub Actions with Arm64 runners for automated testing
 
 These techniques apply to any MCP server implementation, not just the Arm MCP Server. Use this foundation to build comprehensive test suites that ensure your MCP tools work correctly across updates and deployments.

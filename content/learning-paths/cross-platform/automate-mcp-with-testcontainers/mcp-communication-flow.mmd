@@ -10,13 +10,16 @@ sequenceDiagram
     Test->>MCP: initialize request
     MCP-->>Test: capabilities response
 
-    Test->>MCP: initialized notification
+    Test->>MCP: notifications/initialized
 
-    Test->>MCP: tools/call (check_image)
-    MCP-->>Test: tool result
+    Test->>MCP: tools/list
+    MCP-->>Test: knowledge_base_search
 
     Test->>MCP: tools/call (knowledge_base_search)
     MCP-->>Test: tool result
+
+    Test->>MCP: resources/read (arm-container-inspect)
+    MCP-->>Test: Skill instructions
 
     Test->>TC: Exit context manager
     TC->>MCP: Stop & remove container

@@ -331,7 +331,21 @@ If context is loaded correctly, Gemini should provide Arm-specific recommendatio
 
 ## Integrate the Arm MCP server with Gemini CLI
 
-The Arm Model Context Protocol (MCP) server provides Gemini CLI with specialized tools and knowledge for Arm architecture development, migration, and optimization. By integrating the Arm MCP server, you gain access to Arm-specific documentation, code analysis tools, and optimization recommendations directly through your Gemini conversations.
+{{% notice Note %}}
+**Version compatibility**
+
+These instructions require Arm MCP Server 4.0.0 or later. Starting with 4.0.0, `knowledge_base_search` is the only MCP tool. Image inspection, migration scans, and assembly analysis use Agent Skills that guide commands in your assistant's shell.
+
+If you're upgrading, update the server image, keep only `knowledge_base_search` in any tool allowlist for this server, and remove the `/workspace` volume mount if you used it only for source access. Restart the server connection.
+{{% /notice %}}
+
+Use `knowledge_base_search` to find Arm documentation, intrinsics, and software compatibility information. The server also provides three skills as MCP resources and prompts.
+
+- `arm-container-inspect` guides image inspection with Docker Buildx or Skopeo.
+- `arm-migrate-ease-scan` guides source scans with migrate-ease.
+- `arm-assembly-analyze` guides assembly analysis with LLVM MCA.
+
+Open the project in your assistant and check that its shell has the command-line tools required by the skill. You don't need to mount the project in the server container.
 
 ### Set up the Arm MCP server with Docker
 
@@ -368,8 +382,6 @@ Make sure to use a `,` at the end of each object that is not the last one. For e
         "--rm",
         "-i",
         "--pull=always",
-        "-v",
-        "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ],
       "env": {},
@@ -410,7 +422,6 @@ Add the following configuration to the user-level `~/.gemini/settings.json` file
         "--rm",
         "-i",
         "--pull=always",
-        "-v", "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ],
       "env": {},
@@ -444,7 +455,6 @@ Add the following configuration to the user-level `~/.gemini/settings.json` file
         "--rm",
         "-i",
         "--pull=always",
-        "-v", "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ],
       "env": {},
@@ -480,7 +490,6 @@ Add the following configuration to the user-level `~/.gemini/settings.json` file
         "--rm",
         "-i",
         "--pull=always",
-        "-v", "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ],
       "env": {},
@@ -516,7 +525,6 @@ Add the following configuration to the user-level `~/.gemini/settings.json` file
         "--rm",
         "-i",
         "--pull=always",
-        "-v", "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ],
       "env": {},
@@ -548,23 +556,13 @@ Use the `/mcp` command to list the available tools:
 /mcp
 ```
 
-The Arm MCP server tools are listed in the output:
+Look for `knowledge_base_search` as the only tool from the Arm MCP Server. Ask the assistant to use it to find Arm Neon intrinsics examples and check that it returns sources.
 
-```output
-Configured MCP servers:
-
-🟢 arm_mcp_server - Ready (5 tools)
-  Tools:
-  - check_image
-  - knowledge_base_search
-  - mca
-  - migrate_ease_scan
-  - skopeo
-```
+Check the prompts and resources in `/mcp`. Select the discovered `/arm-migrate-ease-scan` prompt to load the scan instructions. If your client only shows tools, [install or attach the skill files locally](https://github.com/arm/mcp/blob/main/docs/skills.md#installing-the-same-skills-locally).
 
 ### Use Arm prompt files with the MCP Server
 
-The Arm MCP Server provides a rich set of tools and knowledge base, but to make the best use of it, you should pair it with Arm-specific prompt files. These prompt files supply task-oriented context, best practices, and structured workflows that guide the agent in using MCP tools more effectively across common Arm development tasks.
+Use an optional migration prompt file to combine knowledge searches and skill-guided commands into a repeatable workflow.
 
 #### Get the prompt files
 

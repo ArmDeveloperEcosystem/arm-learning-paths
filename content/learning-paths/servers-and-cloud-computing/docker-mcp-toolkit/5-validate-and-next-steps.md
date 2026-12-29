@@ -112,9 +112,9 @@ Not all AI models produce equal results for migration tasks. While the Arm MCP S
 
 The Docker MCP Toolkit and Arm MCP Server support more than the example migration shown here:
 
-- **Multiple languages**: The `migrate_ease_scan` tool supports C++, Python, Go, JavaScript, and Java.
-- **Performance analysis**: The `mca` (Machine Code Analyzer) tool predicts IPC and execution time on different CPU architectures.
-- **Knowledge base**: The `knowledge_base_search` tool covers all content from [learn.arm.com](https://learn.arm.com) Learning Paths, intrinsics documentation, and software compatibility information.
+- Use `arm-migrate-ease-scan` for C/C++, Python, Go, Rust, Java, JavaScript, and Dockerfiles.
+- Follow `arm-assembly-analyze` to estimate assembly throughput and resource use with LLVM MCA in your shell.
+- Use `knowledge_base_search` to find [Arm Learning Paths](https://learn.arm.com), intrinsics documentation, and software compatibility information.
 - **Dynamic MCP**: AI agents can discover and add new MCP servers from the Docker MCP Catalog during a conversation without manual configuration.
 
 ## What you've learned
@@ -124,7 +124,7 @@ In this Learning Path, you:
 - Installed and configured the Docker MCP Toolkit with the Arm MCP Server, GitHub MCP Server, and Sequential Thinking MCP Server
 - Connected VS Code with GitHub Copilot to the MCP Gateway
 - Examined architecture-specific elements in a legacy x86 AVX2 application
-- Used AI-assisted MCP tools to analyze, refactor, and update the codebase for Arm64
+- Used Copilot, Arm documentation, and local CLI skills to migrate the codebase to Arm64
 - Built and validated the migrated application on Arm64
 
-The Docker MCP Toolkit enables AI assistants to invoke structured migration tools inside the containerized Arm MCP server. This approach reduces manual lookup and repetitive refactoring work while keeping developers in control of review and validation.
+The Docker MCP Toolkit connects Copilot to the Arm MCP Server for knowledge searches and skill instructions. Copilot runs the migration commands in your shell, where you can review the reports and validate the changes.

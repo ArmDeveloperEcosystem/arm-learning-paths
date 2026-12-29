@@ -10,11 +10,11 @@ layout: learningpathall
 
 The Model Context Protocol (MCP) is an open standard that enables AI assistants to securely connect to external data sources and tools. MCP servers provide AI models with context-aware capabilities, such as code analysis, knowledge base lookups, and system introspection.
 
-The Arm MCP Server provides AI assistants with tools and knowledge specifically for Arm architecture development, migration, and optimization. It includes capabilities like container architecture checking, code analysis with LLVM-MCA, and a knowledge base with content from Arm Learning Paths and other documentation.
+The Arm MCP Server exposes one tool, `knowledge_base_search`, for searching Arm documentation and learning resources. It also serves skills as MCP resources and prompts. You can test that the server returns image inspection instructions without running any image inspection commands.
 
 ## Why automate MCP server testing?
 
-MCP servers expose multiple tools that AI assistants can invoke. As these tools evolve, you need reliable automated tests to:
+As an MCP server evolves, use automated tests to check its interface and behavior.
 
 - Verify that each tool responds correctly to valid requests
 - Catch regressions when updating server code or dependencies
@@ -40,7 +40,7 @@ In this Learning Path, you'll create an integration test suite that:
 
 - Starts the Arm MCP server in a Docker container using Testcontainers
 - Communicates with the server using the MCP stdio transport protocol
-- Tests multiple MCP tools including container image checking, knowledge base search, and code analysis
+- Verifies tool discovery, searches the Arm knowledge base, and reads a skill resource
 - Integrates with GitHub Actions for continuous testing
 
 ## What you've learned and what's next

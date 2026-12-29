@@ -11,7 +11,7 @@ learning_objectives:
     - Produce an SBOM and resolve platform-specific dependency cascades
     - Containerize with Dockerfile and .NET SDK multi-arch publish workflows
     - Apply architecture-conditional runtime tuning with measured results
-    - Use the Arm MCP Server to automate endpoint selection, test generation, and optimization planning
+    - Use an AI agent to rank endpoints and generate tests with guidance from the Arm MCP Server
 
 prerequisites:
     - Azure account with permissions to create virtual machines

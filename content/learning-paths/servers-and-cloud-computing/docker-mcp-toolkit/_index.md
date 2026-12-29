@@ -8,7 +8,7 @@ minutes_to_complete: 45
 who_is_this_for: This is an advanced topic for developers and DevOps engineers who want to automate the migration of containerized applications from x86 to Arm64 using AI-powered tools in the Docker MCP Toolkit.
 
 learning_objectives:
-  - Describe how the Model Context Protocol (MCP) enables AI coding assistants to invoke structured migration tools through the Arm MCP server
+  - Explain how Copilot uses Arm MCP Server search results and skills to guide local migration commands
   - Explain how the Docker MCP Toolkit connects AI coding assistants to Arm MCP server
   - Install and configure the Docker MCP Toolkit with the Arm MCP Server, GitHub MCP Server, and Sequential Thinking MCP Server
   - Connect the MCP Gateway to VS Code with GitHub Copilot
@@ -60,9 +60,9 @@ generated_summary_faq:
       during review.
   - question: How do I trigger the migration with Copilot, and what should I expect it to do?
     answer: >-
-      Open GitHub Copilot Chat in VS Code and paste the provided migration prompt. Copilot uses
-      the Arm MCP Server tools to scan for x86-specific dependencies and AVX2 intrinsics and propose
-      Neon equivalents. Copilot can also prepare a pull request using the GitHub MCP Server.
+      Paste the migration prompt into Copilot Chat. Copilot follows the skills to inspect images
+      and scan local files, searches Arm documentation for Neon equivalents, and can prepare a
+      pull request using the GitHub MCP Server.
   - question: What result should I expect when I run the Arm64 container?
     answer: >-
       The benchmark output shows Arm64 execution with Neon optimizations and prints

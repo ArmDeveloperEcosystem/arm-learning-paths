@@ -32,25 +32,26 @@ The output shows your Docker configuration. If Docker isn't running, start the D
 
 ## Clone the Arm MCP repository
 
-First, clone the Arm MCP server repository which contains the test framework:
+The examples use Arm MCP Server 4.0.0. To reproduce the release build, clone the repository at the matching Git tag and create a local branch for your tests.
 
 ```bash
-git clone https://github.com/arm/mcp.git
+git clone --branch v4.0.0 https://github.com/arm/mcp.git
 cd mcp
+git switch -c mcp-integration-tests
 ```
 
 ## Build the MCP server Docker image locally
 
-The integration tests require a locally built Docker image of the MCP server. Build it from the repository root:
+Build the server image from the repository root so the tests and bundled skills come from the same checkout.
 
 ```bash
 docker buildx build --pull \
-  --file mcp-local/Dockerfile.local \
+  --file mcp-local/Dockerfile \
   --tag arm-mcp:local \
-  --load \
+  --load .
 ```
 
-This command creates a Docker image tagged as `arm-mcp:local`. 
+The following examples use `arm-mcp:local` for this build. You can also run the finished test against the published image by setting `MCP_IMAGE` to `armlimited/arm-mcp:4.0.0`.
 
 To verify the image was created successfully:
 
@@ -104,18 +105,10 @@ Testcontainers ready
 
 ## Understanding the MCP test directory structure
 
-The test files are located in `mcp-local/tests/`:
+Start with these files in [mcp-local/tests](https://github.com/arm/mcp/tree/main/mcp-local/tests):
 
-```text
-mcp-local/tests/
-├── constants.py      # Test data and expected responses
-├── sum_test.s        # Sample Arm assembly file for MCA tests
-└── test_mcp.py       # Main test file
-```
-
-- **constants.py**: Contains MCP request payloads and expected responses for each tool being tested
-- **test_mcp.py**: The main test file that uses Testcontainers to spin up the MCP server and run assertions
-- **sum_test.s**: A sample Arm assembly file used to test the LLVM-MCA analysis tool
+- `constants.py` defines the initialization and knowledge base requests and expected source URLs.
+- `test_mcp.py` starts the container, checks tool discovery and search results, and verifies that the server returns the same skill instructions through resources and prompts.
 
 ## What you've learned and what's next
 

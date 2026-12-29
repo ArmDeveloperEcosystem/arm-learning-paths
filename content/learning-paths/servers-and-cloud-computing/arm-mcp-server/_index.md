@@ -14,7 +14,7 @@ learning_objectives:
   - Configure other AI agents to reuse the same migration workflow across different tools
 
 prerequisites:
-    - An AI-powered IDE such as VS Code, Copilot in VS Code, Kiro (IDE or CLI) or Codex
+    - An AI coding assistant with shell access and access to MCP resources, prompts, or locally installed skills
     - Basic familiarity with Docker and C/C++ development
     - Access to an Arm-based cloud instance or local Arm computer running Linux or macOS
 
@@ -33,8 +33,7 @@ generated_summary_faq:
   faq_generated_at: '2026-06-26T17:27:42Z'
   faq_source_hash: b870ac5160d35ddb51955ca8379493e172787ced8125cde8ae79f7700e653a87
   summary: >-
-    You'll connect an AI coding assistant to the Arm MCP Server and use its
-    Model Context Protocol capabilities to drive an x86-to-Arm migration workflow. First, you'll configure the Arm Cloud
+    You'll use the Arm MCP Server to search documentation and load skills for local image inspection and code scans. You'll configure the Arm Cloud
     Migration Agent in GitHub Copilot to identify and refactor SIMD intrinsics from SSE/AVX to
     Arm Neon or SVE. Then, you'll review AI-generated changes and validate outcomes by building and running
     the migrated C++ application in Docker on Arm-based systems. You'll also learn how to replicate
@@ -42,14 +41,12 @@ generated_summary_faq:
   faqs:
   - question: How do I know if a Docker base image is compatible with Arm?
     answer: >-
-      Ask the Arm MCP Server in natural language to check the image’s supported architectures.
-      Expect a response indicating whether `arm64` is included; if it is missing, select an Arm-compatible
-      image before proceeding.
+      Load `arm-container-inspect` and ask your assistant to inspect the exact tag with Docker Buildx
+      or Skopeo. Look for `linux/arm64` in the manifest.
   - question: What confirms that my AI assistant is connected to the Arm MCP Server?
     answer: >-
-      Prompts about Arm migration tasks return structured, tool-backed results instead of generic
-      text. For example, image compatibility queries or code analysis requests yield specific
-      findings sourced through MCP.
+      Check that the server lists `knowledge_base_search` and use it to find Arm Neon documentation.
+      Look for skills under MCP resources or prompts.
   - question: How should I handle x86 SIMD intrinsics during migration?
     answer: >-
       Use the Arm Cloud Migration Agent to locate SSE/AVX usage and propose Neon or SVE equivalents.

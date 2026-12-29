@@ -176,7 +176,7 @@ try:
         print("MCP server started successfully")
 except ImageNotFound:
     print(f"Error: Image '{MCP_IMAGE}' not found.")
-    print("Run 'docker buildx build -f mcp-local/Dockerfile -t arm-mcp .' to build it.")
+    print("Run 'docker buildx build -f mcp-local/Dockerfile -t arm-mcp:local --load .' from the repository root.")
 except TimeoutError:
     print("Error: MCP server failed to start within 60 seconds.")
     print("Check the Docker logs for more details.")
