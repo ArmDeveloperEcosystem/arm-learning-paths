@@ -10,7 +10,15 @@ layout: learningpathall
 
 The five-target course asks whether the Crawler can reach each cube. The walking check asks whether a native Arm64 Player can use CPU inference to keep the Crawler moving and upright. It starts a **separate, single-target episode** and measures up to 20 simulated seconds. It can finish early on contact or failure.
 
-On your Windows on Arm device, open [PowerShell](https://learn.microsoft.com/en-us/powershell/) in the project root, the folder containing `Scripts` and `Build-Crawler-ARM64`. Run the walking test with the Player you just built.
+On your Windows on Arm device, open [PowerShell](https://learn.microsoft.com/en-us/powershell/) in the project root, the folder containing `Scripts` and `Build-Crawler-ARM64`. Check that PowerShell can load the verifier before you start the Player.
+
+```powershell
+.\Scripts\Verify-Crawler.ps1 -?
+```
+
+If you see the script's parameters, run the walking test below. If PowerShell blocks the script, run `Get-ExecutionPolicy` to check the policy for this session. A policy of `Restricted` prevents scripts from running. With `RemoteSigned`, Windows can block an unsigned script marked as downloaded from the internet. Review the [PowerShell execution policy guidance](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies) before you proceed. On a managed device, ask your administrator for an approved way to run the script.
+
+Run the walking test with the Player you just built.
 
 ```powershell
 .\Scripts\Verify-Crawler.ps1 -Mode walking -Capture
@@ -22,7 +30,7 @@ When the command finishes, open the folder printed after `Evidence` in PowerShel
 
 ## Check the report
 
-Match `runId` to the directory name so you know you're reading the latest report. This example shows selected fields from [one Unity 6.7 run](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/docs/evidence/lts-6.7.json) on an RTX Spark N1X device running Windows on Arm. Your identifier and outcome can differ.
+Check that `runId` matches the folder name printed by the verifier. The following fields come from the [full Unity 6.7 walking report](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/5f265dd98c9b59afcef64c881dd7a5b859507a92/docs/evidence/walking-report-6.7.json) recorded on an RTX Spark N1X device running Windows on Arm. Your run has its own identifier and may have a different outcome.
 
 ```json
 {
@@ -65,7 +73,7 @@ Use **Walking check** to answer “Did the Crawler walk under CPU control?” Us
 
 If the script stops before producing a report, keep the PowerShell error and any log it created. A previous report cannot establish the result of the current run.
 
-See the [validation guide](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/976467ec74489915aa17b7bb616d82140b3a1aab/docs/VALIDATION.md) for the separate five-target test and other reference runs.
+See the [validation guide](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/5f265dd98c9b59afcef64c881dd7a5b859507a92/docs/VALIDATION.md) for the separate five-target test and other reference runs.
 
 ## What you've accomplished
 
