@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="510" viewBox="0 0 1060 510" role="img" aria-labelledby="title desc">
+<title id="title">How the Crawler uses 20 actions</title>
+<desc id="desc">Each leg has an upper joint with two rotation inputs and a lower joint with one. Each joint also gets a drive limit.</desc>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#f5fbff}.label{font-size:18px;fill:#c7deec}.cap{font-weight:700;font-size:23px}</style>
+<rect width="1060" height="510" fill="#101c28" rx="16"/>
+<circle cx="258" cy="258" r="186" stroke="#315069" fill="none" stroke-dasharray="6 8"/>
+ <path d="M258 258 L152 217" stroke="#e8f4fa" stroke-width="30" stroke-linecap="round"/>
+ <path d="M152 217 L100 197" stroke="#46adf8" stroke-width="24" stroke-linecap="round"/>
+ <circle cx="201" cy="236" r="13" fill="#65e4bd" stroke="#112639" stroke-width="4"/>
+ <circle cx="152" cy="217" r="13" fill="#ffbf79" stroke="#112639" stroke-width="4"/>
+ <text x="52" y="173" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="700">Leg 0</text>
+ <path d="M258 258 L299 152" stroke="#e8f4fa" stroke-width="30" stroke-linecap="round"/>
+ <path d="M299 152 L319 100" stroke="#46adf8" stroke-width="24" stroke-linecap="round"/>
+ <circle cx="280" cy="201" r="13" fill="#65e4bd" stroke="#112639" stroke-width="4"/>
+ <circle cx="299" cy="152" r="13" fill="#ffbf79" stroke="#112639" stroke-width="4"/>
+ <text x="343" y="56" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="700">Leg 1</text>
+ <path d="M258 258 L364 299" stroke="#e8f4fa" stroke-width="30" stroke-linecap="round"/>
+ <path d="M364 299 L416 319" stroke="#46adf8" stroke-width="24" stroke-linecap="round"/>
+ <circle cx="315" cy="280" r="13" fill="#65e4bd" stroke="#112639" stroke-width="4"/>
+ <circle cx="364" cy="299" r="13" fill="#ffbf79" stroke="#112639" stroke-width="4"/>
+ <text x="464" y="343" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="700">Leg 2</text>
+ <path d="M258 258 L217 364" stroke="#e8f4fa" stroke-width="30" stroke-linecap="round"/>
+ <path d="M217 364 L197 416" stroke="#46adf8" stroke-width="24" stroke-linecap="round"/>
+ <circle cx="236" cy="315" r="13" fill="#65e4bd" stroke="#112639" stroke-width="4"/>
+ <circle cx="217" cy="364" r="13" fill="#ffbf79" stroke="#112639" stroke-width="4"/>
+ <text x="173" y="454" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="700">Leg 3</text>
+<circle cx="258" cy="258" r="37" fill="#206798" stroke="#ffc258" stroke-width="6"/>
+<text x="258" y="265" font-size="19" font-weight="700" text-anchor="middle">Body</text>
+<rect x="508" y="24" width="528" height="462" rx="12" fill="#1c3144"/>
+<text x="544" y="79" font-size="31" font-weight="700">One leg, five controls</text>
+<circle cx="555" cy="133" r="11" fill="#65e4bd"/>
+<text x="584" y="141" class="cap">Upper joint</text>
+<text x="584" y="178" class="label">2 rotation targets + 1 drive limit</text>
+<circle cx="555" cy="232" r="11" fill="#ffbf79"/>
+<text x="584" y="240" class="cap">Lower joint</text>
+<text x="584" y="277" class="label">1 rotation target + 1 drive limit</text>
+<path d="M544 319H996" stroke="#48657b"/>
+<text x="544" y="373" class="cap">4 legs × 5 controls = 20 actions</text>
+<text x="544" y="418" class="label">12 rotation targets and 8 drive limits</text>
+<text x="544" y="450" class="label">across 8 physical joints</text>
+</svg>

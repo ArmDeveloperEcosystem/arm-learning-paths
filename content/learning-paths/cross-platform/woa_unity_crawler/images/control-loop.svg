@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 402" width="1024" height="402" role="img" aria-labelledby="title desc">
+  <title id="title">One Crawler decision on Windows on Arm</title>
+  <desc id="desc">Unity sends 32 values to a pretrained CPU policy. Its 20 controls drive eight joints. Unity simulates motion and ground contact, then the next observation reflects the result.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L11 6L1 11Z" fill="#87ddb9"/></marker>
+    <style>text{font-family:Segoe UI,Arial,sans-serif;fill:#f6fcff} .tag{font-size:16px;font-weight:700;letter-spacing:1.6px;fill:#8be4c0}.head{font-size:26px;font-weight:700}.sub{font-size:19px;fill:#d8e9f4}.arc{fill:none;stroke:#87ddb9;stroke-width:3;marker-end:url(#arr)}</style>
+  </defs>
+  <rect width="1024" height="402" rx="16" fill="#101c28"/>
+  <g fill="#1c3144"><rect x="26" y="25" width="284" height="184" rx="12"/><rect x="368" y="25" width="288" height="184" rx="12" stroke="#8be4c0"/><rect x="714" y="25" width="284" height="184" rx="12"/><rect x="252" y="263" width="520" height="111" rx="12"/></g>
+  <g transform="translate(46 59)"><text class="tag">01   OBSERVE</text><text y="42" class="head">32 input values</text><text y="79" class="sub">Goal and motion</text><text y="106" class="sub">Ground contact</text><text y="133" class="sub">Joint drive settings</text></g>
+  <g transform="translate(391 59)"><text class="tag">02   INFER ON CPU</text><text y="42" class="head">Crawler.onnx</text><text y="79" class="sub">The policy uses the</text><text y="106" class="sub">current observations.</text><text y="133" class="sub">Weights stay fixed.</text></g>
+  <g transform="translate(735 59)"><text class="tag">03   ACT</text><text y="42" class="head">20 control values</text><text y="79" class="sub">12 rotation targets</text><text y="106" class="sub">8 drive limits</text><text y="133" class="sub">across 8 joints</text></g>
+  <text x="512" y="300" text-anchor="middle" class="tag">04   SIMULATE IN UNITY</text>
+  <text x="512" y="342" text-anchor="middle" class="sub">Joint drives, gravity and contact move the body.</text>
+  <path class="arc" d="M316 114H360"/><path class="arc" d="M662 114H706"/><path class="arc" d="M876 217V318H780"/><path class="arc" d="M245 318H82V218"/>
+  <text x="99" y="259" class="sub">Updated</text><text x="99" y="284" class="sub">state</text>
+</svg>
