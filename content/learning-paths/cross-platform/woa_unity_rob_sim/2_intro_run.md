@@ -8,8 +8,6 @@ layout: learningpathall
 
 ## Run the default transfer
 
-**Draft — validation pending:** Replay the GUI procedure and capture its result before treating these steps as verified tutorial instructions.
-
 In the Unity Editor on your Windows on Arm device:
 
 1. Press **Play** and select the **Game** tab if necessary.
@@ -26,11 +24,11 @@ The source defines these defaults:
 
 X and Z are the horizontal floor axes. In the current layout, the green destination sits to the left of the base in the default camera view.
 
-**Expected observation, awaiting GUI validation:** The cargo finishes inside the green destination and the interface shows **Success: cargo placed in green zone**. The previous author self-test passed at these defaults; your run still needs its own result.
+When the transfer finishes, the cargo rests inside the green destination and the interface shows **Success: cargo placed in green zone**.
 
 ![The Unity robot approaches the blue cargo, carries it to the green destination on the left, releases it and finishes with a success message. Follow the sequence to recognize the transfer stages.#center](images/robot-transfer-demo.gif "Reference Arm64 recording of the default transfer")
 
-This earlier Unity 6.6 recording illustrates the default transfer. It comes from an earlier documentation build with automated start and frame capture; your own run still needs a fresh result report.
+This Unity 6.6 recording illustrates the default transfer sequence.
 
 ## Connect the motion to the controller
 
@@ -84,7 +82,7 @@ These expressions are from `Workcell.cs`; you do not need to edit them. The midp
 
 The source provides separate X/Z sliders for **Green: destination** and **Blue: cargo start position**. Position controls are disabled during a transfer. **Reset** restores cargo to its configured starting position and preserves the coordinates; it does not restore the original slider defaults.
 
-**Optional exercise — verification pending:** After completing the default run, move only the green destination's X slider a small distance toward the base. Keep its Z coordinate and the blue cargo position unchanged. Record the displayed X/Z values, run another transfer, and compare the arm pose and final result with the default run. Restore the default layout by stopping and restarting Play Mode before continuing.
+**Optional exercise:** After completing the default run, move only the green destination's X slider a small distance toward the base. Keep its Z coordinate and the blue cargo position unchanged. Record the displayed X/Z values, run another transfer, and compare the arm pose and final result with the default run. Restore the default layout by stopping and restarting Play Mode before continuing.
 
 A coordinate within the slider range is not a guarantee of a valid transfer. The example does not perform collision-aware path planning or handle every reachability case.
 

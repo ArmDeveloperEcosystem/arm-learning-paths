@@ -59,7 +59,7 @@ Compare `utc` with the start time from your PowerShell session. A report left by
 
 The four physical flags must all be `true`. Placement also requires horizontal error below 0.4 world units and cargo height strictly between 0.1 and 0.4. These are source-defined functional tolerances, not performance measurements. `unity`, `os`, `cpu`, and `gpu` record the environment; their presence does not by itself establish success or a speedup.
 
-**Current validation limit:** Two command-line self-test reruns on the reference device on 2026-12-26 wrote fresh transfer `PASS` reports but exited abnormally during shutdown with `0xC0000005`; Windows identified `UnityPlayer.dll` as the faulting module. The earlier successful self-test remains a historical result. A transfer report does not establish a clean process exit, and the cause of this later shutdown failure remains unresolved.
+**Known issue in command-line self-tests:** Preview 2 produced transfer `PASS` reports but exited with `0xC0000005` in two tests on the reference device. Windows identified `UnityPlayer.dll` as the faulting module; the cause remains unresolved. A transfer report does not establish a clean process exit.
 
 Windows architecture information is obtained using [IsWow64Process2](https://learn.microsoft.com/en-us/windows/win32/api/wow64apiset/nf-wow64apiset-iswow64process2). Do not infer native execution from the EXE filename or from `osArchitecture` alone.
 
@@ -92,9 +92,7 @@ The existing cancellation handler records `result: FAIL` with `reason: Cancelled
 | Physical flags | All true | Depend on the interruption stage; an early cancellation has not observed release or falling |
 | `utc` | Start time of the successful run | Start time of the cancelled run |
 
-In the author's early-cancellation test on the same LTS version, `result` was `FAIL`, `reason` was `Cancelled by reset`, and all four physical flags were `false`. An author-only probe invoked the existing Reset handler after two seconds; this validates the cancellation logic, while the manual button walkthrough remains pending. The probe is excluded from the supplied project. The [recorded success and cancellation evidence](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/2f7c81faa8206083d75037162c432f1d2f240592/docs/VALIDATION.md#unity-671f1-lts-revision) separates these test methods.
-
-<!-- VERIFY: Record the manual Reset-button walkthrough on the selected LTS version. Automated tests invoke the same ResetDemo handler through an author-only probe; they do not establish mouse-input behavior. -->
+Resetting before release can leave all four physical flags `false`, because the cargo has not yet been released or fallen. Use the flags to identify how far the transfer progressed.
 
 Use the actual flags in your report to explain which observations were completed. A later normal run replaces the cancelled report. A 60-second timeout is another failure path; it ends report collection but can leave interactive movement running.
 

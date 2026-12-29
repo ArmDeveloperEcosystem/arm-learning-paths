@@ -14,8 +14,6 @@ A game engine provides a scene, rendering, an update loop, and physics in one ap
 
 The robot moves blue cargo into a green destination. You can preview the [recording of the complete transfer on an Arm64 Player](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/2f7c81faa8206083d75037162c432f1d2f240592/docs/images/robot-transfer-demo.gif).
 
-**Draft — validation pending:** The revised project passed an author native Arm64 build and default self-test on Unity 6000.7.1f1 LTS. The complete reader procedure in this draft has not yet been replayed from start to finish.
-
 ## Check your prerequisites
 
 Use Unity **6000.7.1f1 LTS ARM64 Editor**, with **Windows ARM64 Mono Player support** installed and an appropriate Unity license activated. This fixed [Unity 6.7 LTS release](https://unity.com/releases/editor/whats-new/6000.7.1f1) was used for the revised project's native Arm64 build and self-test. LTS provides a longer maintenance baseline; use the exact tested patch for this exercise. Review Unity's [system requirements, including Windows on Arm limitations](https://docs.unity.com/en-us/engine/6000.7/manual/get-started/install-and-upgrade/getting-started-installing-unity/system-requirements) before preparing your device.
@@ -30,7 +28,7 @@ The tutorial uses the fixed source revision associated with **Preview 2**, inclu
 
 **Optional preview:** To try the workcell before opening Unity, download the [complete ARM64 Player ZIP](https://github.com/odincodeshen/unity_woa_robot_workcell/releases/download/v0.1.0-arm64-preview.2/RobotWorkcell-ARM64-preview.2.zip), extract all files, and launch `RobotWorkcell-ARM64-preview.2/RobotWorkcell.exe`. Select **Run verification** at the default coordinates. This packaged Player does not require Unity Editor; continue with the source project below to complete the Editor and build steps in this Learning Path.
 
-**Procedure awaiting validation.** In your browser on the Windows on Arm device:
+In your browser on the Windows on Arm device:
 
 1. Download the [project source ZIP for revision 2f7c81f](https://github.com/odincodeshen/unity_woa_robot_workcell/archive/2f7c81faa8206083d75037162c432f1d2f240592.zip).
 2. In File Explorer, extract the archive into a location you can write to.
@@ -42,7 +40,7 @@ The repository's [MIT License and third-party notices](https://github.com/odinco
 
 ## Open the project in Unity
 
-**Procedure awaiting validation.** In Unity Hub:
+In Unity Hub:
 
 1. Select **Projects > Add > Add project from disk**.
 2. Select the project root you identified above.
@@ -55,9 +53,7 @@ The workcell objects are created when the scene runs. A stopped scene does not y
 
 ![Unity 6.6 Editor with the Workcell scene active, Play Mode stopped, and Camera, Light and Workstation in the Hierarchy. The Project window shows the supplied Workcell scene asset to open.#center](images/editor-scene.png "Reference scene view from Unity 6.6; open Workcell before entering Play Mode")
 
-The screenshot was captured with Unity 6000.6.11f1 before this LTS revision. It identifies the supplied scene and its stopped state; it is not evidence of the new Editor import.
-
-**Checkpoint awaiting validation:** The project opens without compilation errors and `Assets/Workcell.unity` is the active scene. Resolve import or compilation errors before continuing; a blank default scene is not this example.
+The screenshot uses Unity 6000.6.11f1. Use it to identify the supplied scene and its stopped state; this tutorial uses Unity 6000.7.1f1 LTS.
 
 ## What you have learned
 

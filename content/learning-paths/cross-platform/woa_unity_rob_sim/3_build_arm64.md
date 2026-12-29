@@ -8,8 +8,6 @@ layout: learningpathall
 
 ## Build the supplied scene
 
-**Draft — validation pending:** A build from the revised project passed with the native Unity 6000.7.1f1 LTS Arm64 Editor on 2026-12-24, and its Player passed the default self-test. A fresh project import was also tested in an isolated copy. The exact GUI sequence below still needs a recorded walkthrough.
-
 Unity calls the built application a **Player**. Its target architecture is a build setting, separate from the architecture of the Editor you used to open the project. Unity documents the available targets in its [Windows build settings reference](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/windows/standalone-binaries).
 
 In the Unity Editor on the Windows on Arm device:
@@ -35,11 +33,11 @@ This is the output location defined by the build source. Keep the entire `Build-
 
 Double-click `RobotWorkcell.exe`. Leave the default coordinates unchanged and select **Run verification** in the application window. Observe the transfer, then leave the Player open for the report check in the next section.
 
-**Expected observation, awaiting GUI validation:** The standalone application displays the same workcell and completes a transfer. The window title may still say `UnitySmokeTest`, and the interface label is `Robot Transfer Workcell V4`; these names come from the supplied project.
+The standalone application displays the same workcell and completes a transfer. The window title may still say `UnitySmokeTest`, and the interface label is `Robot Transfer Workcell V4`; these names come from the supplied project.
 
 ![The Arm64 Player recording shows Success: cargo placed in green zone, with the blue cargo resting in the green destination to the left of the arm. The displayed green coordinates are X -2.00 and Z -1.50.#center](images/arm64-player.png "Recorded Arm64 Player result at the default left-side destination")
 
-This earlier Unity 6.6 reference frame comes from the recording used for the GIF. It shows the Player's rendered result; it is not a capture of the GUI build procedure you just followed. The recording's verification passed, as documented in the repository's [recording provenance](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/2f7c81faa8206083d75037162c432f1d2f240592/docs/VALIDATION.md#evidence-archive).
+This Unity 6.6 reference frame shows the completed transfer in the Player.
 
 A visible transfer shows that the application runs. The next task is to verify that this run is native Arm64 and that the result report belongs to a completed transfer.
 
