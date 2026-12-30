@@ -17,165 +17,99 @@ GitHub Actions provides automated CI/CD directly in your repository. For MCP ser
 
 ## Create the workflow file
 
-Use `.github/workflows/integration-tests.yml` in the Arm MCP repository as a reference. The example below builds the commit under test so changes to the server or skills are included in each run. This workflow runs the repository tests for search and skill delivery, including checks that compare the resources and prompts with the bundled files.
+Return to the repository root from `my-mcp-tests`.
+
+```bash
+cd ..
+```
+
+Create `.github/workflows/testcontainers-tutorial.yml` in your clone. Keep the existing [Arm MCP integration workflow](https://github.com/arm/mcp/blob/main/.github/workflows/integration-tests.yml) intact. That workflow checks dependency bundles and uses private build inputs. This exercise builds the checked-out Python code and skills on the public 4.0.0 image.
 
 ```yaml
-name: Integration Tests
+name: Testcontainers tutorial
 
-on:
-  push:
-  pull_request:
+on: [push, pull_request]
+
+permissions:
+  contents: read
 
 jobs:
   integration-tests:
     runs-on: ubuntu-24.04-arm
+    env:
+      MCP_IMAGE: arm-mcp:ci-tutorial
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: pip
-          cache-dependency-path: mcp-local/pyproject.toml
+          python-version: "3.12"
 
       - name: Install test dependencies
+        run: python -m pip install pytest==9.2.0 testcontainers==4.16.0
+
+      - name: Build the tutorial image
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install pytest testcontainers
+          docker buildx build --pull \
+            --file mcp-local/Dockerfile.local \
+            --build-arg BASE_IMAGE=armlimited/arm-mcp:4.0.0 \
+            --tag "$MCP_IMAGE" --load .
 
-      - name: Build MCP Docker image
-        run: docker buildx build -f mcp-local/Dockerfile -t arm-mcp:ci --load .
+      - name: Run the tutorial test
+        run: python -m pytest -v my-mcp-tests/test_mcp.py --junitxml=tutorial.xml
 
-      - name: Run integration tests
-        env:
-          MCP_IMAGE: arm-mcp:ci
-        run: pytest -v mcp-local/tests/test_mcp.py
+      - name: Run the server tests
+        run: python -m pytest -v mcp-local/tests/test_mcp.py --junitxml=server.xml
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ runner.arch }}
+          path: |
+            tutorial.xml
+            server.xml
 ```
 
 ## Understand the workflow configuration
 
-The workflow uses the `ubuntu-24.04-arm` runner, which is a GitHub-hosted Arm64 runner. This ensures that both the Docker build and the tests execute natively on Arm hardware.
+GitHub starts a native Arm64 runner on each push or pull request. The build loads the resulting image into Docker on that runner. Both test steps read the same `MCP_IMAGE` value.
 
-Key aspects of the configuration:
+Run the suites in separate Python processes because both directories contain files named `test_mcp.py` and `constants.py`. Your test checks initialization, tool discovery, search, and skill delivery. The repository tests also compare the skill documents with the server prompts and check that CLI programs are absent from the server image.
 
-### Trigger events
-
-```yaml
-on:
-  push:
-  pull_request:
-```
-
-This configuration triggers the workflow on every push to any branch and on pull request events. You can restrict this to specific branches if needed:
-
-```yaml
-on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main]
-```
-
-### Python caching
-
-```yaml
-- name: Set up Python
-  uses: actions/setup-python@v5
-  with:
-    python-version: "3.11"
-    cache: pip
-    cache-dependency-path: mcp-local/pyproject.toml
-```
-
-The `cache: pip` option caches Python packages between runs, significantly speeding up subsequent workflow executions.
-
-### Environment variables
-
-```yaml
-- name: Run integration tests
-  env:
-    MCP_IMAGE: arm-mcp:ci
-  run: pytest -v mcp-local/tests/test_mcp.py
-```
-
-The `MCP_IMAGE` environment variable tells the test suite which Docker image to use. The test code reads this with:
-
-```python
-image = os.getenv("MCP_IMAGE", constants.MCP_DOCKER_IMAGE)
-```
-
-## Add test result artifacts
-
-Enhance the workflow to save test results as artifacts for debugging:
-
-```yaml
-      - name: Run integration tests
-        env:
-          MCP_IMAGE: arm-mcp:ci
-        run: pytest -v mcp-local/tests/test_mcp.py --junitxml=test-results.xml
-
-      - name: Upload test results
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: test-results
-          path: test-results.xml
-```
-
-The `if: always()` condition ensures test results upload even when tests fail.
+Each test step writes a JUnit XML report. The upload step runs even after a failure and saves any available reports.
 
 ## Add a build matrix for multiple platforms
 
-To test on both Arm64 and x86_64, use a matrix strategy:
+To test both architectures, replace the `runs-on` line in the job with the following configuration. Keep the job's `env` and `steps` at the same indentation level as `strategy`.
 
 ```yaml
-jobs:
-  integration-tests:
     strategy:
       matrix:
-        runner: [ubuntu-24.04-arm, ubuntu-latest]
+        runner: [ubuntu-24.04-arm, ubuntu-24.04]
     runs-on: ${{ matrix.runner }}
-    steps:
-      # ... same steps as before
 ```
 
-This runs the integration tests in parallel on both architectures.
+Each runner builds for its native architecture. The artifact name includes the architecture so the two jobs can upload separate reports.
 
 ## Monitor workflow runs
 
-After you push the workflow file, navigate to the Actions tab in your GitHub repository. Each workflow run shows:
+Add your fork as a remote, replacing `YOUR-USERNAME` with your GitHub username. Commit the workflow and all three tutorial files, then push the branch to your fork.
 
-- Build steps and their status
-- Execution time for each step
-- Log output for debugging failures
-- Artifacts for download
+```bash
+git remote add fork https://github.com/YOUR-USERNAME/mcp.git
+git add .github/workflows/testcontainers-tutorial.yml my-mcp-tests/{constants,helpers,test_mcp}.py
+git commit -m "Test Arm MCP search and skill delivery with Testcontainers"
+git push -u fork mcp-integration-tests
+```
+
+Open **Actions** in your fork and select **Testcontainers tutorial**. Look for one passing tutorial test and two passing server tests. Download the test results from **Artifacts** to inspect individual timings and failures.
 
 ## Troubleshoot common issues
 
-If the workflow fails, check these common causes:
-
-**Docker build timeout**: The initial image build can take more than 10 minutes. GitHub Actions has a default timeout of 360 minutes per job, but individual steps might need explicit timeouts:
-
-```yaml
-- name: Build MCP Docker image
-  timeout-minutes: 30
-  run: docker buildx build -f mcp-local/Dockerfile -t arm-mcp:ci --load .
-```
-
-**Container startup issues**: If tests fail with timeout errors, the MCP server might not be starting correctly. Add debug output:
-
-```yaml
-- name: Run integration tests
-  env:
-    MCP_IMAGE: arm-mcp:ci
-  run: |
-    docker run --rm arm-mcp:ci echo "Container starts successfully"
-    pytest -v -s mcp-local/tests/test_mcp.py
-```
-
-**Rate limiting**: If tests query external services, you might encounter rate limits. Consider adding retry logic or using mock responses for CI environments.
+- If Docker requests access to private GHCR images, check that the build uses `mcp-local/Dockerfile.local` and the public release base image.
+- If Docker cannot find the local image, check that `--load` is present and the build tag matches `MCP_IMAGE`.
+- If the tutorial test fails to import a module, verify that all three Python files are present in the pushed branch.
+- If startup times out, run the failing pytest command with `-s` to show captured output. Check the container logs in the timeout message.
 
 ## What you've accomplished and what's next
 

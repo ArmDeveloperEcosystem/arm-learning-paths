@@ -34,7 +34,7 @@ Each message is a JSON object followed by a newline character.
 
 ## Step 1: create the test directory
 
-Create a directory for your test files:
+From the root of the cloned repository, create a directory for the tutorial tests.
 
 ```bash
 mkdir -p my-mcp-tests
@@ -48,7 +48,7 @@ Create `constants.py` to hold the MCP request payloads.
 First, define the Docker image name:
 
 ```python
-MCP_DOCKER_IMAGE = "arm-mcp:local"
+MCP_DOCKER_IMAGE = "arm-mcp:tutorial"
 ```
 
 Add the initialization request. This follows the MCP protocol specification:
@@ -188,10 +188,8 @@ Start with imports:
 
 ```python
 import os
-from pathlib import Path
-import pytest
 from testcontainers.core.container import DockerContainer
-from testcontainers.core.waiting_utils import wait_for_logs
+from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
 import constants
 from helpers import encode_mcp_message, read_mcp_message
@@ -207,13 +205,12 @@ def test_mcp_server_initializes():
     with (
         DockerContainer(image)
         .with_kwargs(stdin_open=True, tty=False)
+        .waiting_for(LogMessageWaitStrategy("Starting MCP server").with_startup_timeout(60))
     ) as container:
-        # Wait for MCP server to start
-        wait_for_logs(container, "Starting MCP server", timeout=60)
         print("MCP server started successfully")
 ```
 
-Attach to the container's stdio streams to communicate with the MCP server. The MCP protocol uses JSON-RPC 2.0 messages over stdin/stdout:
+Continue in the same `with` block and attach to the container's stdio streams. The MCP protocol uses JSON-RPC 2.0 messages over stdin/stdout:
 
 ```python
         # Attach to container stdin/stdout
@@ -235,7 +232,7 @@ Attach to the container's stdio streams to communicate with the MCP server. The 
         print(f"Server info: {response['result']['serverInfo']}")
 ```
 
-Complete the initialization handshake:
+Append this block inside the same `with` block to complete the initialization handshake.
 
 ```python
         # Send initialized notification
@@ -249,7 +246,7 @@ Complete the initialization handshake:
         print("MCP session initialized successfully")
 ```
 
-Save the file. You now have a basic test that verifies the MCP server starts and initializes correctly.
+Save the file. The version in `serverInfo` can identify the MCP framework. Use the image tag to track the Arm MCP release. You now have a basic test that verifies the MCP server starts and initializes correctly.
 
 ## Step 5: run your test
 
@@ -304,7 +301,7 @@ Append this code inside the `with` block, immediately after the initialized noti
 
 Run `python -m pytest -v test_mcp.py` again. The test checks that a search returns results and that the server delivers the skill document. Reading the skill leaves command execution to the client.
 
-To repeat the same test against the release image after publication, run the following commands.
+To compare your local build with the unmodified release, override the image for one test run.
 
 ```bash
 docker pull armlimited/arm-mcp:4.0.0
@@ -315,7 +312,7 @@ For a further challenge, compare the document with the response from `prompts/ge
 
 ## Troubleshooting
 
-**Container fails to start**: Verify the Docker image exists by running `docker images arm-mcp`.
+**Container fails to start**: Verify the Docker image exists by running `docker image inspect arm-mcp:tutorial`.
 
 **Timeout errors**: Increase the timeout values. The MCP server can take 30-60 seconds to initialize on first run.
 
