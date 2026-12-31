@@ -13,7 +13,7 @@ This Learning Path demonstrates how to use SME2 on macOS on a device with an M4 
 {{< /notice >}}
 
 To build or run SME2-accelerated code, first set up your development environment.
-This section walks you through the required tools and two supported setup options:
+This section walks you through the required tools and three supported setup options:
 
 * [**Native SME2 hardware**](#native-sme2) - build and run directly on a system with SME2 support, see [Devices with native SME2 support](#devices)
 
@@ -23,14 +23,15 @@ This section walks you through the required tools and two supported setup option
 
 ## Download and explore the code examples
 
-To get started, begin by [downloading the code examples](https://gitlab.arm.com/learning-code-examples/code-examples/-/archive/2632d7cae67fc1ce6b43438a38e00b9edb78f5d9/code-examples-2632d7cae67fc1ce6b43438a38e00b9edb78f5d9.tar.gz?path=learning-paths/cross-platform/multiplying-matrices-with-sme2).
+To get started, begin by [downloading the code examples](https://gitlab.arm.com/learning-code-examples/code-examples/-/archive/436cf95c5563cb239bb2670b27104a9633c9ace8/code-examples-436cf95c5563cb239bb2670b27104a9633c9ace8.tar.gz?path=learning-paths/cross-platform/multiplying-matrices-with-sme2).
 
 Now extract the archive, and change directory to:
-`code-examples/learning-paths/cross-platform/multiplying-matrices-with-sme2.`
+`$HOME/code-examples/learning-paths/cross-platform/multiplying-matrices-with-sme2`.
 
 ```BASH
-tar xfz code-examples-main-learning-paths-cross-platform-multiplying-matrices-with-sme2.tar.gz -s /code-examples-main-learning-paths-cross-platform-multiplying-matrices-with-sme2/code-examples/
-cd code-examples/learning-paths/cross-platform/multiplying-matrices-with-sme2
+mkdir -p "$HOME/code-examples"
+tar -xzf code-examples-436cf95c5563cb239bb2670b27104a9633c9ace8-learning-paths-cross-platform-multiplying-matrices-with-sme2.tar.gz -C "$HOME/code-examples" --strip-components=1
+cd "$HOME/code-examples/learning-paths/cross-platform/multiplying-matrices-with-sme2"
 ```
 
 The directory structure should look like this:
@@ -40,7 +41,6 @@ code-examples/learning-paths/cross-platform/multiplying-matrices-with-sme2/
 ├── .clang-format
 ├── .devcontainer/
 │   └── devcontainer.json
-├── .git/
 ├── .gitignore
 ├── CMakeLists.txt
 ├── cmake/
@@ -80,7 +80,7 @@ Among other files, it includes:
 
 {{% notice Note %}}
 From this point, all instructions assume that your current directory is
-`code-examples/learning-paths/cross-platform/multiplying-matrices-with-sme2/`, so ensure that you are in the correct directory before proceeding.
+`$HOME/code-examples/learning-paths/cross-platform/multiplying-matrices-with-sme2/`, so ensure that you are in the correct directory before proceeding.
 {{% /notice %}}
 
 The build system is `cmake` based and we will use `ninja` as the build tool in this learning path. If you don't have hardware with SME2 support available and are going to use **Docker-based emulation**, then there is nothing to do, as `cmake` and `ninja` have already been installed for you in the docker container. If you're going to target **Native SME2 hardware** or **Android with SME2 hardware**, you first have to install them if they are not already available on your system:
@@ -129,10 +129,24 @@ Targeting an Android phone means you will have to cross-compile the code example
 
 ![Screenshot of Android Studio SDK Manager showing the SDK Tools tab with the NDK (Side by side) checkbox selected. This demonstrates the installation step required to enable Android NDK for cross-compiling SME2 code examples to target Android phones with SME2 support.#center](ndk_install.png "Figure 1: NKK installation.")
 
-Locate where the NDK has been installed on your machine and save the location to an `NDK` environment variable for use later when building the code examples. For example, on macOS, at the time of writing, the NDK is located in `/Users/$USER/Library/Android/sdk/ndk/29.0.14206865`:
+Find the Android SDK location in Android Studio, then set `NDK` to its `ndk/` subdirectory and the version you installed. The following examples use version `29.0.14206865`; replace it if you installed a different version:
+
+{{< tabpane code=true >}}
+
+{{< tab header="Linux/Ubuntu" language="bash">}}
+export NDK="$HOME/Android/Sdk/ndk/29.0.14206865"
+{{< /tab >}}
+
+{{< tab header="macOS" language="bash">}}
+export NDK="$HOME/Library/Android/sdk/ndk/29.0.14206865"
+{{< /tab >}}
+
+{{< /tabpane >}}
+
+Check that the NDK toolchain file exists at the selected location:
 
 ```BASH
-export NDK="/Users/$USER/Library/Android/sdk/ndk/29.0.14206865"
+ls "$NDK/build/cmake/android.toolchain.cmake"
 ```
 
 You will also need the `adb` (Android Debug Bridge) tool to upload and execute the programs on a mobile phone (with SME2 support).
@@ -272,7 +286,7 @@ docker run --rm -it -v "$PWD:/work" armswdev/sme2-learning-path:sme2-environment
 ```
 
 You are now in the Docker container, and you can execute all commands directly. For
-example, the `make` command can now be simply invoked with:
+example, the `echo` command can now be simply invoked with:
 
 ```BASH { output_lines="2" }
 echo Hello
@@ -291,7 +305,7 @@ across sessions.
 ###  Develop with Docker in Visual Studio Code
 
 If you are using Visual Studio Code as your IDE, the container setup is already
-configured with `devcontainer/devcontainer.json`.
+configured with `.devcontainer/devcontainer.json`.
 
 Make sure you have the [Microsoft Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension installed.
 
