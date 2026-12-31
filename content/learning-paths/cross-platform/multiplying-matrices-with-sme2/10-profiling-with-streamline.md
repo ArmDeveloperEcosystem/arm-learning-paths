@@ -21,9 +21,9 @@ Refer to the [Arm Performance Studio install guide](/install-guides/ams/) for in
 To open the tools, launch the Performance Studio Hub:
 
 - On Windows, search for Performance Studio.
-- On macOS and Linux, open the Performance Studio application file from the install directory.
+- On macOS and Linux, open the Performance Studio application file from the installation directory.
 
-![Performance Studio Hub alt-text#center](ps_hub.png "Performance Studio Hub")
+![Performance Studio Hub alt-text#center](perf_studio_hub.png "Performance Studio Hub")
 
 ## Phone Setup
 
@@ -31,18 +31,9 @@ Note - project updated with extra flags for cmake build, build it with extra fla
 
 ```bash
 cmake -G Ninja  -S . -B build-android -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_TOOLCHAIN_FILE:STRING="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI:STRING=arm64-v8a -DANDROID_PLATFORM:STRING=android-24 -DANDROID_STL:STRING=c++_static -DSME2_MARCH="-march=armv9-a+sme2" -DSME2_ASM_MARCH="-march=armv9-a+sme2"
-cmake --build build-android
+ninja -C build-android
 ```
 
-updated flags in cmake project:
-```
-#set(CMAKE_C_FLAGS_RELEASE "-Wall -O2 -DNDEBUG" CACHE STRING "" FORCE)
-set(CMAKE_C_FLAGS_RELEASE "-O2 -g -fno-omit-frame-pointer -fno-lto" CACHE STRING "" FORCE)
-set(CMAKE_C_FLAGS_DEBUG "-Wall -g -DDEBUG" CACHE STRING "" FORCE)
-#set(CMAKE_ASM_FLAGS_RELEASE "-Wall -O2" CACHE STRING "" FORCE)
-set(CMAKE_ASM_FLAGS_RELEASE "-O2 -g -fno-omit-frame-pointer -fno-lto" CACHE STRING "" FORCE)
-set(CMAKE_ASM_FLAGS_DEBUG "-Wall -g" CACHE STRING "" FORCE)
-```
 
 Arm Streamline Performance Analyzer
 Version 9.7.1, Build 20250908_134106
@@ -84,15 +75,37 @@ In Streamline tool, you can use the following to configure the capture:
 ![Streamline configure capture alt-text#center](configure_capture.png "Streamline configure capture")
 
 
-Add counters from a template with the button shown below, select `SME2 Basic Utilization` and save:
+Add counters from a template with the button om Evemts to collect tab, select `SME2 Basic Utilization` and save:
 
-![Streamline select counters alt-text#center](streamline_select_counters.png "Streamline select counters")
+![Streamline select counters alt-text#center](select_counters.png "Streamline select counters")
 
 In Capture Settings, add previously built libraries from `build/lib/` and executables from `build/bin/` to get a more detailed analysis:
 
-![Streamline capture settings alt-text#center](streamline_capture_settings.png "Streamline capture settings")
+![Streamline capture settings alt-text#center](capture_settings.png "Streamline capture settings")
 
 You can now click `Start Capture` in Streamline and click `Save` which opens up a Capture file and waits for the process.
 
 On your target device, run the executable in ADB shell, providing the path to libraries and the number of iterations to benchmark:
 
+```bash
+adb shell
+cd /data/local/tmp
+./sme2_matmul_intr 3000 70 80 90
+```
+
+Once, the executable is finished, save the Capture file and note the CPU and SME cycles in the Processes tab:
+
+
+![Streamline capture alt-text#center](streamline_capture.png "Streamline capture")
+
+Now we can look at building an optimised version of this executable:
+
+```bash
+cmake -G Ninja  -S . -B build-android -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_TOOLCHAIN_FILE:STRING="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI:STRING=arm64-v8a -DANDROID_PLATFORM:STRING=android-24 -DANDROID_STL:STRING=c++_static -DSME2_MARCH="-march=armv9-a+sme2" -DSME2_ASM_MARCH="-march=armv9-a+sme2" -DUSE_OPTIMIZED_MATMUL_INTR_IMPL=1
+ninja -C build-android
+```
+
+When we do the capture setup and run the executable as before, we can now see an improved performance as below:
+
+
+![Opstimised streamline capture alt-text#center](optimised_streamline_capture.png "Optimised streamline capture")

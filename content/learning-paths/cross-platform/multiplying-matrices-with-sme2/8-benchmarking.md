@@ -30,10 +30,12 @@ Benchmarking and profiling are complex tasks. This Learning Path provides a
 *simplified* framework for observing SME2-related performance improvements.
 {{% /notice %}}
 
-If your machine natively supports SME2, or if the target Android phone supports
-SMES, then benchmarking is possible. When `sme2_matmul_asm` and
-`sme2_matmul_intr` were compiled with `BAREMETAL=0`, the *benchmarking mode* is
-available.
+Benchmarking mode requires a native SME2 system or an Android phone with SME2
+support, and both executables must be built with `BAREMETAL=0`.
+
+From the code examples directory, reconfigure the build you set up in
+[Test your SME2 development environment](../2-check-your-environment/) with
+`-DSME2_MATMUL_BAREMETAL=0`, then rebuild.
 
 *Benchmarking mode* is enabled by prepending the `M`, `K`, `N` optional
 parameters with an iteration count (`I`).
