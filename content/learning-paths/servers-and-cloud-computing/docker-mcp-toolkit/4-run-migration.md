@@ -29,8 +29,9 @@ from the matching MCP resources or prompts. Run commands in the project shell.
 
 1. Follow arm-container-inspect to check each Dockerfile base image for
    linux/arm64 support. Verify any replacement tag before changing the file.
-2. Follow arm-migrate-ease-scan to run the C++ scanner on the local checkout.
-   Save the report outside the project and review findings before editing.
+2. Follow arm-migrate-ease-scan to run both the cpp and docker scanners on
+   the local checkout. Save separate reports outside the project. Verify that
+   the scans covered the C++ source and Dockerfile before editing.
 3. Use knowledge_base_search to find Neon equivalents for AVX2 intrinsics.
    Check target CPU support and use compile-time constants for Neon lane indices.
 4. Update compiler flags and dependencies for Arm64 compatibility.
@@ -38,7 +39,7 @@ from the matching MCP resources or prompts. Run commands in the project shell.
    Include the commands you ran and any validation steps still needed.
 ```
 
-Copilot uses the Arm MCP Server for documentation and skill instructions. The inspection and scan run in the Copilot terminal.
+Copilot uses the Arm MCP Server for documentation and skill instructions. Copilot runs the image inspection and both scans in its terminal.
 
 ## Observe the migration workflow
 
@@ -54,15 +55,14 @@ docker buildx imagetools inspect centos:6
 
 If the manifest lacks `linux/arm64`, Copilot should verify a replacement tag before editing the Dockerfile.
 
-### Phase 2: Source Code scanning
+### Phase 2: Scan the C++ source and Dockerfile
 
-Copilot follows `arm-migrate-ease-scan` to run the migrate-ease C++ scanner locally. Compare the report with the source files and Dockerfile. Look for these x86-specific features.
+Copilot follows `arm-migrate-ease-scan` to run two scanners locally. Review both reports and check which files each scanner processed.
 
-- AVX2 intrinsics (`_mm256_*` functions) in `matrix_operations.cpp`.
-- The `-mavx2` compiler flag in the Dockerfile.
-- The x86-specific header `<immintrin.h>`.
+- **`cpp`** — Check `matrix_operations.cpp` for x86 intrinsics such as `_mm256_add_pd` and the x86-specific header `<immintrin.h>`.
+- **`docker`** — Check that the scanner processed the Dockerfile. Inspect the compiler command for `-mavx2` even if the report doesn't flag it.
 
-Review the files and line numbers in the scan report and check the build flags separately.
+If either scan skipped the expected files, check the scan directory and rerun that scanner before making changes.
 
 ### Phase 3: Knowledge base lookup and refactoring code
 

@@ -207,9 +207,9 @@ docker pull armlimited/arm-mcp:latest
 
 ### Configure Antigravity CLI to use the Arm MCP Server
 
-Create or update the dedicated global MCP configuration file at `~/.gemini/antigravity-cli/mcp_config.json` (or `.agents/mcp_config.json` inside your active workspace to enable it only for a specific project).
+Create or update the dedicated global MCP configuration file at `~/.gemini/config/mcp_config.json` (or `.agents/mcp_config.json` inside your active workspace to enable it only for a specific project).
 
-Add the following JSON configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
+Add the following JSON configuration to `~/.gemini/config/mcp_config.json`:
 
 ```json
 {
@@ -233,7 +233,7 @@ Add the following JSON configuration to `~/.gemini/antigravity-cli/mcp_config.js
 
 If you prefer not to use Docker, you can run the Arm MCP Server using other compatible container tools such as Podman, Finch, Colima, or Rancher Desktop. 
 
-Select your container tool from the following tabs to view setup instructions and configuration for `~/.gemini/antigravity-cli/mcp_config.json`:
+Select your container tool from the following tabs to view setup instructions and configuration for `~/.gemini/config/mcp_config.json`:
 
 {{< tabpane-normal >}}
   {{< tab header="Podman" >}}
@@ -244,7 +244,7 @@ Pull the Arm MCP Server image:
 podman pull armlimited/arm-mcp:latest
 ```
 
-Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
+Add the following configuration to `~/.gemini/config/mcp_config.json`:
 ```json
 {
   "mcpServers": {
@@ -271,7 +271,7 @@ Pull the Arm MCP Server image:
 finch pull armlimited/arm-mcp:latest
 ```
 
-Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
+Add the following configuration to `~/.gemini/config/mcp_config.json`:
 ```json
 {
   "mcpServers": {
@@ -300,7 +300,7 @@ Pull the Arm MCP Server image:
 docker pull armlimited/arm-mcp:latest
 ```
 
-Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
+Add the following configuration to `~/.gemini/config/mcp_config.json`:
 ```json
 {
   "mcpServers": {
@@ -329,7 +329,7 @@ Pull the Arm MCP Server image:
 docker pull armlimited/arm-mcp:latest
 ```
 
-Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
+Add the following configuration to `~/.gemini/config/mcp_config.json`:
 ```json
 {
   "mcpServers": {
