@@ -185,17 +185,21 @@ Example prompts:
 
 ## Extend with the Arm MCP Server
 
-Model Context Protocol (MCP) Servers extend GitHub Copilot's capabilities by providing specialized tools and knowledge bases. The Arm MCP Server provides AI assistants with tools and knowledge for Arm architecture development, migration, and optimization.
+{{% notice Note %}}
+**Version compatibility**
 
-### About the Arm MCP Server
+These instructions require Arm MCP Server 4.0.0 or later. Starting with 4.0.0, `knowledge_base_search` is the only MCP tool. Image inspection, migration scans, and assembly analysis use Agent Skills that guide commands in your assistant's shell.
 
-The Arm MCP Server includes several tools for Arm development:
+If you're upgrading, update the server image, keep only `knowledge_base_search` in any tool allowlist for this server, and remove the `/workspace` volume mount if you used it only for source access. Restart the server connection.
+{{% /notice %}}
 
-- migrate-ease scan: analyzes codebases for x86-specific code that needs updating for Arm compatibility
-- skopeo: inspects container images to check for ARM64 architecture support
-- knowledge_base_search: searches Arm documentation and learning resources
-- mca (Machine Code Analyzer): analyzes assembly code for performance on Arm architectures
-- check_image: verifies Docker image architecture compatibility
+Use `knowledge_base_search` to find Arm documentation, intrinsics, and software compatibility information. The server also provides three skills as MCP resources and prompts.
+
+- `arm-container-inspect` guides image inspection with Docker Buildx or Skopeo.
+- `arm-migrate-ease-scan` guides source scans with migrate-ease.
+- `arm-assembly-analyze` guides assembly analysis with LLVM MCA.
+
+Open the project in your assistant and check that its shell has the command-line tools required by the skill. You don't need to mount the project in the server container.
 
 ## Install the Arm MCP Server
 
@@ -212,8 +216,6 @@ The easiest way to install the Arm MCP Server is through the GitHub MCP Registry
 - From the dropdown, choose **Install in VSCode**
 - VS Code opens with the Arm MCP Server installation page
 - Select **Install** like you would with other extensions
-
-![Screenshot of the Arm MCP Server installation page in Visual Studio Code showing the Install button and server description alt-text#center](/install-guides/_images/mcp-server-install.png "Install Arm MCP Server")
 
 This method automatically installs the Arm MCP Server and pulls the Docker image. No manual configuration is required.
 
@@ -246,8 +248,6 @@ Create an `mcp.json` file in the `.vscode` directory with the following configur
         "--rm",
         "-i",
         "--pull=always",
-        "-v",
-        "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ]
     }
@@ -272,8 +272,6 @@ Add the following configuration to the user-level `mcp.json` file:
         "--rm",
         "-i",
         "--pull=always",
-        "-v",
-        "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ]
     }
@@ -308,7 +306,6 @@ Add the following configuration to the user-level `mcp.json` file:
         "--rm",
         "-i",
         "--pull=always",
-        "-v", "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ]
     }
@@ -338,7 +335,6 @@ Add the following configuration to the user-level `mcp.json` file:
         "--rm",
         "-i",
         "--pull=always",
-        "-v", "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ]
     }
@@ -369,7 +365,6 @@ Add the following configuration to the user-level `mcp.json` file:
         "--rm",
         "-i",
         "--pull=always",
-        "-v", "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ]
     }
@@ -400,7 +395,6 @@ Add the following configuration to the user-level `mcp.json` file:
         "--rm",
         "-i",
         "--pull=always",
-        "-v", "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ]
     }
@@ -411,28 +405,9 @@ After saving your `mcp.json` file, a **Start** button appears at the top of the 
   {{< /tab >}}
 {{< /tabpane-normal >}}
 
-## How do I analyze a local codebase with the Arm MCP Server?
-
-To analyze code in your workspace, mount your local directory to the MCP server's `/workspace` folder using a volume mount.
-
-Update your `.vscode/mcp.json` configuration to include the volume mount. Replace `/path/to/your/workspace` with the actual path to your project
-
-For example, if your project is at `/Users/username/myproject`, the volume mount configuration is:
-
-```json
-"-v",
-"/Users/username/myproject:/workspace",
-```
-
-{{% notice Note %}}
-The volume mount (`-v` flag) connects your local directory to the MCP server's `/workspace` folder. This enables the server to analyze code in your workspace. Use absolute paths for the source directory to avoid mounting errors.
-{{% /notice %}}
-
-After saving the `.vscode/mcp.json` file, select the **Start** button that appears at the top of the servers list to start the MCP server.
-
 ## Verify the installation
 
-After starting the MCP server, confirm it's running:
+For a manual configuration, select **Start** above the server entry in `mcp.json`. Confirm that the server is running.
 
 - Open the Command Palette (`Ctrl+Shift+P` on Windows/Linux or `Cmd+Shift+P` on macOS)
 - Type and select **MCP: List Servers**
@@ -440,34 +415,21 @@ After starting the MCP server, confirm it's running:
 
 Open the GitHub Copilot Chat panel by selecting the chat icon in the Activity Bar. In the chat box, select **Agent** from the mode dropdown.
 
-To view available MCP tools, select the tools icon in the top left corner of the chat box. This opens the MCP server list showing all available tools from the Arm MCP Server:
+Open the tools list in Copilot Chat. Look for `knowledge_base_search` as the only tool from the Arm MCP Server. Ask the assistant to use it to find Arm Neon intrinsics examples and check that it returns sources.
 
-![Screenshot of the MCP Server Tools panel in Visual Studio Code showing available tools from the Arm MCP Server alt-text#center](/install-guides/_images/new-mcp-server-tools.png "Tools from the Arm MCP Server")
+## Load a skill in Copilot Chat
 
-## Use the Arm MCP Server
+Choose **MCP: Browse Resources** from the Command Palette and attach `skill://arm-container-inspect/SKILL.md`, or select the matching server prompt from slash-command completion. If your client only shows tools, [install or attach the skill files locally](https://github.com/arm/mcp/blob/main/docs/skills.md#installing-the-same-skills-locally).
 
-Ask Copilot to use specific Arm MCP tools in your prompts:
+Try these prompts after loading the corresponding skill.
 
-```
-Use the Arm MCP Server to scan my codebase for x86-specific code
-```
-
-or
-
-```
-Check if the nginx:latest Docker image supports Arm64
-```
-
-Example prompts that use the Arm MCP Server:
-
-- `Scan my workspace for code that needs updating for Arm compatibility`
-- `Check if the postgres:latest container image supports Arm64 architecture`
-- `Search the Arm knowledge base for Neon intrinsics examples`
-- `Find learning resources about migrating from x86 to Arm`
+- `Use arm-migrate-ease-scan to scan this project for x86-specific code and show me the report.`
+- `Use arm-container-inspect to check whether nginx:latest lists linux/arm64.`
+- `Use arm-assembly-analyze to estimate throughput for this assembly on Neoverse N2.`
 
 ## Use Arm prompt files with the MCP Server
 
-The Arm MCP Server provides a rich set of tools and knowledge base, but to make the best use of it, you should pair it with Arm-specific prompt files. These prompt files supply task-oriented context, best practices, and structured workflows that guide the agent in using MCP tools more effectively across common Arm development tasks.
+Use an optional migration prompt file to combine knowledge searches and skill-guided commands into a repeatable workflow.
 
 ### Get the prompt files
 

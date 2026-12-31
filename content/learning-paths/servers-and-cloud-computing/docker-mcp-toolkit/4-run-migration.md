@@ -24,33 +24,22 @@ This allows GitHub Copilot to invoke the configured MCP servers through the MCP 
 Open GitHub Copilot Chat in VS Code and paste the following prompt:
 
 ```text
-Your goal is to migrate this codebase from x86 to Arm64. Use the Arm MCP
-Server tools to help you with this migration.
+Migrate this codebase from x86 to Arm64. Use the attached skills or load them
+from the matching MCP resources or prompts. Run commands in the project shell.
 
-Steps to follow:
-1. Check all Dockerfiles - use check_image and/or skopeo tools to verify
-   Arm compatibility, changing the base image if necessary
-2. Scan the codebase - run migrate_ease_scan with the appropriate language
-   scanner and apply the suggested changes
-3. Use knowledge_base_search when you need Arm architecture guidance or
-   intrinsic equivalents
-4. Update compiler flags and dependencies for Arm64 compatibility
-5. Create a pull request with all changes using GitHub MCP Server
-
-Important notes:
-- Your current working directory is mapped to /workspace on the MCP server
-- NEON lane indices must be compile-time constants, not variables
-- If unsure about Arm equivalents, use knowledge_base_search to find docs
-- Be sure to find out from the user or system what the target machine is,
-  and use the appropriate intrinsics. For instance, if neoverse (Graviton,
-  Axion, Cobalt) is targeted, use the latest SVE2 (or SVE for older neoverse).
-
-After completing the migration:
-- Create a pull request with a detailed description of changes
-- Include performance predictions and cost savings in the PR description
-- List all tools used and validation steps needed
+1. Follow arm-container-inspect to check each Dockerfile base image for
+   linux/arm64 support. Verify any replacement tag before changing the file.
+2. Follow arm-migrate-ease-scan to run both the cpp and docker scanners on
+   the local checkout. Save separate reports outside the project. Verify that
+   the scans covered the C++ source and Dockerfile before editing.
+3. Use knowledge_base_search to find Neon equivalents for AVX2 intrinsics.
+   Check target CPU support and use compile-time constants for Neon lane indices.
+4. Update compiler flags and dependencies for Arm64 compatibility.
+5. Use the GitHub MCP Server to create a pull request describing the changes.
+   Include the commands you ran and any validation steps still needed.
 ```
-This prompt instructs Copilot to use structured MCP tools rather than relying purely on generated suggestions.
+
+Copilot uses the Arm MCP Server for documentation and skill instructions. Copilot runs the image inspection and both scans in its terminal.
 
 ## Observe the migration workflow
 
@@ -58,30 +47,22 @@ Copilot now orchestrates the migration using the configured MCP servers. The wor
 
 ### Phase 1: Container Image analysis
 
-Copilot invokes `check_image` or `skopeo` from the Arm MCP Server:
+Following `arm-container-inspect`, Copilot checks the manifest in its shell. With Docker Buildx, it can run the following command.
 
-```text
-Checking centos:6 for arm64 support...
+```bash
+docker buildx imagetools inspect centos:6
 ```
 
-The tool reports that `centos:6` has no `linux/arm64` build available. Copilot proposes replacing the base image with a modern multi-architecture alternative.
-This step ensures the container can build and run on Arm hardware before addressing source-level changes.
+If the manifest lacks `linux/arm64`, Copilot should verify a replacement tag before editing the Dockerfile.
 
-### Phase 2: Source Code scanning
+### Phase 2: Scan the C++ source and Dockerfile
 
-Copilot runs the `migrate_ease_scan` tool with the C++ scanner:
+Copilot follows `arm-migrate-ease-scan` to run two scanners locally. Review both reports and check which files each scanner processed.
 
-```text
-Running migrate_ease_scan with scanner: cpp
-```
+- **`cpp`** — Check `matrix_operations.cpp` for x86 intrinsics such as `_mm256_add_pd` and the x86-specific header `<immintrin.h>`.
+- **`docker`** — Check that the scanner processed the Dockerfile. Inspect the compiler command for `-mavx2` even if the report doesn't flag it.
 
-The scan detects:
-
-- AVX2 intrinsics (`_mm256_*` functions) in `matrix_operations.cpp`.
-- The `-mavx2` compiler flag in the Dockerfile.
-- The x86-specific header `<immintrin.h>`.
-
-Each finding includes file locations and recommended actions. This structured scan avoids manually searching through the codebase.
+If either scan skipped the expected files, check the scan directory and rerun that scanner before making changes.
 
 ### Phase 3: Knowledge base lookup and refactoring code
 
@@ -126,7 +107,7 @@ The PR typically includes:
   - Updated Dockerfile
   - Refactored source files
   - A description of the changes
-  - A summary of MCP tools used
+  - A summary of MCP calls and local commands used
   - Suggested validation steps for Arm hardware
 
 You can see an example PR at [github.com/JoeStech/docker-blog-arm-migration/pull/1](https://github.com/JoeStech/docker-blog-arm-migration/pull/1).
@@ -150,7 +131,7 @@ After migration, you should see:
 
 You have:
 - Provided migration instructions to GitHub Copilot
-- Observed the AI-driven workflow using MCP server tools
+- Observed Copilot combine knowledge searches with local image inspection and source scans
 - Reviewed the automated changes: container image updates, intrinsic mapping, and compiler flag adjustments
 - Seen how the GitHub MCP Server creates a pull request with all migration changes
 

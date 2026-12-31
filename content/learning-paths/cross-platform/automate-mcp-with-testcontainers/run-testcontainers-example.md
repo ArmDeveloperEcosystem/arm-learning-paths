@@ -74,18 +74,17 @@ Now apply these concepts to the Arm MCP server. Create a script called `mcp_cont
 
 ```python
 from testcontainers.core.container import DockerContainer
-from testcontainers.core.waiting_utils import wait_for_logs
+from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
-MCP_IMAGE = "arm-mcp:local"
+MCP_IMAGE = "arm-mcp:tutorial"
 
 print("Starting MCP server container...")
 
 with (
     DockerContainer(MCP_IMAGE)
     .with_kwargs(stdin_open=True, tty=False)
+    .waiting_for(LogMessageWaitStrategy("Starting MCP server").with_startup_timeout(60))
 ) as container:
-    # Wait for the MCP server to initialize
-    wait_for_logs(container, "Starting MCP server", timeout=60)
     print("MCP server is ready!")
     
     # Get container details
@@ -120,7 +119,7 @@ The following diagram illustrates how Testcontainers manages the complete contai
 
 ![Container lifecycle flowchart showing: Start Test leads to Create DockerContainer, which checks if Image exists. If No, it Pulls image then Creates container. If Yes, it directly Creates container. Then it Starts container, Waits for ready signal, Runs test code, Stops container, Removes container, and finally Test complete#center](container-lifecycle.png "Testcontainers container lifecycle")
 
-The `DockerContainer` context manager handles four phases automatically:
+With the log wait strategy configured, Testcontainers handles four phases.
 
 | Phase | What happens |
 |-------|--------------|
@@ -129,57 +128,57 @@ The `DockerContainer` context manager handles four phases automatically:
 | Wait | Blocks until the container is ready (log message appears) |
 | Cleanup | Stops and removes the container when exiting the `with` block |
 
-This ensures tests always start with a clean environment and never leave orphaned containers.
+The log message signals startup. In the next section, you’ll verify readiness by sending an MCP initialization request.
 
 ## Configure Testcontainers options
 
-Testcontainers provides methods to configure container settings:
+Save this example as `options.py` and run it with `python options.py`. The container should report `running`.
 
 ```python
 from testcontainers.core.container import DockerContainer
 
 with (
-    DockerContainer("arm-mcp:local")
-    .with_env("LOG_LEVEL", "debug")           # Set environment variables
-    .with_volume_mapping("/local/path", "/container/path")  # Mount volumes
-    .with_kwargs(stdin_open=True, tty=False)  # Additional Docker options
+    DockerContainer("arm-mcp:tutorial")
+    .with_kwargs(stdin_open=True, tty=False, network_mode="none")
 ) as container:
-    # Container is configured and running
-    pass
+    running = container.get_wrapped_container()
+    running.reload()
+    print(running.status)
 ```
 
-Common configuration options include:
+The server can search the bundled knowledge base with networking disabled. These options control how Docker runs the test container.
 
-- **with_env()**: sets environment variables inside the container
-- **with_volume_mapping()**: mounts host directories into the container
-- **with_kwargs()**: passes additional arguments to the Docker SDK
+- `network_mode="none"` isolates the running container from the network.
+- `tty=False` keeps standard output separate from diagnostic logs.
 
 For MCP testing, `stdin_open=True` enables communication over the stdio transport.
 
 ## Handle container startup failures
 
-If the MCP server image doesn't exist, Testcontainers raises an error. Add error handling to provide helpful messages:
+Save the following example as `startup.py` and run `python startup.py` to check the startup message. If Docker cannot find the image locally, it attempts to pull it. A missing image or a registry access error can prevent startup.
 
 ```python
 from testcontainers.core.container import DockerContainer
-from testcontainers.core.waiting_utils import wait_for_logs
-from docker.errors import ImageNotFound
+from testcontainers.core.wait_strategies import LogMessageWaitStrategy
+from docker.errors import APIError
 
-MCP_IMAGE = "arm-mcp:local"
+MCP_IMAGE = "arm-mcp:tutorial"
 
 try:
     with (
         DockerContainer(MCP_IMAGE)
-        .with_kwargs(stdin_open=True)
+        .with_kwargs(stdin_open=True, tty=False)
+        .waiting_for(LogMessageWaitStrategy("Starting MCP server").with_startup_timeout(60))
     ) as container:
-        wait_for_logs(container, "Starting MCP server", timeout=60)
         print("MCP server started successfully")
-except ImageNotFound:
-    print(f"Error: Image '{MCP_IMAGE}' not found.")
-    print("Run 'docker buildx build -f mcp-local/Dockerfile -t arm-mcp .' to build it.")
+except APIError as error:
+    print(f"Docker could not start {MCP_IMAGE}: {error}")
+    print("Check Docker and repeat the Dockerfile.local build from the setup page.")
+    raise
 except TimeoutError:
     print("Error: MCP server failed to start within 60 seconds.")
     print("Check the Docker logs for more details.")
+    raise
 ```
 
 ## What you've learned and what's next

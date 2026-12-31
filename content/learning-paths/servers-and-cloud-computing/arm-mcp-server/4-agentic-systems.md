@@ -12,7 +12,7 @@ In the previous section, you configured an Arm Cloud Migration Agent in GitHub C
 
 This section shows how to set up the same Arm migration workflow in other popular agentic AI systems. The core migration logic stays consistent across platforms, but each tool has its own format for defining these instructions.
 
-{{% notice Note %}}The migration instructions below implement the same workflow shown in the previous section. If you skipped that section, you can start here directly. Each AI tool simply wraps the same core instructions in a different format.{{% /notice %}}
+Before starting, connect the Arm MCP Server and check that your assistant can read the skill resources or prompts and run shell commands. If your client only shows tools, [install or attach the skill files locally](https://github.com/arm/mcp/blob/main/docs/skills.md#installing-the-same-skills-locally).
 
 ## Set up Kiro steering documents
 
@@ -27,27 +27,19 @@ To set up Arm migration in Kiro, create the following file at `.kiro/steering/ar
 inclusion: manual
 ---
 
-Your goal is to migrate a codebase from x86 to Arm. Use the MCP server tools to help you with this. Check for x86-specific dependencies (build flags, intrinsics, libraries, etc) and change them to Arm architecture equivalents, ensuring compatibility and optimizing performance. Look at Dockerfiles, versionfiles, and other dependencies, ensure compatibility, and optimize performance.
+Migrate the local project from x86 to Arm. Identify the target CPU and build system.
+Load each skill as needed from skill://<name>/SKILL.md, its same-named MCP prompt,
+or a local skill file. Run the commands in your shell after checking prerequisites.
 
-Steps to follow:
-* Look in all Dockerfiles and use the check_image and/or skopeo tools to verify Arm compatibility, changing the base image if necessary.
-* Look at the packages installed by the Dockerfile and send each package to the knowledge_base_search tool to check each package for Arm compatibility. If a package isn't compatible, change it to a compatible version. When invoking the tool, explicitly ask "Is [package] compatible with Arm architecture?" where [package] is the name of the package.
-* Look at the contents of any requirements.txt files line-by-line and send each line to the knowledge_base_search tool to check each package for Arm compatibility. If a package isn't compatible, change it to a compatible version.
-* Look at the codebase that you have access to, and determine what the language used is.
-* Run the migrate_ease_scan tool on the codebase, using the appropriate language scanner based on what language the codebase uses, and apply the suggested changes.
-* OPTIONAL: If you have access to build tools, rebuild the project for Arm, if you're running on an Arm-based runner. Fix any compilation errors.
-* OPTIONAL: If you have access to any benchmarks or integration tests for the codebase, run these and report the timing improvements to the user.
-
-Pitfalls to avoid:
-
-* Don't confuse a software version with a language wrapper package version. For example, when checking the Python Redis client, check the Python package name "redis" rather than the Redis server version.
-* NEON lane indices must be compile-time constants, not variables.
-* If you're unsure about Arm equivalents, use knowledge_base_search to find documentation.
-* Be sure to find out from the user or system what the target machine is, and use the appropriate intrinsics. For instance, if neoverse (Graviton, Axion, Cobalt) is targeted, use the latest SVE2 (or SVE for older neoverse).
-
-If you have good versions to update for the Dockerfile, requirements.txt, and other files, change them immediately without asking for confirmation.
-
-Provide a summary of the changes you made and how they'll improve the project.
+1. Use arm-container-inspect to verify linux/arm64 support for each base image tag.
+2. Use arm-migrate-ease-scan with the appropriate language scanner. Keep reports
+   outside the checkout and review the findings before changing files.
+3. Use knowledge_base_search to check Arm guidance on dependencies and intrinsics.
+   Verify versions and target CPU support before choosing replacements.
+4. Update x86-specific flags and port AVX2 intrinsics to Neon for this example.
+   Use compile-time constants for Neon lane indices.
+5. Build and test on Arm if available. For assembly throughput estimates, load
+   arm-assembly-analyze. Report changes, test results, and any unverified steps.
 ```
 
 Reference this steering document in chat with `#arm-migration`.
@@ -65,27 +57,19 @@ Create the following file at `~/.codex/prompts/arm-migrate.md`:
 description: Migrate codebase from x86 to Arm architecture
 ---
 
-Your goal is to migrate a codebase from x86 to Arm. Use the MCP server tools to help you with this. Check for x86-specific dependencies (build flags, intrinsics, libraries, etc) and change them to Arm architecture equivalents, ensuring compatibility and optimizing performance. Look at Dockerfiles, versionfiles, and other dependencies, ensure compatibility, and optimize performance.
+Migrate the local project from x86 to Arm. Identify the target CPU and build system.
+Load each skill as needed from skill://<name>/SKILL.md, its same-named MCP prompt,
+or a local skill file. Run the commands in your shell after checking prerequisites.
 
-Steps to follow:
-* Look in all Dockerfiles and use the check_image and/or skopeo tools to verify Arm compatibility, changing the base image if necessary.
-* Look at the packages installed by the Dockerfile and send each package to the knowledge_base_search tool to check each package for Arm compatibility. If a package isn't compatible, change it to a compatible version. When invoking the tool, explicitly ask "Is [package] compatible with Arm architecture?" where [package] is the name of the package.
-* Look at the contents of any requirements.txt files line-by-line and send each line to the knowledge_base_search tool to check each package for Arm compatibility. If a package isn't compatible, change it to a compatible version.
-* Look at the codebase that you have access to, and determine what the language used is.
-* Run the migrate_ease_scan tool on the codebase, using the appropriate language scanner based on what language the codebase uses, and apply the suggested changes.
-* OPTIONAL: If you have access to build tools, rebuild the project for Arm, if you're running on an Arm-based runner. Fix any compilation errors.
-* OPTIONAL: If you have access to any benchmarks or integration tests for the codebase, run these and report the timing improvements to the user.
-
-Pitfalls to avoid:
-
-* Don't confuse a software version with a language wrapper package version. For example, when checking the Python Redis client, check the Python package name "redis" rather than the Redis server version.
-* NEON lane indices must be compile-time constants, not variables.
-* If you're unsure about Arm equivalents, use knowledge_base_search to find documentation.
-* Be sure to find out from the user or system what the target machine is, and use the appropriate intrinsics. For instance, if neoverse (Graviton, Axion, Cobalt) is targeted, use the latest SVE2 (or SVE for older neoverse).
-
-If you have good versions to update for the Dockerfile, requirements.txt, and other files, change them immediately without asking for confirmation.
-
-Provide a summary of the changes you made and how they'll improve the project.
+1. Use arm-container-inspect to verify linux/arm64 support for each base image tag.
+2. Use arm-migrate-ease-scan with the appropriate language scanner. Keep reports
+   outside the checkout and review the findings before changing files.
+3. Use knowledge_base_search to check Arm guidance on dependencies and intrinsics.
+   Verify versions and target CPU support before choosing replacements.
+4. Update x86-specific flags and port AVX2 intrinsics to Neon for this example.
+   Use compile-time constants for Neon lane indices.
+5. Build and test on Arm if available. For assembly throughput estimates, load
+   arm-assembly-analyze. Report changes, test results, and any unverified steps.
 ```
 
 ### Running the Codex prompt

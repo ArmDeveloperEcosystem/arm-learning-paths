@@ -179,69 +179,49 @@ int main() {
 
 GitHub Copilot provides two ways to package persistent instructions for the AI assistant:
 
-- **Prompt files** (`.prompt.md`) are stored in `.github/prompts/` and reference MCP server tools that you have already configured in your IDE. They are invoked with a slash command such as `/arm-migration`.
+- **Prompt files** (`.prompt.md`) in `.github/prompts/` define reusable instructions. Invoke them with a slash command such as `/arm-migration`.
 - **Agent files** (`.agent.md`) are stored in `.github/agents/` (or `~/.github/agents/` for global access) and create agents that can be assigned to issues directly in the GitHub interface. They are selected from the agent dropdown in the Copilot Chat window or when assigning an agent to an issue.
 
 Both formats encode the same migration logic. Choose whichever fits your workflow.
 
 ## Option 1: Prompt file
 
-A prompt file instructs the AI assistant how to analyze and transform the project using the Arm MCP Server. Prompt files act as executable migration playbooks. They encode best practices, tool usage, and migration strategy, allowing the AI assistant to operate fully autonomously through complex multi-step workflows.
+Configure the Arm MCP Server in VS Code and enable terminal access for Copilot. Attach the skills as MCP resources or make them available locally.
 
 Create the following prompt file at `.github/prompts/arm-migration.prompt.md`:
 ```markdown
 ---
-tools: ['search/codebase', 'edit/editFiles', 'arm-mcp/skopeo', 'arm-mcp/check_image', 'arm-mcp/knowledge_base_search', 'arm-mcp/migrate_ease_scan', 'arm-mcp/mca']
+agent: 'agent'
 description: 'Scan a project and migrate to Arm architecture'
 ---
 
-Your goal is to migrate a codebase from x86 to Arm. Use the mcp server tools to help you with this. Check for x86-specific dependencies (such as build flags, intrinsics, and libraries) and change them to Arm architecture equivalents, ensuring compatibility and optimizing performance. Look at Dockerfiles, versionfiles, and other dependencies, ensure compatibility, and optimize performance.
+Migrate the local project from x86 to Arm. Identify the target CPU and build system.
+Load each skill as needed from skill://<name>/SKILL.md, its same-named MCP prompt,
+or a local skill file. Run the commands in your shell after checking prerequisites.
 
-Steps to follow:
-* Look in all Dockerfiles and use the check_image and/or skopeo tools to verify Arm compatibility, changing the base image if necessary.
-* Look at the packages installed by the Dockerfile and send each package to the knowledge_base_search tool to check each package for Arm compatibility. If a package isn't compatible, change it to a compatible version. When invoking the tool, explicitly ask "Is [package] compatible with Arm architecture?" where [package] is the name of the package.
-* Look at the contents of any requirements.txt files line-by-line and send each line to the knowledge_base_search tool to check each package for Arm compatibility. If a package isn't compatible, change it to a compatible version. When invoking the tool, explicitly ask "Is [package] compatible with Arm architecture?" where [package] is the name of the package.
-* If system architecture, CPU, memory, or other host details are required, use `arm-mcp/knowledge_base_search` to find the existing Sysreport Learning Path and guide the user through its prerequisites and workflow.
-* Look at the codebase that you have access to, and determine what the language used is.
-* Run the migrate_ease_scan tool on the codebase, using the appropriate language scanner based on what language the codebase uses, and apply the suggested changes. Your current working directory is mapped to /workspace on the MCP server.
-* OPTIONAL: If you have access to build tools, rebuild the project for Arm, if you're running on an Arm-based runner. Fix any compilation errors.
-* OPTIONAL: If you have access to any benchmarks or integration tests for the codebase, run these and report the timing improvements to the user.
-
-Pitfalls to avoid:
-
-* Don't confuse a software version with a language wrapper package version. For example, when checking the Python Redis client, check the Python package name "redis" rather than the Redis server version. Setting the Python Redis package version to the Redis server version in requirements.txt will fail.
-* NEON lane indices must be compile-time constants, not variables.
-* If you're unsure about Arm equivalents, use knowledge_base_search to find documentation.
-* Be sure to find out from the user or system what the target machine is, and use the appropriate intrinsics. For instance, if neoverse (Graviton, Axion, Cobalt) is targeted, use the latest SVE2 (or SVE for older neoverse).
-
-If you have good versions to update for the Dockerfile, requirements.txt, and other files, change them immediately without asking for confirmation.
-
-Provide a summary of the changes you made and how they'll improve the project.
+1. Use arm-container-inspect to verify linux/arm64 support for each base image tag.
+2. Use arm-migrate-ease-scan with the appropriate language scanner. Keep reports
+   outside the checkout and review the findings before changing files.
+3. Use knowledge_base_search to check Arm guidance on dependencies and intrinsics.
+   Verify versions and target CPU support before choosing replacements.
+4. Update x86-specific flags and port AVX2 intrinsics to Neon for this example.
+   Use compile-time constants for Neon lane indices.
+5. Build and test on Arm if available. For assembly throughput estimates, load
+   arm-assembly-analyze. Report changes, test results, and any unverified steps.
 ```
-This prompt file requires the Arm MCP Server to be configured in your IDE settings before use.
 
 ## Option 2: Agent file
 
-An agent file creates an agent that can be assigned to issues directly in the GitHub interface. You can download the Arm Cloud Migration Agent file directly:
+Create `.github/agents/arm-migration-agent.agent.md` with the following front matter. After the closing `---` line, paste the instructions starting with “Migrate the local project”.
 
-```bash
-wget https://raw.githubusercontent.com/github/awesome-copilot/refs/heads/main/agents/arm-migration.agent.md
+```yaml
+---
+name: arm-migration-agent
+description: Migrate an x86 project to Arm using Arm documentation and skills
+---
 ```
 
-To make the agent available across all your projects, place it in the global GitHub agents directory:
-
-```bash
-mkdir -p ~/.github/agents
-mv arm-migration.agent.md ~/.github/agents/
-```
-
-{{% notice Note %}}
-If you prefer to scope the agent to a single repository, place the file in the `.github/agents/` directory at the root of that repository instead:
-```bash
-mkdir -p .github/agents
-mv arm-migration.agent.md .github/agents/
-```
-{{% /notice %}}
+If you assign the agent to an issue on GitHub, configure the server, skills, and command-line prerequisites in the environment where the agent runs.
 
 ## Running the migration
 

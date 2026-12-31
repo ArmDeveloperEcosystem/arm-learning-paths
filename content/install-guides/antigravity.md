@@ -175,7 +175,21 @@ Antigravity CLI settings are stored in `~/.gemini/antigravity-cli/settings.json`
 
 ## Integrate the Arm MCP Server with Antigravity CLI
 
-The Arm Model Context Protocol (MCP) Server provides Antigravity CLI with specialized tools and knowledge for Arm architecture development, migration, and optimization. By integrating the Arm MCP Server, you gain access to Arm-specific documentation, code analysis tools, and optimization recommendations.
+{{% notice Note %}}
+**Version compatibility**
+
+These instructions require Arm MCP Server 4.0.0 or later. Starting with 4.0.0, `knowledge_base_search` is the only MCP tool. Image inspection, migration scans, and assembly analysis use Agent Skills that guide commands in your assistant's shell.
+
+If you're upgrading, update the server image, keep only `knowledge_base_search` in any tool allowlist for this server, and remove the `/workspace` volume mount if you used it only for source access. Restart the server connection.
+{{% /notice %}}
+
+Use `knowledge_base_search` to find Arm documentation, intrinsics, and software compatibility information. The server also provides three skills as MCP resources and prompts.
+
+- `arm-container-inspect` guides image inspection with Docker Buildx or Skopeo.
+- `arm-migrate-ease-scan` guides source scans with migrate-ease.
+- `arm-assembly-analyze` guides assembly analysis with LLVM MCA.
+
+Open the project in your assistant and check that its shell has the command-line tools required by the skill. You don't need to mount the project in the server container.
 
 Unlike the older Gemini CLI which stored MCP settings inline inside `settings.json`, Antigravity CLI uses a dedicated configuration file for managing MCP servers.
 
@@ -193,9 +207,9 @@ docker pull armlimited/arm-mcp:latest
 
 ### Configure Antigravity CLI to use the Arm MCP Server
 
-Create or update the dedicated global MCP configuration file at `~/.gemini/antigravity-cli/mcp_config.json` (or `.agents/mcp_config.json` inside your active workspace to enable it only for a specific project).
+Create or update the dedicated global MCP configuration file at `~/.gemini/config/mcp_config.json` (or `.agents/mcp_config.json` inside your active workspace to enable it only for a specific project).
 
-Add the following JSON configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
+Add the following JSON configuration to `~/.gemini/config/mcp_config.json`:
 
 ```json
 {
@@ -207,8 +221,6 @@ Add the following JSON configuration to `~/.gemini/antigravity-cli/mcp_config.js
         "--rm",
         "-i",
         "--pull=always",
-        "-v",
-        "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ],
       "env": {}
@@ -217,13 +229,11 @@ Add the following JSON configuration to `~/.gemini/antigravity-cli/mcp_config.js
 }
 ```
 
-Replace `/path/to/your/workspace` with your workspace directory.
-
 ### (Optional) Use alternative container tools
 
 If you prefer not to use Docker, you can run the Arm MCP Server using other compatible container tools such as Podman, Finch, Colima, or Rancher Desktop. 
 
-Select your container tool from the following tabs to view setup instructions and configuration for `~/.gemini/antigravity-cli/mcp_config.json`:
+Select your container tool from the following tabs to view setup instructions and configuration for `~/.gemini/config/mcp_config.json`:
 
 {{< tabpane-normal >}}
   {{< tab header="Podman" >}}
@@ -234,7 +244,7 @@ Pull the Arm MCP Server image:
 podman pull armlimited/arm-mcp:latest
 ```
 
-Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
+Add the following configuration to `~/.gemini/config/mcp_config.json`:
 ```json
 {
   "mcpServers": {
@@ -245,8 +255,6 @@ Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
         "--rm",
         "-i",
         "--pull=always",
-        "-v",
-        "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ],
       "env": {}
@@ -263,7 +271,7 @@ Pull the Arm MCP Server image:
 finch pull armlimited/arm-mcp:latest
 ```
 
-Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
+Add the following configuration to `~/.gemini/config/mcp_config.json`:
 ```json
 {
   "mcpServers": {
@@ -274,8 +282,6 @@ Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
         "--rm",
         "-i",
         "--pull=always",
-        "-v",
-        "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ],
       "env": {}
@@ -294,7 +300,7 @@ Pull the Arm MCP Server image:
 docker pull armlimited/arm-mcp:latest
 ```
 
-Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
+Add the following configuration to `~/.gemini/config/mcp_config.json`:
 ```json
 {
   "mcpServers": {
@@ -305,8 +311,6 @@ Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
         "--rm",
         "-i",
         "--pull=always",
-        "-v",
-        "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ],
       "env": {}
@@ -325,7 +329,7 @@ Pull the Arm MCP Server image:
 docker pull armlimited/arm-mcp:latest
 ```
 
-Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
+Add the following configuration to `~/.gemini/config/mcp_config.json`:
 ```json
 {
   "mcpServers": {
@@ -336,8 +340,6 @@ Add the following configuration to `~/.gemini/antigravity-cli/mcp_config.json`:
         "--rm",
         "-i",
         "--pull=always",
-        "-v",
-        "/path/to/your/workspace:/workspace",
         "armlimited/arm-mcp:latest"
       ],
       "env": {}
@@ -362,22 +364,15 @@ Use the `/mcp` command to list the active MCP servers and verify that `arm_mcp_s
 /mcp
 ```
 
-The output lists the Arm MCP Server tools and is similar to:
+Look for `knowledge_base_search` as the only tool from the Arm MCP Server. Ask the assistant to use it to find Arm Neon intrinsics examples and check that it returns sources.
 
-```output
-MCP Servers
-
-Plugins (~/.gemini/antigravity-cli/plugins)
->  ✓ arm_mcp_server  Tools: knowledge_base_search, migrate_ease_scan, check_image,
-                     skopeo, mca
-```
-
+If your client only shows tools, [install or attach the skill files locally](https://github.com/arm/mcp/blob/main/docs/skills.md#installing-the-same-skills-locally).
 
 ### Use Arm prompt files with the MCP server
 
-To guide the agent in using MCP tools effectively across common Arm development tasks, pair the MCP server with Arm-specific prompt files. 
+Use an optional migration prompt file to combine knowledge searches and skill-guided commands into a repeatable workflow.
 
-Browse the [agent integrations directory](https://github.com/arm/mcp/tree/main/agent-integrations/gemini) to find prompt files for specific use cases, such as Arm migration ([arm-migration.toml](https://github.com/arm/mcp/blob/main/agent-integrations/gemini/arm-migration.toml)). The Arm migration prompt file helps the agent systematically migrate applications from x86 to Arm, including dependency analysis, compatibility checks, and optimization recommendations.
+See the [Arm migration instructions for Antigravity](https://github.com/arm/mcp/blob/main/agent-integrations/antigravity/arm-migration.md).
 
 If you are facing issues or have questions, reach out to mcpserver@arm.com.
 

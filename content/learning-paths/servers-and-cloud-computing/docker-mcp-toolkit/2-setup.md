@@ -36,17 +36,7 @@ Open the **MCP Toolkit** in Docker Desktop and select the **Catalog** tab. Add t
 
 Search for **Arm** in the catalog and add the [Arm MCP Server](https://hub.docker.com/mcp/server/arm-mcp/overview).
 
-Configure it by setting the directory path to your local code. This allows the `migrate_ease_scan` and `mca` tools to access your source files. Click **Save** after setting the path.
-
-The Arm MCP Server provides five tools:
-
-| Tool | Description |
-|------|-------------|
-| `knowledge_base_search` | Semantic search of Arm learning resources, intrinsics documentation, software compatibility, and host hardware information |
-| `migrate_ease_scan` | Code scanner for C++, Python, Go, JavaScript, and Java Arm compatibility analysis |
-| `check_image` | Docker image architecture verification for Arm64 support |
-| `skopeo` | Remote container image inspection without downloading |
-| `mca` | Machine Code Analyzer for assembly performance and IPC predictions |
+Enable terminal access for Copilot in VS Code. The server requires no source directory mount. Copilot runs Docker Buildx or Skopeo and migrate-ease in its own environment. Check each skill for prerequisites before running commands.
 
 ### GitHub Official MCP Server
 
@@ -78,16 +68,12 @@ No configuration is needed. This server helps GitHub Copilot break down complex 
 Open GitHub Copilot Chat in VS Code and ask:
 
 ```text
-What Arm migration tools do you have access to?
+Use knowledge_base_search to find Arm Neon documentation. Show the sources.
 ```
 
-If the setup is correct, Copilot lists tools from:
+Check the tool call and returned links. The Arm MCP Server exposes only `knowledge_base_search`. Check that the GitHub and Sequential Thinking servers also appear in the gateway.
 
-- Arm MCP Server
-- GitHub MCP Server
-- Sequential Thinking MCP Server
-
-This confirms that tool invocation through the MCP Gateway is working.
+Load `arm-container-inspect` and `arm-migrate-ease-scan` from **MCP: Browse Resources** or select the matching server prompts. If the gateway only forwards tools, attach the two [skill files](https://github.com/arm/mcp/tree/main/arm_mcp_definitions/skills) to the chat.
 
 ## What you've learned and what's next
 
@@ -95,6 +81,6 @@ You have:
 - Enabled the Docker MCP Toolkit in Docker Desktop
 - Configured three MCP servers: Arm MCP Server, GitHub MCP Server, and Sequential Thinking MCP Server
 - Connected VS Code with GitHub Copilot to the MCP Gateway
-- Verified that Copilot can access migration tools
+- Checked that Copilot can search Arm documentation and read migration instructions
 
 Next, you'll examine the demo application to identify x86-specific code that needs adaptation for Arm64.

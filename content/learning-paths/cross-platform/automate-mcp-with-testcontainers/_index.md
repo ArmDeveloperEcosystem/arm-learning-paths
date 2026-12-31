@@ -13,7 +13,8 @@ learning_objectives:
     - Configure GitHub Actions to automate MCP server testing in CI/CD pipelines
 
 prerequisites:
-    - A computer with [Docker](/install-guides/docker/) and Python 3.11 or later installed
+    - An Arm64 computer with [Docker](/install-guides/docker/) running Linux containers, Docker Buildx, Git, and Python 3.11 or later
+    - A GitHub repository with access to Arm64 runners for the CI exercise
     - Basic familiarity with Python, PyTest, and container concepts
     - Familiarity with the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) specification
 
@@ -60,7 +61,7 @@ generated_summary_faq:
       You can consult those files while building your own suite.
   - question: Which events should trigger the GitHub Actions workflow, and where is it defined?
     answer: >-
-      The workflow runs on `push` and `pull_request` and is defined at `.github/workflows/integration-tests.yml`.
+      The workflow runs on `push` and `pull_request` and is defined at `.github/workflows/testcontainers-tutorial.yml`.
       GitHub’s native Arm64 runners include Docker.
 # END generated_summary_faq
 

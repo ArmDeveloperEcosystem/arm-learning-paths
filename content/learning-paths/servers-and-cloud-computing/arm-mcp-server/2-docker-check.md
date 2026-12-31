@@ -8,11 +8,7 @@ layout: learningpathall
 
 ## Checking base images for Arm compatibility
 
-This section demonstrates just one example of using direct AI chat with the Arm MCP Server. You can use similar natural language prompts to check library compatibility, search for Arm documentation, or analyze code for migration issues.
-
-A common first step when migrating a containerized application to Arm is verifying that the base container images support the arm64 architecture. The Arm MCP Server simplifies this process by allowing you to ask this question directly using a natural language prompt, without manually inspecting image manifests or registry metadata. 
-
-Direct AI chat works best as a fast decision gate as it helps you rule out incompatible base images and configurations before investing time in deeper migration or automation work.
+Check the exact base image tag before changing any code. Attach `skill://arm-container-inspect/SKILL.md` or select the `arm-container-inspect` server prompt. The skill guides your assistant through inspecting the image manifest with Docker Buildx or Skopeo in your shell.
 
 ## Example: Legacy CentOS 6 application
 
@@ -77,18 +73,26 @@ RUN chmod +x start.sh
 CMD ["./start.sh"]
 ```
 
-## Using the Arm MCP Server to check compatibility
+## Inspect the base image
 
-With the Arm MCP Server connected to your AI assistant, you can quickly verify base image compatibility using a simple natural language prompt:
+Ask your assistant to inspect the image referenced by the Dockerfile.
 
 ```text
-Check if this Dockerfile supports Arm
+Use arm-container-inspect to check the base image in this Dockerfile.
+Show the command and the platforms listed for the exact tag.
+Does the manifest include linux/arm64?
 ```
 
-The AI assistant uses the `check_image` or `skopeo` tool to inspect the base image and return a compatibility report. For `centos:6`, you'd discover that this legacy image doesn't support `arm64` architecture.
+Check the output for `linux/arm64`. For example, you can repeat the check in your terminal with Docker Buildx.
+
+```bash
+docker buildx imagetools inspect centos:6
+```
+
+If the manifest lacks `linux/arm64`, choose a supported multi-architecture base image and inspect its tag before switching. If the registry lookup fails, resolve the access or tag error before drawing conclusions about platform support.
 
 ## What you've accomplished and what's next
 
-In this section, you've used direct AI chat with the Arm MCP Server to check Docker base images for Arm compatibility. You've seen how a simple natural language prompt can quickly identify compatibility issues without manually inspecting image manifests.
+You used the image inspection skill to check platform support. The next step is to address the x86-specific code and compiler flags.
 
 In the next section, you'll set up the Arm Cloud Migration Agent in GitHub Copilot and use it to migrate x86 SIMD code to Arm.

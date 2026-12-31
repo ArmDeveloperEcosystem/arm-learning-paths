@@ -11,8 +11,9 @@ layout: learningpathall
 Before you begin, ensure you have the following installed on your machine:
 
 - Python 3.11 or later with the ability to create Python virtual environments
-- Docker Engine or Docker Desktop
+- Docker Engine or Docker Desktop with Buildx and a Linux Arm64 daemon
 - Git
+- A GitHub fork of [arm/mcp](https://github.com/arm/mcp) with Actions enabled for the CI exercise
 
 If you're on Linux, you need the Python virtual environment package.
 
@@ -22,48 +23,52 @@ For Debian or Ubuntu, run:
 sudo apt install -y python3-venv
 ```
 
-You can verify Docker is running by executing:
+Run these commands in Bash. On Windows, use an Arm64 WSL 2 distribution with Docker Desktop integration.
 
 ```bash
-docker info
+docker info --format '{{.OSType}}/{{.Architecture}}'
+docker buildx version
 ```
 
-The output shows your Docker configuration. If Docker isn't running, start the Docker daemon before proceeding.
+Check for `linux/aarch64` or `linux/arm64` and a Buildx version. The architecture example checks the container against an Arm64 host.
 
 ## Clone the Arm MCP repository
 
-First, clone the Arm MCP server repository which contains the test framework:
+Start from the Arm MCP Server 4.0.0 source tag. Clone the upstream repository to get the release tag. You’ll add your fork as a separate remote in the CI exercise.
 
 ```bash
-git clone https://github.com/arm/mcp.git
+git clone --branch v4.0.0 https://github.com/arm/mcp.git
 cd mcp
+git switch -c mcp-integration-tests
 ```
 
 ## Build the MCP server Docker image locally
 
-The integration tests require a locally built Docker image of the MCP server. Build it from the repository root:
+Use `mcp-local/Dockerfile.local` from the repository root. It copies the server code and skills from your checkout, reuses the Python environment and knowledge base from the public release image, and rebuilds the keyword cache.
 
 ```bash
 docker buildx build --pull \
   --file mcp-local/Dockerfile.local \
-  --tag arm-mcp:local \
-  --load \
+  --build-arg BASE_IMAGE=armlimited/arm-mcp:4.0.0 \
+  --tag arm-mcp:tutorial \
+  --load .
 ```
 
-This command creates a Docker image tagged as `arm-mcp:local`. 
-
-To verify the image was created successfully:
+Check that Docker loaded the image for the expected platform.
 
 ```bash
-docker images arm-mcp
+docker image inspect arm-mcp:tutorial --format '{{.Os}}/{{.Architecture}}'
 ```
 
-The output is similar to:
+The expected output is:
 
 ```output
-REPOSITORY   TAG       IMAGE ID       CREATED         SIZE
-arm-mcp      local    a1b2c3d4e5f6   2 minutes ago   3.3GB
+linux/arm64
 ```
+
+{{% notice Note %}}
+The full release build uses `mcp-local/Dockerfile` and requires access to private GitHub Container Registry images for dependencies and embeddings. The tutorial build works for server and skill changes that use the release dependencies. For dependency changes, see the [Arm MCP build instructions](https://github.com/arm/mcp/blob/main/CONTRIBUTING.md#building-with-changed-python-dependencies).
+{{% /notice %}}
 
 ## Create a Python virtual environment
 
@@ -74,18 +79,12 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-On Windows, activate the environment using:
-
-```bash
-venv\Scripts\activate
-```
-
 ## Install test dependencies
 
 The test framework requires Pytest and Testcontainers. Install them with `pip`:
 
 ```bash
-pip install pytest testcontainers
+python -m pip install pytest==9.2.0 testcontainers==4.16.0
 ```
 
 ## Verify your setup
@@ -96,7 +95,7 @@ Run a quick verification to ensure everything is configured correctly:
 python -c "from testcontainers.core.container import DockerContainer; print('Testcontainers ready')"
 ```
 
-The output confirms Testcontainers can interact with Docker:
+A successful import produces the following output. The next example checks Docker connectivity.
 
 ```output
 Testcontainers ready
@@ -104,18 +103,10 @@ Testcontainers ready
 
 ## Understanding the MCP test directory structure
 
-The test files are located in `mcp-local/tests/`:
+Start with these files in [mcp-local/tests](https://github.com/arm/mcp/tree/main/mcp-local/tests):
 
-```text
-mcp-local/tests/
-├── constants.py      # Test data and expected responses
-├── sum_test.s        # Sample Arm assembly file for MCA tests
-└── test_mcp.py       # Main test file
-```
-
-- **constants.py**: Contains MCP request payloads and expected responses for each tool being tested
-- **test_mcp.py**: The main test file that uses Testcontainers to spin up the MCP server and run assertions
-- **sum_test.s**: A sample Arm assembly file used to test the LLVM-MCA analysis tool
+- `constants.py` defines the initialization and knowledge base requests and expected source URLs.
+- `test_mcp.py` starts the container, checks tool discovery and search results, and verifies that the server returns the same skill instructions through resources and prompts.
 
 ## What you've learned and what's next
 

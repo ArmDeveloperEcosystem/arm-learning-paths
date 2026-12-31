@@ -8,11 +8,7 @@ layout: learningpathall
 
 ## What is the Arm MCP Server?
 
-The Arm MCP Server is a tool that enables AI-powered developer tools to become Arm cloud migration and optimization experts. It implements the Model Context Protocol (MCP), an open standard that allows AI assistants to access external tools and data sources.
-
-Think of the Arm MCP Server as a bridge between AI coding assistants and Arm-specific migration and optimization tools. It allows AI agents to use real, structured capabilities instead of guessing.
-
-By connecting your AI coding assistant to the Arm MCP Server, you gain access to Arm-specific knowledge, container image inspection tools, and code analysis capabilities that streamline the process of migrating applications from x86 to Arm.
+The Arm MCP Server connects your coding assistant to Arm documentation and migration instructions through the Model Context Protocol (MCP). Use the search tool to find guidance and the skills to apply it to your project.
 
 ## How to interact with the Arm MCP Server
 
@@ -25,61 +21,43 @@ The Arm MCP Server supports different interaction styles depending on the comple
 
 ## Direct AI chat
 
-You can ask your AI assistant natural language questions, and it will automatically use the MCP tools when appropriate. For example:
+Ask your assistant to search the knowledge base for a specific topic.
 
 ```text
-Check if the nginx:latest Docker image supports Arm architecture
+Use knowledge_base_search to find Arm Neon examples for porting AVX2 code.
 ```
 
 ## Prompt files
 
-Many AI coding tools support prompt files that provide structured instructions. These files can reference MCP tools and guide the AI through complex workflows like full codebase migrations.
+A prompt file can tell the assistant when to search Arm documentation, which skills to load, and how to validate a migration.
 
 ## Agentic workflows
 
 Tools like GitHub Copilot Agent Mode, Claude Code, Kiro, and OpenAI Codex support autonomous agent workflows where the AI can execute multi-step migration tasks with minimal intervention. These fully agentic workflows can be combined with prompt files and direct chat to create an extremely powerful development system.
 
-## Available Arm MCP Server tools
-
-The Arm MCP Server provides several specialized tools for migration and optimization, and these are detailed below.
+## Search Arm documentation and load skills
 
 {{% notice Note %}}
-You don't need all of these tools immediately. You'll start by using image inspection and knowledge lookup tools, and encounter the others as workflows become more advanced.
+**Version compatibility**
+
+These instructions require Arm MCP Server 4.0.0 or later. Starting with 4.0.0, `knowledge_base_search` is the only MCP tool. Image inspection, migration scans, and assembly analysis use Agent Skills that guide commands in your assistant's shell.
+
+If you're upgrading, update the server image, keep only `knowledge_base_search` in any tool allowlist for this server, and remove the `/workspace` volume mount if you used it only for source access. Restart the server connection.
 {{% /notice %}}
 
-### knowledge_base_search
+Use `knowledge_base_search` to find Arm documentation, intrinsics, and software compatibility information. The server also provides three skills as MCP resources and prompts.
 
-Searches an Arm knowledge base of learning resources, Arm intrinsics, software version compatibility, and guidance for collecting system architecture, CPU, memory, and other host hardware details using semantic similarity, returning matching resources with URLs, titles, and content snippets ranked by relevance.
+- `arm-container-inspect` guides image inspection with Docker Buildx or Skopeo.
+- `arm-migrate-ease-scan` guides source scans with migrate-ease.
+- `arm-assembly-analyze` guides assembly analysis with LLVM MCA.
 
-**Use case:** Finding documentation, tutorials, or version compatibility information for Arm migration.
+Open the project in your assistant and check that its shell has the command-line tools required by the skill. You don't need to mount the project in the server container.
 
-### check_image
-
-Checks Docker image architectures. Provide an image in `name:tag` format and get a report of supported architectures.
-
-**Use case:** Quickly verify if a container base image supports `arm64` before starting a migration.
-
-### skopeo
-
-A container image architecture inspector that inspects container images remotely without downloading them to check architecture support (especially ARM64 compatibility).
-
-**Use case:** Detailed inspection of container manifests and multi-architecture support before migrating workloads to Arm-based infrastructure.
-
-### migrate_ease_scan
-
-Runs a migrate-ease scan against a workspace or remote Git repository. Supported scanners include: cpp, python, go, js, and java. Returns analysis results identifying x86-specific code that needs attention.
-
-**Use case:** Automated scanning of codebases to identify architecture-specific dependencies, build flags, intrinsics, and libraries that need to be changed for Arm.
-
-### mca (Machine Code Analyzer)
-
-An assembly code performance analyzer that predicts performance on different CPU architectures and identifies bottlenecks. It estimates Instructions Per Cycle (IPC), execution time, and resource usage.
-
-**Use case:** Analyzing and optimizing performance-critical assembly code when migrating between processor types.
+To load a skill, read its resource, such as `skill://arm-container-inspect/SKILL.md`, or select the MCP prompt with the same name as the skill. Loading it supplies instructions. The assistant needs shell access to run the commands. If your client only shows tools, [install or attach the skill files locally](https://github.com/arm/mcp/blob/main/docs/skills.md#installing-the-same-skills-locally).
 
 ## Setting up the Arm MCP Server
 
-To use the Arm MCP Server with an AI coding assistant, you need to configure the assistant to connect to the MCP server. Connecting your assistant allows it to query Arm-specific tools, documentation, and capabilities exposed through the Model Context Protocol (MCP).
+After connecting, verify that the server lists only `knowledge_base_search` under tools.
 
 The required configuration steps vary by AI coding assistant. Refer to the installation guides below for step-by-step instructions on connecting the following AI coding assistants to the Arm MCP server:
 

@@ -196,7 +196,21 @@ To see all configuration options, see the [Configuration documentation](https://
 
 ## Install the Arm MCP server
 
-The Arm MCP Server is an MCP server providing AI assistants with tools and knowledge for Arm architecture development, migration, and optimization. In this section, you'll learn how to configure the Arm MCP server locally using Docker.
+{{% notice Note %}}
+**Version compatibility**
+
+These instructions require Arm MCP Server 4.0.0 or later. Starting with 4.0.0, `knowledge_base_search` is the only MCP tool. Image inspection, migration scans, and assembly analysis use Agent Skills that guide commands in your assistant's shell.
+
+If you're upgrading, update the server image, keep only `knowledge_base_search` in any tool allowlist for this server, and remove the `/workspace` volume mount if you used it only for source access. Restart the server connection.
+{{% /notice %}}
+
+Use `knowledge_base_search` to find Arm documentation, intrinsics, and software compatibility information. The server also provides three skills as MCP resources and prompts.
+
+- `arm-container-inspect` guides image inspection with Docker Buildx or Skopeo.
+- `arm-migrate-ease-scan` guides source scans with migrate-ease.
+- `arm-assembly-analyze` guides assembly analysis with LLVM MCA.
+
+Open the project in your assistant and check that its shell has the command-line tools required by the skill. You don't need to mount the project in the server container.
 
 First, pull the MCP server image to your local machine:
 
@@ -208,11 +222,7 @@ Ensure Docker is installed and running. For instructions, see the [Docker instal
 
 ### Configure the Arm MCP server
 
-Codex CLI uses a TOML configuration file for MCP servers. Modify the file `~/.codex/config.toml` to add the Arm MCP server using Docker.
-
-To analyze a local codebase, use a `-v` argument to mount a volume to the Arm MCP server `/workspace` folder so it can access code you want to analyze with `migrate-ease` and other tools.
-
-Replace the path `/path/to/your/workspace` with the path to your local codebase.
+Choose one of the following methods to connect Codex CLI to the server.
 
 ##### **Option 1: Edit the Codex configuration file**
 
@@ -226,8 +236,6 @@ args = [
     "--rm",
     "-i",
     "--pull=always",
-    "-v",
-    "/path/to/your/workspace:/workspace",
     "armlimited/arm-mcp:latest"
 ]
 startup_timeout_sec = 60
@@ -239,10 +247,10 @@ The section must be named `mcp_servers` with an underscore. Using `mcp-servers` 
 
 ##### **Option 2: Add from the Codex CLI**
 
-You can also add the Arm MCP server from the Codex CLI, after starting `codex` run:
+Run this command in your terminal before starting Codex.
 
 ```console
-codex mcp add arm-mcp -- sh -lc 'docker run --rm -i --pull=always -v "$PWD:/workspace" armlimited/arm-mcp:latest'
+codex mcp add arm-mcp -- docker run --rm -i --pull=always armlimited/arm-mcp:latest
 ```
 
 ### Optional: Use a Docker replacement containerization tool
@@ -267,7 +275,6 @@ args = [
     "--rm",
     "-i",
   "--pull=always",
-  "-v", "/path/to/your/workspace:/workspace",
     "armlimited/arm-mcp:latest"
 ]
 startup_timeout_sec = 60
@@ -290,7 +297,6 @@ args = [
     "--rm",
     "-i",
   "--pull=always",
-  "-v", "/path/to/your/workspace:/workspace",
     "armlimited/arm-mcp:latest"
 ]
 startup_timeout_sec = 60
@@ -315,7 +321,6 @@ args = [
     "--rm",
     "-i",
   "--pull=always",
-  "-v", "/path/to/your/workspace:/workspace",
     "armlimited/arm-mcp:latest"
 ]
 startup_timeout_sec = 60
@@ -340,7 +345,6 @@ args = [
     "--rm",
     "-i",
   "--pull=always",
-  "-v", "/path/to/your/workspace:/workspace",
     "armlimited/arm-mcp:latest"
 ]
 startup_timeout_sec = 60
@@ -362,13 +366,13 @@ At the Codex prompt, run the `/mcp` command to view active MCP servers and their
 /mcp
 ```
 
-The Arm MCP server is listed in the output. If the arm-mcp server indicates it's still loading, wait a moment and check again.
+Look for `knowledge_base_search` as the only tool from the Arm MCP Server. Ask the assistant to use it to find Arm Neon intrinsics examples and check that it returns sources.
 
-You can also verify the tools are available by asking Codex to list the available Arm MCP tools.
+Ask Codex to list the resources from `arm-mcp` and read `skill://arm-migrate-ease-scan/SKILL.md` before scanning your project. If your client only shows tools, [install or attach the skill files locally](https://github.com/arm/mcp/blob/main/docs/skills.md#installing-the-same-skills-locally).
 
 ### Use Arm prompt files with the MCP Server
 
-The Arm MCP Server provides a rich set of tools and knowledge base, but to make the best use of it, you should pair it with Arm-specific prompt files. These prompt files supply task-oriented context, best practices, and structured workflows that guide the agent in using MCP tools more effectively across common Arm development tasks.
+Use an optional migration prompt file to combine knowledge searches and skill-guided commands into a repeatable workflow.
 
 #### Get the prompt files
 

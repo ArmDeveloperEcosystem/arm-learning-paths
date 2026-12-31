@@ -1,6 +1,6 @@
 ---
 title: Use the Arm MCP Server to optimize .NET performance
-description: Use the Arm MCP Server to rank endpoints, generate targeted tests, and plan evidence-based .NET performance optimizations on an Azure Cobalt-based virtual machine.
+description: Use an AI agent and Arm MCP Server documentation to plan and test .NET optimizations on an Azure Cobalt virtual machine.
 weight: 7
 
 ### FIXED, DO NOT MODIFY
@@ -9,7 +9,7 @@ layout: learningpathall
 
 ## Optimize with the Arm MCP Server
 
-Use the Arm MCP Server after the manual baseline is complete. The agent accelerates analysis and execution, but your benchmark artifacts remain the source of truth for what actually improved.
+After recording your baseline, ask your agent to search Arm documentation with `knowledge_base_search`. The agent inspects the application and runs benchmarks in your environment. Use your benchmark artifacts to verify improvements.
 
 If you're new to this toolchain, see the [Arm MCP Server Learning Path](/learning-paths/servers-and-cloud-computing/arm-mcp-server/) for setup and core usage patterns.
 
@@ -21,6 +21,7 @@ Prompt template:
 
 ```text
 Analyze this .NET application for Arm optimization opportunities.
+Use knowledge_base_search to find relevant Arm guidance and cite your sources.
 Identify endpoints most likely to benefit from Arm tuning.
 Rank them by expected impact and explain why.
 ```

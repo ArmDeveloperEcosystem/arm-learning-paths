@@ -44,11 +44,21 @@ Three MCP servers work together to support the migration workflow:
 
 **Arm MCP Server**
 
-Provides migration-focused tools:
-- `migrate_ease_scan` detects x86-specific code and compiler flags
-- `check_image` and `skopeo` verify container architecture support
-- `knowledge_base_search` accesses learning resources, Arm intrinsics, and software version compatibility
-- `mca` performs microarchitectural performance analysis
+{{% notice Note %}}
+**Version compatibility**
+
+These instructions require Arm MCP Server 4.0.0 or later. Starting with 4.0.0, `knowledge_base_search` is the only MCP tool. Image inspection, migration scans, and assembly analysis use Agent Skills that guide commands in your assistant's shell.
+
+If you're upgrading, update the server image, keep only `knowledge_base_search` in any tool allowlist for this server, and remove the `/workspace` volume mount if you used it only for source access. Restart the server connection.
+{{% /notice %}}
+
+Use `knowledge_base_search` to find Arm documentation, intrinsics, and software compatibility information. The server also provides three skills as MCP resources and prompts.
+
+- `arm-container-inspect` guides image inspection with Docker Buildx or Skopeo.
+- `arm-migrate-ease-scan` guides source scans with migrate-ease.
+- `arm-assembly-analyze` guides assembly analysis with LLVM MCA.
+
+Open the project in your assistant and check that its shell has the command-line tools required by the skill. You don't need to mount the project in the server container.
 
 **GitHub MCP Server**
 
@@ -63,8 +73,8 @@ Helps the AI assistant break down complex migration decisions into logical steps
 
 When connected to the Docker MCP Toolkit, an AI coding assistant like GitHub Copilot can coordinate a structured migration workflow:
 
-- Verify whether container base images support `linux/arm64` using `check_image` or `skopeo`
-- Scan the codebase with `migrate_ease_scan` to identify AVX2 intrinsics, x86-specific flags, and other portability considerations
+- Follow `arm-container-inspect` to check each image manifest for `linux/arm64`
+- Follow `arm-migrate-ease-scan` to scan the local codebase for x86-specific code
 - Use `knowledge_base_search` to find appropriate Arm SIMD equivalents for every x86 intrinsic
 - Refactor the code with architecture-specific accuracy
 - Update Dockerfiles and build configurations for Arm compatibility
@@ -82,7 +92,7 @@ By the end of this Learning Path, you'll have a working Arm64 container with Neo
 
 You now understand:
 - Why Arm migration requires more than rebuilding containers when architecture-specific code is present
-- How the Docker MCP Toolkit connects AI assistants to specialized migration tools
+- How the Docker MCP Toolkit connects AI assistants to MCP servers
 - The structured workflow that GitHub Copilot uses to automate migration tasks
 
 Next, you'll install and configure the Docker MCP Toolkit with the three required MCP servers.

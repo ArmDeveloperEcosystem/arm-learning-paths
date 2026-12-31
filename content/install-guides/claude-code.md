@@ -146,17 +146,21 @@ You’re now ready to use Claude Code.
 
 Model Context Protocol (MCP) Servers extend Claude Code's capabilities by providing specialized tools and knowledge bases. Claude Code can connect to MCP servers to access domain-specific expertise and functionality.
 
-The Arm MCP Server provides AI assistants with tools and knowledge for Arm architecture development, migration, and optimization. This is particularly useful when working on Arm-based systems.
+{{% notice Note %}}
+**Version compatibility**
 
-## Arm MCP Server tools
+These instructions require Arm MCP Server 4.0.0 or later. Starting with 4.0.0, `knowledge_base_search` is the only MCP tool. Image inspection, migration scans, and assembly analysis use Agent Skills that guide commands in your assistant's shell.
 
-The Arm MCP Server includes several tools designed for Arm development:
+If you're upgrading, update the server image, keep only `knowledge_base_search` in any tool allowlist for this server, and remove the `/workspace` volume mount if you used it only for source access. Restart the server connection.
+{{% /notice %}}
 
-- migrate-ease scan: Analyzes codebases for x86-specific code that needs updating for Arm compatibility
-- skopeo: Inspects container images to check for ARM64 architecture support
-- knowledge_base_search: Searches Arm documentation and learning resources
-- mca (Machine Code Analyzer): Analyzes assembly code for performance on Arm architectures
-- check_image: Verifies Docker image architecture compatibility
+Use `knowledge_base_search` to find Arm documentation, intrinsics, and software compatibility information. The server also provides three skills as MCP resources and prompts.
+
+- `arm-container-inspect` guides image inspection with Docker Buildx or Skopeo.
+- `arm-migrate-ease-scan` guides source scans with migrate-ease.
+- `arm-assembly-analyze` guides assembly analysis with LLVM MCA.
+
+Open the project in your assistant and check that its shell has the command-line tools required by the skill. You don't need to mount the project in the server container.
 
 ## Configure the Arm MCP Server with Claude Code
 
@@ -184,7 +188,7 @@ Navigate to your project directory and add the Arm MCP Server:
 
 ```console
 cd your-project
-claude mcp add --transport stdio arm-mcp -- docker run --rm -i --pull=always -v "$(pwd):/workspace" armlimited/arm-mcp:latest
+claude mcp add --transport stdio arm-mcp -- docker run --rm -i --pull=always armlimited/arm-mcp:latest
 ```
 
 This configuration is stored in `~/.claude.json` under your project's path and is only accessible when working in this directory.
@@ -194,7 +198,7 @@ This configuration is stored in `~/.claude.json` under your project's path and i
 To make the Arm MCP Server available across all your projects:
 
 ```console
-claude mcp add --scope user --transport stdio arm-mcp -- docker run --rm -i --pull=always -v "$(pwd):/workspace" armlimited/arm-mcp:latest
+claude mcp add --scope user --transport stdio arm-mcp -- docker run --rm -i --pull=always armlimited/arm-mcp:latest
 ```
 
 This configuration is stored in `~/.claude.json` and is accessible from any project directory.
@@ -205,20 +209,10 @@ To share the MCP server configuration with your team via version control:
 
 ```console
 cd your-project
-claude mcp add --scope project --transport stdio arm-mcp -- docker run --rm -i --pull=always -v "$(pwd):/workspace" armlimited/arm-mcp:latest
+claude mcp add --scope project --transport stdio arm-mcp -- docker run --rm -i --pull=always armlimited/arm-mcp:latest
 ```
 
 This creates a `.mcp.json` file in your project root that can be committed to version control.
-
-## Analyze a local codebase with the Arm MCP Server
-
-The Arm MCP Server automatically mounts your current working directory to the `/workspace` folder inside the Docker container when you use the configuration commands shown above.
-
-To analyze a different directory, modify the volume mount in the `docker run` command. For example, to analyze `/Users/username/myproject`:
-
-```console
-claude mcp add --transport stdio arm-mcp -- docker run --rm -i --pull=always -v "/Users/username/myproject:/workspace" armlimited/arm-mcp:latest
-```
 
 ### Optional: Use a Docker replacement containerization tool
 
@@ -236,7 +230,7 @@ podman pull armlimited/arm-mcp:latest
 To make the Arm MCP Server available across all your projects (user scope):
 
 ```console
-claude mcp add --scope user --transport stdio arm-mcp -- podman run --rm -i --pull=always -v "$(pwd):/workspace" armlimited/arm-mcp:latest
+claude mcp add --scope user --transport stdio arm-mcp -- podman run --rm -i --pull=always armlimited/arm-mcp:latest
 ```
 This configuration is stored in `~/.claude.json` and is accessible from any project directory.
 You can choose other scopes (local or project) as described in the Docker section above.
@@ -252,7 +246,7 @@ finch pull armlimited/arm-mcp:latest
 To make the Arm MCP Server available across all your projects (user scope):
 
 ```console
-claude mcp add --scope user --transport stdio arm-mcp -- finch run --rm -i --pull=always -v "$(pwd):/workspace" armlimited/arm-mcp:latest
+claude mcp add --scope user --transport stdio arm-mcp -- finch run --rm -i --pull=always armlimited/arm-mcp:latest
 ```
 This configuration is stored in `~/.claude.json` and is accessible from any project directory.
 You can choose other scopes (local or project) as described in the Docker section above.
@@ -270,7 +264,7 @@ docker pull armlimited/arm-mcp:latest
 To make the Arm MCP Server available across all your projects (user scope):
 
 ```console
-claude mcp add --scope user --transport stdio arm-mcp -- docker run --rm -i --pull=always -v "$(pwd):/workspace" armlimited/arm-mcp:latest
+claude mcp add --scope user --transport stdio arm-mcp -- docker run --rm -i --pull=always armlimited/arm-mcp:latest
 ```
 This configuration is stored in `~/.claude.json` and is accessible from any project directory.
 You can choose other scopes (local or project) as described in the Docker section above.
@@ -288,7 +282,7 @@ docker pull armlimited/arm-mcp:latest
 To make the Arm MCP Server available across all your projects (user scope):
 
 ```console
-claude mcp add --scope user --transport stdio arm-mcp -- docker run --rm -i --pull=always -v "$(pwd):/workspace" armlimited/arm-mcp:latest
+claude mcp add --scope user --transport stdio arm-mcp -- docker run --rm -i --pull=always armlimited/arm-mcp:latest
 ```
 This configuration is stored in `~/.claude.json` and is accessible from any project directory.
 You can choose other scopes (local or project) as described in the Docker section above.
@@ -312,35 +306,23 @@ Get details about the Arm MCP Server configuration:
 claude mcp get arm-mcp
 ```
 
-To test the server's functionality, start Claude Code and ask it to use the Arm MCP tools:
+Start Claude Code in your project directory.
 
 ```console
 claude
 ```
 
-Then try one of these prompts:
+Run `/mcp` to check that `arm-mcp` is connected. Look for `knowledge_base_search` as the only tool from the Arm MCP Server. Ask the assistant to use it to find Arm Neon intrinsics examples and check that it returns sources.
 
-```console
-> Use the Arm MCP Server to scan my codebase for x86-specific code
-```
+## Load a skill in Claude Code
 
-or
+Select a server prompt such as `arm-container-inspect` from slash-command completion or attach its MCP resource, `skill://arm-container-inspect/SKILL.md`.
 
-```console
-> Check if the nginx:latest Docker image supports Arm64
-```
+Try these prompts after loading the corresponding skill.
 
-You can also use the `/mcp` command within Claude Code to see the status of all connected MCP servers and their available tools.
-
-## Example prompts using the Arm MCP Server
-
-Here are some example prompts that use the Arm MCP Server tools:
-
-- `Scan my workspace for code that needs updating for Arm compatibility`
-- `Check if the postgres:latest container image supports Arm64 architecture`
-- `Search the Arm knowledge base for Neon intrinsics examples`
-- `Find learning resources about migrating from x86 to Arm`
-- `Analyze this assembly code for performance on Arm processors`
+- `Use arm-migrate-ease-scan to scan this project for x86-specific code and show me the report.`
+- `Use arm-container-inspect to check whether nginx:latest lists linux/arm64.`
+- `Use arm-assembly-analyze to estimate throughput for this assembly on Neoverse N2.`
 
 ## Manage MCP servers
 
@@ -364,7 +346,6 @@ If the Arm MCP Server doesn't connect:
 
 - Verify Docker is running: `docker ps`
 - Check that the image was pulled successfully: `docker images | grep arm-mcp`
-- Ensure the volume mount path exists and is accessible
 - Check that the Docker daemon is running and accessible
 - Try restarting Claude Code after configuration changes
 - Review the output of `claude mcp get arm-mcp` for configuration errors

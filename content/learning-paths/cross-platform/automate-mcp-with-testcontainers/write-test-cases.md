@@ -17,21 +17,24 @@ The Arm MCP repository already includes a complete test implementation in [mcp-l
 Before writing tests, you need to understand how MCP servers communicate. MCP uses JSON-RPC 2.0 over standard input/output (stdio transport).
 The following diagram shows the communication flow between your test code, Testcontainers, and the MCP server:
 
-![MCP communication sequence diagram showing: Pytest Test creates DockerContainer via Testcontainers, which starts the MCP Server Container. The test then sends initialize request, receives capabilities response, sends initialized notification, then makes tools/call requests for check_image and knowledge_base_search, receiving results for each. Finally, the test exits the context manager, triggering Testcontainers to stop and remove the container#center](mcp-communication-flow.png "MCP JSON-RPC Communication Flow")
+![Testcontainers starts the server. Pytest initializes the session, lists tools, calls knowledge_base_search, and reads the arm-container-inspect skill before cleanup.#center](mcp-communication-flow.png "MCP JSON-RPC communication flow")
+
 The communication follows this sequence:
 
 | Step | Direction | Message Type |
 |------|-----------|--------------|
 | 1 | Client → Server | `initialize` request with protocol version |
 | 2 | Server → Client | Response with server capabilities |
-| 3 | Client → Server | `initialized` notification |
-| 4 | Client → Server | `tools/call` requests to invoke tools |
+| 3 | Client → Server | `notifications/initialized` |
+| 4 | Client → Server | `tools/list` to discover the search tool |
+| 5 | Client → Server | `tools/call` to search the knowledge base |
+| 6 | Client → Server | `resources/read` to retrieve skill instructions |
 
 Each message is a JSON object followed by a newline character.
 
 ## Step 1: create the test directory
 
-Create a directory for your test files:
+From the root of the cloned repository, create a directory for the tutorial tests.
 
 ```bash
 mkdir -p my-mcp-tests
@@ -40,14 +43,12 @@ cd my-mcp-tests
 
 ## Step 2: define test constants
 
-Create a file called `constants.py` to hold the MCP request payloads and expected responses.
-
-Open your editor and create `constants.py` with the following content:
+Create `constants.py` to hold the MCP request payloads.
 
 First, define the Docker image name:
 
 ```python
-MCP_DOCKER_IMAGE = "arm-mcp:local"
+MCP_DOCKER_IMAGE = "arm-mcp:tutorial"
 ```
 
 Add the initialization request. This follows the MCP protocol specification:
@@ -65,42 +66,26 @@ INIT_REQUEST = {
 }
 ```
 
-Add a test request for the `check_image` tool. This tool verifies if a Docker image supports Arm architecture:
+Add requests to discover the tool, search for NGINX tuning guidance, and read the image inspection skill. Each request has a unique ID so you can match it to its response.
 
 ```python
-CHECK_IMAGE_REQUEST = {
+LIST_REQUEST = {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+SEARCH_REQUEST = {
     "jsonrpc": "2.0",
-    "id": 2,
+    "id": 3,
     "method": "tools/call",
     "params": {
-        "name": "check_image",
-        "arguments": {
-            "image": "ubuntu:24.04",
-            "invocation_reason": (
-                "Checking ARM architecture compatibility for ubuntu:24.04 "
-                "container image as requested by the user"
-            ),
-        },
+        "name": "knowledge_base_search",
+        "arguments": {"query": "nginx performance tweaks"},
     },
 }
-```
-
-Define what response you expect from the tool:
-
-```python
-EXPECTED_CHECK_IMAGE_RESPONSE = {
-    "status": "success",
-    "message": "Image ubuntu:24.04 supports all required architectures",
-    "architectures": [
-        "amd64", "unknown", "arm", "unknown", "arm64", "unknown",
-        "ppc64le", "unknown", "riscv64", "unknown", "s390x", "unknown",
-    ],
+SKILL_REQUEST = {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "method": "resources/read",
+    "params": {"uri": "skill://arm-container-inspect/SKILL.md"},
 }
 ```
-
-Save the file. This gives you a complete `constants.py` with one test case.
-
-Try it yourself by following the same format to add another test request for a different MCP tool. Look at the [Arm MCP documentation](https://github.com/arm/mcp/tree/main) to find other available tools such as `knowledge_base_search`.
 
 ## Step 3: create helper functions for JSON-RPC communication
 
@@ -203,10 +188,8 @@ Start with imports:
 
 ```python
 import os
-from pathlib import Path
-import pytest
 from testcontainers.core.container import DockerContainer
-from testcontainers.core.waiting_utils import wait_for_logs
+from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
 import constants
 from helpers import encode_mcp_message, read_mcp_message
@@ -222,21 +205,20 @@ def test_mcp_server_initializes():
     with (
         DockerContainer(image)
         .with_kwargs(stdin_open=True, tty=False)
+        .waiting_for(LogMessageWaitStrategy("Starting MCP server").with_startup_timeout(60))
     ) as container:
-        # Wait for MCP server to start
-        wait_for_logs(container, "Starting MCP server", timeout=60)
         print("MCP server started successfully")
 ```
 
-Attach to the container's stdio streams to communicate with the MCP server. The MCP protocol uses JSON-RPC 2.0 messages over stdin/stdout:
+Continue in the same `with` block and attach to the container's stdio streams. The MCP protocol uses JSON-RPC 2.0 messages over stdin/stdout:
 
 ```python
         # Attach to container stdin/stdout
         socket_wrapper = container.get_wrapped_container().attach_socket(
-            params={"stdin": 1, "stdout": 1, "stderr": 1, "stream": 1}
+            params={"stdin": 1, "stdout": 1, "stderr": 0, "stream": 1}
         )
         raw_socket = socket_wrapper._sock
-        raw_socket.settimeout(10)
+        raw_socket.settimeout(60)
 
         # Send initialize request
         raw_socket.sendall(encode_mcp_message(constants.INIT_REQUEST))
@@ -250,21 +232,21 @@ Attach to the container's stdio streams to communicate with the MCP server. The 
         print(f"Server info: {response['result']['serverInfo']}")
 ```
 
-Complete the initialization handshake:
+Append this block inside the same `with` block to complete the initialization handshake.
 
 ```python
         # Send initialized notification
         raw_socket.sendall(
             encode_mcp_message({
                 "jsonrpc": "2.0",
-                "method": "initialized",
+                "method": "notifications/initialized",
                 "params": {}
             })
         )
         print("MCP session initialized successfully")
 ```
 
-Save the file. You now have a basic test that verifies the MCP server starts and initializes correctly.
+Save the file. The version in `serverInfo` can identify the MCP framework. Use the image tag to track the Arm MCP release. You now have a basic test that verifies the MCP server starts and initializes correctly.
 
 ## Step 5: run your test
 
@@ -292,26 +274,45 @@ Use the `-s` flag to see print statements:
 python -m pytest -s test_mcp.py
 ```
 
-## Step 6: add a tool test (challenge)
+## Step 6: verify search and skill delivery
 
-Now extend your test to verify an MCP tool. This is a hands-on challenge.
+Append this code inside the `with` block, immediately after the initialized notification. Skip server notifications while waiting for each response.
 
-**Your task**: Add code to your test function that:
+```python
+        def request(payload):
+            raw_socket.sendall(encode_mcp_message(payload))
+            while True:
+                reply = read_mcp_message(raw_socket, timeout=60)
+                if reply.get("id") == payload["id"]:
+                    assert "error" not in reply, reply
+                    return reply["result"]
 
-- Sends the `CHECK_IMAGE_REQUEST` from your constants file
-- Reads the response
-- Verifies the response matches `EXPECTED_CHECK_IMAGE_RESPONSE`
+        tools = request(constants.LIST_REQUEST)["tools"]
+        assert [tool["name"] for tool in tools] == ["knowledge_base_search"]
 
-**Hints**:
-- Use `raw_socket.sendall(encode_mcp_message(...))` to send requests
-- Use `read_mcp_message(raw_socket, timeout=60)` to read responses (tool calls take longer than initialization)
-- The response structure is `response["result"]["structuredContent"]`
+        search = request(constants.SEARCH_REQUEST)
+        assert not search.get("isError"), search
+        assert search["structuredContent"]["result"]
 
-After attempting this yourself, you can compare your solution with the implementation in [mcp-local/tests/test_mcp.py](https://github.com/arm/mcp/blob/main/mcp-local/tests/test_mcp.py)
+        skill = request(constants.SKILL_REQUEST)["contents"][0]
+        assert skill["uri"] == constants.SKILL_REQUEST["params"]["uri"]
+        assert "arm-container-inspect" in skill["text"]
+```
+
+Run `python -m pytest -v test_mcp.py` again. The test checks that a search returns results and that the server delivers the skill document. Reading the skill leaves command execution to the client.
+
+To compare your local build with the unmodified release, override the image for one test run.
+
+```bash
+docker pull armlimited/arm-mcp:4.0.0
+MCP_IMAGE=armlimited/arm-mcp:4.0.0 python -m pytest -v test_mcp.py
+```
+
+For a further challenge, compare the document with the response from `prompts/get` for `arm-container-inspect`. See the [Arm MCP integration test](https://github.com/arm/mcp/blob/main/mcp-local/tests/test_mcp.py) for an example.
 
 ## Troubleshooting
 
-**Container fails to start**: Verify the Docker image exists by running `docker images arm-mcp`.
+**Container fails to start**: Verify the Docker image exists by running `docker image inspect arm-mcp:tutorial`.
 
 **Timeout errors**: Increase the timeout values. The MCP server can take 30-60 seconds to initialize on first run.
 
